@@ -18,6 +18,10 @@
 !/*.xml
 !/services
 
+# Build output + local env (nhanh cuong: PRO/MSG/NOT)
+services/*/target/
+**/.env
+
 # Ignore all files in jobs subdirectories except for folders.
 # Note: git doesn't track folders, only file content.
 jobs/**
