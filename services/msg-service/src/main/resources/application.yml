@@ -40,3 +40,12 @@ app:
     max-pool-size: 20
     queue-capacity: 100
     await-termination-seconds: 30
+  messaging:
+    edit-window-minutes: 15
+    recall-window-minutes: 60
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
