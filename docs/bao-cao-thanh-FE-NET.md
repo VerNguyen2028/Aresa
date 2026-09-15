@@ -190,5 +190,3 @@ curl -H "X-User-Id: user-123" http://localhost:8084/api/v1/feed
 - **Swagger:** NET `http://localhost:8080/swagger-ui.html` · FE `http://localhost:8084/swagger-ui.html`
 - **Database:** FE cấu hình `fedb`; NET cấu hình `netdb`, nhưng hiện chưa có entity/repository nghiệp vụ.
 - **Chưa làm trong MVP:** feed từ database thật; entity/repository FE; xác thực IAM; proxy HTTP thật của NET; truyền tiếp path/query/body/header; timeout/retry/circuit breaker; tích hợp đầy đủ với các service upstream; Flyway và kiểm thử tích hợp.
-
-## Lmao
