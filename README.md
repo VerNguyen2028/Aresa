@@ -52,7 +52,7 @@ Tài liệu kiến trúc: arc42 v1.1 · Đặc tả chức năng: Service Functi
 
    File `.env` đã bị chặn trong `.gitignore` nên không bao giờ bị push lên Git.
 
-## Cách chạy 2 service của Thạnh
+## Cách chạy 2 service
 
 Thư viện `spring-dotenv` tự đọc file `.env` theo **thư mục làm việc hiện tại** (working directory).
 
