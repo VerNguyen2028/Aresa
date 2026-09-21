@@ -7,5 +7,6 @@
 
 ### Templates
 1. [SwaggerAPI](https://docs.google.com/document/d/15AHUW9UX863sX8KmR3CSED2N-btaCE8WMgkrZj2_sb0/edit?usp=sharing)
-2. [ERD](https://docs.google.com/document/d/1Yarhl_2zwU3cNDya6xTPRA55-DpZiuNCmzSd2b8-rC4/edit?usp=sharing)
-3. [Security_Permission](https://docs.google.com/document/d/1haKNr4OsW9xASCbslTOaQaMvsKjTX8fNy28qQdQujFY/edit?usp=sharing) 
+   --> Viết chi tiết theo mẫu (openapi.template.yaml)
+3. [ERD](https://docs.google.com/document/d/1Yarhl_2zwU3cNDya6xTPRA55-DpZiuNCmzSd2b8-rC4/edit?usp=sharing)
+4. [Security_Permission](https://docs.google.com/document/d/1haKNr4OsW9xASCbslTOaQaMvsKjTX8fNy28qQdQujFY/edit?usp=sharing) 
