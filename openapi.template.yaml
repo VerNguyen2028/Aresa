@@ -1,0 +1,61 @@
+openapi: 3.1.0
+info:
+  title: Aresa SERVICE_CODE REST API TEMPLATE
+  version: 0.1.0-draft
+  description: >-
+    Thay SERVICE_CODE và điền operation theo SFS. paths rỗng có chủ ý;
+    không dùng làm contract production. Không có server thật trong mẫu.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+security:
+  - bearerAuth: []
+paths: {}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Token từ Keycloak; validate issuer, audience, expiry và session gate IAM.
+        Mỗi operation phải có policy kiểm quyền tại owner. Không đặt token thật trong file.
+  schemas:
+    OpaqueId:
+      type: string
+      minLength: 1
+    Version:
+      type: string
+      pattern: '^[1-9][0-9]{0,19}$'
+      description: Số nguyên dương uint64 dạng decimal string; kiểm cả cận trên tại server.
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message, correlationId, traceId, retryable]
+      properties:
+        code: {type: string}
+        message: {type: string, description: Thông báo an toàn không có stack hoặc PII}
+        correlationId: {$ref: '#/components/schemas/OpaqueId'}
+        traceId: {type: string}
+        retryable: {type: boolean}
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, code]
+            properties:
+              field: {type: string}
+              code: {type: string}
+x-aresa-template:
+  owner: '[ĐIỀN nhóm service và người phụ trách]'
+  reviewers: '[ĐIỀN consumer QA Security]'
+  requirementIds: []
+  missingRequirementIds: true
+  status: Draft
+  operationChecklist:
+    - operationId và mô tả nghiệp vụ
+    - x-requirement-ids giữ mã gốc hoặc đánh dấu thiếu
+    - x-policy-ids nối workbook policy
+    - request response validation và ví dụ an toàn
+    - lỗi deadline retry idempotency và kết quả chưa rõ
+    - phân trang versioning và compatibility khi áp dụng
+    - local commit boundary và test có bằng chứng
