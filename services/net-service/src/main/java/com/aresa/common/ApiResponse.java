@@ -1,25 +1,33 @@
 package com.aresa.common;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class ApiResponse<T> {
-    private String code;
-    private String message;
-    private T data;
-    private String correlationId;
+public record ApiResponse<T>(
+        boolean success,
+        T data,
+        ErrorData error
+) {
 
     public static <T> ApiResponse<T> ok(T data) {
-        return ApiResponse.<T>builder().code("SUCCESS").message("OK").data(data).build();
+        return new ApiResponse<>(true, data, null);
     }
 
     public static <T> ApiResponse<T> created(T data) {
-        return ApiResponse.<T>builder().code("SUCCESS").message("Created").data(data).build();
+        return new ApiResponse<>(true, data, null);
+    }
+
+    public static <T> ApiResponse<T> fail(
+            String code,
+            String message) {
+
+        return new ApiResponse<>(
+                false,
+                null,
+                new ErrorData(code, message)
+        );
+    }
+
+    public record ErrorData(
+            String code,
+            String message
+    ) {
     }
 }

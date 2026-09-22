@@ -4,24 +4,25 @@ server:
 spring:
   application:
     name: fe-service
+
   datasource:
     url: jdbc:postgresql://localhost:5432/fedb
     username: postgres
     password: ${POSTGRES_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: false
+    show-sql: true
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
 
 app:
-  gateway:
-    base-url: ${NET_SERVICE_URL:http://localhost:8080}
+  services:
+    net-url: ${NET_SERVICE_URL:http://localhost:8080}
 
 springdoc:
   api-docs:
