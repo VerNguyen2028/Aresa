@@ -37,6 +37,12 @@ public class GlobalExceptionHandler {
                 .code("STATE_CONFLICT").message(ex.getMessage()).correlationId(correlationId()).build());
     }
 
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<ApiResponse<?>> handleIdempotencyConflict(IdempotencyConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.builder()
+                .code("IDEMPOTENCY_CONFLICT").message(ex.getMessage()).correlationId(correlationId()).build());
+    }
+
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiResponse<?>> handleBadRequest(BadRequestException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.builder()

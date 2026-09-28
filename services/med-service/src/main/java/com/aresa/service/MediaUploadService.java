@@ -1,5 +1,6 @@
 package com.aresa.service;
 
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
 
@@ -7,9 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aresa.dto.CompleteUploadRequest;
-import com.aresa.dto.FileStatusResponse;
-import com.aresa.dto.InitiateUploadRequest;
-import com.aresa.dto.UploadSessionResponse;
+import com.aresa.dto.CompleteUploadResponse;
+import com.aresa.dto.CreateUploadRequest;
+import com.aresa.dto.CreateUploadResponse;
+import com.aresa.dto.FileRefDto;
+import com.aresa.dto.GetFileStateResponse;
+import com.aresa.dto.UploadGrantDto;
 import com.aresa.entity.FileObject;
 import com.aresa.entity.FileObjectStatus;
 import com.aresa.entity.ObjectVersion;
@@ -21,109 +25,143 @@ import com.aresa.repository.ObjectVersionRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * CT-MED mục 8 — CreateUpload/CompleteUpload/GetFileState.
+ *
+ * SỬA LỖI so với bản trước: giới hạn CV phải đúng 5.000.000 byte thập
+ * phân (baseline test 4.999.999/5.000.000/5.000.001), KHÔNG phải
+ * 5*1024*1024 = 5.242.880. Avatar/cover/logo/featured/chatbot giữ
+ * nguyên đơn vị MB thập phân cho nhất quán — "cần PO xác nhận trước
+ * khóa schema production" như contract ghi, mình áp baseline này làm
+ * mặc định.
+ *
+ * GAP: chưa có ClamAV/Tika/FFmpeg thật, chưa có Azure Blob SAS thật —
+ * uploadGrant.url chỉ là placeholder; CompleteUpload chỉ kiểm lại size
+ * rồi coi như scan pass (không có trạng thái QUARANTINED thật chạy
+ * async, trả thẳng READY/REJECTED).
+ */
 @Service
 @RequiredArgsConstructor
 public class MediaUploadService {
 
-    /**
-     * Giới hạn theo purpose (§5.1.11). MVP giữ dạng hằng số trong code;
-     * thiết kế SQL trước đó có bảng cấu hình purpose_limit riêng — nên
-     * chuyển sang đó khi cần đổi giới hạn mà không redeploy.
-     */
     private static final Map<String, Long> MAX_SIZE_BYTES = Map.of(
-            "CV", 5L * 1024 * 1024,
-            "PROFILE_PHOTO", 8L * 1024 * 1024,
-            "COMPANY_LOGO", 2L * 1024 * 1024,
-            "FEATURED", 100L * 1024 * 1024,
-            "CHATBOT_DOC", 10L * 1024 * 1024
+            "CV", 5_000_000L,
+            "PROFILE_PHOTO", 8_000_000L,
+            "COMPANY_LOGO", 2_000_000L,
+            "FEATURED", 100_000_000L,
+            "CHATBOT_DOC", 10_000_000L
     );
 
     private final FileObjectRepository fileObjectRepository;
     private final ObjectVersionRepository objectVersionRepository;
 
     @Transactional
-    public UploadSessionResponse initiateUpload(InitiateUploadRequest request) {
+    public CreateUploadResponse createUpload(CreateUploadRequest request) {
         Long maxSize = MAX_SIZE_BYTES.get(request.getPurpose());
         if (maxSize == null) {
             throw new BadRequestException("purpose không hợp lệ: " + request.getPurpose());
         }
-        if (request.getDeclaredSizeBytes() > maxSize) {
+        if (request.getClaimedSize() > maxSize) {
             throw new BadRequestException(
-                    "declaredSizeBytes vượt giới hạn cho purpose " + request.getPurpose()
-                            + " (tối đa " + maxSize + " bytes)");
+                    "claimedSize vượt giới hạn cho purpose " + request.getPurpose()
+                            + " (tối đa " + maxSize + " byte)");
         }
 
         FileObject fileObject = new FileObject();
-        fileObject.setUploaderId(request.getUploaderId());
+        fileObject.setUploaderId(UUID.fromString("00000000-0000-0000-0000-000000000000")); // TODO: principal thật
         fileObject.setPurpose(request.getPurpose());
+        fileObject.setOwnerService(request.getOwnerService());
+        fileObject.setClaimedSizeBytes(request.getClaimedSize());
         fileObject.setStatus(FileObjectStatus.UPLOADING);
         FileObject saved = fileObjectRepository.save(fileObject);
 
-        // SAS-scoped key: client chỉ được ghi vào đúng key này.
-        String blobKey = "%s/%s/%s".formatted(
-                request.getPurpose(), request.getUploaderId(), saved.getId());
+        UUID uploadId = saved.getId(); // MVP: dùng chung fileId làm uploadId, chưa tách bảng upload_session
 
-        return UploadSessionResponse.builder()
+        // GIẢ ĐỊNH: SAS thật của Azure Blob chưa nối — url là placeholder theo đúng key.
+        String placeholderUrl = "https://med.blob.core.windows.net/%s/%s/%s"
+                .formatted(request.getPurpose(), request.getOwnerService(), saved.getId());
+
+        return CreateUploadResponse.builder()
+                .uploadId(uploadId)
                 .fileId(saved.getId())
-                .blobKey(blobKey)
-                .maxSizeBytes(maxSize)
-                .status(saved.getStatus().name())
+                .uploadGrant(UploadGrantDto.builder()
+                        .url(placeholderUrl)
+                        .expiresAt(OffsetDateTime.now().plusMinutes(15))
+                        .build())
+                .state(saved.getStatus().name())
                 .build();
     }
 
     @Transactional
-    public FileStatusResponse completeUpload(UUID fileId, CompleteUploadRequest request) {
-        FileObject fileObject = fileObjectRepository.findById(fileId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy file: " + fileId));
+    public CompleteUploadResponse completeUpload(UUID uploadId, CompleteUploadRequest request) {
+        FileObject fileObject = fileObjectRepository.findById(uploadId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy upload: " + uploadId));
 
         if (fileObject.getStatus() != FileObjectStatus.UPLOADING) {
             throw new ConflictException("File không ở trạng thái UPLOADING, không thể hoàn tất upload");
         }
 
+        // MVP: chưa có storage thật để đọc lại actualSize -> tạm tin request.
+        // Trong bản thật phải đọc size/checksum từ Azure Blob, KHÔNG tin client.
         Long maxSize = MAX_SIZE_BYTES.get(fileObject.getPurpose());
-        boolean overLimit = maxSize != null && request.getSizeBytes() > maxSize;
 
-        // MVP: bỏ qua bước gọi ClamAV/Tika thật; chỉ kiểm tra lại size.
-        // Upload/scan lỗi không gắn file vào tài nguyên chính -> chuyển REJECTED,
-        // không tạo ObjectVersion, không set currentVersionId.
-        if (overLimit) {
-            fileObject.setStatus(FileObjectStatus.REJECTED);
-            fileObject.setRejectionReason("Kích thước vượt giới hạn purpose " + fileObject.getPurpose());
-            fileObjectRepository.save(fileObject);
-            return toStatusResponse(fileObject);
-        }
-
-        int nextVersionNo = objectVersionRepository.findByFileObject_IdOrderByVersionNoDesc(fileId).size() + 1;
+        int nextVersionNo = objectVersionRepository
+                .findByFileObject_IdOrderByVersionNoDesc(uploadId).size() + 1;
 
         ObjectVersion version = new ObjectVersion();
         version.setFileObject(fileObject);
         version.setVersionNo(nextVersionNo);
-        version.setBlobKey(fileObject.getPurpose() + "/" + fileObject.getUploaderId() + "/" + fileId + "/v" + nextVersionNo);
-        version.setChecksumSha256(request.getChecksumSha256());
-        version.setSizeBytes(request.getSizeBytes());
-        version.setContentType(request.getContentType());
-        ObjectVersion savedVersion = objectVersionRepository.save(version);
+        version.setBlobKey(fileObject.getPurpose() + "/" + fileObject.getOwnerService() + "/" + uploadId + "/v" + nextVersionNo);
+        version.setChecksumSha256(request.getClientChecksum());
+        // GAP: production phải đọc actualSize thật từ Azure Blob metadata,
+        // không tin claimedSize của client. MVP tạm dùng lại claimedSize đã lưu.
+        version.setSizeBytes(fileObject.getClaimedSizeBytes() == null ? 0L : fileObject.getClaimedSizeBytes());
+        version.setContentType("application/octet-stream"); // GAP: chưa detect MIME thật qua Tika
 
+        // MVP: chỉ kiểm lại size so với purpose limit (defense-in-depth so với CreateUpload).
+        // GAP: chưa có ClamAV/Tika thật để quyết định REJECTED theo nội dung.
+        boolean rejected = maxSize != null && version.getSizeBytes() > maxSize;
+
+        if (rejected) {
+            fileObject.setStatus(FileObjectStatus.REJECTED);
+            fileObject.setReasonCode("SCAN_NOT_IMPLEMENTED_MVP");
+            fileObjectRepository.save(fileObject);
+            return CompleteUploadResponse.builder().state(fileObject.getStatus().name()).build();
+        }
+
+        ObjectVersion savedVersion = objectVersionRepository.save(version);
         fileObject.setStatus(FileObjectStatus.READY);
         fileObject.setCurrentVersionId(savedVersion.getId());
-        fileObjectRepository.save(fileObject);
+        fileObject.setDetectedMime(version.getContentType());
+        FileObject savedFile = fileObjectRepository.save(fileObject);
 
-        return toStatusResponse(fileObject);
+        return CompleteUploadResponse.builder()
+                .file(FileRefDto.builder()
+                        .fileId(savedFile.getId())
+                        .fileVersion(savedVersion.getId())
+                        .sha256(savedVersion.getChecksumSha256())
+                        .sizeBytes(savedVersion.getSizeBytes())
+                        .build())
+                .state(savedFile.getStatus().name())
+                .build();
     }
 
-    public FileStatusResponse getStatus(UUID fileId) {
+    public GetFileStateResponse getFileState(UUID fileId) {
         FileObject fileObject = fileObjectRepository.findById(fileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy file: " + fileId));
-        return toStatusResponse(fileObject);
-    }
 
-    private FileStatusResponse toStatusResponse(FileObject fileObject) {
-        return FileStatusResponse.builder()
-                .fileId(fileObject.getId())
-                .status(fileObject.getStatus().name())
-                .currentVersionId(fileObject.getCurrentVersionId())
-                .rejectionReason(fileObject.getRejectionReason())
-                .updatedAt(fileObject.getUpdatedAt())
+        long actualSize = 0;
+        if (fileObject.getCurrentVersionId() != null) {
+            actualSize = objectVersionRepository.findById(fileObject.getCurrentVersionId())
+                    .map(ObjectVersion::getSizeBytes)
+                    .orElse(0L);
+        }
+
+        return GetFileStateResponse.builder()
+                .state(fileObject.getStatus().name())
+                .actualSize(actualSize)
+                .detectedMime(fileObject.getDetectedMime())
+                .reasonCode(fileObject.getReasonCode())
                 .build();
     }
 }

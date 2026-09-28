@@ -1,169 +1,133 @@
-# Báo cáo Database + API — GOV, MED
+# Báo cáo Database + API — GOV, MED (v2, khớp Cross-Service Contract v1.0)
 
 - **Người thực hiện:** Hiếu
 - **Ngày:** 22/09/2026
-- **Căn cứ:** arc42 v1.1 (mục 5) + Service Functional Specification v1.0
-- **Stack chung:** Java 21, Spring Boot 3.3.13, PostgreSQL, `ddl-auto: update` trong cấu hình MVP, springdoc OpenAPI.
-- **Chuẩn response:** `ApiResponse{code, message, data, correlationId}` (dùng chung file `common/ApiResponse.java` với FE/NET).
-- **Principal hiện tại:** GOV và MED nhận `reporterId`/`uploaderId` trực tiếp trong body request; việc xác thực token và kiểm quyền đầy đủ thuộc gateway/IAM, chưa triển khai trong hai service này.
+- **Căn cứ:** arc42 v1.1 (mục 5) + SFS v2.1 + **Cross_Service_Contract_Specification_Aresa v1.0 (18/09/2026)** — bản v2 này viết lại toàn bộ theo đúng tên operation/shape của Cross-Service Contract, thay cho bản v1 (REST tự đặt tên).
+- **Stack chung:** Java 21, Spring Boot 3.3.13, PostgreSQL, `ddl-auto: update`, springdoc OpenAPI.
+- **Chuẩn response:** vẫn dùng `ApiResponse{code, message, data, correlationId}` chung với FE/NET (mục 2 contract có shape lỗi riêng chi tiết hơn `{code,message,correlationId,traceId,retryable,fieldErrors}` — **CHƯA đổi `ApiResponse` chung của team**, vì đổi sẽ ảnh hưởng FE/NET; cần họp team quyết định trước khi đổi shared class).
 
-> Phạm vi hiện tại là MVP/skeleton, đi sâu hơn FE/NET ở phần entity vì GOV/MED có domain model rõ trong SRS. Chưa có: Flyway migration, virus scan thật (ClamAV/Tika), Azure Blob Storage thật, outbox/inbox relay, KPI projection, export job, access grant theo usage.
-
----
-
-## 1. GOV-service — Moderation and Reporting (`govdb`, port 8085)
-
-### 1.1. Database — 3 entity JPA chính, Hibernate tự tạo bảng
-
-| Entity | Bảng | Vai trò |
-|---|---|---|
-| `AbuseReport` | `abuse_report` | Báo cáo vi phạm từ thành viên |
-| `ModerationCase` | `moderation_case` | Gom report thành case xử lý; dùng `@Version` (JPA optimistic locking) thay cho `expected_version` |
-| `ModerationDecision` | `moderation_decision` | Quyết định của case, theo dõi `actionStatus` PENDING/APPLIED/FAILED |
-
-Quan hệ: `AbuseReport (N) -> ModerationCase (1)`, `ModerationDecision (N) -> ModerationCase (1)`.
-
-**Chưa có trong MVP:** `ContentRuleVersion`, `AdminAudit`, `KpiProjection`, `ExportJob`, `outbox_event`/`inbox_event` — đã thiết kế ở bản SQL trước đó nhưng chưa chuyển thành entity vì chưa có UC gọi tới.
-
-**Invariant xử lý ở tầng service (chưa ép được bằng Hibernate `ddl-auto`):** mỗi người chỉ có 1 báo cáo đang chờ cho cùng 1 đối tượng — kiểm tra bằng query `findByReporterIdAndTargetTypeAndTargetIdAndStatus` trước khi lưu, ném `ConflictException` nếu đã tồn tại. Muốn ép cứng ở DB cần thêm partial unique index qua Flyway migration.
-
-### 1.2. API — 1 controller, 2 endpoint
-
-Không có prefix `/api/v1` chung kiểu FE — path khai báo trực tiếp trong `@PostMapping`/`@GetMapping`.
-
-| Method + Path | Xử lý nghiệp vụ gì | Lỗi có thể trả |
-|---|---|---|
-| `POST /api/v1/reports` | Validate `targetType` (POST/COMPANY), kiểm tra báo cáo PENDING trùng, lưu `AbuseReport` status PENDING | `400 VALIDATION_ERROR` (thiếu field/targetType sai), `409 STATE_CONFLICT` (đã có báo cáo đang chờ) |
-| `GET /api/v1/admin/reports?status=` | Liệt kê báo cáo, lọc theo status nếu có | `400 VALIDATION_ERROR` (status không hợp lệ) |
-
-Luồng xử lý:
-
-```text
-ReportController -> ReportService.createReport() -> kiểm tra PENDING trùng -> AbuseReportRepository.save() -> ApiResponse.created(data)
-```
-
-**Không expose `reporterId`** trong `ReportResponse` — giữ đúng invariant "danh tính người báo cáo không tiết lộ cho tác giả".
-
-### 1.3. Giới hạn hiện tại của GOV
-
-- Chưa có endpoint tạo/xem `ModerationCase` và `ModerationDecision` (mới có entity + repository, chưa có controller).
-- Chưa forward action thực thi (khóa account, gỡ bài) sang IAM/ORG/FE — `targetService`/`actionStatus` mới là field, chưa có luồng gọi.
-- Chưa giới hạn 3 báo cáo công ty/người/24h (UC-ORG04) — cần thêm query đếm theo cửa sổ thời gian.
+> Thay đổi lớn nhất so với v1: contract định nghĩa **operation admin/enforcement của GOV hoàn toàn khác** (không phải CRUD báo cáo đơn giản) và **MED thiếu hẳn phần cốt lõi** — `ReserveFileUsage/FinalizeFileUsage/AbortFileUsage/ReleaseFileUsage/GetOperationStatus` (mục 7) chưa từng được implement ở v1, giờ đã có.
 
 ---
 
-## 2. MED-service — Media Service (`meddb`, port 8086)
+## 1. GOV-service (`govdb`, port 8085)
 
-### 2.1. Database — 2 entity JPA chính
+### 1.1. Public API (không thuộc Cross-Service Contract, giữ nguyên từ v1)
 
-| Entity | Bảng | Vai trò |
+| Method + Path | Ghi chú |
+|---|---|
+| `POST /api/v1/reports` | Submit report — **nay tự mở/gắn `ModerationCase`** để CT-GOV.ListModerationQueue có dữ liệu |
+| `GET /api/v1/admin/reports` | Giữ nguyên |
+
+### 1.2. CT-GOV — mục 13 (enforcement và báo cáo)
+
+| Operation (contract) | Endpoint | Trạng thái |
 |---|---|---|
-| `FileObject` | `file_object` | Aggregate root, state UPLOADING → QUARANTINED → READY/REJECTED |
-| `ObjectVersion` | `object_version` | Mỗi lần upload thành công tạo 1 version, pin theo `versionNo` |
+| `ListModerationQueue` | `GET /api/v1/gov/moderation-queue?source=` | Đã làm — **chưa** hỗ trợ `contentType` filter và cursor pagination thật |
+| `DecideModerationCase` | `POST /api/v1/gov/moderation-cases/{caseId}/decisions` | Đã làm đủ: `expectedVersion` guard (409 nếu sai), `reason` bắt buộc 1-500 khi REMOVE, idempotent theo `CommandContext` |
+| `RequestAccountEnforcement` | `POST /api/v1/gov/accounts/{accountId}/enforcement` | Đã làm khung, **GAP: path REST thật của `CT-IAM.EnforceAccountAccess` là GIẢ ĐỊNH** (`iam.service.base-url` + `/internal/v1/iam/enforcement`) — cần người phụ trách IAM xác nhận |
+| `GetOperationStatus` | `GET /api/v1/gov/operations/{operationId}` | Đã làm, dùng chung `OperationLog` cho cả 2 operation trên; trả `state=UNKNOWN` thay vì 404 khi không tìm thấy |
+| `GetDashboardMetrics` | `GET /api/v1/gov/dashboard-metrics` | **Chỉ `moderationCount` là số thật** (đếm từ DB); `newUsers`/`jobsPublished`/`applicationSuccessRate` trả 0/null vì GOV chưa consume event `AccountRegistered`/`JobPublished`/`ApplicationSubmitted` |
+| `RequestReportExport` / `GetExportStatus` | `POST /api/v1/gov/exports`, `GET /api/v1/gov/exports/{exportId}` | Chỉ tạo job `QUEUED`, **chưa có worker sinh XLSX/PDF thật, chưa upload qua MED** |
 
-**Chưa có trong MVP:** `ScanResult`, `FileUsageReference`, `AccessGrant`, `CleanupJob`, `purpose_limit` (đang là `Map` hằng số trong `MediaUploadService`, không phải bảng cấu hình), `outbox_event`/`inbox_event`.
+### 1.3. CT-GOV — mục 12 (admin account browsing): **CHƯA LÀM**
 
-### 2.2. API — 1 controller, 3 endpoint
+`ListAdminAccounts`, `SearchAdminAccounts`, `GetAdminAccountDetail` **không nằm trong phạm vi v2 này** — dữ liệu account thuộc sở hữu IAM/PRO, GOV chỉ nên proxy/tổng hợp, không tự tạo model account giả. Cần làm sau khi có client gọi IAM/PRO thật.
 
-| Method + Path | Xử lý nghiệp vụ gì | Lỗi có thể trả |
-|---|---|---|
-| `POST /api/v1/media/uploads` | Kiểm tra `purpose` hợp lệ + `declaredSizeBytes` không vượt giới hạn, tạo `FileObject` status UPLOADING, sinh `blobKey` | `400 VALIDATION_ERROR` (purpose sai hoặc vượt giới hạn) |
-| `POST /api/v1/media/uploads/{fileId}/complete` | Kiểm tra lại size thật, tạo `ObjectVersion`, chuyển `FileObject` sang READY; nếu vượt giới hạn thì chuyển REJECTED kèm lý do (không throw exception, trả 200 với status REJECTED) | `404 RESOURCE_UNAVAILABLE` (không tìm thấy file), `409 STATE_CONFLICT` (file không ở trạng thái UPLOADING) |
-| `GET /api/v1/media/{fileId}/status` | Trả trạng thái hiện tại + `currentVersionId`/`rejectionReason` | `404 RESOURCE_UNAVAILABLE` |
+### 1.4. Idempotency (mục 2 contract)
 
-Luồng xử lý:
+- Entity `OperationLog` (bảng `operation_log`) đóng vai trò `OperationResult` — lưu trước khi xử lý (`PREPARING`), COMMITTED/ABORTED sau khi xong.
+- `IdempotencyService.begin()`: cùng `idempotencyKey` + cùng `payloadHash` → replay (trả lại kết quả cũ, không xử lý lại); khác `payloadHash` → `409 IDEMPOTENCY_CONFLICT`.
+- **MVP đơn giản hoá:** unique chỉ theo `idempotencyKey`, chưa gộp thêm `principal/workload + action + target` như contract mô tả đầy đủ ở mục 2 — cần bổ sung khi có ngữ cảnh actor rõ ràng từ gateway.
 
-```text
-MediaController -> MediaUploadService.initiateUpload() -> kiểm tra purpose_limit -> FileObjectRepository.save() -> ApiResponse.created(data)
-MediaController -> MediaUploadService.completeUpload() -> kiểm tra lại size -> ObjectVersionRepository.save() + FileObject.status=READY -> ApiResponse.ok(data)
-```
+### 1.5. Entity mới/đổi so với v1
 
-### 2.3. Giới hạn hiện tại của MED
-
-- **Không có scan thật** (ClamAV/Tika/FFmpeg) — `completeUpload` chỉ kiểm tra lại `sizeBytes`, coi như luôn CLEAN nếu trong giới hạn.
-- **Không có Azure Blob Storage thật** — `blobKey` chỉ là chuỗi định danh, chưa cấp SAS token thật, chưa có upload byte thật.
-- **Chưa có access control theo usage** — `GET /media/{id}/status` hiện không kiểm tra quyền người gọi.
-- **`purpose_limit` hard-code trong service**, chưa tách bảng cấu hình như thiết kế SQL trước đó.
-- **Chưa có `FileUsageReference`** — nghĩa là invariant AS-02 (đổi CV chính không đổi file đã nộp) chưa có chỗ để enforce, vì chưa có khái niệm "usage" gắn với application/company/...
+| Entity | Thay đổi |
+|---|---|
+| `ModerationCase` | + `source` (USER_REPORT/AI_FLAG), `reasonCode`, `reporterSafeRef` |
+| `ModerationDecision` | `decisionType` → `action` (KEEP/REMOVE) tách khỏi account; `actionStatus` → `enforcementState`; + `operationId` |
+| `AccountEnforcement` | **Mới** — tách riêng khỏi ModerationDecision, đúng LOCK/UNLOCK của CT-IAM |
+| `OperationLog` | **Mới** — idempotency store |
+| `ExportJob` | **Mới** — thay cho thiết kế SQL cũ, đổi state theo đúng `QUEUED\|RUNNING\|SUCCEEDED\|FAILED` |
 
 ---
 
-## 3. Xử lý lỗi và test
+## 2. MED-service (`meddb`, port 8086)
 
-### 3.1. Response và exception
+### 2.1. CT-MED — mục 7 (usage và đối soát): **hoàn toàn mới, chưa có gì ở v1**
 
-GOV và MED copy nguyên `ApiResponse`, `BadRequestException`, `ForbiddenException`, `ConflictException`, `ResourceNotFoundException`, `GlobalExceptionHandler` từ FE-service để đồng bộ format lỗi toàn team (`code`, `message`, `correlationId`).
-
-`ForbiddenException` hiện chưa được ném ở đâu trong GOV/MED (chờ tích hợp IAM để biết ai được phép gọi endpoint nào).
-
-### 3.2. Unit test
-
-| Service | Test | Nội dung |
+| Operation | Endpoint | Ghi chú |
 |---|---|---|
-| GOV | `ReportServiceTest` | Tạo report thành công khi chưa có PENDING trùng; ném `ConflictException` khi đã có PENDING trùng |
-| MED | `MediaUploadServiceTest` | Ném `BadRequestException` khi declaredSizeBytes vượt giới hạn CV; chuyển READY khi size hợp lệ |
+| `ReserveFileUsage` | `POST /api/v1/med/file-usages:reserve` | `unique(ownerService, operationId, purpose)`; kiểm `sha256`/`sizeBytes` trong `FileRef` khớp `ObjectVersion` |
+| `FinalizeFileUsage` | `POST /api/v1/med/file-usages:finalize` | Retry no-op nếu đã COMMITTED; từ chối nếu đã ABORTED/RELEASED |
+| `AbortFileUsage` | `POST /api/v1/med/file-usages:abort` | **Tạo tombstone kể cả khi chưa từng Reserve** (đúng yêu cầu contract); COMMITTED không được Abort |
+| `ReleaseFileUsage` | `POST /api/v1/med/file-usages/{usageId}:release` | Guard `expectedUsageVersion` (optimistic lock qua `@Version`); chỉ Release được usage COMMITTED |
+| `GetOperationStatus` | `GET /api/v1/med/file-usages/operation-status?ownerService=&operationId=&purpose=` | Trả `NOT_FOUND` (200, không phải 404) nếu chưa từng có |
 
-Test đặt tại:
+**Diễn giải cần review:** Finalize/Abort không dùng `OperationLog` riêng như GOV — coi state hiện tại của `FileUsage` (RESERVED/COMMITTED/ABORTED/RELEASED) chính là nguồn idempotency ("retry no-op" theo đúng câu contract). Nếu team muốn tách bạch operationId riêng cho từng bước, cần bàn thêm.
 
-```text
-services/gov-service/src/test/java/com/aresa/service/ReportServiceTest.java
-services/med-service/src/test/java/com/aresa/service/MediaUploadServiceTest.java
-```
+### 2.2. CT-MED — mục 8 (upload/download): viết lại từ v1
 
-**Lưu ý:** chưa chạy được `mvn test` thật trong môi trường soạn thảo (không có mạng tới Maven Central) — cần bạn tự chạy lại ở máy có mạng trước khi merge.
+| Operation | Endpoint | Thay đổi so với v1 |
+|---|---|---|
+| `CreateUpload` | `POST /api/v1/med/uploads` | Đổi tên field theo contract (`claimedMime`, `claimedSize`, `resourceContext`); trả `uploadGrant{url,expiresAt}` (placeholder, chưa có SAS thật) |
+| `CompleteUpload` | `POST /api/v1/med/uploads/{uploadId}:complete` | **Input đúng theo contract chỉ có `clientChecksum` + `idempotencyKey`, KHÔNG có size** — actualSize phải đọc từ storage thật, MVP tạm dùng lại `claimedSizeBytes` đã lưu lúc CreateUpload (đã ghi rõ GAP trong code) |
+| `GetFileState` | `GET /api/v1/med/files/{fileId}/state` | Trả thêm `actualSize`, `detectedMime`, `reasonCode` đúng shape |
+
+**`ReadUsageContent`: KHÔNG implement trong v2.** Cần Azure Blob streaming thật + gọi `AuthorizeFileRead` sang owner (PRO/ORG/REC...) theo thời gian thực — vượt phạm vi MVP hiện tại, để nguyên là GAP.
+
+### 2.3. 🔴 Bug đã sửa: giới hạn CV sai đơn vị
+
+| | v1 (sai) | v2 (đúng theo contract) |
+|---|---|---|
+| CV | `5*1024*1024` = 5.242.880 byte | **5.000.000 byte** (baseline test 4.999.999/5.000.000/5.000.001) |
+| Profile photo | 8*1024*1024 | 8.000.000 byte |
+| Company logo | 2*1024*1024 | 2.000.000 byte |
+| Featured | 100*1024*1024 | 100.000.000 byte |
+| Chatbot doc | 10*1024*1024 | 10.000.000 byte |
+
+Test `MediaUploadServiceTest` đã thêm 2 case đúng biên: `5_000_000` (pass) và `5_000_001` (reject).
+
+### 2.4. Entity mới/đổi
+
+| Entity | Thay đổi |
+|---|---|
+| `FileObjectStatus` | + `DELETING`, `DELETED` (chưa có endpoint dùng, chỉ khai state machine đủ) |
+| `FileObject` | + `ownerService`, `detectedMime`, `claimedSizeBytes` (placeholder); `rejectionReason` → `reasonCode` |
+| `FileUsage` | **Mới** — trung tâm mục 7, `usageVersion` dùng `@Version` cho optimistic lock |
 
 ---
+
+## 3. Việc CHƯA làm (rõ ràng, không che giấu)
+
+| Việc | Vì sao chưa làm | Cần gì để làm tiếp |
+|---|---|---|
+| `CT-GOV` mục 12 — ListAdminAccounts/SearchAdminAccounts/GetAdminAccountDetail | Dữ liệu account thuộc IAM/PRO | Client gọi IAM/PRO thật |
+| `RequestAccountEnforcement` → IAM thật | Path REST của IAM chưa xác nhận | Người phụ trách IAM confirm route |
+| `GetDashboardMetrics` số liệu ngoài moderation | GOV chưa consume event | Consumer cho `AccountRegistered`/`JobPublished`/`ApplicationSubmitted` |
+| `RequestReportExport` sinh file thật | Chưa có worker + chưa nối MED | Worker Apache POI/PDFBox + gọi MED upload |
+| `ReadUsageContent` (MED) | Cần Blob streaming + RPC `AuthorizeFileRead` thời gian thực | Azure Blob SDK + client gọi owner |
+| Upload thật (SAS Azure Blob) | Chưa có credential/storage account | Cấu hình Azure Blob thật |
+| Scan ClamAV/Tika/FFmpeg thật | Chưa tích hợp | Container scan riêng theo AS-09 |
+| Shared `ApiResponse` khớp shape lỗi contract (`traceId`, `retryable`, `fieldErrors`) | Đổi ảnh hưởng FE/NET | Họp team quyết định |
+| Unique idempotency đầy đủ theo `principal+action+target+key` | Chưa có auth principal từ gateway | Tích hợp IAM auth ở gateway trước |
+| `mvn test`/`mvn compile` thật | Sandbox không có mạng tới Maven Central | Chạy ở máy có mạng |
 
 ## 4. Cách chạy local
 
-### Chuẩn bị
+Không đổi so với v1 — xem lại `docs/bao-cao-hieu-GOV-MED.md` bản trước hoặc README gốc: `mvn spring-boot:run` trong từng thư mục service, `govdb`/`meddb` cần tạo sẵn trên PostgreSQL local.
 
-- JDK 21, Maven 3.9+, PostgreSQL đang chạy.
-- Tạo 2 database trống:
-
-  ```sql
-  CREATE DATABASE govdb;
-  CREATE DATABASE meddb;
-  ```
-
-- Copy `.env.example` thành `.env` trong mỗi thư mục service (theo mẫu chung của team) và điền `POSTGRES_PASSWORD`.
-
-### Chạy GOV
+### Ví dụ gọi thử CT-MED.ReserveFileUsage sau khi đã CreateUpload+CompleteUpload xong
 
 ```bash
-cd services/gov-service
-mvn spring-boot:run
-```
-
-GOV chạy tại `http://localhost:8085`.
-
-### Chạy MED
-
-```bash
-cd services/med-service
-mvn spring-boot:run
-```
-
-MED chạy tại `http://localhost:8086`.
-
-### Kiểm tra nhanh
-
-```bash
-curl -X POST http://localhost:8085/api/v1/reports \
+curl -X POST "http://localhost:8086/api/v1/med/file-usages:reserve" \
   -H "Content-Type: application/json" \
-  -d '{"reporterId":"11111111-1111-1111-1111-111111111111","targetType":"POST","targetId":"22222222-2222-2222-2222-222222222222","reasonCode":"SPAM"}'
-
-curl http://localhost:8085/api/v1/admin/reports
-
-curl -X POST http://localhost:8086/api/v1/media/uploads \
-  -H "Content-Type: application/json" \
-  -d '{"uploaderId":"11111111-1111-1111-1111-111111111111","purpose":"CV","declaredMime":"application/pdf","declaredSizeBytes":1048576}'
+  -d '{
+    "ownerService": "PRO",
+    "operationId": "op-abc-123",
+    "payloadHash": "deadbeef",
+    "file": {"fileId":"<fileId>","fileVersion":"<fileVersion>","sha256":"<sha256>","sizeBytes":1234},
+    "purpose": "PRIMARY_CV",
+    "proposedResourceId": "profile-1"
+  }'
 ```
-
----
-
-## Phụ lục
-
-- **Swagger:** GOV `http://localhost:8085/swagger-ui.html` · MED `http://localhost:8086/swagger-ui.html`
-- **Database:** GOV cấu hình `govdb` (3 entity: AbuseReport, ModerationCase, ModerationDecision); MED cấu hình `meddb` (2 entity: FileObject, ObjectVersion).
-- **Chưa làm trong MVP:** ContentRuleVersion/AdminAudit/KpiProjection/ExportJob (GOV); ScanResult/FileUsageReference/AccessGrant/CleanupJob/purpose_limit table (MED); outbox/inbox relay cho cả hai; xác thực IAM; Flyway; build/test thật do sandbox không có mạng Maven.

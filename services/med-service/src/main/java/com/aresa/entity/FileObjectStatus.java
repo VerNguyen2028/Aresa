@@ -4,5 +4,7 @@ public enum FileObjectStatus {
     UPLOADING,
     QUARANTINED,
     READY,
-    REJECTED
+    REJECTED,
+    DELETING,
+    DELETED
 }

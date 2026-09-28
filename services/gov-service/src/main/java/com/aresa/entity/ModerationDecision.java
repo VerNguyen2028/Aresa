@@ -20,9 +20,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Quyết định cuối cùng của một case. actionStatus theo dõi việc thực thi
- * (khóa account, gỡ bài...) ở service sở hữu tài nguyên (IAM/ORG/FE) —
- * GOV chỉ chờ ACK, không tự thực thi.
+ * Kết quả DecideModerationCase (CT-GOV mục 13). action=REMOVE bắt buộc
+ * reason 1-500 ký tự (enforce ở ModerationDecisionService, không ở entity).
+ * enforcementState theo dõi việc FE thực thi gỡ bài (owner của POST/COMPANY).
  */
 @Entity
 @Table(name = "moderation_decision")
@@ -43,18 +43,19 @@ public class ModerationDecision {
     private UUID decidedBy;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "decision_type", nullable = false, length = 32)
-    private DecisionType decisionType;
+    @Column(nullable = false, length = 16)
+    private ModerationAction action;
 
-    @Column(name = "internal_note", columnDefinition = "TEXT")
-    private String internalNote;
+    @Column(length = 500)
+    private String reason;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "action_status", nullable = false, length = 32)
-    private DecisionActionStatus actionStatus = DecisionActionStatus.PENDING;
+    @Column(name = "enforcement_state", nullable = false, length = 16)
+    private EnforcementState enforcementState = EnforcementState.PENDING;
 
-    @Column(name = "target_service", length = 32)
-    private String targetService;
+    /** = CommandContext.operationId của lệnh gửi cho FE (nếu action=REMOVE). */
+    @Column(name = "operation_id", length = 64)
+    private String operationId;
 
     @CreationTimestamp
     @Column(name = "decided_at", nullable = false, updatable = false)

@@ -15,10 +15,8 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.aresa.dto.CompleteUploadRequest;
-import com.aresa.dto.InitiateUploadRequest;
+import com.aresa.dto.CreateUploadRequest;
 import com.aresa.entity.FileObject;
-import com.aresa.entity.FileObjectStatus;
 import com.aresa.exception.BadRequestException;
 import com.aresa.repository.FileObjectRepository;
 import com.aresa.repository.ObjectVersionRepository;
@@ -40,41 +38,35 @@ class MediaUploadServiceTest {
     }
 
     @Test
-    void initiateUpload_throwsBadRequest_whenDeclaredSizeExceedsPurposeLimit() {
-        InitiateUploadRequest request = new InitiateUploadRequest();
-        request.setUploaderId(UUID.randomUUID());
+    void createUpload_throwsBadRequest_whenClaimedSizeExceeds5MillionBytesForCv() {
+        CreateUploadRequest request = new CreateUploadRequest();
         request.setPurpose("CV");
-        request.setDeclaredMime("application/pdf");
-        request.setDeclaredSizeBytes(10L * 1024 * 1024); // > 5MB limit cho CV
+        request.setOwnerService("PRO");
+        request.setResourceContext("ctx-1");
+        request.setClaimedMime("application/pdf");
+        request.setClaimedSize(5_000_001L); // đúng baseline biên tại 5.000.001
 
-        assertThrows(BadRequestException.class, () -> mediaUploadService.initiateUpload(request));
+        assertThrows(BadRequestException.class, () -> mediaUploadService.createUpload(request));
     }
 
     @Test
-    void completeUpload_marksReady_whenSizeWithinLimit() {
-        UUID fileId = UUID.randomUUID();
-        FileObject fileObject = new FileObject();
-        fileObject.setId(fileId);
-        fileObject.setUploaderId(UUID.randomUUID());
-        fileObject.setPurpose("CV");
-        fileObject.setStatus(FileObjectStatus.UPLOADING);
+    void createUpload_succeeds_whenClaimedSizeExactly5MillionBytesForCv() {
+        CreateUploadRequest request = new CreateUploadRequest();
+        request.setPurpose("CV");
+        request.setOwnerService("PRO");
+        request.setResourceContext("ctx-1");
+        request.setClaimedMime("application/pdf");
+        request.setClaimedSize(5_000_000L); // đúng baseline biên tại 5.000.000
 
-        CompleteUploadRequest request = new CompleteUploadRequest();
-        request.setChecksumSha256("abc123");
-        request.setSizeBytes(1024L);
-        request.setContentType("application/pdf");
+        when(fileObjectRepository.save(ArgumentMatchers.any(FileObject.class)))
+                .thenAnswer(invocation -> {
+                    FileObject f = invocation.getArgument(0);
+                    f.setId(UUID.randomUUID());
+                    return f;
+                });
 
-        when(fileObjectRepository.findById(fileId)).thenReturn(Optional.of(fileObject));
-        when(objectVersionRepository.findByFileObject_IdOrderByVersionNoDesc(fileId)).thenReturn(List.of());
-        when(objectVersionRepository.save(ArgumentMatchers.any())).thenAnswer(invocation -> {
-            var version = invocation.getArgument(0, com.aresa.entity.ObjectVersion.class);
-            version.setId(UUID.randomUUID());
-            return version;
-        });
-        when(fileObjectRepository.save(ArgumentMatchers.any())).thenAnswer(invocation -> invocation.getArgument(0));
+        var response = mediaUploadService.createUpload(request);
 
-        var response = mediaUploadService.completeUpload(fileId, request);
-
-        assertEquals(FileObjectStatus.READY.name(), response.getStatus());
+        assertEquals("UPLOADING", response.getState());
     }
 }

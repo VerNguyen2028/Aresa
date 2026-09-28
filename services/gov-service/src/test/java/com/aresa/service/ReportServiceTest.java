@@ -16,10 +16,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.aresa.dto.CreateReportRequest;
 import com.aresa.entity.AbuseReport;
+import com.aresa.entity.ModerationCase;
 import com.aresa.entity.ReportStatus;
 import com.aresa.entity.ReportTargetType;
 import com.aresa.exception.ConflictException;
 import com.aresa.repository.AbuseReportRepository;
+import com.aresa.repository.ModerationCaseRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ReportServiceTest {
@@ -27,15 +29,18 @@ class ReportServiceTest {
     @Mock
     private AbuseReportRepository abuseReportRepository;
 
+    @Mock
+    private ModerationCaseRepository moderationCaseRepository;
+
     private ReportService reportService;
 
     @BeforeEach
     void setUp() {
-        reportService = new ReportService(abuseReportRepository);
+        reportService = new ReportService(abuseReportRepository, moderationCaseRepository);
     }
 
     @Test
-    void createReport_savesNewPendingReport_whenNoExistingPendingReport() {
+    void createReport_savesNewPendingReport_andOpensNewCase_whenNoExistingPendingReportOrCase() {
         CreateReportRequest request = new CreateReportRequest();
         request.setReporterId(UUID.randomUUID());
         request.setTargetType("POST");
@@ -45,6 +50,15 @@ class ReportServiceTest {
         when(abuseReportRepository.findByReporterIdAndTargetTypeAndTargetIdAndStatus(
                 ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
                 .thenReturn(Optional.empty());
+        when(moderationCaseRepository.findByTargetTypeAndTargetIdAndStatus(
+                ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+                .thenReturn(Optional.empty());
+        when(moderationCaseRepository.save(ArgumentMatchers.any(ModerationCase.class)))
+                .thenAnswer(invocation -> {
+                    ModerationCase c = invocation.getArgument(0);
+                    c.setId(UUID.randomUUID());
+                    return c;
+                });
         when(abuseReportRepository.save(ArgumentMatchers.any(AbuseReport.class)))
                 .thenAnswer(invocation -> {
                     AbuseReport report = invocation.getArgument(0);

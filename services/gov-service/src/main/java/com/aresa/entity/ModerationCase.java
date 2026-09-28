@@ -18,9 +18,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Gom một hoặc nhiều AbuseReport thành một case xử lý.
- * {@code version} (JPA optimistic locking) đóng vai trò expected_version
- * trong thiết kế DB — tránh 2 admin cùng ghi đè quyết định trên 1 case.
+ * Gom AbuseReport thành 1 case xử lý — đồng thời là item của
+ * CT-GOV.ListModerationQueue. {@code version} (JPA optimistic locking)
+ * = expectedVersion trong DecideModerationCase.
  */
 @Entity
 @Table(name = "moderation_case")
@@ -44,7 +44,21 @@ public class ModerationCase {
     @Column(nullable = false, length = 32)
     private CaseStatus status = CaseStatus.OPEN;
 
-    /** Tham chiếu FileObject tại MED — MVP chưa gắn upload bằng chứng thật. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
+    private ReportSource source = ReportSource.USER_REPORT;
+
+    /** Reason đại diện để hiển thị trong queue — lấy từ report đầu tiên mở case. */
+    @Column(name = "reason_code", length = 64)
+    private String reasonCode;
+
+    /**
+     * Tham chiếu an toàn, KHÔNG lộ reporterId thật ra ngoài — MVP để trống
+     * cho USER_REPORT (chỉ có ý nghĩa nếu sau này cần truy vết nội bộ).
+     */
+    @Column(name = "reporter_safe_ref", length = 64)
+    private String reporterSafeRef;
+
     @Column(name = "evidence_ref")
     private UUID evidenceRef;
 

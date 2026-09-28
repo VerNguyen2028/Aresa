@@ -6,8 +6,8 @@ spring:
     name: med-service
   datasource:
     url: jdbc:postgresql://localhost:5432/meddb
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    username: ${POSTGRES_USERNAME}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -28,3 +28,7 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Giới hạn purpose (CT-MED mục 8): CV=5.000.000 byte thập phân (baseline
+# test 4.999.999/5.000.000/5.000.001, cần PO xác nhận trước production).
+# Hiện hard-code trong MediaUploadService.MAX_SIZE_BYTES.

@@ -18,9 +18,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Aggregate root. State: UPLOADING -> QUARANTINED -> READY/REJECTED.
- * currentVersionId trỏ tới ObjectVersion mới nhất — giữ dạng UUID thô
- * (không @OneToOne) để tránh vòng tham chiếu 2 chiều với ObjectVersion.
+ * Aggregate root. State: UPLOADING -> QUARANTINED -> READY/REJECTED;
+ * DELETING/DELETED dành cho vòng đời xóa (chưa có endpoint trong MVP,
+ * chỉ khai enum để state machine đủ theo contract).
+ * currentVersionId trỏ ObjectVersion mới nhất, giữ UUID thô để tránh
+ * vòng tham chiếu 2 chiều.
  */
 @Entity
 @Table(name = "file_object")
@@ -39,6 +41,18 @@ public class FileObject {
     @Column(nullable = false, length = 32)
     private String purpose;
 
+    /** ownerService khai báo lúc CreateUpload — dùng để đối chiếu khi ReserveFileUsage. */
+    @Column(name = "owner_service", length = 32)
+    private String ownerService;
+
+    /**
+     * MVP placeholder: claimedSize client khai báo lúc CreateUpload.
+     * Production phải đọc actualSize thật từ Azure Blob metadata ở
+     * CompleteUpload, KHÔNG tin số này — xem GAP trong MediaUploadService.
+     */
+    @Column(name = "claimed_size_bytes")
+    private Long claimedSizeBytes;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     private FileObjectStatus status = FileObjectStatus.UPLOADING;
@@ -46,8 +60,12 @@ public class FileObject {
     @Column(name = "current_version_id")
     private UUID currentVersionId;
 
-    @Column(name = "rejection_reason", columnDefinition = "TEXT")
-    private String rejectionReason;
+    /** MIME xác minh thật qua chữ ký file (khác claimedMime lúc CreateUpload) — MVP: copy từ contentType client gửi. */
+    @Column(name = "detected_mime", length = 128)
+    private String detectedMime;
+
+    @Column(name = "reason_code", columnDefinition = "TEXT")
+    private String reasonCode;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
