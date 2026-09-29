@@ -26,6 +26,11 @@
     </properties>
 
     <dependencies>
+        <!-- Contract section 17: outbox relay (opt-in, broker topology provisioned separately) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
 
         <!-- REST API -->
         <dependency>

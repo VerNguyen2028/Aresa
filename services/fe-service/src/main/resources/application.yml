@@ -2,6 +2,11 @@ server:
   port: 8084
 
 spring:
+  rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   application:
     name: fe-service
 
@@ -23,6 +28,14 @@ spring:
 app:
   services:
     net-url: ${NET_SERVICE_URL:http://localhost:8080}
+    net-connect-timeout-ms: ${NET_CONNECT_TIMEOUT_MS:1000}
+    net-read-timeout-ms: ${NET_READ_TIMEOUT_MS:2000}
+
+  outbox:
+    publisher-enabled: ${OUTBOX_PUBLISHER_ENABLED:false}
+    poll-ms: 5000
+  publish:
+    demo-bypass-external-checks: ${DEMO_BYPASS_EXTERNAL_CHECKS:false}
 
 springdoc:
   api-docs:

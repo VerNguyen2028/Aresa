@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.aresa.common.ApiResponse;
 import com.aresa.dto.PostResponse;
+import com.aresa.dto.FeedPageResponse;
 import com.aresa.service.FeedService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +24,15 @@ import lombok.RequiredArgsConstructor;
 public class FeedController {
 
     private final FeedService feedService;
+
+    @GetMapping("/feed/scroll")
+    @Operation(summary = "Bảng tin có cursor, size tối đa 50")
+    public ApiResponse<FeedPageResponse> scroll(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.ok(feedService.getFeedPage(userId, cursor, size));
+    }
 
     @GetMapping("/feed")
     @Operation(

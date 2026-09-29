@@ -18,6 +18,11 @@
         <java.version>21</java.version>
     </properties>
     <dependencies>
+        <!-- Contract section 17: outbox relay (opt-in, broker topology provisioned separately) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

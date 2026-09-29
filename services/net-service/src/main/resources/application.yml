@@ -2,6 +2,11 @@ server:
   port: 8080
 
 spring:
+  rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   application:
     name: net-service
 
@@ -25,3 +30,8 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+# API demo identity headers are NOT verified; do not expose without IAM/Gateway binding.
+app:
+  outbox:
+    publisher-enabled: ${OUTBOX_PUBLISHER_ENABLED:false}
+    poll-ms: 5000
