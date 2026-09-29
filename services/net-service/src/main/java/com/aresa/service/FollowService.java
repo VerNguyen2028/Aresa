@@ -8,8 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.aresa.entity.FollowEdge;
 import com.aresa.entity.TargetType;
 import com.aresa.exception.BadRequestException;
-import com.aresa.exception.ConflictException;
-import com.aresa.exception.ResourceNotFoundException;
 import com.aresa.repository.BlockEdgeRepository;
 import com.aresa.repository.FollowEdgeRepository;
 
@@ -29,20 +27,18 @@ public class FollowService {
             TargetType targetType,
             String targetId) {
 
-        Objects.requireNonNull(
-                currentUserId,
-                "currentUserId không được null"
-        );
+        if (currentUserId == null || currentUserId.isBlank()) {
+            throw new BadRequestException("currentUserId không hợp lệ");
+        }
 
         Objects.requireNonNull(
                 targetType,
                 "targetType không được null"
         );
 
-        Objects.requireNonNull(
-                targetId,
-                "targetId không được null"
-        );
+        if (targetId == null || targetId.isBlank()) {
+            throw new BadRequestException("targetId không hợp lệ");
+        }
 
         if (targetType == TargetType.USER
                 &&
@@ -53,6 +49,9 @@ public class FollowService {
             );
         }
 
+        if (targetType == TargetType.COMPANY) {
+            pairLock.lockCompanyFollow(currentUserId, targetId);
+        }
         if (targetType == TargetType.USER) {
             pairLock.lock(currentUserId, targetId);
             boolean blocked =
@@ -75,17 +74,11 @@ public class FollowService {
             }
         }
 
-        if (followRepository
-                .existsByFollowerIdAndTargetTypeAndTargetId(
-                        currentUserId,
-                        targetType,
-                        targetId
-                )) {
-
-            throw new ConflictException(
-                    "Đã follow đối tượng này"
-            );
-        }
+        // PUT describes desired state. A retry must return the same edge,
+        // without incrementing a counter or flipping the following state.
+        var existing = followRepository.findByFollowerIdAndTargetTypeAndTargetId(
+                currentUserId, targetType, targetId);
+        if (existing.isPresent()) return existing.get();
 
         FollowEdge edge = new FollowEdge();
 
@@ -104,35 +97,26 @@ public class FollowService {
             TargetType targetType,
             String targetId) {
 
-        Objects.requireNonNull(
-                currentUserId,
-                "currentUserId không được null"
-        );
+        if (currentUserId == null || currentUserId.isBlank()) {
+            throw new BadRequestException("currentUserId không hợp lệ");
+        }
 
         Objects.requireNonNull(
                 targetType,
                 "targetType không được null"
         );
 
-        Objects.requireNonNull(
-                targetId,
-                "targetId không được null"
-        );
+        if (targetId == null || targetId.isBlank()) {
+            throw new BadRequestException("targetId không hợp lệ");
+        }
 
         if (targetType == TargetType.USER) pairLock.lock(currentUserId,targetId);
-        FollowEdge edge =
-                followRepository
-                        .findByFollowerIdAndTargetTypeAndTargetId(
-                                currentUserId,
-                                targetType,
-                                targetId
-                        )
-                        .orElseThrow(
-                                () ->
-                                new ResourceNotFoundException(
-                                        "Chưa follow đối tượng này"
-                                )
-                        );
+        else pairLock.lockCompanyFollow(currentUserId,targetId);
+        FollowEdge edge = followRepository
+                .findByFollowerIdAndTargetTypeAndTargetId(currentUserId, targetType, targetId)
+                .orElse(null);
+        // DELETE also expresses desired state. Deleting twice succeeds.
+        if (edge == null) return;
 
         followRepository.delete(Objects.requireNonNull(edge));
         followRepository.flush();

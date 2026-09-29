@@ -78,4 +78,19 @@ class PostAccessServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> access.assertCanView("other", "post1"));
         assertSame(post, access.assertCanView("owner", "post1"));
     }
+    @Test void feedUsesPreloadedFactsWithoutPerPostNetworkCall() {
+        setup(AudienceType.PUBLIC);
+        var fact = new RelationshipResponse("owner", false, false, false);
+        assertSame(post, access.assertCanView("other", "post1", java.util.Map.of("owner", fact)));
+        verifyNoInteractions(network);
+    }
+
+    @Test void mismatchedPreloadedAuthorFailsClosed() {
+        setup(AudienceType.PUBLIC);
+        assertThrows(ServiceUnavailableException.class, () ->
+                access.assertCanView("other", "post1", java.util.Map.of(
+                        "owner", new RelationshipResponse("another", false, false, false))));
+        verifyNoInteractions(network);
+    }
+
 }

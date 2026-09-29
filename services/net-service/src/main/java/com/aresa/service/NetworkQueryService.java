@@ -25,6 +25,7 @@ public class NetworkQueryService {
     private final FollowEdgeRepository followRepository;
 
     private final BlockEdgeRepository blockRepository;
+    private final InvitationPairLockService pairLock;
 
     private void checkNoBlock(String a, String b) {
         if (blockRepository.existsByBlockerIdAndBlockedUserId(a, b)
@@ -50,53 +51,51 @@ public class NetworkQueryService {
                 .filter(mine::contains).sorted().toList();
     }
 
-    public Map<String, Object> relationship(
-            String currentUserId,
-            String targetUserId) {
+    /** CT-NET BatchRelationshipFacts: owner NET supplies live, non-cached facts. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+            isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public List<com.aresa.dto.RelationshipFact> relationships(
+            String viewerId, List<String> targetIds) {
+        if (viewerId == null || viewerId.isBlank() || targetIds == null
+                || targetIds.isEmpty() || targetIds.size() > 100
+                || targetIds.stream().anyMatch(id -> id == null || id.isBlank())) {
+            throw new com.aresa.exception.BadRequestException("viewerId/targetIds không hợp lệ (1..100)");
+        }
+        return targetIds.stream().distinct()
+                .map(id -> relationshipFact(viewerId, id)).toList();
+    }
 
-        String low =
-                currentUserId.compareTo(targetUserId) <= 0
-                        ? currentUserId
-                        : targetUserId;
+    private com.aresa.dto.RelationshipFact relationshipFact(String viewerId, String targetId) {
+        // There is no relationship edge from a user to themselves.
+        if (viewerId.equals(targetId)) {
+            return new com.aresa.dto.RelationshipFact(targetId,
+                    new com.aresa.dto.CanonicalPair(viewerId, viewerId),
+                    false, false, false, 1L);
+        }
+        String low = InvitationPairLockService.low(viewerId, targetId);
+        String high = InvitationPairLockService.high(viewerId, targetId);
+        boolean blocked = blockRepository.existsByBlockerIdAndBlockedUserId(viewerId, targetId)
+                || blockRepository.existsByBlockerIdAndBlockedUserId(targetId, viewerId);
+        // No sensitive metadata escapes; the FE authorizes bodies at its own boundary.
+        return new com.aresa.dto.RelationshipFact(targetId,
+                new com.aresa.dto.CanonicalPair(low, high),
+                connectionRepository.existsByUserLowIdAndUserHighId(low, high),
+                blocked,
+                followRepository.existsByFollowerIdAndTargetTypeAndTargetId(
+                        viewerId, TargetType.USER, targetId),
+                pairLock.currentVersion(viewerId, targetId));
+    }
 
-        String high =
-                currentUserId.compareTo(targetUserId) <= 0
-                        ? targetUserId
-                        : currentUserId;
-
-        boolean connected =
-                connectionRepository
-                        .existsByUserLowIdAndUserHighId(
-                                low,
-                                high
-                        );
-
-        boolean following =
-                followRepository
-                        .existsByFollowerIdAndTargetTypeAndTargetId(
-                                currentUserId,
-                                TargetType.USER,
-                                targetUserId
-                        );
-
-        boolean blocked =
-                blockRepository
-                        .existsByBlockerIdAndBlockedUserId(
-                                currentUserId,
-                                targetUserId
-                        )
-                ||
-                blockRepository
-                        .existsByBlockerIdAndBlockedUserId(
-                                targetUserId,
-                                currentUserId
-                        );
-
-        return Map.of(
-                "targetUserId", targetUserId,
-                "connected", connected,
-                "following", following,
-                "blocked", blocked
-        );
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+            isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Map<String, Object> relationship(String currentUserId, String targetUserId) {
+        if (currentUserId == null || currentUserId.isBlank() ||
+                targetUserId == null || targetUserId.isBlank()) {
+            throw new com.aresa.exception.BadRequestException("userId không hợp lệ");
+        }
+        var fact = relationshipFact(currentUserId, targetUserId);
+        return Map.of("targetUserId", fact.targetUserId(),
+                "connected", fact.connected(), "following", fact.following(),
+                "blocked", fact.blocked(), "version", fact.version());
     }
 }

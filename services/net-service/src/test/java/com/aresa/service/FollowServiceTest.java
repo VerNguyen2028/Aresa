@@ -1,0 +1,59 @@
+package com.aresa.service;
+
+import com.aresa.entity.FollowEdge;
+import com.aresa.entity.TargetType;
+import com.aresa.exception.BadRequestException;
+import com.aresa.repository.BlockEdgeRepository;
+import com.aresa.repository.FollowEdgeRepository;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class FollowServiceTest {
+    @Mock FollowEdgeRepository follows;
+    @Mock BlockEdgeRepository blocks;
+    @Mock InvitationPairLockService pairLock;
+    @InjectMocks FollowService service;
+
+    @Test void repeatedPutReturnsExistingWithoutExtraWriteOrVersion() {
+        FollowEdge existing = new FollowEdge();
+        existing.setFollowerId("u1"); existing.setTargetType(TargetType.USER);
+        existing.setTargetId("u2");
+        when(follows.findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2"))
+                .thenReturn(Optional.of(existing));
+        assertSame(existing, service.follow("u1", TargetType.USER, "u2"));
+        verify(follows, never()).saveAndFlush(any());
+        verify(pairLock, never()).bumpVersion(any(), any());
+    }
+
+    @Test void repeatedDeleteSucceedsWithoutVersionBump() {
+        when(follows.findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2"))
+                .thenReturn(Optional.empty());
+        assertDoesNotThrow(() -> service.unfollow("u1", TargetType.USER, "u2"));
+        verify(follows, never()).delete(any());
+        verify(pairLock, never()).bumpVersion(any(), any());
+    }
+
+    @Test void missingTargetIsBadRequest() {
+        assertThrows(BadRequestException.class,
+                () -> service.follow("u1", TargetType.USER, " "));
+        verifyNoInteractions(follows);
+    }
+    @Test void companyFollowRetryUsesTransactionLock() {
+        var existing = new FollowEdge();
+        existing.setFollowerId("u1"); existing.setTargetType(TargetType.COMPANY);
+        existing.setTargetId("company1");
+        when(follows.findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.COMPANY, "company1"))
+                .thenReturn(Optional.of(existing));
+        assertSame(existing, service.follow("u1", TargetType.COMPANY, "company1"));
+        verify(pairLock).lockCompanyFollow("u1", "company1");
+        verify(follows, never()).saveAndFlush(any());
+    }
+
+}

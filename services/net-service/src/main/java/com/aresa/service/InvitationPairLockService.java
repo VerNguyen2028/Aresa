@@ -33,6 +33,22 @@ public class InvitationPairLockService {
             """, rs -> { while (rs.next()) { /* wait for PostgreSQL row lock */ } return null; }, low, high);
     }
 
+    /** Serialize concurrent follow/unfollow retries for a COMPANY target as well.
+     *  USER follows use the canonical pair row; company targets have no user pair.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockCompanyFollow(String followerId, String companyId) {
+        if (followerId == null || followerId.isBlank()
+                || companyId == null || companyId.isBlank()) {
+            throw new BadRequestException("Follow key không hợp lệ");
+        }
+        String key = "company-follow:" + followerId.length() + ":" + followerId
+                + ":" + companyId;
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))",
+                rs -> { while (rs.next()) { /* transaction-scoped advisory lock */ }
+                    return null; }, key);
+    }
+
     /** Caller MUST own row lock in current transaction. */
     @Transactional(propagation = Propagation.MANDATORY)
     public long bumpVersion(String a, String b) {

@@ -14,6 +14,7 @@ import com.aresa.entity.AudienceType;
 import com.aresa.entity.Post;
 import com.aresa.entity.PostAudience;
 import com.aresa.entity.PostState;
+import com.aresa.exception.BadRequestException;
 import com.aresa.exception.ConflictException;
 import com.aresa.exception.ForbiddenException;
 import com.aresa.exception.ResourceNotFoundException;
@@ -50,6 +51,7 @@ public class PostService {
                 request,
                 "request không được null"
         );
+        if (userId.isBlank()) throw new BadRequestException("userId không được để trống");
 
         Post post = new Post();
 

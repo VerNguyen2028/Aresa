@@ -23,6 +23,15 @@ public class NetworkQueryController {
 
     private final NetworkQueryService networkQueryService;
 
+    @PostMapping("/relationships/batch")
+    @Operation(summary = "CT-NET: truy vấn tối đa 100 quan hệ theo lô")
+    public ApiResponse<com.aresa.dto.BatchRelationshipResponse> relationships(
+            @RequestHeader("X-User-Id") String currentUserId,
+            @jakarta.validation.Valid @RequestBody com.aresa.dto.BatchRelationshipRequest request) {
+        return ApiResponse.ok(new com.aresa.dto.BatchRelationshipResponse(
+                networkQueryService.relationships(currentUserId, request.targetIds())));
+    }
+
     @GetMapping("/{userId}/mutual")
     public ApiResponse<List<String>> mutual(
             @RequestHeader("X-User-Id") String currentUserId,

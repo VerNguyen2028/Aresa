@@ -13,6 +13,8 @@ import com.aresa.repository.PostRepository;
 import com.aresa.repository.RepostReferenceRepository;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Map;
+import com.aresa.exception.ServiceUnavailableException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,10 +31,20 @@ public class PostAccessService {
         if (viewerId == null || viewerId.isBlank()) {
             throw new ForbiddenException("Thiếu danh tính người xem");
         }
-        return assertCanViewRecursive(viewerId, postId, new HashSet<>());
+        return assertCanView(viewerId, postId, Map.of());
     }
 
-    private Post assertCanViewRecursive(String viewerId, String postId, Set<String> visited) {
+    /** Preloaded NET facts belong to this viewer/request only; never persist them. */
+    public Post assertCanView(String viewerId, String postId,
+                              Map<String, RelationshipResponse> facts) {
+        if (viewerId == null || viewerId.isBlank()) {
+            throw new ForbiddenException("Thiếu danh tính người xem");
+        }
+        return assertCanViewRecursive(viewerId, postId, new HashSet<>(), facts);
+    }
+
+    private Post assertCanViewRecursive(String viewerId, String postId,
+                                       Set<String> visited, Map<String, RelationshipResponse> facts) {
         if (postId == null || !visited.add(postId)) {
             throw new ResourceNotFoundException("Tham chiếu bài đăng lại không hợp lệ");
         }
@@ -55,14 +67,19 @@ public class PostAccessService {
                 throw new ForbiddenException("Bài viết riêng tư");
             }
             // Even PUBLIC needs the live NET block fact; failure is propagated as 503.
-            RelationshipResponse relation = network.getRelationship(viewerId, post.getAuthorId());
+            RelationshipResponse relation = facts.containsKey(post.getAuthorId())
+                    ? facts.get(post.getAuthorId())
+                    : network.getRelationship(viewerId, post.getAuthorId());
+            if (relation == null || !post.getAuthorId().equals(relation.targetUserId())) {
+                throw new ServiceUnavailableException("NET relationship fact không khớp tác giả");
+            }
             if (relation.blocked() || (type == AudienceType.CONNECTIONS && !relation.connected())) {
                 throw new ForbiddenException("Không có quyền xem bài viết");
             }
         }
         // Do NOT return the repost wrapper if its source has since lost visibility.
         reposts.findByRepostPostId(postId).ifPresent(ref ->
-                assertCanViewRecursive(viewerId, ref.getSourcePostId(), visited));
+                assertCanViewRecursive(viewerId, ref.getSourcePostId(), visited, facts));
         return post;
     }
 
@@ -72,6 +89,17 @@ public class PostAccessService {
             throw new BadRequestException("Không thể tương tác với bản nháp");
         }
         return post;
+    }
+
+    public boolean canView(String viewerId, String postId,
+                           Map<String, RelationshipResponse> facts) {
+        try {
+            assertCanView(viewerId, postId, facts);
+            return true;
+        } catch (ForbiddenException | ResourceNotFoundException e) {
+            return false;
+        }
+        // Network availability failures propagate: never disclose on timeout.
     }
 
     public boolean canView(String viewerId, String postId) {

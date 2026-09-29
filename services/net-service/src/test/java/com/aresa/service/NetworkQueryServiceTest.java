@@ -8,6 +8,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
+import com.aresa.entity.TargetType;
+import com.aresa.exception.BadRequestException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -16,6 +18,7 @@ class NetworkQueryServiceTest {
     @Mock ConnectionRepository connections;
     @Mock FollowEdgeRepository follows;
     @Mock BlockEdgeRepository blocks;
+    @Mock InvitationPairLockService pairLock;
     @InjectMocks NetworkQueryService network;
 
     private Connection pair(String low, String high) {
@@ -26,4 +29,25 @@ class NetworkQueryServiceTest {
         when(connections.findAllByUser("b")).thenReturn(List.of(pair("b","c"),pair("b","e")));
         assertEquals(List.of("c"), network.mutualConnections("a", "b"));
     }
+    @Test void batchFactsAreOrderedVersionedAndDeduplicated() {
+        when(connections.existsByUserLowIdAndUserHighId("a", "z")).thenReturn(true);
+        when(follows.existsByFollowerIdAndTargetTypeAndTargetId("z", TargetType.USER, "a"))
+                .thenReturn(true);
+        when(pairLock.currentVersion("z", "a")).thenReturn(4L);
+        var facts = network.relationships("z", List.of("a", "a"));
+        assertEquals(1, facts.size());
+        var fact = facts.get(0);
+        assertEquals("a", fact.pair().lowUserId());
+        assertEquals("z", fact.pair().highUserId());
+        assertTrue(fact.connected());
+        assertTrue(fact.following());
+        assertFalse(fact.blocked());
+        assertEquals(4L, fact.version());
+    }
+
+    @Test void batchRejectsInvalidInput() {
+        assertThrows(BadRequestException.class, () -> network.relationships("u", List.of()));
+        assertThrows(BadRequestException.class, () -> network.relationships("", List.of("a")));
+    }
+
 }

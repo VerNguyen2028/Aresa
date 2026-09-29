@@ -1,7 +1,9 @@
 package com.aresa.service;
 
-import com.aresa.common.ApiResponse;
+import com.aresa.dto.NetEnvelope;
 import com.aresa.dto.RelationshipResponse;
+import com.aresa.dto.BatchRelationshipRequest;
+import com.aresa.dto.BatchRelationshipResponse;
 import com.aresa.exception.ServiceUnavailableException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -11,6 +13,11 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
 
 @Service
 public class NetworkClientService {
@@ -29,23 +36,68 @@ public class NetworkClientService {
                 .build();
     }
 
+    // Package-private seam for Spring mock HTTP tests; production uses constructor above.
+    NetworkClientService(RestClient client) {
+        this.client = Objects.requireNonNull(client);
+    }
+
     public RelationshipResponse getRelationship(String currentUserId, String targetUserId) {
         Objects.requireNonNull(currentUserId);
         Objects.requireNonNull(targetUserId);
         try {
-            ApiResponse<RelationshipResponse> response = client.get()
+            NetEnvelope<RelationshipResponse> response = client.get()
                     .uri("/api/v1/network/{userId}/relationship", targetUserId)
                     // Chỉ an toàn khi NET nằm sau Gateway nội bộ xác thực header.
                     .header("X-User-Id", currentUserId)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<ApiResponse<RelationshipResponse>>() {});
-            if (response == null || response.getData() == null
-                    || !targetUserId.equals(response.getData().targetUserId())) {
+                    .body(new ParameterizedTypeReference<NetEnvelope<RelationshipResponse>>() {});
+            if (response == null || !response.success() || response.data() == null
+                    || !targetUserId.equals(response.data().targetUserId())) {
                 throw new ServiceUnavailableException("NET trả về dữ liệu quan hệ không hợp lệ");
             }
-            return response.getData();
+            return response.data();
         } catch (RestClientException ex) {
             throw new ServiceUnavailableException("Không thể xác minh quan hệ từ NET", ex);
         }
     }
+    /** CT-NET batched facts; malformed/partial NET replies must fail closed. */
+    public Map<String, RelationshipResponse> getRelationships(
+            String currentUserId, Collection<String> targetUserIds) {
+        if (currentUserId == null || currentUserId.isBlank() || targetUserIds == null) {
+            throw new IllegalArgumentException("viewer/targets không hợp lệ");
+        }
+        LinkedHashSet<String> targets = new LinkedHashSet<>(targetUserIds);
+        if (targets.isEmpty()) return Map.of();
+        if (targets.size() > 100 || targets.stream().anyMatch(id -> id == null || id.isBlank())) {
+            throw new IllegalArgumentException("1..100 target IDs là bắt buộc");
+        }
+        try {
+            NetEnvelope<BatchRelationshipResponse> response = client.post()
+                    .uri("/api/v1/network/relationships/batch")
+                    // Only use inside an authenticated, trusted service network.
+                    .header("X-User-Id", currentUserId)
+                    .body(new BatchRelationshipRequest(List.copyOf(targets)))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<NetEnvelope<BatchRelationshipResponse>>() {});
+            if (response == null || !response.success() || response.data() == null
+                    || response.data().items() == null) {
+                throw new ServiceUnavailableException("NET không trả đủ relationship facts");
+            }
+            Map<String, RelationshipResponse> result = new HashMap<>();
+            for (RelationshipResponse item : response.data().items()) {
+                if (item == null || item.targetUserId() == null
+                        || !targets.contains(item.targetUserId())
+                        || result.putIfAbsent(item.targetUserId(), item) != null) {
+                    throw new ServiceUnavailableException("NET trả relationship fact không hợp lệ");
+                }
+            }
+            if (result.size() != targets.size()) {
+                throw new ServiceUnavailableException("NET trả thiếu relationship facts");
+            }
+            return Map.copyOf(result);
+        } catch (RestClientException ex) {
+            throw new ServiceUnavailableException("Không thể xác minh quan hệ theo lô từ NET", ex);
+        }
+    }
+
 }
