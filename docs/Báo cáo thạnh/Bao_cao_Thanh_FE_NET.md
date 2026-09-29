@@ -3,7 +3,7 @@
 - **Người thực hiện:** Nguyễn Văn Thạnh
 - **Ngày cập nhật:** 29/09/2026
 - **Căn cứ:** arc42 *Kiến trúc Mạng xã hội nghề nghiệp* (phần FE/NET, luồng tích hợp); *Service Functional Specification* (UC-FE-01–17, UC-NET-01–13); *Cross Service Contract Specification Aresa* (CT-FE, CT-NET và event E09/E10); *Tài liệu đặc tả yêu cầu phần mềm* (quy tắc BR-FE, BR-NET).
-- **Mã nguồn đối chiếu:** `Aresa-thanh(4).zip` (bản người thực hiện cung cấp). Nội dung bên dưới mô tả **những gì hiện có trong mã nguồn**, không đồng nhất API đã viết với nghiệp vụ đã nghiệm thu toàn bộ.
+
 - **Stack chung:** Java 21, Spring Boot 3.3.13, Maven, Spring Data JPA/Hibernate, PostgreSQL (mỗi service sở hữu database riêng), Spring Validation, springdoc OpenAPI (`/swagger-ui.html`), RabbitMQ relay dạng tùy chọn.
 - **Cấu hình database tại môi trường lab:** `ddl-auto: update`; có SQL bổ sung index thủ công. Chưa dùng Flyway tự động hoặc cấu hình triển khai production.
 - **Principal tạm thời:** lấy từ `X-User-Id`. Header này **chưa được xác thực** khi chạy hai service độc lập; cần IAM/Gateway bảo vệ trước khi đưa ra môi trường thật.
@@ -31,11 +31,11 @@ Nguồn: arc42 phần FE; SFS UC-FE-01–13, UC-FE-15 và các quy tắc liên q
 
 **Luồng lưu trữ:** `Controller → Service → Repository → fedb`. `PostAccessService` là tầng kiểm tra quyền dùng lại ở API đọc nội dung và thao tác tương tác; `NetworkClientService` gọi NET với timeout kết nối/đọc cấu hình được. `OutboxWriter` ghi sự kiện trong cùng giao dịch FE.
 
-**Điểm ràng buộc hiện tại:** `@Version` kiểm soát cập nhật bài viết; phản ứng/lưu/ẩn có unique constraint. Tệp `src/main/resources/manual-migration-fe.sql` tạo index hỗ trợ relay outbox; **chưa** được chạy tự động như Flyway migration.
+**Điểm ràng buộc hiện tại:** `@Version` kiểm soát cập nhật bài viết/bình luận; reaction, lưu và ẩn dùng UNIQUE tổ hợp; `post_audiences.post_id` và `repost_references.repost_post_id` là UNIQUE một cột. Các ID nối giữa những bảng FE là tham chiếu logic (String), mã JPA hiện tại không khai báo quan hệ ORM hoặc FK SQL. Tệp `src/main/resources/manual-migration-fe.sql` tạo index hỗ trợ relay outbox; **chưa** được chạy tự động như Flyway migration.
 
 ### 1.2. API — 3 controller, 17 endpoint
 
-Prefix chung `/api/v1`; các route dưới đây là những endpoint **thực sự khai báo trong `Aresa-thanh(4).zip`**. Tham chiếu SFS chỉ chỉ ra nghiệp vụ liên quan, không có nghĩa tất cả điều kiện chấp nhận đã được tích hợp.
+Prefix chung `/api/v1`; các route dưới đây là những endpoint **thực sự khai báo trong bản FE/NET đã sửa ngày 29/09/2026**. Tham chiếu SFS chỉ chỉ ra nghiệp vụ liên quan, không có nghĩa tất cả điều kiện chấp nhận đã được tích hợp.
 
 **PostController — tạo, đọc, sửa, xóa và đăng lại:**
 
@@ -51,8 +51,8 @@ Prefix chung `/api/v1`; các route dưới đây là những endpoint **thực s
 
 | Method + Path | Xử lý nghiệp vụ trong mã nguồn | SFS |
 |---|---|---|
-| `GET /feed` | Đọc tối đa 50 bài thông qua hàm phân trang nội bộ; loại bài đã ẩn, kiểm quyền của từng bài, sắp xếp theo thời gian/id. | FE-06, FE-07 |
-| `GET /feed/scroll?cursor=&size=` | Phân trang keyset bằng cursor Base64 URL-safe (thời điểm + postId), `size` từ 1–50; trả `items`, `nextCursor`, `hasMore`; quét tối đa 500 bản ghi mỗi lần. | FE-08 |
+| `GET /feed` | Gọi cùng hàm phân trang nội bộ, trả tối đa 50 bài; loại bài đã ẩn, kiểm quyền và tra NET facts **theo lô** cho tối đa 100 tác giả trong mỗi batch; sắp xếp thời gian/id. | FE-06, FE-07 |
+| `GET /feed/scroll?cursor=&size=` | Phân trang keyset theo thời điểm/id bằng cursor Base64 URL-safe; `size` từ 1–50; quét tối đa 500 bản ghi/lần. Đã sửa `hasMore` khi đầy trang nhưng batch chưa quét hết; trạng thái này chỉ cho biết **có thể** còn bản ghi để phân trang, không bảo đảm còn bài đủ quyền xem. | FE-08 |
 
 **EngagementController — reaction, lưu/ẩn bài, bình luận:**
 
@@ -69,7 +69,9 @@ Prefix chung `/api/v1`; các route dưới đây là những endpoint **thực s
 | `PATCH /comments/{commentId}` | Sửa bình luận theo `UpdateCommentRequest`, kiểm tra quyền sở hữu. | FE-13 |
 | `DELETE /comments/{commentId}` | Xóa mềm bình luận của chính mình. | FE-13 |
 
-**Hạ tầng và luồng tích hợp (không tính là REST endpoint):** FE gọi `GET /api/v1/network/{userId}/relationship` ở NET để xác minh connected/block; timeout không được chuyển thành quyền PUBLIC. `OutboxWriter` lưu `PostRemoved` (`feed.post.removed.v1`) cùng giao dịch xóa bài. `RabbitOutboxRelay` chỉ chạy nếu `OUTBOX_PUBLISHER_ENABLED=true`, dùng exchange `domain.events.v1`, lease + `SKIP LOCKED` và publisher confirm; cần broker, binding và consumer idempotent được thiết lập riêng.
+**Hạ tầng và luồng tích hợp (không tính là REST endpoint):** FE ưu tiên gọi `POST /api/v1/network/relationships/batch` tới NET cho danh sách tác giả trong một batch feed; `NetworkClientService` khử trùng target, giới hạn 100 ID, xác minh `success=true`, đủ item, đúng target và không trùng trước khi sử dụng. Đối với tác giả bài nguồn của repost không có trong dữ liệu nạp trước, `PostAccessService` gọi dự phòng `GET /api/v1/network/{userId}/relationship`; phải kiểm tra quyền xem cả bài repost và toàn bộ chuỗi bài nguồn. Nếu NET trả thiếu/sai thông tin hoặc không phản hồi, FE từ chối mặc định (fail-closed), không chuyển thành quyền PUBLIC. `OutboxWriter` lưu `PostRemoved` (`feed.post.removed.v1`) cùng giao dịch xóa bài. `RabbitOutboxRelay` chỉ chạy nếu `OUTBOX_PUBLISHER_ENABLED=true`, dùng exchange `domain.events.v1`, lease + `SKIP LOCKED` và publisher confirm; cần broker, binding và consumer idempotent được thiết lập riêng.
+
+**Chỉnh sửa phân trang và kiểm quyền:** Sử dụng facts NET theo từng request, không cache thành quyền lâu dài; `FeedService` không lặp một HTTP request trên mỗi tác giả. Header người xem rỗng bị từ chối. Khi batch kết thúc sớm nhưng vẫn còn phần tử chưa quét, cursor/`hasMore` được bảo toàn nhằm tránh bỏ sót bài.
 
 **Giới hạn hiện tại:** Chưa có adapter thật để đối soát IAM, GOV và MED, nên PUBLISHED/repost/sửa bài đã xuất bản mặc định bị chặn; chưa có idempotency đầy đủ cho thao tác tạo bài, attachment usage, feed Redis/AI và API chia sẻ liên kết chuyên biệt. Không coi demo-bypass là đường chạy production.
 
@@ -83,16 +85,16 @@ Nguồn: arc42 phần NET; SFS UC-NET-01–13; Cross Service Contract CT-NET và
 
 | Bảng | Entity | Ý nghĩa nghiệp vụ | Khóa / ràng buộc chính |
 |---|---|---|---|
-| `connection_invitations` | `ConnectionInvitation` | Lời mời từ sender đến receiver | PK `id`; `status` = PENDING/ACCEPTED/REJECTED/WITHDRAWN; `pair_low_id`, `pair_high_id`; `@Version`; index tìm theo sender/receiver |
+| `connection_invitations` | `ConnectionInvitation` | Lời mời từ sender đến receiver | PK `id`; `status` = PENDING/ACCEPTED/REJECTED/WITHDRAWN; `pair_low_id`, `pair_high_id`; `@Version`; index tìm theo sender/receiver; partial UNIQUE trên `(pair_low_id, pair_high_id)` khi PENDING **sau migration thủ công** |
 | `connections` | `Connection` | Quan hệ hai chiều đã chấp nhận | PK `id`; `user_low_id`, `user_high_id` chuẩn hóa; unique theo cặp; `@Version` |
-| `connection_pairs` | `ConnectionPair` | Bản ghi khóa/phiên bản cho mọi thao tác cạnh tranh trên cùng cặp thành viên | PK `id`; unique `(low_user_id, high_user_id)`; `version` tăng khi thay đổi quan hệ |
+| `connection_pairs` | `ConnectionPair` | Bản ghi khóa/phiên bản cho mọi thao tác cạnh tranh trên cùng cặp thành viên | PK `id`; unique `(low_user_id, high_user_id)`; `version` tăng khi đổi facts USER, do ứng dụng quản lý (**không** dùng `@Version`) |
 | `follow_edges` | `FollowEdge` | Theo dõi USER hoặc COMPANY | PK `id`; unique `(follower_id, target_type, target_id)`; `target_type` = USER/COMPANY |
 | `block_edges` | `BlockEdge` | Quan hệ chặn dùng để từ chối lời mời/follow và cung cấp fact quyền | PK `id`; unique `(blocker_id, blocked_user_id)`; **mới có lưu trữ và kiểm tra**, chưa có API công khai block/unblock |
 | `outbox_events` | `OutboxEvent` | Sự kiện nghiệp vụ chờ relay | PK `id`; `routing_key`, JSON `envelope`, thời gian/lease và số lần gửi |
 
 **Canonical pair:** với hai ID, tạo `(lowUserId, highUserId)` theo thứ tự ổn định. `InvitationPairLockService` khóa hàng `connection_pairs` bằng `SELECT ... FOR UPDATE` trước các thao tác cạnh tranh, sau đó truy vấn/trạng thái invitation mới được xác minh. Tệp `manual-migration-net.sql` có index duy nhất **chỉ cho lời mời PENDING** theo cặp chuẩn hóa; phải xử lý dữ liệu lịch sử trùng trước khi chạy thủ công.
 
-### 2.2. API — 3 controller, 14 endpoint
+### 2.2. API — 3 controller, 15 endpoint
 
 Prefix chung `/api/v1`. Các route quyết định invitation yêu cầu tham số `expectedVersion` của trạng thái đã đọc gần nhất.
 
@@ -114,8 +116,8 @@ Prefix chung `/api/v1`. Các route quyết định invitation yêu cầu tham s�
 
 | Method + Path | Xử lý nghiệp vụ trong mã nguồn | SFS |
 |---|---|---|
-| `PUT /follows/{type}/{targetId}` | Theo dõi USER/COMPANY, chặn self-follow USER, kiểm block với USER và unique để tránh cạnh trùng. | NET-09 (một phần) |
-| `DELETE /follows/{type}/{targetId}` | Bỏ theo dõi USER/COMPANY. Hợp đồng `desiredState` idempotent của CT-NET chưa tích hợp đầy đủ. | NET-09 (một phần) |
+| `PUT /follows/{type}/{targetId}` | Theo dõi USER/COMPANY, chặn self-follow và block USER. **Idempotent:** trả cạnh đang có nếu đã follow, không chèn trùng/không tăng version lần hai. USER khóa canonical pair; COMPANY dùng PostgreSQL transaction-scoped advisory lock theo follower-company. | NET-09 (một phần) |
+| `DELETE /follows/{type}/{targetId}` | Bỏ theo dõi USER/COMPANY, trả HTTP 204 ngay cả khi cạnh không tồn tại; chỉ tăng version cặp USER khi đã xóa cạnh thật. Hợp đồng `Idempotency-Key`/ledger riêng chưa triển khai. | NET-09 (một phần) |
 
 **NetworkQueryController — facts về mạng lưới:**
 
@@ -123,21 +125,103 @@ Prefix chung `/api/v1`. Các route quyết định invitation yêu cầu tham s�
 |---|---|---|
 | `GET /network/{userId}/mutual` | Trả ID kết nối chung sau kiểm tra block. | NET-10 (một phần) |
 | `GET /network/{userId}/stats` | Trả `connectionCount`; chưa triển khai đủ mọi chỉ số quan hệ. | NET-10 (một phần) |
-| `GET /network/{userId}/relationship` | Trả `targetUserId`, `connected`, `following`, `blocked`; đây là route FE hiện đang gọi để xác minh quyền. | NET-07, NET-10 (facts) |
+| `GET /network/{userId}/relationship` | Trả `targetUserId`, `connected`, `following`, `blocked`, `version`; giữ tương thích với API đơn của FE khi cần kiểm tra bài nguồn. | NET-07, NET-10 (facts) |
+| `POST /network/relationships/batch` | Nhận `{ "targetIds": ["u2", "u3"] }` (1–100 ID) và `X-User-Id`. Trả `items[]` gồm `targetUserId`, `pair {lowUserId,highUserId}`, `connected`, `blocked`, `following`, `version`; loại target trùng, dùng giao dịch đọc `REPEATABLE_READ`. Là REST batch facts, **chưa phải** gRPC hoặc truy vấn bulk SQL. | NET-07, NET-10; CT-NET (REST adapter) |
+
+**Đồng bộ quan hệ:** invitation và follow(USER) sử dụng hàng `connection_pairs` đã khóa; follow(COMPANY) dùng advisory lock trong giao dịch. `connection_pairs.version` là dữ liệu phiên bản hiện hành của cặp người dùng; với cặp chưa tạo, API trả giá trị khởi đầu 1. API batch đọc một snapshot ở isolation `REPEATABLE_READ` nhưng NET vẫn gọi repository theo từng cặp, chưa tối ưu bulk SQL.
 
 **Hạ tầng và luồng tích hợp (không tính là REST endpoint):** `OutboxWriter` ghi `ConnectionAccepted` (`network.connection.accepted.v1`) theo envelope `eventId/eventType/schemaVersion/aggregateVersion/payload`. `RabbitOutboxRelay` có cơ chế lease, `SKIP LOCKED` và publisher confirm nhưng mặc định tắt. NET **không** tự phát notification cho reject, withdraw hoặc disconnect khi chưa có hợp đồng sự kiện được duyệt.
 
-**Giới hạn hiện tại:** Chưa có kiểm tra tài khoản/giới hạn lời mời trực tiếp từ IAM, ledger `Idempotency-Key`, API block/unblock theo policy được duyệt, suggestions/hidden suggestions và gRPC `BatchRelationshipFacts`. Các sự kiện và consumer liên service vẫn cần kiểm thử end-to-end, nhất là định dạng sự kiện với NOT của Cường.
+**Giới hạn hiện tại:** Chưa có kiểm tra tài khoản/giới hạn lời mời trực tiếp từ IAM, ledger `Idempotency-Key`, API block/unblock theo policy được duyệt, suggestions/hidden suggestions và **gRPC** `BatchRelationshipFacts` (mới có REST batch facts). Các sự kiện và consumer liên service vẫn cần kiểm thử end-to-end, nhất là định dạng sự kiện với NOT của Cường.
+
 
 ---
 
-## Phụ lục
+## 3. Đối chiếu ERD FE và NET đã chỉnh sửa
 
-- **Swagger:** FE `http://localhost:8084/swagger-ui.html` · NET `http://localhost:8080/swagger-ui.html`.
-- **Chạy local:** tạo hai database `fedb` và `netdb` trên PostgreSQL; khai báo `POSTGRES_PASSWORD`; tại từng thư mục `services/fe-service` và `services/net-service` chạy `mvn spring-boot:run`. FE cần NET để kiểm tra quyền đối với bài viết của người khác; cả hai chưa xác thực header người dùng nếu không đặt sau IAM/Gateway.
-- **Database migration:** cấu hình lab dùng Hibernate `ddl-auto: update`; sau khi backup và kiểm tra dữ liệu, chạy riêng `manual-migration-fe.sql` trên `fedb` và `manual-migration-net.sql` trên `netdb` để có các index thủ công. Không chạy các script này trên production khi chưa rà soát migration/rollback.
-- **Kiểm thử đã có trong mã nguồn:** FE có `PostAccessServiceTest`, `PublishingGuardTest`; NET có `InvitationServiceTest`, `NetworkQueryServiceTest`. **Việc có mã kiểm thử không chứng minh chúng đã chạy đạt trên bản ZIP hiện tại.** Hãy chạy `mvn clean test` riêng từng service và kiểm thử tích hợp với PostgreSQL/RabbitMQ trước khi nghiệm thu.
-- **Xử lý lỗi:** FE ánh xạ Validation→400, Forbidden→403, Missing→404, Conflict→409, Dependency unavailable→503. NET ánh xạ các nhóm lỗi nghiệp vụ 400/403/404/409 và lỗi còn lại 500. Định dạng `ApiResponse` và propagation `correlationId` giữa FE/NET hiện chưa thống nhất theo chuẩn chung; cần điều chỉnh cả hai service, không sửa riêng trong báo cáo.
-- **Hợp đồng chưa hoàn thiện:** IAM/JWT và quyền gọi nội bộ; CT-GOV/MED cho publish; outbox relay đang opt-in, chưa có consumer inbox idempotent được xác minh; event E09 với NOT cần mapping và test contract; NET invitation notification đang HOLD theo contract; thiếu một số API/branch của SFS đã nêu trong từng section. Không khẳng định hệ thống đã đáp ứng trọn bộ arc42/SFS/SRS chỉ từ mã nguồn hiện có.
-- **Tài liệu căn cứ trong repository:** `docs/Documents/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep.md`, `docs/Documents/Cross_Service_Contract_Specification_Aresa.md`, `docs/Documents/Service_Functional_Specification.md`, `docs/Documents/TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM.md`.
-- **Phạm vi báo cáo:** tổng hợp cấu trúc database và API theo cách trình bày của báo cáo Cường (thông tin chung → mỗi service gồm Database + API → Phụ lục). Báo cáo này cập nhật theo bản `Aresa-thanh(4).zip` ngày 29/09/2026; giữ các báo cáo ngày 15/09 và 22/09 như lịch sử phát triển.
+ERD chỉnh sửa nằm tại `docs/Báo cáo thạnh/ERD_FE_NET_sua.drawio` (mở bằng diagrams.net). Tài liệu `HUONG_DAN_ERD_FE_NET.md` mô tả cách mở, các nhóm UNIQUE và migration. Bản sửa **không thêm bảng**: FE giữ 8 bảng trong `fedb`, NET giữ 6 bảng trong `netdb`.
+
+### 3.1. ERD FE (`fedb`): 8 bảng
+
+| Bảng | Ràng buộc cần thể hiện | Ghi chú đối chiếu |
+|---|---|---|
+| `posts` | PK `id`; JPA `@Version` | Bài gốc hoặc wrapper repost; `author_id` là IAM reference |
+| `post_audiences` | UNIQUE `post_id` | Mỗi bài có tối đa một audience |
+| `repost_references` | UNIQUE `repost_post_id` | `source_post_id` nối logic về `posts.id` |
+| `comments` | PK `id`; JPA `@Version` | `parent_id` tự tham chiếu logic |
+| `reactions` | UNIQUE `(post_id, user_id)` | Một reaction đang hoạt động / người dùng / bài |
+| `saved_posts` | UNIQUE `(user_id, post_id)` | Không tự cấp quyền xem bài |
+| `hidden_posts` | UNIQUE `(user_id, post_id)` | Chỉ ẩn tại feed cá nhân |
+| `outbox_events` | PK `id`; index claim thủ công | Bảng riêng thuộc `fedb` |
+
+### 3.2. ERD NET (`netdb`): 6 bảng
+
+| Bảng | Ràng buộc cần thể hiện | Ghi chú đối chiếu |
+|---|---|---|
+| `connection_pairs` | UNIQUE `(low_user_id, high_user_id)` | Canonical pair; `version` do ứng dụng quản lý, không phải JPA `@Version` |
+| `connection_invitations` | JPA `@Version`; partial UNIQUE `(pair_low_id, pair_high_id)` khi PENDING | Partial UNIQUE có **chỉ sau** khi backup, backfill/khử trùng dữ liệu cũ và chạy `manual-migration-net.sql` |
+| `connections` | UNIQUE `(user_low_id, user_high_id)`; JPA `@Version` | Quan hệ đã chấp nhận hai chiều |
+| `follow_edges` | UNIQUE `(follower_id, target_type, target_id)` | Dùng chung cấu trúc USER và COMPANY |
+| `block_edges` | UNIQUE `(blocker_id, blocked_user_id)` | Đã hỗ trợ kiểm quyền nhưng chưa mở API block/unblock |
+| `outbox_events` | PK `id`; index claim thủ công | Bảng độc lập với bảng outbox cùng tên của FE |
+
+**Quy tắc vẽ:** các đường nối trên ERD là liên kết **logic qua chuỗi ID**, không khẳng định các FK/`@ManyToOne` đã được cài đặt. Không có FK xuyên service tới IAM/ORG. API batch và thao tác follow idempotent sử dụng bảng hiện hành, **không yêu cầu migration thêm bảng**.
+
+---
+
+## 4. Thay đổi mã nguồn và đối chiếu kiểm thử
+
+| Hạng mục | Trạng thái trong bản đã sửa 29/09/2026 | Mã nguồn liên quan |
+|---|---|---|
+| FE — đọc relationship theo lô | Có REST client gửi tối đa 100 ID, kiểm `success`, số lượng, target và bản ghi trùng; lỗi NET làm fail-closed | `NetworkClientService`, `NetworkClientServiceTest` |
+| FE — phân trang feed | Đã chỉnh nhánh trang đủ `size` nhưng còn bài chưa quét; 100 bài/batch, tối đa 500 bài/quét | `FeedService`, `FeedServiceTest` |
+| FE — kiểm quyền repost | Kiểm quyền của wrapper và bài nguồn, dùng facts nạp sẵn và fallback đơn khi thiếu target | `PostAccessService`, `PostAccessServiceTest` |
+| NET — REST batch facts | Thêm `POST /api/v1/network/relationships/batch`, snapshot `REPEATABLE_READ` | `NetworkQueryController`, `NetworkQueryService`, `NetworkBatchControllerTest`, `NetworkQueryServiceTest` |
+| NET — follow/unfollow | Lặp PUT trả edge hiện hành; DELETE luôn 204, thay đổi version đúng lúc; khóa pair USER/advisory COMPANY | `FollowController`, `FollowService`, `FollowServiceTest` |
+| ERD/migration | Giữ 14 bảng, sửa chú thích UNIQUE và partial UNIQUE PENDING; migration thủ công, **chưa** tự chạy | `ERD_FE_NET_sua.drawio`, `manual-migration-fe.sql`, `manual-migration-net.sql` |
+
+### 4.1. Cách kiểm tra tại máy cá nhân
+
+Điều kiện: JDK 21, Maven 3.9+, PostgreSQL và hai database riêng `fedb`, `netdb`. NET phục vụ FE tại `http://localhost:8080`; FE tại `http://localhost:8084`. Dùng `.env.example` của từng service làm căn cứ cấu hình. Chạy NET trước FE khi kiểm thử luồng feed.
+
+```bat
+cd services\net-service
+mvn clean test
+mvn spring-boot:run
+```
+
+Mở terminal thứ hai từ thư mục gốc Aresa:
+
+```bat
+cd services\fe-service
+mvn clean test
+mvn spring-boot:run
+```
+
+Hoặc chạy `test-fe-net.cmd` tại gốc dự án để thực thi hai bộ test lần lượt. Swagger: NET `http://localhost:8080/swagger-ui.html`, FE `http://localhost:8084/swagger-ui.html`. Ví dụ gọi REST batch trong môi trường lab đã cô lập:
+
+```bat
+curl -X POST http://localhost:8080/api/v1/network/relationships/batch ^
+  -H "Content-Type: application/json" -H "X-User-Id: user-1" ^
+  -d "{\"targetIds\":[\"user-2\",\"user-3\"]}"
+```
+
+**Lưu ý:** đây là lệnh kiểm tra API với ID minh họa, không phải kết quả chạy thật. Trong môi trường chỉnh sửa hiện tại, đã kiểm tra cú pháp Java/biên dịch một số DTO độc lập khi sửa FE/NET, **chưa** chạy đầy đủ Maven unit test, tích hợp PostgreSQL, broker RabbitMQ hoặc kiểm thử hợp đồng liên service. Không diễn đạt các bước trên thành “đã test thành công” nếu chưa có log thực nghiệm.
+
+### 4.2. Rủi ro và phần việc còn thiếu
+
+1. `X-User-Id` chưa có IAM/Gateway xác thực và ràng buộc danh tính; hai service chỉ an toàn trong môi trường demo nội bộ có kiểm soát.
+2. `PublishingGuard` đang giữ cơ chế fail-closed khi chưa kết nối IAM/GOV/MED. Cờ `DEMO_BYPASS_EXTERNAL_CHECKS=true` chỉ dành cho môi trường bài lab biệt lập.
+3. `ApiResponse` FE `{code,message,data,correlationId}` và NET `{success,data,error}` chưa đồng nhất; cần chốt contract và correlation ID trước khi công bố API chính thức.
+4. `OUTBOX_PUBLISHER_ENABLED=false` theo cấu hình mặc định; bật relay cần broker/exchange/consumer và test idempotency end-to-end.
+5. Dữ liệu NET cũ có thể thiếu canonical pair hoặc có lời mời PENDING trùng; phải sao lưu, kiểm tra/khử trùng rồi mới chạy `manual-migration-net.sql`. Với production cần migration được duyệt, rollback và `ddl-auto=validate`.
+6. REST batch facts đã triển khai nhưng gRPC batch, bulk SQL, kiểm soát quota, xác thực đối tượng từ IAM và hợp đồng NOT vẫn còn là công việc tiếp theo.
+
+---
+
+## Phụ lục — nguồn đối chiếu và lịch sử
+
+- **Mã nguồn:** `services/fe-service` và `services/net-service` trong bản sửa dựa trên `Aresa-thanh(6).zip` ngày 29/09/2026; bản gốc lưu tại file ZIP nguồn.
+- **ERD:** `docs/Báo cáo thạnh/ERD_FE_NET_sua.drawio`; hai ảnh `ERD_FE_xem_truoc.png` và `ERD_NET_xem_truoc.png` chỉ để xem, ưu tiên file Draw.io khi cập nhật hình và tên cột.
+- **Các tài liệu đặc tả:** `docs/Documents/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep.md`; `Service_Functional_Specification.md`; `Cross_Service_Contract_Specification_Aresa.md`; `TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM (1).md`.
+- **Lịch sử:** báo cáo ngày 15/09/2026 phản ánh skeleton; báo cáo ngày 22/09/2026 phản ánh FE/NET chuyển sang DB thật và nghiệp vụ hiện có. Bản hiện tại ghi nhận các thay đổi FE/NET và ERD ngày 29/09/2026, không thay thế báo cáo lịch sử.
