@@ -18,7 +18,7 @@ class NetworkClientServiceTest {
         NetworkClientService client = new NetworkClientService(builder.build());
         String endpoint = "http://localhost:8080/api/v1/network/relationships/batch";
         server.expect(requestTo(endpoint))
-                .andExpect(method(HttpMethod.POST))
+                .andExpect(method(java.util.Objects.requireNonNull(HttpMethod.POST)))
                 .andExpect(header("X-User-Id", "viewer"))
                 .andExpect(content().json("{\"targetIds\":[\"owner\"]}"))
                 .andRespond(withSuccess("""

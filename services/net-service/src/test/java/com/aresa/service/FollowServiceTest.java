@@ -28,7 +28,7 @@ class FollowServiceTest {
         when(follows.findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2"))
                 .thenReturn(Optional.of(existing));
         assertSame(existing, service.follow("u1", TargetType.USER, "u2"));
-        verify(follows, never()).saveAndFlush(any());
+        verify(follows, only()).findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2");
         verify(pairLock, never()).bumpVersion(any(), any());
     }
 
@@ -36,7 +36,7 @@ class FollowServiceTest {
         when(follows.findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2"))
                 .thenReturn(Optional.empty());
         assertDoesNotThrow(() -> service.unfollow("u1", TargetType.USER, "u2"));
-        verify(follows, never()).delete(any());
+        verify(follows, only()).findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2");
         verify(pairLock, never()).bumpVersion(any(), any());
     }
 
@@ -53,7 +53,7 @@ class FollowServiceTest {
                 .thenReturn(Optional.of(existing));
         assertSame(existing, service.follow("u1", TargetType.COMPANY, "company1"));
         verify(pairLock).lockCompanyFollow("u1", "company1");
-        verify(follows, never()).saveAndFlush(any());
+        verify(follows, only()).findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.COMPANY, "company1");
     }
 
 }
