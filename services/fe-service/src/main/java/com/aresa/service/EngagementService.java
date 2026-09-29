@@ -5,7 +5,6 @@ import java.util.List;
 import com.aresa.dto.PostResponse;
 import com.aresa.entity.Post;
 import com.aresa.entity.PostAudience;
-import com.aresa.entity.RepostReference;
 import com.aresa.repository.PostAudienceRepository;
 import com.aresa.repository.RepostReferenceRepository;
 
@@ -224,10 +223,10 @@ public class EngagementService {
                 .stream()
                 .filter(saved -> accessService.canView(userId, saved.getPostId()))
                 .map(saved -> {
-                    Post post = postRepository.findById(saved.getPostId()).orElseThrow();
+                    Post post = postRepository.findById(Objects.requireNonNull(saved.getPostId(), "savedPost.postId không được null")).orElseThrow();
                     PostAudience audience = audienceRepository.findByPostId(post.getId()).orElseThrow();
                     String sourceId = repostRepository.findByRepostPostId(post.getId())
-                            .map(RepostReference::getSourcePostId).orElse(null);
+                            .map(reference -> reference.getSourcePostId()).orElse(null);
                     return PostResponse.from(post, audience.getAudienceType(), sourceId);
                 })
                 .toList();

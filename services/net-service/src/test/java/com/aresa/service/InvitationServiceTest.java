@@ -4,6 +4,7 @@ import com.aresa.entity.*;
 import com.aresa.repository.*;
 import jakarta.persistence.EntityManager;
 import java.util.Optional;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,6 +25,8 @@ class InvitationServiceTest {
     @Mock EntityManager entityManager;
     @InjectMocks InvitationService service;
 
+    // Mockito.any() trả về null khi khai báo matcher, không phải giá trị gọi repository thực tế.
+    @SuppressWarnings("null")
     @Test void acceptWritesOneConnectionAndOneFact() {
         var inv = new ConnectionInvitation();
         inv.setId("inv1"); inv.setSenderId("u1"); inv.setReceiverId("u2");
@@ -35,7 +38,7 @@ class InvitationServiceTest {
             value.setId("connection1"); return value;
         });
         when(invitations.saveAndFlush(inv)).thenReturn(inv);
-        ReflectionTestUtils.setField(service, "entityManager", entityManager);
+        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager", Objects.requireNonNull(entityManager));
         assertEquals(InvitationStatus.ACCEPTED, service.accept("u2", "inv1", 0).status());
         verify(pairLock).lock("u1","u2");
         verify(connections,times(1)).saveAndFlush(any(Connection.class));

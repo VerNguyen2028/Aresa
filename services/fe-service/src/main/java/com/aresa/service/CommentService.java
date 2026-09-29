@@ -108,7 +108,7 @@ public class CommentService {
     @Transactional
     public Comment update(String userId, String commentId, UpdateCommentRequest request) {
         Objects.requireNonNull(request, "request không được null");
-        Comment comment = commentRepository.findById(commentId)
+        Comment comment = commentRepository.findById(Objects.requireNonNull(commentId, "commentId không được null"))
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bình luận"));
         if (!userId.equals(comment.getAuthorId())) {
             throw new ForbiddenException("Chỉ tác giả được sửa bình luận");

@@ -1,9 +1,7 @@
 package com.aresa.service;
 
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.core.MessageDeliveryMode;
@@ -45,8 +43,10 @@ public class RabbitOutboxRelay {
         if (batch == null) return;
         for (BatchItem item : batch) {
             try {
-                CorrelationData correlation = new CorrelationData(item.id());
-                rabbit.convertAndSend("domain.events.v1", item.route(), item.envelope(), msg -> {
+                CorrelationData correlation = new CorrelationData(Objects.requireNonNull(item.id(), "outbox.id không được null"));
+                rabbit.convertAndSend("domain.events.v1",
+                        Objects.requireNonNull(item.route(), "outbox.routing_key không được null"),
+                        Objects.requireNonNull(item.envelope(), "outbox.envelope không được null"), msg -> {
                     msg.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);
                     msg.getMessageProperties().setContentType(MessageProperties.CONTENT_TYPE_JSON);
                     return msg;

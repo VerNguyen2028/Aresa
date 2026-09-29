@@ -134,7 +134,7 @@ public class FollowService {
                                 )
                         );
 
-        followRepository.delete(edge);
+        followRepository.delete(Objects.requireNonNull(edge));
         followRepository.flush();
         if (targetType == TargetType.USER) pairLock.bumpVersion(currentUserId,targetId);
     }

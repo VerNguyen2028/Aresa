@@ -21,8 +21,8 @@ public class NetworkClientService {
             @Value("${app.services.net-connect-timeout-ms:1000}") int connectTimeout,
             @Value("${app.services.net-read-timeout-ms:2000}") int readTimeout) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofMillis(connectTimeout));
-        factory.setReadTimeout(Duration.ofMillis(readTimeout));
+        factory.setConnectTimeout(Objects.requireNonNull(Duration.ofMillis(connectTimeout)));
+        factory.setReadTimeout(Objects.requireNonNull(Duration.ofMillis(readTimeout)));
         this.client = RestClient.builder()
                 .baseUrl(Objects.requireNonNull(url))
                 .requestFactory(factory)

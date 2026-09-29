@@ -112,7 +112,7 @@ public class InvitationService {
                                              long expectedVersion) {
         if (actor == null || actor.isBlank() || expectedVersion < 0)
             throw new BadRequestException("Principal/expectedVersion không hợp lệ");
-        ConnectionInvitation row = invitations.findById(id)
+        ConnectionInvitation row = invitations.findById(Objects.requireNonNull(id, "invitationId không được null"))
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lời mời"));
         String allowed = recipient ? row.getReceiverId() : row.getSenderId();
         if (!actor.equals(allowed)) throw new ForbiddenException("Không có quyền thao tác lời mời");

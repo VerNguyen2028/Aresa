@@ -96,7 +96,7 @@ public class ConnectionService {
         entityManager.clear();
         Connection fresh = connectionRepository.findById(connectionId)
             .orElseThrow(() -> new ResourceNotFoundException("Kết nối đã bị xóa"));
-        connectionRepository.delete(fresh);
+        connectionRepository.delete(Objects.requireNonNull(fresh));
         connectionRepository.flush();
         pairLock.bumpVersion(fresh.getUserLowId(), fresh.getUserHighId());
         // No ConnectionAccepted on disconnect; other projection event is HOLD.

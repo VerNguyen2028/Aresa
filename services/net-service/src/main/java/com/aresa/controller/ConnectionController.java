@@ -2,7 +2,6 @@ package com.aresa.controller;
 
 import java.util.List;
 import org.springframework.data.domain.Page;
-import com.aresa.entity.InvitationStatus;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

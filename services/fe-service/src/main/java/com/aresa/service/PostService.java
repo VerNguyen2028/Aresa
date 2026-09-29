@@ -95,7 +95,7 @@ public class PostService {
                 .orElseThrow(() -> new ResourceNotFoundException("Thiếu quyền xem bài viết"))
                 .getAudienceType();
         String sourceId = repostRepository.findByRepostPostId(postId)
-                .map(RepostReference::getSourcePostId).orElse(null);
+                .map(reference -> reference.getSourcePostId()).orElse(null);
         return PostResponse.from(post, audience, sourceId);
     }
 

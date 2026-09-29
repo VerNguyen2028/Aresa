@@ -17,7 +17,6 @@ import com.aresa.repository.HiddenPostRepository;
 import com.aresa.repository.PostAudienceRepository;
 import com.aresa.repository.PostRepository;
 import com.aresa.repository.RepostReferenceRepository;
-import com.aresa.entity.RepostReference;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -76,7 +75,7 @@ public class FeedService {
                     // Không hạ quyền mặc định về PUBLIC khi thiếu audience.
                     var audience = audiences.findByPostId(post.getId()).orElseThrow();
                     String source = reposts.findByRepostPostId(post.getId())
-                            .map(RepostReference::getSourcePostId).orElse(null);
+                            .map(reference -> reference.getSourcePostId()).orElse(null);
                     results.add(PostResponse.from(post, audience.getAudienceType(), source));
                 }
                 if (results.size() == size || scanned == maxScan) break;
