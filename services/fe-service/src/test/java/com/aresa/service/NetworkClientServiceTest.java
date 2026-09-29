@@ -27,17 +27,18 @@ class NetworkClientServiceTest {
                        "connected":false,"blocked":true,"following":false,"version":3}
                     ]}}
                     """, MediaType.APPLICATION_JSON));
-        assertTrue(client.getRelationships("viewer", List.of("owner")).get("owner").blocked());
-
         server.expect(requestTo(endpoint)).andRespond(withSuccess("""
             {"success":true,"data":{"items":[]}}
             """, MediaType.APPLICATION_JSON));
-        assertThrows(ServiceUnavailableException.class,
-                () -> client.getRelationships("viewer", List.of("owner")));
         server.expect(requestTo(endpoint)).andRespond(withSuccess("""
             {"success":false,"data":{"items":[{"targetUserId":"owner",
                 "connected":true,"blocked":false,"following":true}]}}
             """, MediaType.APPLICATION_JSON));
+
+        assertTrue(client.getRelationships("viewer", List.of("owner")).get("owner").blocked());
+
+        assertThrows(ServiceUnavailableException.class,
+                () -> client.getRelationships("viewer", List.of("owner")));
         assertThrows(ServiceUnavailableException.class,
                 () -> client.getRelationships("viewer", List.of("owner")));
         server.verify();
