@@ -1,0 +1,579 @@
+"use client";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import {
+  ThumbsUp,
+  MessageCircle,
+  Share2,
+  Bookmark,
+  MoreHorizontal,
+  ImagePlus,
+  ArrowUpRight,
+  Sparkles,
+  ArrowRight,
+  Send,
+  Trash2,
+  Pencil,
+  Flag,
+} from "lucide-react";
+import { useApp } from "@/components/provider";
+import {
+  Avatar,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Empty,
+  Field,
+  IconButton,
+  Modal,
+  PageHeading,
+  Select,
+  TextArea,
+} from "@/components/ui";
+import { service, validateFile } from "@/services/aresa-service";
+import type { Post } from "@/types";
+import { loginHref } from "@/lib/access";
+
+const publicPost = (post: Post) =>
+  !post.audience || post.audience === "Công khai";
+
+export function PostCard({
+  post,
+  expanded = false,
+}: {
+  post: Post;
+  expanded?: boolean;
+}) {
+  const { data, run, toast, requireAuth } = useApp();
+  const [comments, setComments] = useState(expanded);
+  const [text, setText] = useState("");
+  const [menu, setMenu] = useState(false);
+  const [report, setReport] = useState(false);
+  const [reason, setReason] = useState("Spam hoặc quảng cáo");
+  const [remove, setRemove] = useState(false);
+  const guest = !data.session;
+  const liked = !guest && post.liked;
+  const saved = !guest && post.saved;
+  const detailHref = `/posts/detail?id=${post.id}`;
+  const addComment = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!requireAuth(detailHref)) return;
+    if (await run(service.comment(post.id, text))) setText("");
+  };
+  if (guest && !publicPost(post)) return null;
+  return (
+    <Card className="post-card">
+      <div className="post-author">
+        <Avatar name={post.author} color={post.color} />
+        <div className="grow">
+          <h3>{post.author}</h3>
+          <p>{post.headline}</p>
+          <span className="post-time">
+            {post.time} · {post.audience ?? "Công khai"}
+          </span>
+        </div>
+        <IconButton
+          label={`Tùy chọn bài viết của ${post.author}`}
+          onClick={() => {
+            if (requireAuth(detailHref)) setMenu(!menu);
+          }}
+        >
+          <MoreHorizontal size={20} />
+        </IconButton>
+      </div>
+      {menu && (
+        <div className="post-menu">
+          {data.session && post.own ? (
+            <>
+              <ButtonLink variant="ghost" href={`/posts/new?id=${post.id}`}>
+                <Pencil size={14} />
+                Chỉnh sửa
+              </ButtonLink>
+              <Button variant="ghost" onClick={() => setRemove(true)}>
+                <Trash2 size={14} />
+                Xóa bài viết
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setReport(true);
+                setMenu(false);
+              }}
+            >
+              <Flag size={14} />
+              Báo cáo bài viết
+            </Button>
+          )}
+        </div>
+      )}
+      <p className="post-content">{post.content}</p>
+      {post.image && (
+        <img
+          src={post.image}
+          alt="Hình ảnh đính kèm bài viết"
+          className="post-image"
+        />
+      )}
+      {post.tag && <p className="post-tag">#{post.tag.replaceAll(" ", "")}</p>}
+      <div className="post-count">
+        <span>
+          <i className="like-dot">
+            <ThumbsUp size={10} />
+          </i>
+          {post.likes} lượt thích
+        </span>
+        <Link href={`/posts/detail?id=${post.id}`}>
+          {post.comments.length} bình luận
+        </Link>
+      </div>
+      <div className="post-actions">
+        <button
+          className={liked ? "is-active" : ""}
+          aria-pressed={liked}
+          onClick={() => {
+            if (requireAuth(detailHref))
+              run(service.postAction(post.id, "like"));
+          }}
+        >
+          <ThumbsUp size={17} />
+          {liked ? "Đã thích" : "Thích"}
+        </button>
+        <button onClick={() => setComments(!comments)}>
+          <MessageCircle size={17} />
+          Bình luận
+        </button>
+        <button
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(
+                `${location.origin}/posts/detail?id=${post.id}`,
+              );
+              toast("Đã sao chép liên kết");
+            } catch {
+              toast(
+                "Không thể sao chép. Bạn có thể lấy liên kết từ trang chi tiết.",
+                true,
+              );
+            }
+          }}
+        >
+          <Share2 size={17} />
+          Chia sẻ
+        </button>
+        <button
+          aria-pressed={saved}
+          className={saved ? "is-active" : ""}
+          onClick={() => {
+            if (requireAuth(detailHref))
+              run(service.postAction(post.id, "save"));
+          }}
+        >
+          <Bookmark size={17} />
+          {saved ? "Đã lưu" : "Lưu"}
+        </button>
+      </div>
+      {comments && (
+        <div className="stack-sm section-gap">
+          {post.comments.map((c) => (
+            <div className="comment" key={c.id}>
+              <strong>{c.author}</strong>
+              <p>{c.content}</p>
+            </div>
+          ))}
+          {guest ? (
+            <ButtonLink href={loginHref(detailHref)} variant="secondary">
+              Đăng nhập để bình luận
+            </ButtonLink>
+          ) : (
+            <form className="comment-form" onSubmit={addComment}>
+              <input
+                aria-label="Viết bình luận"
+                placeholder="Chia sẻ suy nghĩ của bạn…"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={1000}
+                required
+              />
+              <Button
+                type="submit"
+                aria-label="Gửi bình luận"
+                disabled={!text.trim()}
+              >
+                <Send size={16} />
+              </Button>
+            </form>
+          )}
+        </div>
+      )}
+      {report && (
+        <Modal title="Báo cáo bài viết" onClose={() => setReport(false)}>
+          <div className="stack">
+            <Select
+              label="Lý do báo cáo"
+              options={[
+                "Spam hoặc quảng cáo",
+                "Thông tin sai lệch",
+                "Nội dung không phù hợp",
+                "Lừa đảo",
+              ]}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+            <p className="muted small">
+              Báo cáo sẽ được lưu trong danh sách kiểm duyệt của bản trải
+              nghiệm.
+            </p>
+            <Button
+              onClick={async () => {
+                if (
+                  await run(
+                    service.update((d) => {
+                      d.reports.unshift({
+                        id: crypto.randomUUID(),
+                        target: `Bài viết của ${post.author}`,
+                        targetId: post.id,
+                        author: post.author,
+                        reason,
+                        content: post.content,
+                        type: "Bài viết",
+                        source: data.session?.name ?? "Người dùng",
+                        date: new Date().toLocaleDateString("vi-VN"),
+                        status: "Chờ xử lý",
+                      });
+                    }),
+                    "Đã lưu báo cáo",
+                  )
+                )
+                  setReport(false);
+              }}
+            >
+              Gửi báo cáo
+            </Button>
+          </div>
+        </Modal>
+      )}
+      {remove && (
+        <Modal title="Xóa bài viết này?" onClose={() => setRemove(false)}>
+          <p className="muted">
+            Bài viết và các bình luận sẽ được xóa khỏi bản trải nghiệm.
+          </p>
+          <div className="form-actions">
+            <Button variant="secondary" onClick={() => setRemove(false)}>
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() =>
+                run(service.postAction(post.id, "delete"), "Đã xóa bài viết")
+              }
+            >
+              Xóa bài viết
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </Card>
+  );
+}
+export default function Feed({ mode }: { mode?: string }) {
+  const { data, run, toast, busy } = useApp();
+  const query = useSearchParams();
+  const router = useRouter();
+  const edit = data.posts.find((p) => p.id === query.get("id") && p.own);
+  const [content, setContent] = useState(edit?.content ?? data.drafts.post);
+  const [audience, setAudience] = useState(edit?.audience ?? "Công khai");
+  const [image, setImage] = useState<string | undefined>(edit?.image);
+  const [sort, setSort] = useState("Mới nhất");
+  if (mode === "compose")
+    return (
+      <div className="form-width">
+        <PageHeading
+          title={edit ? "Chỉnh sửa bài viết" : "Chia sẻ điều bạn nghĩ"}
+          description="Một câu chuyện nhỏ cũng có thể mở ra một kết nối mới."
+          back="/feed"
+        />
+        <Card>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (
+                await run(
+                  service.createPost(content, audience, image, edit?.id),
+                  edit ? "Đã cập nhật bài viết" : "Đã đăng bài viết",
+                )
+              )
+                router.push("/feed");
+            }}
+            className="stack"
+          >
+            <div className="row">
+              <Avatar name={data.session?.name ?? data.profile.name} />
+              <div>
+                <strong>{data.session?.name}</strong>
+                <p className="small muted">{data.profile.headline}</p>
+              </div>
+            </div>
+            <Select
+              label="Ai có thể xem?"
+              options={["Công khai", "Kết nối"]}
+              value={audience}
+              onChange={(e) => setAudience(e.target.value)}
+            />
+            <TextArea
+              label="Nội dung bài viết"
+              placeholder="Bạn đang nghĩ gì? Chia sẻ trải nghiệm, kiến thức hoặc cơ hội mới…"
+              rows={9}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              required
+              maxLength={5000}
+            />
+            {image && (
+              <img className="post-image" src={image} alt="Ảnh xem trước" />
+            )}
+            <Field
+              label="Thêm ảnh (không bắt buộc)"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hint="PNG, JPG, WEBP · tối đa 2 MB"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                try {
+                  validateFile(f, "image");
+                  const reader = new FileReader();
+                  reader.onload = () => setImage(String(reader.result));
+                  reader.readAsDataURL(f);
+                } catch (error) {
+                  toast((error as Error).message, true);
+                  e.target.value = "";
+                }
+              }}
+            />
+            <div className="form-actions">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() =>
+                  run(
+                    service.update((d) => {
+                      d.drafts.post = content;
+                    }),
+                    "Đã lưu bản nháp nội dung",
+                  )
+                }
+              >
+                Lưu nháp
+              </Button>
+              <Button disabled={busy || !content.trim()} type="submit">
+                {edit ? "Lưu thay đổi" : "Đăng bài viết"}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
+    );
+  const posts =
+    mode === "detail"
+      ? data.posts.filter(
+          (p) =>
+            p.id === (query.get("id") ?? "p1") &&
+            (data.session || publicPost(p)),
+        )
+      : mode === "saved"
+        ? data.posts.filter((p) => p.saved)
+        : data.posts
+            .filter((p) => data.session || publicPost(p))
+            .sort((a, b) => (sort === "Nổi bật" ? b.likes - a.likes : 0));
+  return (
+    <>
+      <div className="feed-intro">
+        <h1>
+          {mode === "saved"
+            ? "Bài viết đã lưu"
+            : mode === "detail"
+              ? "Chi tiết bài viết"
+              : data.session
+                ? `Chào ${data.profile.name.split(" ").at(-1)}, một ngày tốt lành!`
+                : "Khám phá cộng đồng nghề nghiệp"}
+        </h1>
+        <p>
+          {mode === "saved"
+            ? "Những chia sẻ bạn muốn đọc lại."
+            : mode === "detail"
+              ? "Cùng chia sẻ góc nhìn của bạn."
+              : "Một chút cảm hứng, một kết nối mới, một cơ hội tốt hơn."}
+        </p>
+      </div>
+      <div className="content-columns">
+        <div>
+          {!mode && (
+            <>
+              {data.session && (
+                <Card className="composer">
+                  <div className="row">
+                    <Avatar name={data.profile.name} />
+                    <button
+                      className="composer-open"
+                      onClick={() => router.push("/posts/new")}
+                    >
+                      Hôm nay bạn muốn chia sẻ điều gì?
+                    </button>
+                  </div>
+                  <div className="composer-bottom">
+                    <Link href="/posts/new">
+                      <ImagePlus size={16} />
+                      Ảnh / Bài viết
+                    </Link>
+                    <Link href="/jobs">
+                      <BriefcaseIcon />
+                      Khám phá việc làm
+                    </Link>
+                    <ButtonLink href="/posts/new">
+                      Viết bài
+                      <ArrowUpRight size={13} />
+                    </ButtonLink>
+                  </div>
+                </Card>
+              )}
+              <div className="feed-sort">
+                Sắp xếp theo
+                <select
+                  aria-label="Sắp xếp bảng tin"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                >
+                  <option>Mới nhất</option>
+                  <option>Nổi bật</option>
+                </select>
+              </div>
+            </>
+          )}
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} expanded={mode === "detail"} />
+          ))}
+          {!posts.length && (
+            <Card>
+              <Empty
+                title={
+                  mode === "detail"
+                    ? "Không tìm thấy bài viết"
+                    : "Chưa có bài viết đã lưu"
+                }
+                description={
+                  mode === "detail"
+                    ? "Bài viết không tồn tại hoặc chưa được chia sẻ công khai."
+                    : "Lưu những bài viết bạn yêu thích để dễ tìm lại."
+                }
+                action={<ButtonLink href="/feed">Khám phá bảng tin</ButtonLink>}
+              />
+            </Card>
+          )}
+        </div>
+        <aside className="right-rail">
+          <Card>
+            <h2 className="rail-heading">
+              {data.session ? "Cơ hội dành cho bạn" : "Việc làm nổi bật"}
+            </h2>
+            {data.jobs
+              .filter((j) => j.status === "Đang tuyển")
+              .slice(0, 3)
+              .map((j) => (
+                <Link
+                  href={`/jobs/detail?id=${j.id}`}
+                  className="rail-item"
+                  key={j.id}
+                >
+                  <Avatar name={j.company} color={j.color} square />
+                  <div>
+                    <h4>{j.title}</h4>
+                    <p>{j.company}</p>
+                    <p>
+                      {j.location} · {j.mode}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            <Link className="rail-link" href="/jobs">
+              Xem tất cả việc làm <ArrowRight size={13} />
+            </Link>
+          </Card>
+          <Card>
+            <h2 className="rail-heading">Mở rộng mạng lưới</h2>
+            {data.people
+              .filter((p) => !data.session || p.relation === "suggested")
+              .slice(0, 2)
+              .map((p) => (
+                <div key={p.id} className="rail-item">
+                  <Avatar name={p.name} color={p.color} />
+                  <div className="grow">
+                    <h4>{p.name}</h4>
+                    <p>{p.headline}</p>
+                    <button
+                      className="btn btn-ghost"
+                      style={{
+                        padding: "5px 0",
+                        minHeight: 25,
+                        fontSize: 10,
+                        color: "var(--blue)",
+                      }}
+                      onClick={() =>
+                        run(
+                          service.connect(p.id, "send"),
+                          "Đã gửi lời mời kết nối",
+                        )
+                      }
+                    >
+                      + Kết nối
+                    </button>
+                  </div>
+                </div>
+              ))}
+            <Link className="rail-link" href="/network">
+              Khám phá mạng lưới <ArrowRight size={13} />
+            </Link>
+          </Card>
+          {data.session && (
+            <div className="rail-feature">
+              <Sparkles size={22} className="blue" />
+              <h3>
+                Sẵn sàng cho
+                <br />
+                cơ hội tiếp theo?
+              </h3>
+              <p>Một hồ sơ đầy đủ giúp nhà tuyển dụng hiểu bạn hơn.</p>
+              <ButtonLink href="/profile/edit" variant="secondary">
+                Hoàn thiện hồ sơ
+                <ArrowUpRight size={13} />
+              </ButtonLink>
+            </div>
+          )}
+          <p className="page-note">
+            Nơi kết nối con người và cơ hội.
+            <br />
+            Aresa © 2026
+          </p>
+        </aside>
+      </div>
+    </>
+  );
+}
+function BriefcaseIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    >
+      <rect x="3" y="7" width="18" height="14" rx="3" />
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" />
+    </svg>
+  );
+}
