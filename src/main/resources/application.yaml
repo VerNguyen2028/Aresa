@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: IAM_Service
+
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/iam_service
+    username: postgres
+    password: VerNguyen2028#
+    driver-class-name: org.postgresql.Driver
+
+  flyway:
+    enabled: true # Fly automatically runs when starting the application.
+    schemas: account_permission, lifecycle_reconciliation, session_security
+    locations: classpath:db/migration
