@@ -1,16 +1,13 @@
 package com.aresa.controller;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.aresa.common.ApiResponse;
-import com.aresa.dto.FollowResponse;
+import com.aresa.common.Idempotency;
+import com.aresa.dto.FollowStateResponse;
 import com.aresa.entity.TargetType;
 import com.aresa.service.FollowService;
+import com.aresa.service.IdempotencyService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,36 +18,61 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Tag(
         name = "Follow",
-        description = "Theo dõi thành viên hoặc doanh nghiệp (type = member | company)"
+        description = "Theo dõi người dùng hoặc doanh nghiệp"
 )
 public class FollowController {
 
     private final FollowService followService;
 
+    private final IdempotencyService idempotencyService;
+
+    /** Trạng thái đích: PUT lặp lại trả cùng kết quả, không toggle. */
     @PutMapping("/{type}/{targetId}")
-    @Operation(summary = "Follow (trạng thái đích, idempotent)")
-    public ApiResponse<FollowResponse> follow(
-            @RequestHeader("X-User-Id") String userId,
-            @PathVariable String type,
-            @PathVariable String targetId) {
-        TargetType targetType = TargetType.parse(type);
-        followService.follow(userId, targetType, targetId);
-        return ApiResponse.ok(state(targetType, targetId, true));
+    @Operation(summary = "Follow (following=true, kèm followerCount/version)")
+    public ApiResponse<FollowStateResponse> follow(
+            @RequestHeader("X-User-Id")
+            String userId,
+
+            @PathVariable
+            TargetType type,
+
+            @PathVariable
+            String targetId,
+
+            @RequestHeader(value = "Idempotency-Key", required = false)
+            String idempotencyKey) {
+
+        return ApiResponse.ok(idempotencyService.execute(
+                userId, "follow.set", type + ":" + targetId, idempotencyKey,
+                Idempotency.hash("follow", type, targetId), FollowStateResponse.class,
+                () -> {
+                    followService.follow(userId, type, targetId);
+                    return followService.state(userId, type, targetId);
+                }));
     }
 
+    /** DELETE lặp lại vẫn thành công; trả following=false (UC-FE-14, UC-NET-09). */
     @DeleteMapping("/{type}/{targetId}")
-    @Operation(summary = "Unfollow (trạng thái đích, idempotent); trả following=false và counter")
-    public ApiResponse<FollowResponse> unfollow(
-            @RequestHeader("X-User-Id") String userId,
-            @PathVariable String type,
-            @PathVariable String targetId) {
-        TargetType targetType = TargetType.parse(type);
-        followService.unfollow(userId, targetType, targetId);
-        return ApiResponse.ok(state(targetType, targetId, false));
-    }
+    @Operation(summary = "Unfollow (following=false, kèm followerCount/version)")
+    public ApiResponse<FollowStateResponse> unfollow(
+            @RequestHeader("X-User-Id")
+            String userId,
 
-    private FollowResponse state(TargetType type, String targetId, boolean following) {
-        return new FollowResponse(type == TargetType.COMPANY ? "COMPANY" : "MEMBER",
-                targetId, following, followService.followerCount(type, targetId));
+            @PathVariable
+            TargetType type,
+
+            @PathVariable
+            String targetId,
+
+            @RequestHeader(value = "Idempotency-Key", required = false)
+            String idempotencyKey) {
+
+        return ApiResponse.ok(idempotencyService.execute(
+                userId, "follow.unset", type + ":" + targetId, idempotencyKey,
+                Idempotency.hash("unfollow", type, targetId), FollowStateResponse.class,
+                () -> {
+                    followService.unfollow(userId, type, targetId);
+                    return followService.state(userId, type, targetId);
+                }));
     }
 }

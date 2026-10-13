@@ -9,6 +9,9 @@ public record CreateCommentRequest(
         @Size(max = 2000)
         String body,
 
-        String parentId
+        String parentId,
+
+        @Size(max = 128)
+        String clientOperationId
 ) {
 }

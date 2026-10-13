@@ -5,6 +5,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.aresa.dto.FollowStateResponse;
 import com.aresa.entity.FollowEdge;
 import com.aresa.entity.TargetType;
 import com.aresa.exception.BadRequestException;
@@ -69,7 +70,7 @@ public class FollowService {
 
             if (blocked) {
                 throw new BadRequestException(
-                        "Không thể theo dõi thành viên này"
+                        "Không thể follow do quan hệ chặn"
                 );
             }
         }
@@ -123,9 +124,14 @@ public class FollowService {
         if (targetType == TargetType.USER) pairLock.bumpVersion(currentUserId,targetId);
     }
 
-    /** Counter hiện hành cho UC-NET-09 / ORG-02 (đọc trực tiếp từ edge, không dùng cache). */
+    /** Trạng thái đích sau thao tác (UC-NET-09: trả following và counter hiện hành). */
     @Transactional(readOnly = true)
-    public long followerCount(TargetType targetType, String targetId) {
-        return followRepository.countByTargetTypeAndTargetId(targetType, targetId);
+    public FollowStateResponse state(String currentUserId, TargetType targetType, String targetId) {
+        boolean following = followRepository.existsByFollowerIdAndTargetTypeAndTargetId(
+                currentUserId, targetType, targetId);
+        long followers = followRepository.countByTargetTypeAndTargetId(targetType, targetId);
+        Long version = targetType == TargetType.USER && !currentUserId.equals(targetId)
+                ? pairLock.currentVersion(currentUserId, targetId) : null;
+        return new FollowStateResponse(targetType, targetId, following, followers, version);
     }
 }

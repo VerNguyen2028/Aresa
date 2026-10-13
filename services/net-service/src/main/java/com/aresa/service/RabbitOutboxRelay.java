@@ -3,6 +3,7 @@ package com.aresa.service;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import com.aresa.config.RabbitConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
@@ -44,7 +45,7 @@ public class RabbitOutboxRelay {
         for (BatchItem item : batch) {
             try {
                 CorrelationData correlation = new CorrelationData(Objects.requireNonNull(item.id(), "outbox.id không được null"));
-                rabbit.convertAndSend("domain.events.v1",
+                rabbit.convertAndSend(RabbitConfig.DOMAIN_EXCHANGE,
                         Objects.requireNonNull(item.route(), "outbox.routing_key không được null"),
                         Objects.requireNonNull(item.envelope(), "outbox.envelope không được null"), msg -> {
                     msg.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);

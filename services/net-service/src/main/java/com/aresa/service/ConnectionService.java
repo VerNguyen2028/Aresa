@@ -1,5 +1,6 @@
 package com.aresa.service;
 
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -11,6 +12,9 @@ import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.aresa.common.Cursor;
+import com.aresa.dto.ConnectionPageResponse;
+import com.aresa.dto.ConnectionResponse;
 import com.aresa.entity.Connection;
 import com.aresa.exception.ForbiddenException;
 import com.aresa.repository.ConnectionRepository;
@@ -46,6 +50,30 @@ public class ConnectionService {
         return connectionRepository.findPageByUser(userId, PageRequest.of(page, size));
     }
 
+    /** UC-NET-11: chỉ trong danh sách kết nối của chính principal, cursor (createdAt, id) giảm dần. */
+    public ConnectionPageResponse getConnectionsByCursor(String userId, String cursor, int size) {
+        if (userId == null || userId.isBlank()) {
+            throw new BadRequestException("Principal không hợp lệ");
+        }
+        if (size < 1 || size > 100) {
+            throw new BadRequestException("size thuộc [1,100]");
+        }
+        Cursor decoded = Cursor.decode(cursor);
+        List<Connection> filtered = connectionRepository.findAllByUser(userId).stream()
+                .sorted(Comparator.comparing(Connection::getCreatedAt)
+                        .thenComparing(Connection::getId).reversed())
+                .filter(c -> decoded == null || decoded.isAfter(c.getCreatedAt(), c.getId()))
+                .limit((long) size + 1)
+                .toList();
+        boolean more = filtered.size() > size;
+        List<Connection> page = more ? filtered.subList(0, size) : filtered;
+        String next = more
+                ? Cursor.encode(page.get(page.size() - 1).getCreatedAt(), page.get(page.size() - 1).getId())
+                : null;
+        return new ConnectionPageResponse(
+                page.stream().map(c -> ConnectionResponse.from(c, userId)).toList(), next);
+    }
+
     @Transactional
     public void removeConnection(
             String currentUserId,
@@ -61,15 +89,8 @@ public class ConnectionService {
                 "connectionId không được null"
         );
 
-        Connection connection =
-                connectionRepository
-                        .findById(
-                                Objects.requireNonNull(
-                                        connectionId
-                                )
-                        )
-                        .orElse(null);
-        // DELETE là trạng thái đích: kết nối đã không còn thì retry là no-op (UC-NET-06 AC03).
+        // UC-NET-06 AC03: retry DELETE là no-op. Kết nối đã bị xóa → coi như đã hoàn tất.
+        Connection connection = connectionRepository.findById(connectionId).orElse(null);
         if (connection == null) {
             return;
         }
@@ -94,7 +115,7 @@ public class ConnectionService {
         entityManager.clear();
         Connection fresh = connectionRepository.findById(connectionId).orElse(null);
         if (fresh == null) {
-            return; // bị xóa đồng thời: trạng thái đích đã đạt
+            return; // thao tác cạnh tranh khác đã xóa trước khi ta giữ khóa pair
         }
         connectionRepository.delete(Objects.requireNonNull(fresh));
         connectionRepository.flush();

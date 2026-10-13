@@ -6,14 +6,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.aresa.common.ApiResponse;
-import com.aresa.dto.CommentResponse;
 import com.aresa.dto.CreateCommentRequest;
-import com.aresa.dto.HiddenPostResponse;
-import com.aresa.dto.ReactionRequest;
 import com.aresa.dto.ReactionResponse;
-import com.aresa.dto.SaveStateResponse;
-import com.aresa.dto.SavedPostResponse;
+import com.aresa.dto.SavedPostPageResponse;
+import com.aresa.dto.SavedStateResponse;
 import com.aresa.dto.UpdateCommentRequest;
+import com.aresa.dto.ReactionRequest;
+import com.aresa.entity.Comment;
+import com.aresa.entity.HiddenPost;
 import com.aresa.service.CommentService;
 import com.aresa.service.EngagementService;
 
@@ -42,12 +42,10 @@ public class EngagementController {
             ReactionRequest request) {
 
         return ApiResponse.ok(
-                ReactionResponse.from(
-                        engagementService.react(
-                                userId,
-                                postId,
-                                request.reactionType()
-                        )
+                engagementService.react(
+                        userId,
+                        postId,
+                        request.reactionType()
                 )
         );
     }
@@ -69,37 +67,47 @@ public class EngagementController {
     }
 
     @PutMapping("/me/saved-posts/{postId}")
-    public ApiResponse<SaveStateResponse> save(
+    public ApiResponse<SavedStateResponse> save(
             @RequestHeader("X-User-Id")
             String userId,
 
             @PathVariable
             String postId) {
 
-        engagementService.savePost(userId, postId);
-        return ApiResponse.ok(new SaveStateResponse(postId, true));
+        return ApiResponse.ok(
+                engagementService.savePost(
+                        userId,
+                        postId
+                )
+        );
     }
 
     @GetMapping("/me/saved-posts")
-    public ApiResponse<List<SavedPostResponse>> savedPosts(
-            @RequestHeader("X-User-Id") String userId) {
-        return ApiResponse.ok(engagementService.getSavedPosts(userId));
+    public ApiResponse<SavedPostPageResponse> savedPosts(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.ok(engagementService.getSavedPosts(userId, cursor, size));
     }
 
     @DeleteMapping("/me/saved-posts/{postId}")
-    public ApiResponse<SaveStateResponse> unsave(
+    public ApiResponse<SavedStateResponse> unsave(
             @RequestHeader("X-User-Id")
             String userId,
 
             @PathVariable
             String postId) {
 
-        engagementService.unsavePost(userId, postId);
-        return ApiResponse.ok(new SaveStateResponse(postId, false));
+        return ApiResponse.ok(
+                engagementService.unsavePost(
+                        userId,
+                        postId
+                )
+        );
     }
 
     @PutMapping("/me/hidden-posts/{postId}")
-    public ApiResponse<HiddenPostResponse> hide(
+    public ApiResponse<HiddenPost> hide(
             @RequestHeader("X-User-Id")
             String userId,
 
@@ -113,49 +121,57 @@ public class EngagementController {
             String reason) {
 
         return ApiResponse.ok(
-                HiddenPostResponse.from(
-                        engagementService.hidePost(userId, postId, reason)
+                engagementService.hidePost(
+                        userId,
+                        postId,
+                        reason
                 )
         );
     }
 
     @PostMapping("/posts/{postId}/comments")
-    public ApiResponse<CommentResponse> comment(
+    public ApiResponse<Comment> comment(
             @RequestHeader("X-User-Id")
             String userId,
 
             @PathVariable
             String postId,
 
+            @RequestHeader(value = "Idempotency-Key", required = false)
+            String idempotencyKey,
+
             @Valid
             @RequestBody
             CreateCommentRequest request) {
 
         return ApiResponse.created(
-                CommentResponse.from(
-                        commentService.create(userId, postId, request)
+                commentService.create(
+                        userId,
+                        postId,
+                        request,
+                        idempotencyKey
                 )
         );
     }
 
     @GetMapping("/posts/{postId}/comments")
-    public ApiResponse<List<CommentResponse>> comments(
+    public ApiResponse<List<Comment>> comments(
             @RequestHeader("X-User-Id") String userId,
             @PathVariable String postId) {
 
         return ApiResponse.ok(
-                commentService.getComments(userId, postId).stream()
-                        .map(CommentResponse::from)
-                        .toList()
+                commentService.getComments(
+                        userId, postId
+                )
         );
     }
 
     @PatchMapping("/comments/{commentId}")
-    public ApiResponse<CommentResponse> updateComment(
+    public ApiResponse<Comment> updateComment(
             @RequestHeader("X-User-Id") String userId,
             @PathVariable String commentId,
             @Valid @RequestBody UpdateCommentRequest request) {
-        return ApiResponse.ok(CommentResponse.from(commentService.update(userId, commentId, request)));
+        return ApiResponse.ok(commentService.update(userId, commentId, request));
     }
 
     @DeleteMapping("/comments/{commentId}")

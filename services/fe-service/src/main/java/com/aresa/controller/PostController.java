@@ -27,6 +27,9 @@ public class PostController {
             @RequestHeader("X-User-Id")
             String userId,
 
+            @RequestHeader(value = "Idempotency-Key", required = false)
+            String idempotencyKey,
+
             @Valid
             @RequestBody
             CreatePostRequest request) {
@@ -37,7 +40,8 @@ public class PostController {
                         ApiResponse.created(
                                 postService.create(
                                         userId,
-                                        request
+                                        request,
+                                        idempotencyKey
                                 )
                         )
                 );
@@ -47,9 +51,10 @@ public class PostController {
     public ResponseEntity<ApiResponse<PostResponse>> repost(
             @RequestHeader("X-User-Id") String userId,
             @PathVariable String id,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateRepostRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.created(postService.repost(userId, id, request)));
+                .body(ApiResponse.created(postService.repost(userId, id, request, idempotencyKey)));
     }
 
     @GetMapping("/{id}")

@@ -16,12 +16,12 @@ public interface FollowEdgeRepository
             String targetId
     );
 
+    long countByTargetTypeAndTargetId(TargetType targetType, String targetId);
+
     Optional<FollowEdge>
     findByFollowerIdAndTargetTypeAndTargetId(
             String followerId,
             TargetType targetType,
             String targetId
     );
-
-    long countByTargetTypeAndTargetId(TargetType targetType, String targetId);
 }

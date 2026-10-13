@@ -28,6 +28,12 @@ public interface ConnectionInvitationRepository
             InvitationStatus status
     );
 
+    long countBySenderIdAndStatus(String senderId, InvitationStatus status);
+
+    List<ConnectionInvitation> findBySenderIdOrderByCreatedAtDescIdDesc(String senderId);
+
+    List<ConnectionInvitation> findByReceiverIdOrderByCreatedAtDescIdDesc(String receiverId);
+
     @Query("""
         SELECT COUNT(i)
         FROM ConnectionInvitation i
@@ -43,8 +49,4 @@ public interface ConnectionInvitationRepository
             @Param("userB") String userB,
             @Param("status") InvitationStatus status
     );
-
-    List<ConnectionInvitation> findByReceiverIdOrderByCreatedAtDesc(String receiverId);
-
-    List<ConnectionInvitation> findBySenderIdOrderByCreatedAtDesc(String senderId);
 }

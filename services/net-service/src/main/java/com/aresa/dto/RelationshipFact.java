@@ -7,4 +7,6 @@ public record RelationshipFact(
         boolean connected,
         boolean blocked,
         boolean following,
+        // Contract mục 2: V (uint64) là chuỗi thập phân trong JSON.
+        @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
         long version) {}

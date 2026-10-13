@@ -15,6 +15,9 @@ public record UpdatePostRequest(
         @NotNull
         AudienceType audience,
 
-        Long expectedVersion
+        Long expectedVersion,
+
+        /** true: xuất bản bản nháp (DRAFT → PUBLISHED) sau khi qua PublishingGuard. */
+        Boolean publish
 ) {
 }

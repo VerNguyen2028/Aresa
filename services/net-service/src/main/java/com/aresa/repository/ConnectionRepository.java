@@ -18,8 +18,7 @@ public interface ConnectionRepository
             String userHighId
     );
 
-    @Query("SELECT c FROM Connection c WHERE c.userLowId = :userId OR c.userHighId = :userId "
-            + "ORDER BY c.createdAt DESC, c.id DESC")
+    @Query("SELECT c FROM Connection c WHERE c.userLowId = :userId OR c.userHighId = :userId")
     Page<Connection> findPageByUser(@Param("userId") String userId, Pageable pageable);
 
     @Query("""
@@ -32,20 +31,4 @@ public interface ConnectionRepository
     List<Connection> findAllByUser(
             @Param("userId") String userId
     );
-
-    java.util.Optional<Connection> findByUserLowIdAndUserHighId(
-            String userLowId,
-            String userHighId
-    );
-
-    @Query("SELECT COUNT(c) FROM Connection c WHERE c.userLowId = :userId OR c.userHighId = :userId")
-    long countByUser(@Param("userId") String userId);
-
-    /** Chỉ lấy ID người kia, không nạp entity (dùng cho mutual connections). */
-    @Query("""
-        SELECT CASE WHEN c.userLowId = :userId THEN c.userHighId ELSE c.userLowId END
-        FROM Connection c
-        WHERE c.userLowId = :userId OR c.userHighId = :userId
-    """)
-    List<String> findConnectedUserIds(@Param("userId") String userId);
 }

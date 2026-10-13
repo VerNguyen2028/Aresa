@@ -22,6 +22,15 @@ import lombok.RequiredArgsConstructor;
 public class NetworkQueryController {
 
     private final NetworkQueryService networkQueryService;
+    private final com.aresa.service.SuggestionService suggestionService;
+
+    @GetMapping("/suggestions")
+    @Operation(summary = "UC-NET-12: gợi ý người có thể biết (đã lọc kết nối/chặn/ẩn/đang mời)")
+    public ApiResponse<List<com.aresa.dto.SuggestionResponse>> suggestions(
+            @RequestHeader("X-User-Id") String currentUserId,
+            @RequestParam(defaultValue = "20") int limit) {
+        return ApiResponse.ok(suggestionService.suggestions(currentUserId, limit));
+    }
 
     @PostMapping("/relationships/batch")
     @Operation(summary = "CT-NET: truy vấn tối đa 100 quan hệ theo lô")

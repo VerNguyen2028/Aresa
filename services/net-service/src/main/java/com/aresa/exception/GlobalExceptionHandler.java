@@ -4,9 +4,11 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -16,33 +18,48 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import com.aresa.common.ApiResponse;
 
+/**
+ * Mapping lỗi theo Contract mục 2: INVALID_ARGUMENT→400, UNAUTHENTICATED→401,
+ * PERMISSION_DENIED→403, NOT_FOUND→404, ABORTED/ALREADY_EXISTS→409.
+ * Không trả stack trace hoặc message nội bộ ra ngoài.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    private ResponseEntity<ApiResponse<Object>> build(HttpStatus status, String code, String message) {
+        return ResponseEntity.status(status).body(ApiResponse.fail(code, message));
+    }
+
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiResponse<Object>> handleBadRequest(BadRequestException ex) {
-        return ResponseEntity.badRequest()
-                .body(ApiResponse.fail("VALIDATION_ERROR", ex.getMessage()));
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", ex.getMessage());
     }
 
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<ApiResponse<Object>> handleForbidden(ForbiddenException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.fail("FORBIDDEN", ex.getMessage()));
+        return build(HttpStatus.FORBIDDEN, "FORBIDDEN", ex.getMessage());
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse<Object>> handleNotFound(ResourceNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.fail("RESOURCE_UNAVAILABLE", ex.getMessage()));
+        return build(HttpStatus.NOT_FOUND, "RESOURCE_UNAVAILABLE", ex.getMessage());
+    }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<ApiResponse<Object>> handleIdempotencyConflict(IdempotencyConflictException ex) {
+        return build(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", ex.getMessage());
     }
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiResponse<Object>> handleConflict(ConflictException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.fail("STATE_CONFLICT", ex.getMessage()));
+        return build(HttpStatus.CONFLICT, "STATE_CONFLICT", ex.getMessage());
+    }
+
+    @ExceptionHandler(QuotaExceededException.class)
+    public ResponseEntity<ApiResponse<Object>> handleQuota(QuotaExceededException ex) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, "QUOTA_EXCEEDED", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -50,25 +67,62 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining(", "));
-        return ResponseEntity.badRequest().body(ApiResponse.fail("VALIDATION_ERROR", message));
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message);
     }
 
-    /** Thiếu X-User-Id / expectedVersion, sai kiểu tham số, body không đọc được: 400, không phải 500. */
-    @ExceptionHandler({
-            MissingRequestHeaderException.class,
-            MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class,
-            HttpMessageNotReadableException.class})
-    public ResponseEntity<ApiResponse<Object>> handleMalformedRequest(Exception ex) {
-        return ResponseEntity.badRequest().body(ApiResponse.fail("VALIDATION_ERROR",
-                "Yêu cầu thiếu hoặc sai định dạng tham số/body"));
+    /** Thiếu X-User-Id: không có principal → 401, không phải 500. */
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ApiResponse<Object>> handleMissingHeader(MissingRequestHeaderException ex) {
+        if ("X-User-Id".equalsIgnoreCase(ex.getHeaderName())) {
+            return build(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Thiếu danh tính người dùng");
+        }
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                "Thiếu header " + ex.getHeaderName());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiResponse<Object>> handleMissingParam(MissingServletRequestParameterException ex) {
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                "Thiếu tham số " + ex.getParameterName());
+    }
+
+    /** Ví dụ /follows/FOO/{id}: enum TargetType không hợp lệ. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                "Giá trị không hợp lệ cho tham số " + ex.getName());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Object>> handleUnreadable(HttpMessageNotReadableException ex) {
+        return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Body JSON không hợp lệ");
+    }
+
+    /** Hai thao tác cạnh tranh: bên thua nhận ABORTED/409 và đọc lại trạng thái. */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiResponse<Object>> handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
+        return build(HttpStatus.CONFLICT, "STATE_CONFLICT",
+                "Dữ liệu đã thay đổi, hãy đọc lại trạng thái hiện tại");
+    }
+
+    /** Vi phạm UNIQUE (ví dụ hai request cùng lúc): trạng thái đã tồn tại. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Object>> handleIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation", ex);
+        return build(HttpStatus.CONFLICT, "STATE_CONFLICT",
+                "Thao tác xung đột với trạng thái hiện có, hãy đọc lại và thử lại");
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleOther(Exception ex) {
-        // Contract §2: message an toàn, không lộ stack hay ex.getMessage().
-        ApiResponse<Object> body = ApiResponse.fail("INTERNAL_ERROR", "Lỗi hệ thống, vui lòng thử lại");
-        log.error("Unhandled error correlationId={}", body.correlationId(), ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        // Lỗi HTTP chuẩn của Spring MVC (404 route, 405, 415...) giữ nguyên status, không biến thành 500.
+        if (ex instanceof org.springframework.web.ErrorResponse er) {
+            HttpStatus status = HttpStatus.resolve(er.getStatusCode().value());
+            if (status != null) {
+                return build(status, "REQUEST_ERROR", status.getReasonPhrase());
+            }
+        }
+        log.error("Unhandled error", ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Lỗi hệ thống");
     }
 }

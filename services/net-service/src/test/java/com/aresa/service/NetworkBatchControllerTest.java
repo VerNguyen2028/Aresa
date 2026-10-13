@@ -21,7 +21,7 @@ class NetworkBatchControllerTest {
                 false, true, false, 3L);
         when(queries.relationships("viewer", List.of("owner"))).thenReturn(List.of(fact));
         var response = controller.relationships("viewer", new BatchRelationshipRequest(List.of("owner")));
-        assertTrue(response.success());
-        assertEquals(List.of(fact), response.data().items());
+        assertEquals("SUCCESS", response.getCode());
+        assertEquals(List.of(fact), response.getData().items());
     }
 }

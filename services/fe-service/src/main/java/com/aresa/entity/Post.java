@@ -9,7 +9,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "posts")
+@Table(
+        name = "posts",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_post_author_operation",
+                        columnNames = {"author_id", "client_operation_id"}
+                )
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -34,6 +42,14 @@ public class Post {
 
     @Version
     private Long version;
+
+    /** Idempotency key do client gửi (nullable); unique theo (author_id, client_operation_id). */
+    @Column(name = "client_operation_id", length = 128)
+    private String clientOperationId;
+
+    /** SHA-256 payload đã chuẩn hóa; cùng key khác hash → IDEMPOTENCY_CONFLICT. */
+    @Column(name = "request_hash", length = 64)
+    private String requestHash;
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;

@@ -11,7 +11,10 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import java.time.Duration;
+import java.util.function.Supplier;
 import java.util.Objects;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -25,8 +28,8 @@ public class NetworkClientService {
 
     public NetworkClientService(
             @Value("${app.services.net-url:http://localhost:8080}") String url,
-            @Value("${app.services.net-connect-timeout-ms:1000}") int connectTimeout,
-            @Value("${app.services.net-read-timeout-ms:2000}") int readTimeout) {
+            @Value("${app.services.net-connect-timeout-ms:200}") int connectTimeout,
+            @Value("${app.services.net-read-timeout-ms:300}") int readTimeout) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Objects.requireNonNull(Duration.ofMillis(connectTimeout)));
         factory.setReadTimeout(Objects.requireNonNull(Duration.ofMillis(readTimeout)));
@@ -45,13 +48,13 @@ public class NetworkClientService {
         Objects.requireNonNull(currentUserId);
         Objects.requireNonNull(targetUserId);
         try {
-            NetEnvelope<RelationshipResponse> response = client.get()
+            NetEnvelope<RelationshipResponse> response = withRetry(() -> client.get()
                     .uri("/api/v1/network/{userId}/relationship", targetUserId)
                     // Chỉ an toàn khi NET nằm sau Gateway nội bộ xác thực header.
                     .header("X-User-Id", currentUserId)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<NetEnvelope<RelationshipResponse>>() {});
-            if (response == null || !response.success() || response.data() == null
+                    .body(new ParameterizedTypeReference<NetEnvelope<RelationshipResponse>>() {}));
+            if (response == null || !response.ok() || response.data() == null
                     || !targetUserId.equals(response.data().targetUserId())) {
                 throw new ServiceUnavailableException("NET trả về dữ liệu quan hệ không hợp lệ");
             }
@@ -72,14 +75,14 @@ public class NetworkClientService {
             throw new IllegalArgumentException("1..100 target IDs là bắt buộc");
         }
         try {
-            NetEnvelope<BatchRelationshipResponse> response = client.post()
+            NetEnvelope<BatchRelationshipResponse> response = withRetry(() -> client.post()
                     .uri("/api/v1/network/relationships/batch")
                     // Only use inside an authenticated, trusted service network.
                     .header("X-User-Id", currentUserId)
                     .body(new BatchRelationshipRequest(List.copyOf(targets)))
                     .retrieve()
-                    .body(new ParameterizedTypeReference<NetEnvelope<BatchRelationshipResponse>>() {});
-            if (response == null || !response.success() || response.data() == null
+                    .body(new ParameterizedTypeReference<NetEnvelope<BatchRelationshipResponse>>() {}));
+            if (response == null || !response.ok() || response.data() == null
                     || response.data().items() == null) {
                 throw new ServiceUnavailableException("NET không trả đủ relationship facts");
             }
@@ -100,4 +103,33 @@ public class NetworkClientService {
         }
     }
 
+    /**
+     * Contract §1: mỗi lần gọi tối đa 300 ms; retry tối đa 1 lần và chỉ khi UNAVAILABLE
+     * (không kết nối được / HTTP 503). Read timeout KHÔNG retry để không vượt ngân sách độ trễ.
+     * Đây là các RPC đọc (facts) nên retry an toàn; lỗi khác fail-closed ngay.
+     */
+    private static <T> T withRetry(Supplier<T> call) {
+        try {
+            return call.get();
+        } catch (RestClientException ex) {
+            if (!isUnavailable(ex)) throw ex;
+            return call.get();
+        }
+    }
+
+    private static boolean isUnavailable(RestClientException ex) {
+        if (ex instanceof HttpServerErrorException http) {
+            return http.getStatusCode().value() == 503;
+        }
+        if (ex instanceof ResourceAccessException) {
+            Throwable c = ex.getCause();
+            return c instanceof java.net.ConnectException
+                    || c instanceof java.net.NoRouteToHostException
+                    || c instanceof java.net.UnknownHostException
+                    || c instanceof java.net.http.HttpConnectTimeoutException
+                    || (c instanceof java.net.SocketTimeoutException
+                        && String.valueOf(c.getMessage()).toLowerCase().contains("connect"));
+        }
+        return false;
+    }
 }

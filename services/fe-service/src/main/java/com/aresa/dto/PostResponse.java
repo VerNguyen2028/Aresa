@@ -7,7 +7,10 @@ import com.aresa.entity.PostState;
 
 public record PostResponse(
         String id, String authorId, String body, PostState state,
-        AudienceType audience, boolean edited, Long version,
+        AudienceType audience, boolean edited,
+        // Contract mục 2: V (uint64) là chuỗi thập phân trong JSON.
+        @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
+        Long version,
         LocalDateTime publishedAt, LocalDateTime createdAt,
         String sourcePostId) {
 

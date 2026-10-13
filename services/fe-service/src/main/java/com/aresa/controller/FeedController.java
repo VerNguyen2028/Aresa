@@ -1,12 +1,8 @@
 package com.aresa.controller;
 
-import java.util.List;
-
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.aresa.common.ApiResponse;
-import com.aresa.dto.PostResponse;
 import com.aresa.dto.FeedPageResponse;
 import com.aresa.service.FeedService;
 
@@ -34,21 +30,15 @@ public class FeedController {
         return ApiResponse.ok(feedService.getFeedPage(userId, cursor, size));
     }
 
+    /** UC-FE-06/08: bảng tin có cursor; không truyền cursor = trang đầu. Kết quả đã lọc quyền tại FE. */
     @GetMapping("/feed")
     @Operation(
-            summary = "Lấy bảng tin người dùng"
+            summary = "Lấy bảng tin người dùng (cursor, size tối đa 50)"
     )
-    public ResponseEntity<
-            ApiResponse<List<PostResponse>>
-            > feed(
-
-            @RequestHeader("X-User-Id")
-            String userId) {
-
-        return ResponseEntity.ok(
-                ApiResponse.ok(
-                        feedService.getFeed(userId)
-                )
-        );
+    public ApiResponse<FeedPageResponse> feed(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.ok(feedService.getFeedPage(userId, cursor, size));
     }
 }

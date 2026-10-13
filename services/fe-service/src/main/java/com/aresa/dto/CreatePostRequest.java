@@ -15,6 +15,10 @@ public record CreatePostRequest(
         @NotNull
         AudienceType audience,
 
-        boolean draft
+        boolean draft,
+
+        /** Idempotency key (hoặc dùng header Idempotency-Key): retry cùng key không tạo bài trùng. */
+        @Size(max = 128)
+        String clientOperationId
 ) {
 }

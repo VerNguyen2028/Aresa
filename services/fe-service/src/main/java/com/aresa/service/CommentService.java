@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.aresa.common.Idempotency;
 import com.aresa.dto.CreateCommentRequest;
 import com.aresa.dto.UpdateCommentRequest;
 import com.aresa.exception.ConflictException;
@@ -14,6 +15,7 @@ import com.aresa.entity.CommentState;
 import com.aresa.entity.PostState;
 import com.aresa.exception.BadRequestException;
 import com.aresa.exception.ForbiddenException;
+import com.aresa.exception.IdempotencyConflictException;
 import com.aresa.exception.ResourceNotFoundException;
 import com.aresa.repository.CommentRepository;
 import com.aresa.repository.PostRepository;
@@ -32,11 +34,25 @@ public class CommentService {
     public Comment create(
             String userId,
             String postId,
-            CreateCommentRequest request) {
+            CreateCommentRequest request,
+            String idempotencyHeader) {
 
         Objects.requireNonNull(userId, "userId không được null");
         Objects.requireNonNull(postId, "postId không được null");
         Objects.requireNonNull(request, "request không được null");
+
+        // SFS-FE-13-AC03: retry create không trùng. Cùng key khác payload → IDEMPOTENCY_CONFLICT.
+        String key = Idempotency.resolveKey(idempotencyHeader, request.clientOperationId());
+        String hash = Idempotency.hash("comment", postId, request.parentId(), request.body());
+        if (key != null) {
+            var existing = commentRepository.findByAuthorIdAndClientOperationId(userId, key);
+            if (existing.isPresent()) {
+                if (!hash.equals(existing.get().getRequestHash())) {
+                    throw new IdempotencyConflictException("Idempotency key đã dùng cho payload khác");
+                }
+                return existing.get();
+            }
+        }
 
         accessService.assertCanInteract(userId, postId);
         var post = postRepository
@@ -89,6 +105,8 @@ public class CommentService {
         comment.setAuthorId(userId);
         comment.setBody(request.body());
         comment.setState(CommentState.ACTIVE);
+        comment.setClientOperationId(key);
+        comment.setRequestHash(key == null ? null : hash);
 
         return commentRepository.save(
                 Objects.requireNonNull(comment)
@@ -157,7 +175,7 @@ public class CommentService {
             );
         }
 
-        // DELETE là trạng thái đích: đã xóa mềm thì retry không lỗi.
+        // Xóa lặp lại là no-op (desired state), không báo lỗi.
         if (comment.getState() == CommentState.REMOVED) {
             return;
         }

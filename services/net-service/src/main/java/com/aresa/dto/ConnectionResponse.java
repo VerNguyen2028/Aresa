@@ -4,11 +4,12 @@ import java.time.LocalDateTime;
 
 import com.aresa.entity.Connection;
 
-/** Góc nhìn của người xem: chỉ lộ người kia, không lộ cặp low/high nội bộ. */
+/** Kết nối nhìn từ phía người xem: chỉ lộ id kết nối, người kia và thời điểm kết nối. */
 public record ConnectionResponse(String id, String userId, LocalDateTime connectedAt) {
 
-    public static ConnectionResponse from(Connection c, String viewerId) {
-        String other = viewerId.equals(c.getUserLowId()) ? c.getUserHighId() : c.getUserLowId();
-        return new ConnectionResponse(c.getId(), other, c.getCreatedAt());
+    public static ConnectionResponse from(Connection connection, String viewerId) {
+        String other = viewerId.equals(connection.getUserLowId())
+                ? connection.getUserHighId() : connection.getUserLowId();
+        return new ConnectionResponse(connection.getId(), other, connection.getCreatedAt());
     }
 }

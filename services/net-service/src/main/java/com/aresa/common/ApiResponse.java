@@ -1,44 +1,36 @@
 package com.aresa.common;
 
-import java.util.UUID;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
- * Phong bì phản hồi dùng chung với FE: {success, code, message, data, error, correlationId}.
- * Giữ nguyên {@code success}/{@code data}/{@code error} để FE NetworkClientService đọc được,
- * đồng thời thêm {@code code}/{@code message}/{@code correlationId} giống ApiResponse của FE
- * và "Lỗi chuẩn" của Contract §2.
+ * Response envelope dùng chung toàn hệ thống: {code, message, data, correlationId}.
+ * Trùng cấu trúc với FE/PRO/MSG/NOT/GOV/MED để client và service khác đọc một định dạng duy nhất.
+ * code = SUCCESS khi thành công; ngược lại là mã lỗi nghiệp vụ (xem GlobalExceptionHandler).
  */
-@JsonInclude(JsonInclude.Include.NON_NULL)
-public record ApiResponse<T>(
-        boolean success,
-        String code,
-        String message,
-        T data,
-        ErrorData error,
-        String correlationId
-) {
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ApiResponse<T> {
+    private String code;
+    private String message;
+    private T data;
+    private String correlationId;
+
     public static <T> ApiResponse<T> ok(T data) {
-        return new ApiResponse<>(true, "SUCCESS", "OK", data, null, newCorrelationId());
+        return ApiResponse.<T>builder().code("SUCCESS").message("OK").data(data).build();
     }
 
     public static <T> ApiResponse<T> created(T data) {
-        return new ApiResponse<>(true, "SUCCESS", "Created", data, null, newCorrelationId());
+        return ApiResponse.<T>builder().code("SUCCESS").message("Created").data(data).build();
     }
 
     public static <T> ApiResponse<T> fail(String code, String message) {
-        return new ApiResponse<>(false, code, message, null,
-                new ErrorData(code, message), newCorrelationId());
-    }
-
-    private static String newCorrelationId() {
-        return UUID.randomUUID().toString();
-    }
-
-    public record ErrorData(
-            String code,
-            String message
-    ) {
+        return ApiResponse.<T>builder().code(code).message(message)
+                .correlationId(java.util.UUID.randomUUID().toString()).build();
     }
 }

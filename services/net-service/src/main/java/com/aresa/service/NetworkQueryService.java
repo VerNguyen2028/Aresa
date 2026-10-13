@@ -2,7 +2,10 @@ package com.aresa.service;
 
 import java.util.Map;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import com.aresa.exception.ForbiddenException;
+import com.aresa.entity.Connection;
 
 import org.springframework.stereotype.Service;
 
@@ -27,24 +30,25 @@ public class NetworkQueryService {
     private void checkNoBlock(String a, String b) {
         if (blockRepository.existsByBlockerIdAndBlockedUserId(a, b)
                 || blockRepository.existsByBlockerIdAndBlockedUserId(b, a)) {
-            throw new ForbiddenException("Không thể thực hiện thao tác với thành viên này");
+            throw new ForbiddenException("Không thể truy vấn do quan hệ chặn");
         }
     }
 
     public long connectionCount(String currentUserId, String targetUserId) {
-        if (!currentUserId.equals(targetUserId)) {
-            checkNoBlock(currentUserId, targetUserId);
-            throw new ForbiddenException(
-                    "Không thể hiển thị số kết nối khi chưa có policy quyền riêng tư");
-        }
-        return connectionRepository.countByUser(targetUserId);
+        if (!currentUserId.equals(targetUserId)) checkNoBlock(currentUserId, targetUserId);
+        return connectionRepository.findAllByUser(targetUserId).size();
     }
 
     public List<String> mutualConnections(String currentUserId, String targetUserId) {
         if (currentUserId.equals(targetUserId)) return List.of();
         checkNoBlock(currentUserId, targetUserId);
-        throw new ForbiddenException(
-                "Không thể hiển thị kết nối chung khi chưa có policy quyền riêng tư");
+        Set<String> mine = new HashSet<>();
+        for (Connection c : connectionRepository.findAllByUser(currentUserId)) {
+            mine.add(c.getUserLowId().equals(currentUserId) ? c.getUserHighId() : c.getUserLowId());
+        }
+        return connectionRepository.findAllByUser(targetUserId).stream()
+                .map(c -> c.getUserLowId().equals(targetUserId) ? c.getUserHighId() : c.getUserLowId())
+                .filter(mine::contains).sorted().toList();
     }
 
     /** CT-NET BatchRelationshipFacts: owner NET supplies live, non-cached facts. */
@@ -90,8 +94,18 @@ public class NetworkQueryService {
             throw new com.aresa.exception.BadRequestException("userId không hợp lệ");
         }
         var fact = relationshipFact(currentUserId, targetUserId);
-        return Map.of("targetUserId", fact.targetUserId(),
-                "connected", fact.connected(), "following", fact.following(),
-                "blocked", fact.blocked(), "version", fact.version());
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("targetUserId", fact.targetUserId());
+        result.put("connected", fact.connected());
+        result.put("following", fact.following());
+        result.put("blocked", fact.blocked());
+        result.put("version", Long.toString(fact.version()));
+        // UC-NET-10: mức độ quan hệ 1 / 2 / 3 (3 = 3+). Không trả khi bị chặn để không lộ quan hệ.
+        if (!fact.blocked() && !currentUserId.equals(targetUserId)) {
+            int degree = fact.connected() ? 1
+                    : (mutualConnections(currentUserId, targetUserId).isEmpty() ? 3 : 2);
+            result.put("degree", degree);
+        }
+        return result;
     }
 }

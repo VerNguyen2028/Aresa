@@ -56,4 +56,22 @@ class FollowServiceTest {
         verify(follows, only()).findByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.COMPANY, "company1");
     }
 
+    @Test void stateReportsFollowingCounterAndPairVersionForUser() {
+        when(follows.existsByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.USER, "u2")).thenReturn(true);
+        when(follows.countByTargetTypeAndTargetId(TargetType.USER, "u2")).thenReturn(7L);
+        when(pairLock.currentVersion("u1", "u2")).thenReturn(5L);
+        var state = service.state("u1", TargetType.USER, "u2");
+        assertTrue(state.following());
+        assertEquals(7L, state.followerCount());
+        assertEquals(5L, state.version());
+    }
+
+    @Test void companyStateHasNoPairVersion() {
+        when(follows.existsByFollowerIdAndTargetTypeAndTargetId("u1", TargetType.COMPANY, "c1")).thenReturn(false);
+        when(follows.countByTargetTypeAndTargetId(TargetType.COMPANY, "c1")).thenReturn(0L);
+        var state = service.state("u1", TargetType.COMPANY, "c1");
+        assertFalse(state.following());
+        assertNull(state.version());
+        verifyNoInteractions(pairLock);
+    }
 }

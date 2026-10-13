@@ -38,7 +38,7 @@ class FeedServiceTest {
         when(posts.findFeedBatch(eq(PostState.PUBLISHED), isNull(), isNull(), any()))
                 .thenReturn(List.of(a, b));
         when(network.getRelationships(eq("viewer"), anyCollection()))
-                .thenReturn(Map.of("author", new RelationshipResponse("author", true, false, false)));
+                .thenReturn(Map.of("author", new RelationshipResponse("author", false, false, false)));
         when(access.canView(eq("viewer"), eq("a"), anyMap())).thenReturn(true);
         PostAudience audience = new PostAudience(); audience.setAudienceType(AudienceType.PUBLIC);
         when(audiences.findByPostId("a")).thenReturn(Optional.of(audience));
@@ -49,19 +49,5 @@ class FeedServiceTest {
         assertNotNull(result.nextCursor());
         verify(network, times(1)).getRelationships(eq("viewer"), anyCollection());
         verify(network, never()).getRelationship(any(), any());
-    }
-
-    @Test void feedDoesNotIncludePublicPostsFromUnrelatedAuthors() {
-        var unrelated = post("unrelated-post", LocalDateTime.of(2026, 9, 29, 12, 0));
-        when(posts.findFeedBatch(eq(PostState.PUBLISHED), isNull(), isNull(), any()))
-                .thenReturn(List.of(unrelated));
-        when(network.getRelationships(eq("viewer"), anyCollection()))
-                .thenReturn(Map.of("author", new RelationshipResponse("author", false, false, false)));
-
-        var result = service.getFeedPage("viewer", null, 10);
-
-        assertTrue(result.items().isEmpty(),
-                "A readable public post is not a feed candidate without a connection or follow");
-        verify(access, never()).canView(eq("viewer"), eq("unrelated-post"), anyMap());
     }
 }

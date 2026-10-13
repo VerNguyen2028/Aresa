@@ -1,25 +1,33 @@
 package com.aresa.service;
 
+import com.aresa.common.Cursor;
 import com.aresa.dto.CreateInvitationRequest;
+import com.aresa.dto.InvitationPageResponse;
 import com.aresa.dto.InvitationResponse;
 import com.aresa.entity.Connection;
 import com.aresa.entity.ConnectionInvitation;
+import com.aresa.entity.InvitationDirection;
 import com.aresa.entity.InvitationStatus;
 import com.aresa.exception.BadRequestException;
 import com.aresa.exception.ConflictException;
 import com.aresa.exception.ForbiddenException;
+import com.aresa.exception.QuotaExceededException;
 import com.aresa.exception.ResourceNotFoundException;
 import com.aresa.repository.BlockEdgeRepository;
 import com.aresa.repository.ConnectionInvitationRepository;
 import com.aresa.repository.ConnectionRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,16 +35,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class InvitationService {
-
-    /** Thông điệp an toàn: không cho biết người kia đã chặn mình (UC-NET-07 E1). */
-    static final String BLOCKED_SAFE_MESSAGE = "Không thể thực hiện thao tác với thành viên này";
-
     private final ConnectionInvitationRepository invitations;
     private final ConnectionRepository connections;
     private final BlockEdgeRepository blocks;
     private final InvitationPairLockService pairLock;
     private final OutboxWriter outbox;
     @PersistenceContext private EntityManager entityManager;
+    /** UC-NET-07 bước 4: giới hạn lời mời PENDING đã gửi; 0 = chưa bật (SRS chưa chốt con số). */
+    @Value("${app.invitation.max-pending-sent:0}")
+    private int maxPendingSent;
 
     @Transactional
     public InvitationResponse create(String senderId, CreateInvitationRequest request) {
@@ -47,7 +54,7 @@ public class InvitationService {
             throw new BadRequestException("Cặp userId không hợp lệ");
         }
         pairLock.lock(senderId, receiverId);
-        // BR-NET-07: thứ tự ưu tiên chặn > trùng > đã kết nối > giới hạn.
+        // BR-NET-07: chặn > trùng đang chờ > đã kết nối > giới hạn.
         checkBlocked(senderId, receiverId);
         // SFS UC-NET-01 A1: return the incoming pending invitation for explicit UC-NET-02.
         var incoming = invitations.findFirstBySenderIdAndReceiverIdAndStatus(
@@ -58,9 +65,13 @@ public class InvitationService {
             throw new ConflictException("Lời mời đang chờ xử lý đã tồn tại");
         }
         if (connections.existsByUserLowIdAndUserHighId(
-                InvitationPairLockService.low(senderId, receiverId),
-                InvitationPairLockService.high(senderId, receiverId))) {
+                InvitationPairLockService.low(senderId,receiverId),
+                InvitationPairLockService.high(senderId,receiverId))) {
             throw new ConflictException("Hai người đã kết nối");
+        }
+        if (maxPendingSent > 0
+                && invitations.countBySenderIdAndStatus(senderId, InvitationStatus.PENDING) >= maxPendingSent) {
+            throw new QuotaExceededException("Đã đạt giới hạn lời mời đang chờ");
         }
         ConnectionInvitation invitation = new ConnectionInvitation();
         invitation.setSenderId(senderId);
@@ -76,15 +87,13 @@ public class InvitationService {
 
     @Transactional
     public InvitationResponse accept(String actor, String invitationId, long expectedVersion) {
-        ConnectionInvitation invitation = loadLocked(invitationId, actor, true, expectedVersion);
-        // ACK mất rồi client retry: trả kết nối cũ, không tạo thêm và không phát thêm event.
-        if (invitation.getStatus() == InvitationStatus.ACCEPTED) {
-            return acceptedView(invitation);
-        }
-        requirePending(invitation, expectedVersion, true);
+        ConnectionInvitation invitation = loadAndLock(invitationId, actor, true, expectedVersion);
+        // ACK bị mất rồi client retry: trả lại kết quả cũ, không tạo thêm connection/event.
+        if (invitation.getStatus() == InvitationStatus.ACCEPTED) return InvitationResponse.from(invitation);
+        requirePending(invitation, expectedVersion);
         checkBlocked(invitation.getSenderId(), invitation.getReceiverId());
-        String low = InvitationPairLockService.low(invitation.getSenderId(), invitation.getReceiverId());
-        String high = InvitationPairLockService.high(invitation.getSenderId(), invitation.getReceiverId());
+        String low = InvitationPairLockService.low(invitation.getSenderId(),invitation.getReceiverId());
+        String high = InvitationPairLockService.high(invitation.getSenderId(),invitation.getReceiverId());
         if (connections.existsByUserLowIdAndUserHighId(low, high)) {
             throw new ConflictException("Kết nối đã tồn tại");
         }
@@ -98,48 +107,40 @@ public class InvitationService {
                 connection.getId(), pairVersion, invitation.getId(), Map.of(
                     "connectionId", connection.getId(),
                     "invitationId", invitation.getId(),
-                    "pair", Map.of("lowUserId", low, "highUserId", high),
+                    "pair", Map.of("lowUserId",low,"highUserId",high),
                     "pairVersion", Long.toString(pairVersion)));
         // Accept + connection + exactly one logical event: same local transaction.
-        return InvitationResponse.from(invitation, connection.getId(), pairVersion);
+        return InvitationResponse.from(invitation);
     }
 
     @Transactional
     public InvitationResponse reject(String actor, String invitationId, long expectedVersion) {
-        ConnectionInvitation invitation = loadLocked(invitationId, actor, true, expectedVersion);
-        // Retry: trạng thái đích đã đạt thì trả trạng thái hiện tại (UC-NET-03 E1).
-        if (invitation.getStatus() == InvitationStatus.REJECTED) {
-            return InvitationResponse.from(invitation);
-        }
-        requirePending(invitation, expectedVersion, true);
+        ConnectionInvitation invitation = loadAndLock(invitationId, actor, true, expectedVersion);
+        if (invitation.getStatus() == InvitationStatus.REJECTED) return InvitationResponse.from(invitation);
+        requirePending(invitation, expectedVersion);
         invitation.setStatus(InvitationStatus.REJECTED);
         invitations.saveAndFlush(invitation);
-        // BR-NET-03: không thông báo cho người gửi, không phát event.
         return InvitationResponse.from(invitation);
     }
 
     @Transactional
     public InvitationResponse withdraw(String actor, String invitationId, long expectedVersion) {
-        ConnectionInvitation invitation = loadLocked(invitationId, actor, false, expectedVersion);
-        if (invitation.getStatus() == InvitationStatus.WITHDRAWN) {
+        ConnectionInvitation invitation = loadAndLock(invitationId, actor, false, expectedVersion);
+        // UC-NET-04 A1: accept thắng thì trả trạng thái ACCEPTED hiện có (không hủy kết nối);
+        // retry sau khi đã withdraw cũng trả lại terminal state cũ.
+        if (invitation.getStatus() == InvitationStatus.WITHDRAWN
+                || invitation.getStatus() == InvitationStatus.ACCEPTED) {
             return InvitationResponse.from(invitation);
         }
-        // UC-NET-04 A1: Accept thắng thì Withdraw không biến thành hủy kết nối,
-        // trả trạng thái accepted hiện có để người gửi biết kết nối đã được tạo.
-        if (invitation.getStatus() == InvitationStatus.ACCEPTED) {
-            return acceptedView(invitation);
-        }
-        // BR-NET-03: không để người gửi suy ra lời mời đã bị từ chối => không lộ status ở đây.
-        requirePending(invitation, expectedVersion, false);
+        requirePending(invitation, expectedVersion);
         invitation.setStatus(InvitationStatus.WITHDRAWN);
         invitations.saveAndFlush(invitation);
-        // BR-NET-04: không thông báo cho người nhận.
         return InvitationResponse.from(invitation);
     }
 
-    /** Khóa pair rồi đọc lại hàng; chưa kiểm trạng thái để từng thao tác tự quyết (retry idempotent). */
-    private ConnectionInvitation loadLocked(String id, String actor, boolean recipient,
-                                            long expectedVersion) {
+    /** Khóa pair → đọc lại hàng → kiểm đúng actor. Trạng thái/version do từng thao tác kiểm sau. */
+    private ConnectionInvitation loadAndLock(String id, String actor, boolean recipient,
+                                             long expectedVersion) {
         if (actor == null || actor.isBlank() || expectedVersion < 0)
             throw new BadRequestException("Principal/expectedVersion không hợp lệ");
         ConnectionInvitation row = invitations.findById(Objects.requireNonNull(id, "invitationId không được null"))
@@ -154,76 +155,73 @@ public class InvitationService {
         return row;
     }
 
-    private void requirePending(ConnectionInvitation row, long expectedVersion, boolean revealStatus) {
-        if (row.getStatus() != InvitationStatus.PENDING) {
-            throw new ConflictException(revealStatus
-                    ? "Lời mời đã ở trạng thái " + row.getStatus()
-                    : "Lời mời không còn ở trạng thái chờ");
+    private void requirePending(ConnectionInvitation row, long expectedVersion) {
+        if (row.getStatus() != InvitationStatus.PENDING || row.getVersion() == null
+                || row.getVersion() != expectedVersion) {
+            throw new ConflictException("Lời mời đã đổi trạng thái hoặc version");
         }
-        if (row.getVersion() == null || row.getVersion() != expectedVersion) {
-            throw new ConflictException("Version lời mời đã thay đổi");
-        }
-    }
-
-    private InvitationResponse acceptedView(ConnectionInvitation row) {
-        String low = InvitationPairLockService.low(row.getSenderId(), row.getReceiverId());
-        String high = InvitationPairLockService.high(row.getSenderId(), row.getReceiverId());
-        String connectionId = connections.findByUserLowIdAndUserHighId(low, high)
-                .map(Connection::getId).orElse(null);
-        return InvitationResponse.from(row, connectionId, pairLock.currentVersion(low, high));
     }
 
     private void checkBlocked(String a, String b) {
-        // Check the second direction first to preserve the neutral-safe behavior when the
-        // other party already blocked the actor, while still failing closed for either direction.
-        if (blocks.existsByBlockerIdAndBlockedUserId(b, a)
-                || blocks.existsByBlockerIdAndBlockedUserId(a, b))
-            throw new ForbiddenException(BLOCKED_SAFE_MESSAGE);
+        if (blocks.existsByBlockerIdAndBlockedUserId(a,b)
+                || blocks.existsByBlockerIdAndBlockedUserId(b,a))
+            throw new ForbiddenException("Hai thành viên đang có quan hệ chặn");
     }
 
     public List<InvitationResponse> received(String userId) {
-        return invitations.findByReceiverIdAndStatusOrderByCreatedAtDesc(userId, InvitationStatus.PENDING)
+        return invitations.findByReceiverIdAndStatusOrderByCreatedAtDesc(userId,InvitationStatus.PENDING)
                 .stream().map(InvitationResponse::from).toList();
     }
-
     public List<InvitationResponse> sent(String userId) {
-        return invitations.findBySenderIdAndStatusOrderByCreatedAtDesc(userId, InvitationStatus.PENDING)
+        return invitations.findBySenderIdAndStatusOrderByCreatedAtDesc(userId,InvitationStatus.PENDING)
                 .stream().map(InvitationResponse::from).toList();
     }
 
     /**
-     * UC-NET-05: lọc theo direction (received|sent|all) và status (mặc định PENDING).
-     * BR-NET-03: phía người gửi không bao giờ thấy lời mời REJECTED.
+     * UC-NET-05: lọc theo hướng / trạng thái / khoảng thời gian, phân trang cursor (createdAt, id).
+     * Không lộ quyết định bị giấu: lời mời bị từ chối ẩn với cả hai phía; lời mời đã thu hồi
+     * ẩn với người nhận. Luôn đọc trực tiếp DB, không cache (BR-NET-05).
      */
-    public List<InvitationResponse> list(String userId, String direction, String status) {
-        if (userId == null || userId.isBlank()) throw new BadRequestException("Thiếu principal");
-        String dir = direction == null || direction.isBlank()
-                ? "all" : direction.trim().toLowerCase(Locale.ROOT);
-        if (!dir.equals("all") && !dir.equals("received") && !dir.equals("sent")) {
-            throw new BadRequestException("direction phải là received, sent hoặc all");
+    @Transactional(readOnly = true)
+    public InvitationPageResponse list(String userId, InvitationDirection direction,
+                                       InvitationStatus status, LocalDateTime from,
+                                       LocalDateTime to, String cursor, int size) {
+        if (userId == null || userId.isBlank()) throw new BadRequestException("Principal không hợp lệ");
+        if (size < 1 || size > 100) throw new BadRequestException("size thuộc [1,100]");
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new BadRequestException("from phải trước to");
         }
-        InvitationStatus wanted = parseStatus(status);
-        List<InvitationResponse> out = new ArrayList<>();
-        if (!dir.equals("sent")) {
-            invitations.findByReceiverIdOrderByCreatedAtDesc(userId).stream()
-                    .filter(i -> i.getStatus() == wanted)
-                    .map(InvitationResponse::from).forEach(out::add);
+        final Cursor decoded = Cursor.decode(cursor);
+        List<ConnectionInvitation> candidates = new ArrayList<>();
+        Set<InvitationStatus> sentVisible = EnumSet.of(InvitationStatus.PENDING,
+                InvitationStatus.ACCEPTED, InvitationStatus.WITHDRAWN);
+        Set<InvitationStatus> receivedVisible = EnumSet.of(InvitationStatus.PENDING,
+                InvitationStatus.ACCEPTED);
+        if (direction == null || direction == InvitationDirection.SENT) {
+            invitations.findBySenderIdOrderByCreatedAtDescIdDesc(userId).stream()
+                    .filter(i -> sentVisible.contains(i.getStatus())).forEach(candidates::add);
         }
-        if (!dir.equals("received") && wanted != InvitationStatus.REJECTED) {
-            invitations.findBySenderIdOrderByCreatedAtDesc(userId).stream()
-                    .filter(i -> i.getStatus() == wanted)
-                    .map(InvitationResponse::from).forEach(out::add);
+        if (direction == null || direction == InvitationDirection.RECEIVED) {
+            invitations.findByReceiverIdOrderByCreatedAtDescIdDesc(userId).stream()
+                    .filter(i -> receivedVisible.contains(i.getStatus())).forEach(candidates::add);
         }
-        out.sort((a, b) -> b.createdAt().compareTo(a.createdAt()));
-        return out;
-    }
-
-    private static InvitationStatus parseStatus(String status) {
-        if (status == null || status.isBlank()) return InvitationStatus.PENDING;
-        try {
-            return InvitationStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ex) {
-            throw new BadRequestException("status không hợp lệ");
+        List<ConnectionInvitation> filtered = candidates.stream()
+                .filter(i -> status == null || i.getStatus() == status)
+                .filter(i -> from == null || !i.getCreatedAt().isBefore(from))
+                .filter(i -> to == null || !i.getCreatedAt().isAfter(to))
+                .sorted(Comparator.comparing(ConnectionInvitation::getCreatedAt)
+                        .thenComparing(ConnectionInvitation::getId).reversed())
+                .filter(i -> decoded == null || decoded.isAfter(i.getCreatedAt(), i.getId()))
+                .limit((long) size + 1)
+                .toList();
+        boolean more = filtered.size() > size;
+        List<ConnectionInvitation> page = more ? filtered.subList(0, size) : filtered;
+        String next = null;
+        if (more) {
+            ConnectionInvitation last = page.get(page.size() - 1);
+            next = Cursor.encode(last.getCreatedAt(), last.getId());
         }
+        return new InvitationPageResponse(
+                page.stream().map(InvitationResponse::from).toList(), next);
     }
 }

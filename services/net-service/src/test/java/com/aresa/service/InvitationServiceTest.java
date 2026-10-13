@@ -3,6 +3,8 @@ package com.aresa.service;
 import com.aresa.entity.*;
 import com.aresa.repository.*;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
@@ -52,5 +54,99 @@ class InvitationServiceTest {
         assertThrows(com.aresa.exception.ForbiddenException.class,
              () -> service.accept("u3","inv1",0));
         verifyNoInteractions(outbox);
+    }
+
+    private ConnectionInvitation invitation(String id, String sender, String receiver,
+                                            InvitationStatus status, LocalDateTime at) {
+        var inv = new ConnectionInvitation();
+        inv.setId(id); inv.setSenderId(sender); inv.setReceiverId(receiver);
+        inv.setStatus(status); inv.setCreatedAt(at);
+        return inv;
+    }
+
+    @Test void acceptRetryAfterLostAckReturnsSameResultWithoutSecondConnection() {
+        var inv = invitation("inv1", "u1", "u2", InvitationStatus.ACCEPTED, LocalDateTime.now());
+        inv.setVersion(1L);
+        when(invitations.findById("inv1")).thenReturn(Optional.of(inv));
+        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager",
+                Objects.requireNonNull(entityManager));
+        // expectedVersion cũ (0) vì client chưa nhận được ACK: vẫn phải trả kết quả cũ.
+        assertEquals(InvitationStatus.ACCEPTED, service.accept("u2", "inv1", 0).status());
+        verify(connections, never()).saveAndFlush(any(Connection.class));
+        verifyNoInteractions(outbox);
+    }
+
+    @Test void withdrawAfterAcceptReturnsAcceptedAndDoesNotDisconnect() {
+        var inv = invitation("inv1", "u1", "u2", InvitationStatus.ACCEPTED, LocalDateTime.now());
+        inv.setVersion(1L);
+        when(invitations.findById("inv1")).thenReturn(Optional.of(inv));
+        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager",
+                Objects.requireNonNull(entityManager));
+        assertEquals(InvitationStatus.ACCEPTED, service.withdraw("u1", "inv1", 0).status());
+        verify(connections, never()).delete(any(Connection.class));
+        verifyNoInteractions(outbox);
+    }
+
+    @Test void acceptAfterWithdrawIsConflictAndCreatesNothing() {
+        var inv = invitation("inv1", "u1", "u2", InvitationStatus.WITHDRAWN, LocalDateTime.now());
+        inv.setVersion(1L);
+        when(invitations.findById("inv1")).thenReturn(Optional.of(inv));
+        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager",
+                Objects.requireNonNull(entityManager));
+        assertThrows(com.aresa.exception.ConflictException.class,
+                () -> service.accept("u2", "inv1", 1));
+        verify(connections, never()).saveAndFlush(any(Connection.class));
+    }
+
+    @Test void quotaIsCheckedAfterBlockPendingAndConnection() {
+        ReflectionTestUtils.setField(Objects.requireNonNull(service), "maxPendingSent", 2);
+        when(invitations.countBySenderIdAndStatus("u1", InvitationStatus.PENDING)).thenReturn(2L);
+        var req = new com.aresa.dto.CreateInvitationRequest("u2", null);
+        assertThrows(com.aresa.exception.QuotaExceededException.class,
+                () -> service.create("u1", req));
+        verify(invitations, never()).saveAndFlush(any(ConnectionInvitation.class));
+    }
+
+    @Test void blockWinsOverQuota() {
+        ReflectionTestUtils.setField(Objects.requireNonNull(service), "maxPendingSent", 1);
+        when(blocks.existsByBlockerIdAndBlockedUserId("u1", "u2")).thenReturn(true);
+        var req = new com.aresa.dto.CreateInvitationRequest("u2", null);
+        assertThrows(com.aresa.exception.ForbiddenException.class, () -> service.create("u1", req));
+        verify(invitations, never()).countBySenderIdAndStatus(any(), any());
+    }
+
+    @Test void listHidesRejectedFromBothSidesAndWithdrawnFromReceiver() {
+        var now = LocalDateTime.now();
+        var sentPending = invitation("a", "me", "x", InvitationStatus.PENDING, now.minusMinutes(1));
+        var sentRejected = invitation("b", "me", "x", InvitationStatus.REJECTED, now.minusMinutes(2));
+        var sentWithdrawn = invitation("c", "me", "x", InvitationStatus.WITHDRAWN, now.minusMinutes(3));
+        var recvPending = invitation("d", "y", "me", InvitationStatus.PENDING, now.minusMinutes(4));
+        var recvWithdrawn = invitation("e", "y", "me", InvitationStatus.WITHDRAWN, now.minusMinutes(5));
+        var recvRejected = invitation("f", "y", "me", InvitationStatus.REJECTED, now.minusMinutes(6));
+        when(invitations.findBySenderIdOrderByCreatedAtDescIdDesc("me"))
+                .thenReturn(List.of(sentPending, sentRejected, sentWithdrawn));
+        when(invitations.findByReceiverIdOrderByCreatedAtDescIdDesc("me"))
+                .thenReturn(List.of(recvPending, recvWithdrawn, recvRejected));
+        var page = service.list("me", null, null, null, null, null, 10);
+        assertEquals(List.of("a", "c", "d"),
+                page.items().stream().map(com.aresa.dto.InvitationResponse::id).toList());
+        assertNull(page.nextCursor());
+    }
+
+    @Test void listPagesWithStableCursorWithoutDuplicates() {
+        var now = LocalDateTime.now();
+        var i1 = invitation("a", "me", "x", InvitationStatus.PENDING, now.minusMinutes(1));
+        var i2 = invitation("b", "me", "y", InvitationStatus.PENDING, now.minusMinutes(2));
+        var i3 = invitation("c", "me", "z", InvitationStatus.PENDING, now.minusMinutes(3));
+        when(invitations.findBySenderIdOrderByCreatedAtDescIdDesc("me"))
+                .thenReturn(List.of(i1, i2, i3));
+        var first = service.list("me", InvitationDirection.SENT, null, null, null, null, 2);
+        assertEquals(List.of("a", "b"),
+                first.items().stream().map(com.aresa.dto.InvitationResponse::id).toList());
+        assertNotNull(first.nextCursor());
+        var second = service.list("me", InvitationDirection.SENT, null, null, null, first.nextCursor(), 2);
+        assertEquals(List.of("c"),
+                second.items().stream().map(com.aresa.dto.InvitationResponse::id).toList());
+        assertNull(second.nextCursor());
     }
 }

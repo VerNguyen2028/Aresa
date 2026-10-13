@@ -24,6 +24,9 @@ public interface PostRepository
             @Param("cursorAt") LocalDateTime cursorAt,
             @Param("cursorId") String cursorId, Pageable pageable);
 
+    java.util.Optional<Post> findByAuthorIdAndClientOperationId(
+            String authorId, String clientOperationId);
+
     List<Post> findByStateOrderByCreatedAtDesc(
             PostState state
     );

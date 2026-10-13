@@ -3,6 +3,10 @@ server:
 
 spring:
   rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
     publisher-confirm-type: correlated
     publisher-returns: true
     template:
@@ -19,18 +23,21 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
 app:
   services:
     net-url: ${NET_SERVICE_URL:http://localhost:8080}
-    net-connect-timeout-ms: ${NET_CONNECT_TIMEOUT_MS:1000}
-    net-read-timeout-ms: ${NET_READ_TIMEOUT_MS:2000}
+    net-connect-timeout-ms: ${NET_CONNECT_TIMEOUT_MS:200}
+    net-read-timeout-ms: ${NET_READ_TIMEOUT_MS:300}
 
+  consumer:
+    enabled: ${CONSUMER_ENABLED:false}
   outbox:
     publisher-enabled: ${OUTBOX_PUBLISHER_ENABLED:false}
     poll-ms: 5000

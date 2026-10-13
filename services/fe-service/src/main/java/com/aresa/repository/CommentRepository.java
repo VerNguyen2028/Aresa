@@ -10,6 +10,9 @@ import com.aresa.entity.CommentState;
 public interface CommentRepository
         extends JpaRepository<Comment, String> {
 
+    java.util.Optional<Comment> findByAuthorIdAndClientOperationId(
+            String authorId, String clientOperationId);
+
     List<Comment>
     findByPostIdAndStateOrderByCreatedAtAsc(
             String postId,

@@ -13,3 +13,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_pending_invitation_pair
 CREATE INDEX IF NOT EXISTS idx_net_outbox_claim
   ON outbox_events(occurred_at)
   WHERE sent_at IS NULL;
+-- hidden_connection_suggestions (UC-NET-13) được JPA ddl-auto tạo kèm unique (user_id, target_user_id);
+-- production: đưa DDL bảng này vào Flyway migration cùng các bảng khác.
+
+-- idempotency_records: bảng do Hibernate (ddl-auto=update) tự tạo; unique (principal_id, action, target, idempotency_key) nằm trong entity.

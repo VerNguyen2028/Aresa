@@ -9,7 +9,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "comments")
+@Table(
+        name = "comments",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_comment_author_operation",
+                        columnNames = {"author_id", "client_operation_id"}
+                )
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,7 +44,17 @@ public class Comment {
     private CommentState state;
 
     @Version
+    @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
     private Long version;
+
+    // Nội bộ: không trả cho người xem khác trong danh sách bình luận.
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "client_operation_id", length = 128)
+    private String clientOperationId;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "request_hash", length = 64)
+    private String requestHash;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

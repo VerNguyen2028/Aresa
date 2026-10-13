@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.aresa.common.Idempotency;
 import com.aresa.dto.CreatePostRequest;
 import java.util.Map;
 import com.aresa.dto.PostResponse;
@@ -17,6 +18,7 @@ import com.aresa.entity.PostState;
 import com.aresa.exception.BadRequestException;
 import com.aresa.exception.ConflictException;
 import com.aresa.exception.ForbiddenException;
+import com.aresa.exception.IdempotencyConflictException;
 import com.aresa.exception.ResourceNotFoundException;
 import com.aresa.repository.PostAudienceRepository;
 import com.aresa.repository.PostRepository;
@@ -40,7 +42,8 @@ public class PostService {
     @Transactional
     public PostResponse create(
             String userId,
-            CreatePostRequest request) {
+            CreatePostRequest request,
+            String idempotencyHeader) {
 
         Objects.requireNonNull(
                 userId,
@@ -53,11 +56,23 @@ public class PostService {
         );
         if (userId.isBlank()) throw new BadRequestException("userId không được để trống");
 
+        // BR-FE-01 / SFS-FE-01-AC03: retry cùng key trả lại bài cũ, không tạo bài trùng.
+        String key = Idempotency.resolveKey(idempotencyHeader, request.clientOperationId());
+        String hash = Idempotency.hash("create", request.body(), request.audience(), request.draft());
+        if (key != null) {
+            var existing = postRepository.findByAuthorIdAndClientOperationId(userId, key);
+            if (existing.isPresent()) {
+                return replay(existing.get(), hash);
+            }
+        }
+
         Post post = new Post();
 
         post.setAuthorId(userId);
         post.setBody(request.body());
         post.setEdited(false);
+        post.setClientOperationId(key);
+        post.setRequestHash(key == null ? null : hash);
 
         if (request.draft()) {
             post.setState(PostState.DRAFT);
@@ -91,6 +106,19 @@ public class PostService {
         );
     }
 
+    /** Dựng lại kết quả của lần gọi đầu; khác payload thì IDEMPOTENCY_CONFLICT. */
+    private PostResponse replay(Post existing, String hash) {
+        if (!hash.equals(existing.getRequestHash())) {
+            throw new IdempotencyConflictException("Idempotency key đã dùng cho payload khác");
+        }
+        AudienceType audience = audienceRepository.findByPostId(existing.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Thiếu cấu hình quyền xem"))
+                .getAudienceType();
+        String sourceId = repostRepository.findByRepostPostId(existing.getId())
+                .map(reference -> reference.getSourcePostId()).orElse(null);
+        return PostResponse.from(existing, audience, sourceId);
+    }
+
     public PostResponse get(String currentUserId, String postId) {
         Post post = accessService.assertCanView(currentUserId, postId);
         AudienceType audience = audienceRepository.findByPostId(postId)
@@ -102,16 +130,28 @@ public class PostService {
     }
 
     @Transactional
-    public PostResponse repost(String userId, String sourcePostId, CreateRepostRequest request) {
+    public PostResponse repost(String userId, String sourcePostId, CreateRepostRequest request,
+                               String idempotencyHeader) {
         Objects.requireNonNull(request, "request không được null");
+        String key = Idempotency.resolveKey(idempotencyHeader, request.clientOperationId());
+        String body = request.body() == null ? "" : request.body();
+        String hash = Idempotency.hash("repost", sourcePostId, body, request.audience());
+        if (key != null) {
+            var existing = postRepository.findByAuthorIdAndClientOperationId(userId, key);
+            if (existing.isPresent()) {
+                return replay(existing.get(), hash);
+            }
+        }
         accessService.assertCanInteract(userId, sourcePostId);
         publishingGuard.beforePublish();
         Post repost = new Post();
         repost.setAuthorId(userId);
-        repost.setBody(request.body() == null ? "" : request.body());
+        repost.setBody(body);
         repost.setEdited(false);
         repost.setState(PostState.PUBLISHED);
         repost.setPublishedAt(LocalDateTime.now());
+        repost.setClientOperationId(key);
+        repost.setRequestHash(key == null ? null : hash);
         repost = postRepository.save(Objects.requireNonNull(repost));
 
         PostAudience audience = new PostAudience();
@@ -166,13 +206,19 @@ public class PostService {
             );
         }
 
-        if (post.getState() == PostState.PUBLISHED) {
+        boolean wasPublished = post.getState() == PostState.PUBLISHED;
+        if (wasPublished) {
             // A prior GOV verdict is invalid whenever content changes.
             publishingGuard.beforePublish();
+        } else if (Boolean.TRUE.equals(request.publish())) {
+            // UC-FE-01: xuất bản bản nháp; kiểm tra chính sách lại với nội dung hiện tại (BR-FE-04).
+            publishingGuard.beforePublish();
+            post.setState(PostState.PUBLISHED);
+            post.setPublishedAt(LocalDateTime.now());
         }
         post.setBody(request.body());
-        // BR-FE-03: nhãn "đã chỉnh sửa" chỉ áp dụng sau khi bài đã đăng, không gắn cho bản nháp.
-        if (post.getState() == PostState.PUBLISHED) {
+        // BR-FE-03: nhãn "đã chỉnh sửa" chỉ áp dụng cho bài đã đăng; sửa nháp/xuất bản lần đầu thì không.
+        if (wasPublished) {
             post.setEdited(true);
         }
 
@@ -204,26 +250,26 @@ public class PostService {
         );
     }
 
-    /** Giữ chữ ký cũ cho nơi gọi không truyền expectedVersion. */
     @Transactional
-    public void delete(String userId, String postId) {
-        delete(userId, postId, null);
-    }
+    public void delete(
+            String userId,
+            String postId,
+            Long expectedVersion) {
 
-    /**
-     * UC-FE-05: chỉ tác giả xóa; có thể kiểm expectedVersion. Replay delete là idempotent:
-     * bài đã REMOVED thì không phát lại tombstone và không báo lỗi.
-     */
-    @Transactional
-    public void delete(String userId, String postId, Long expectedVersion) {
-        Objects.requireNonNull(userId, "userId không được null");
+        Objects.requireNonNull(
+                userId,
+                "userId không được null"
+        );
 
         Post post = findPost(postId);
 
         if (!post.getAuthorId().equals(userId)) {
-            throw new ForbiddenException("Chỉ tác giả mới được xóa bài viết");
+            throw new ForbiddenException(
+                    "Chỉ tác giả mới được xóa bài viết"
+            );
         }
 
+        // SFS-FE-05-AC03: replay delete là idempotent; không phát lại PostRemoved.
         if (post.getState() == PostState.REMOVED) {
             return;
         }
