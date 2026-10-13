@@ -1,7 +1,6 @@
 package com.aresa.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
@@ -26,13 +25,27 @@ import com.aresa.repository.SavedPostRepository;
 
 @ExtendWith(MockitoExtension.class)
 class EngagementServiceTest {
-    @Mock ReactionRepository reactions;
-    @Mock SavedPostRepository saved;
-    @Mock HiddenPostRepository hidden;
-    @Mock PostAccessService access;
-    @Mock PostAudienceRepository audiences;
-    @Mock RepostReferenceRepository reposts;
-    @InjectMocks EngagementService service;
+
+    @Mock
+    ReactionRepository reactions;
+
+    @Mock
+    SavedPostRepository saved;
+
+    @Mock
+    HiddenPostRepository hidden;
+
+    @Mock
+    PostAccessService access;
+
+    @Mock
+    PostAudienceRepository audiences;
+
+    @Mock
+    RepostReferenceRepository reposts;
+
+    @InjectMocks
+    EngagementService service;
 
     private SavedPost savedPost(String user, String post) {
         SavedPost s = new SavedPost();
@@ -41,54 +54,97 @@ class EngagementServiceTest {
         return s;
     }
 
-    @Test void repeatedSaveReturnsExistingWithoutWriteOrConflict() {
+    @Test
+    void repeatedSaveReturnsExistingWithoutWriteOrConflict() {
         SavedPost existing = savedPost("u1", "p1");
-        when(saved.findByUserIdAndPostId("u1", "p1")).thenReturn(Optional.of(existing));
+
+        when(saved.findByUserIdAndPostId("u1", "p1"))
+                .thenReturn(Optional.of(existing));
+
         assertSame(existing, service.savePost("u1", "p1"));
-        verify(saved, never()).save(org.mockito.ArgumentMatchers.<SavedPost>any());
+
+        verify(saved, never()).save(any(SavedPost.class));
         verify(access).assertCanInteract("u1", "p1");
     }
 
-    @Test void saveIsRejectedWhenViewerHasLostAccessEvenIfAlreadySaved() {
+    @Test
+    void saveIsRejectedWhenViewerHasLostAccessEvenIfAlreadySaved() {
         when(access.assertCanInteract("u1", "p1"))
                 .thenThrow(new ForbiddenException("no longer visible"));
-        assertThrows(ForbiddenException.class, () -> service.savePost("u1", "p1"));
+
+        assertThrows(
+                ForbiddenException.class,
+                () -> service.savePost("u1", "p1")
+        );
+
         verifyNoInteractions(saved);
     }
 
-    @Test void unsaveMissingIsNoop() {
-        when(saved.findByUserIdAndPostId("u1", "p1")).thenReturn(Optional.empty());
+    @Test
+    void unsaveMissingIsNoop() {
+        when(saved.findByUserIdAndPostId("u1", "p1"))
+                .thenReturn(Optional.empty());
+
         assertDoesNotThrow(() -> service.unsavePost("u1", "p1"));
-        verify(saved, never()).delete(org.mockito.ArgumentMatchers.<SavedPost>any());
+
+        verify(saved, never()).delete(any());
     }
 
-    @Test void removeMissingReactionIsNoop() {
-        when(reactions.findByPostIdAndUserId("p1", "u1")).thenReturn(Optional.empty());
+    @Test
+    void removeMissingReactionIsNoop() {
+        when(reactions.findByPostIdAndUserId("p1", "u1"))
+                .thenReturn(Optional.empty());
+
         assertDoesNotThrow(() -> service.removeReaction("u1", "p1"));
-        verify(reactions, never()).delete(org.mockito.ArgumentMatchers.<Reaction>any());
+
+        verify(reactions, never()).delete(any());
     }
 
-    @Test void savedListKeepsPlaceholderWhenViewerLostAccess() {
+    @Test
+    void savedListKeepsPlaceholderWhenViewerLostAccess() {
         when(saved.findByUserIdOrderByCreatedAtDesc("u1"))
                 .thenReturn(List.of(savedPost("u1", "gone")));
-        when(access.assertCanView("u1", "gone")).thenThrow(new ForbiddenException("x"));
+
+        when(access.assertCanView("u1", "gone"))
+                .thenThrow(new ForbiddenException("x"));
+
         var result = service.getSavedPosts("u1");
+
         assertEquals(1, result.size());
         assertFalse(result.get(0).available());
-        assertNull(result.get(0).post(), "placeholder must not leak author/body");
-        verify(saved, never()).delete(org.mockito.ArgumentMatchers.<SavedPost>any());
+        assertNull(
+                result.get(0).post(),
+                "placeholder must not leak author/body"
+        );
+
+        verify(saved, never()).delete(any(SavedPost.class));
     }
 
-    @Test void savedListDoesNotSwallowDependencyFailure() {
+    @Test
+    void savedListDoesNotSwallowDependencyFailure() {
         when(saved.findByUserIdOrderByCreatedAtDesc("u1"))
                 .thenReturn(List.of(savedPost("u1", "p1")));
-        when(access.assertCanView("u1", "p1")).thenThrow(new ServiceUnavailableException("NET"));
-        assertThrows(ServiceUnavailableException.class, () -> service.getSavedPosts("u1"));
+
+        when(access.assertCanView("u1", "p1"))
+                .thenThrow(new ServiceUnavailableException("NET"));
+
+        assertThrows(
+                ServiceUnavailableException.class,
+                () -> service.getSavedPosts("u1")
+        );
     }
 
-    @Test void overlongHideReasonIsBadRequest() {
-        String reason = "x".repeat(EngagementService.MAX_HIDE_REASON + 1);
-        assertThrows(BadRequestException.class, () -> service.hidePost("u1", "p1", reason));
+    @Test
+    void overlongHideReasonIsBadRequest() {
+        String reason = "x".repeat(
+                EngagementService.MAX_HIDE_REASON + 1
+        );
+
+        assertThrows(
+                BadRequestException.class,
+                () -> service.hidePost("u1", "p1", reason)
+        );
+
         verifyNoInteractions(hidden);
     }
 }
