@@ -4,6 +4,7 @@
 2. [ARC42](https://docs.google.com/document/d/19frtbHobKYTYmUQ9uwzVi9m-hNulMRd0aYxwDsp1KLc/edit?tab=t.0)
 3. [SFS](https://docs.google.com/document/d/1aESGlMPQ-zm_GaXtTSvL0lPMV9JkjjqQ5WWeIhaXUdE/edit?tab=t.0)
 4. [CROSS-SERVICE-CONTRACT](https://docs.google.com/document/d/1orZe4QXGaQ3uvHLGz2JFQniRgJEP0XTmqMHu847RJoo/edit?tab=t.0)
+5. [ERD](https://app.diagrams.net/#G1NOhzPj1wZe-Z2h22tsi6smG-Abhujdd0#%7B%22pageId%22%3A%22Q8gBsJad0cuxc5WfS2HX%22%7D)
 
 ### Templates
 1. [SwaggerAPI](https://docs.google.com/document/d/15AHUW9UX863sX8KmR3CSED2N-btaCE8WMgkrZj2_sb0/edit?usp=sharing)
