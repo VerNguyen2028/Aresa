@@ -171,7 +171,10 @@ public class PostService {
             publishingGuard.beforePublish();
         }
         post.setBody(request.body());
-        post.setEdited(true);
+        // BR-FE-03: nhãn "đã chỉnh sửa" chỉ áp dụng sau khi bài đã đăng, không gắn cho bản nháp.
+        if (post.getState() == PostState.PUBLISHED) {
+            post.setEdited(true);
+        }
 
         post = postRepository.save(
                 Objects.requireNonNull(post)
@@ -201,28 +204,32 @@ public class PostService {
         );
     }
 
+    /** Giữ chữ ký cũ cho nơi gọi không truyền expectedVersion. */
     @Transactional
-    public void delete(
-            String userId,
-            String postId) {
+    public void delete(String userId, String postId) {
+        delete(userId, postId, null);
+    }
 
-        Objects.requireNonNull(
-                userId,
-                "userId không được null"
-        );
+    /**
+     * UC-FE-05: chỉ tác giả xóa; có thể kiểm expectedVersion. Replay delete là idempotent:
+     * bài đã REMOVED thì không phát lại tombstone và không báo lỗi.
+     */
+    @Transactional
+    public void delete(String userId, String postId, Long expectedVersion) {
+        Objects.requireNonNull(userId, "userId không được null");
 
         Post post = findPost(postId);
 
         if (!post.getAuthorId().equals(userId)) {
-            throw new ForbiddenException(
-                    "Chỉ tác giả mới được xóa bài viết"
-            );
+            throw new ForbiddenException("Chỉ tác giả mới được xóa bài viết");
         }
 
         if (post.getState() == PostState.REMOVED) {
-            throw new ConflictException(
-                    "Bài viết đã bị xóa"
-            );
+            return;
+        }
+
+        if (expectedVersion != null && !expectedVersion.equals(post.getVersion())) {
+            throw new ConflictException("Version bài viết đã thay đổi");
         }
 
         post.setState(PostState.REMOVED);

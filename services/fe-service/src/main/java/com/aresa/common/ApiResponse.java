@@ -11,16 +11,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApiResponse<T> {
+    private boolean success;
     private String code;
     private String message;
     private T data;
     private String correlationId;
 
     public static <T> ApiResponse<T> ok(T data) {
-        return ApiResponse.<T>builder().code("SUCCESS").message("OK").data(data).build();
+        return ApiResponse.<T>builder().success(true).code("SUCCESS").message("OK").data(data).build();
     }
 
     public static <T> ApiResponse<T> created(T data) {
-        return ApiResponse.<T>builder().code("SUCCESS").message("Created").data(data).build();
+        return ApiResponse.<T>builder().success(true).code("SUCCESS").message("Created").data(data).build();
     }
 }

@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.aresa.entity.Connection;
 import com.aresa.exception.ForbiddenException;
-import com.aresa.exception.ResourceNotFoundException;
 import com.aresa.repository.ConnectionRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -69,12 +68,11 @@ public class ConnectionService {
                                         connectionId
                                 )
                         )
-                        .orElseThrow(
-                                () ->
-                                new ResourceNotFoundException(
-                                        "Không tìm thấy kết nối"
-                                )
-                        );
+                        .orElse(null);
+        // DELETE là trạng thái đích: kết nối đã không còn thì retry là no-op (UC-NET-06 AC03).
+        if (connection == null) {
+            return;
+        }
 
         boolean owner =
                 currentUserId.equals(
@@ -94,8 +92,10 @@ public class ConnectionService {
         pairLock.lock(connection.getUserLowId(), connection.getUserHighId());
         // Evict the initial lookup so that the second read sees committed state.
         entityManager.clear();
-        Connection fresh = connectionRepository.findById(connectionId)
-            .orElseThrow(() -> new ResourceNotFoundException("Kết nối đã bị xóa"));
+        Connection fresh = connectionRepository.findById(connectionId).orElse(null);
+        if (fresh == null) {
+            return; // bị xóa đồng thời: trạng thái đích đã đạt
+        }
         connectionRepository.delete(Objects.requireNonNull(fresh));
         connectionRepository.flush();
         pairLock.bumpVersion(fresh.getUserLowId(), fresh.getUserHighId());

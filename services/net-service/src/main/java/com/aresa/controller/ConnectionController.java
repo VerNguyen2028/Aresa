@@ -1,7 +1,6 @@
 package com.aresa.controller;
 
 import java.util.List;
-import org.springframework.data.domain.Page;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,7 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import com.aresa.common.ApiResponse;
 import com.aresa.dto.CreateInvitationRequest;
 import com.aresa.dto.InvitationResponse;
-import com.aresa.entity.Connection;
+import com.aresa.dto.ConnectionResponse;
+import com.aresa.dto.PageResponse;
 import com.aresa.service.ConnectionService;
 import com.aresa.service.InvitationService;
 
@@ -134,23 +134,21 @@ public class ConnectionController {
     }
 
     @GetMapping("/page")
-    public ApiResponse<Page<Connection>> page(
+    public ApiResponse<PageResponse<ConnectionResponse>> page(
             @RequestHeader("X-User-Id") String userId,
             @RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="20") int size) {
-        return ApiResponse.ok(connectionService.getConnectionsPage(userId, page, size));
+        return ApiResponse.ok(PageResponse.of(
+                connectionService.getConnectionsPage(userId, page, size),
+                c -> ConnectionResponse.from(c, userId)));
     }
 
     @GetMapping
-    public ApiResponse<List<Connection>>
-    getConnections(
-            @RequestHeader("X-User-Id")
-            String userId) {
-
-        return ApiResponse.ok(
-                connectionService
-                        .getConnections(userId)
-        );
+    public ApiResponse<List<ConnectionResponse>> getConnections(
+            @RequestHeader("X-User-Id") String userId) {
+        return ApiResponse.ok(connectionService.getConnections(userId).stream()
+                .map(c -> ConnectionResponse.from(c, userId))
+                .toList());
     }
 
     @DeleteMapping("/{id}")

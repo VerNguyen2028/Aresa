@@ -157,10 +157,9 @@ public class CommentService {
             );
         }
 
+        // DELETE là trạng thái đích: đã xóa mềm thì retry không lỗi.
         if (comment.getState() == CommentState.REMOVED) {
-            throw new BadRequestException(
-                    "Comment đã bị xóa"
-            );
+            return;
         }
 
         comment.setState(CommentState.REMOVED);

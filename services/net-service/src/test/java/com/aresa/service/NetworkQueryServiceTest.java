@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import com.aresa.entity.TargetType;
 import com.aresa.exception.BadRequestException;
+import com.aresa.exception.ForbiddenException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -24,10 +25,18 @@ class NetworkQueryServiceTest {
     private Connection pair(String low, String high) {
         Connection c = new Connection(); c.setUserLowId(low); c.setUserHighId(high); return c;
     }
-    @Test void mutualById() {
-        when(connections.findAllByUser("a")).thenReturn(List.of(pair("a","c"),pair("a","d")));
-        when(connections.findAllByUser("b")).thenReturn(List.of(pair("b","c"),pair("b","e")));
-        assertEquals(List.of("c"), network.mutualConnections("a", "b"));
+    @Test void mutualConnectionsAreNotExposedWithoutTargetPrivacyPolicy() {
+        assertThrows(ForbiddenException.class, () -> network.mutualConnections("a", "b"));
+        verifyNoInteractions(connections);
+    }
+    @Test void connectionCountUsesCountQueryNotFullLoad() {
+        when(connections.countByUser("a")).thenReturn(7L);
+        assertEquals(7L, network.connectionCount("a", "a"));
+        verify(connections, never()).findAllByUser(any());
+    }
+    @Test void anotherMembersConnectionCountIsNotExposedWithoutPrivacyPolicy() {
+        assertThrows(ForbiddenException.class, () -> network.connectionCount("a", "b"));
+        verifyNoInteractions(connections);
     }
     @Test void batchFactsAreOrderedVersionedAndDeduplicated() {
         when(connections.existsByUserLowIdAndUserHighId("a", "z")).thenReturn(true);

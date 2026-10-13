@@ -81,7 +81,8 @@ public class FeedService {
                 scanned++;
                 lastAt = post.getCreatedAt();
                 lastId = post.getId();
-                if (!hiddenPosts.existsByUserIdAndPostId(userId, post.getId())
+                if (isFeedSource(userId, post, facts)
+                        && !hiddenPosts.existsByUserIdAndPostId(userId, post.getId())
                         && access.canView(userId, post.getId(), facts)) {
                     // Không hạ quyền mặc định về PUBLIC khi thiếu audience.
                     var audience = audiences.findByPostId(post.getId()).orElseThrow();
@@ -99,5 +100,13 @@ public class FeedService {
         String nextCursor = hasMore && lastAt != null ? Base64.getUrlEncoder().withoutPadding()
                 .encodeToString((lastAt + "|" + lastId).getBytes(StandardCharsets.UTF_8)) : null;
         return new FeedPageResponse(results, nextCursor, hasMore);
+    }
+
+    private boolean isFeedSource(String viewerId, Post post,
+                                 Map<String, RelationshipResponse> facts) {
+        if (viewerId.equals(post.getAuthorId())) return true;
+        RelationshipResponse relation = facts.get(post.getAuthorId());
+        return relation != null && !relation.blocked()
+                && (relation.connected() || relation.following());
     }
 }

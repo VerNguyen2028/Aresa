@@ -22,4 +22,6 @@ public interface FollowEdgeRepository
             TargetType targetType,
             String targetId
     );
+
+    long countByTargetTypeAndTargetId(TargetType targetType, String targetId);
 }

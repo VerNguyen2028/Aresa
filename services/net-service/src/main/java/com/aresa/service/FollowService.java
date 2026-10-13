@@ -69,7 +69,7 @@ public class FollowService {
 
             if (blocked) {
                 throw new BadRequestException(
-                        "Không thể follow do quan hệ chặn"
+                        "Không thể theo dõi thành viên này"
                 );
             }
         }
@@ -121,5 +121,11 @@ public class FollowService {
         followRepository.delete(Objects.requireNonNull(edge));
         followRepository.flush();
         if (targetType == TargetType.USER) pairLock.bumpVersion(currentUserId,targetId);
+    }
+
+    /** Counter hiện hành cho UC-NET-09 / ORG-02 (đọc trực tiếp từ edge, không dùng cache). */
+    @Transactional(readOnly = true)
+    public long followerCount(TargetType targetType, String targetId) {
+        return followRepository.countByTargetTypeAndTargetId(targetType, targetId);
     }
 }

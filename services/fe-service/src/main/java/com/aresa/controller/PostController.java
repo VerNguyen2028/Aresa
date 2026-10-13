@@ -92,11 +92,15 @@ public class PostController {
             String userId,
 
             @PathVariable
-            String id) {
+            String id,
+
+            @RequestParam(required = false)
+            Long expectedVersion) {
 
         postService.delete(
                 userId,
-                id
+                id,
+                expectedVersion
         );
 
         return ResponseEntity

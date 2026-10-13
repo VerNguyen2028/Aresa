@@ -43,4 +43,8 @@ public interface ConnectionInvitationRepository
             @Param("userB") String userB,
             @Param("status") InvitationStatus status
     );
+
+    List<ConnectionInvitation> findByReceiverIdOrderByCreatedAtDesc(String receiverId);
+
+    List<ConnectionInvitation> findBySenderIdOrderByCreatedAtDesc(String senderId);
 }
