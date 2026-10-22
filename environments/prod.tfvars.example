@@ -1,0 +1,20 @@
+tenant_id = ""
+subscription_id = ""
+project = ""
+environment = ""
+location = ""
+owner = ""
+vnet_cidr = ""
+
+create_acr = 
+
+# Set below both values to store container images
+# create_acr = 
+# acr_name = ""
+
+group_roles = {
+    operators = {
+        object_id = ""
+        role = ""
+    }
+}
