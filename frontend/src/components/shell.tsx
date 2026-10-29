@@ -14,7 +14,6 @@ import {
   FileText,
   Settings,
   LogOut,
-  ArrowUpRight,
   LayoutDashboard,
   ShieldCheck,
   Building2,
@@ -37,8 +36,24 @@ import {
   Skeleton,
 } from "./ui";
 import { service } from "@/services/aresa-service";
-import { canVisitAsGuest, landingHref, signedInHome } from "@/lib/access";
+import {
+  canAccessScreen,
+  canVisitAsGuest,
+  landingHref,
+  signedInHome,
+} from "@/lib/access";
 import type { Screen } from "@/lib/routes";
+import { MemberNavigation } from "./member-navigation";
+import {
+  companyScreenNeedsApproval,
+  isCompanyApproved,
+} from "@/lib/company-verification";
+import {
+  CompanyVerificationBadge,
+  CompanyVerificationBanner,
+  CompanyVerificationGate,
+} from "@/features/company-verification";
+import "./workspace-shell.css";
 
 const memberNav = [
   { href: "/feed", label: "Bảng tin", icon: Home },
@@ -49,13 +64,20 @@ const memberNav = [
 ];
 export function Brand({ href }: { href?: string } = {}) {
   const { data } = useApp();
-  const destination = href ?? (data.session ? "/feed" : "/");
+  const destination =
+    href ?? (data.session ? signedInHome(data.session.role) : "/");
   return (
     <Link
       href={destination}
       className="brand"
       aria-label={
-        destination === "/" ? "Aresa — trang giới thiệu" : "Aresa — về bảng tin"
+        destination === "/"
+          ? "Aresa — trang giới thiệu"
+          : destination === "/admin"
+            ? "Aresa — về trang quản trị"
+            : destination === "/company/jobs"
+              ? "Aresa — về trang doanh nghiệp"
+              : "Aresa — về bảng tin"
       }
     >
       <span className="brand-mark">
@@ -120,11 +142,18 @@ export function Shell({
   if (!ready) return <Skeleton />;
   if (guest && !canVisitAsGuest(screen.path)) return <Skeleton />;
   if (data.session && screen.area === "public") return <Skeleton />;
-  if (screen.area === "auth" || screen.area === "public")
+  if (
+    (screen.area === "auth" && (!role || canAccessScreen(role, screen))) ||
+    screen.area === "public"
+  )
     return <>{children}</>;
-  const allowed = screen.area === "member" || screen.area === role;
+  const allowed = !!role && canAccessScreen(role, screen);
+  const companyLocked =
+    role === "company" &&
+    !isCompanyApproved(data) &&
+    companyScreenNeedsApproval(screen);
   const businessNav =
-    screen.area === "admin"
+    role === "admin"
       ? [
           { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
           { href: "/admin/accounts", label: "Tài khoản", icon: Users },
@@ -141,6 +170,7 @@ export function Shell({
         ]
       : [
           { href: "/company/jobs", label: "Tin tuyển dụng", icon: Briefcase },
+          { href: "/company/posts", label: "Bài viết", icon: FileText },
           { href: "/company/candidates", label: "Ứng viên", icon: Users },
           { href: "/company/inbox", label: "Hộp thư", icon: MessageSquare },
           {
@@ -160,7 +190,16 @@ export function Shell({
             icon: Sparkles,
           },
         ];
-  const isWork = screen.area === "company" || screen.area === "admin";
+  const isWork = role === "company" || role === "admin";
+  const isWideMemberScreen =
+    !isWork &&
+    allowed &&
+    (["messages", "notifications", "network-person"].includes(screen.feature) ||
+      screen.path === "/profile" ||
+      screen.path === "/profile/edit");
+  const primaryNav = isWork ? businessNav.slice(0, 4) : memberNav;
+  const workspaceName =
+    role === "admin" ? "Quản trị hệ thống" : "Không gian doanh nghiệp";
   const logout = async () => {
     if (await run(service.logout())) router.push("/");
   };
@@ -169,45 +208,89 @@ export function Shell({
       <a className="skip-link" href="#main-content">
         Chuyển đến nội dung chính
       </a>
-      <header className="topbar">
+      <header
+        className={`topbar ${isWork ? "workspace-topbar" : "member-topbar"}`}
+      >
         <div className="topbar-inner">
           <Brand />
-          <form
-            className="header-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              router.push(`/jobs?q=${encodeURIComponent(search)}`);
-            }}
-          >
-            <Search size={18} />
-            <input
-              aria-label="Tìm công việc, kỹ năng"
-              placeholder="Tìm kiếm trên Aresa"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+          {isWork ? (
+            <div className="workspace-header-label">
+              <strong>{workspaceName}</strong>
+              <span>
+                {role === "admin" ? "Aresa Admin" : data.company.name}
+              </span>
+              {role === "company" && (
+                <CompanyVerificationBadge className="company-header-verification" />
+              )}
+            </div>
+          ) : (
+            <form
+              className="header-search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                router.push(`/jobs?q=${encodeURIComponent(search)}`);
+              }}
+            >
+              <Search size={18} />
+              <input
+                aria-label="Tìm công việc, kỹ năng"
+                placeholder="Tìm kiếm trên Aresa"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </form>
+          )}
+          {isWork ? (
+            <nav className="top-nav" aria-label="Điều hướng chính">
+              {primaryNav.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={
+                    path === href ||
+                    (href !== "/feed" &&
+                      href !== "/admin" &&
+                      path.startsWith(href + "/"))
+                      ? "active"
+                      : ""
+                  }
+                  aria-current={
+                    path === href ||
+                    (href !== "/feed" &&
+                      href !== "/admin" &&
+                      path.startsWith(href + "/"))
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  <span className="nav-icon">
+                    {Icon === Home ? (
+                      <svg
+                        width="21"
+                        height="21"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 2 2 10v2h2v10h6v-7h4v7h6V12h2v-2l-3-2.4V3h-3v2.2L12 2Z" />
+                      </svg>
+                    ) : (
+                      <Icon size={21} strokeWidth={2.5} aria-hidden="true" />
+                    )}
+                    {href === "/notifications" &&
+                      data.notifications.some((n) => !n.read) && <i />}
+                  </span>
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </nav>
+          ) : (
+            <MemberNavigation
+              items={memberNav}
+              pathname={path}
+              hasUnreadNotifications={data.notifications.some((n) => !n.read)}
             />
-          </form>
-          <nav className="top-nav" aria-label="Điều hướng chính">
-            {memberNav.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className={
-                  path === href ||
-                  (href !== "/feed" && path.startsWith(href + "/"))
-                    ? "active"
-                    : ""
-                }
-              >
-                <span className="nav-icon">
-                  <Icon size={21} strokeWidth={1.7} />
-                  {href === "/notifications" &&
-                    data.notifications.some((n) => !n.read) && <i />}
-                </span>
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
+          )}
           {data.session ? (
             <div ref={accountRef} className="account-container">
               <button
@@ -231,60 +314,94 @@ export function Shell({
                         {role === "admin"
                           ? "Quản trị hệ thống Aresa"
                           : role === "company"
-                            ? "Quản trị Lumi Technology"
+                            ? `Quản trị ${data.company.name}`
                             : data.profile.headline}
                       </p>
                     </div>
                   </div>
-                  <ButtonLink
-                    href="/profile"
-                    variant="secondary"
-                    className="full"
-                  >
-                    Xem hồ sơ
-                  </ButtonLink>
-                  {!data.settings.verified && (
-                    <Link className="verify-link" href="/verify-email">
-                      <ShieldCheck size={15} /> Xác minh email{" "}
-                      <ChevronRight size={14} />
-                    </Link>
-                  )}
-                  <div className="menu-divider" />
-                  <span className="menu-label">TÀI KHOẢN</span>
-                  <Link href="/settings">
-                    <Settings size={17} /> Cài đặt và quyền riêng tư
-                  </Link>
-                  <button
-                    onClick={() => {
-                      setAccountOpen(false);
-                      setHelp(true);
-                    }}
-                  >
-                    <CircleHelp size={17} /> Trợ giúp
-                  </button>
-                  <Link href="/settings?tab=Quyền%20riêng%20tư">
-                    <Globe size={17} /> Tiếng Việt
-                  </Link>
-                  <div className="menu-divider" />
-                  <span className="menu-label">QUẢN LÝ</span>
-                  <Link href="/profile?tab=activity">
-                    <FileText size={17} /> Bài đăng và hoạt động
-                  </Link>
-                  <Link href="/cv">
-                    <FileText size={17} /> CV của tôi
-                  </Link>
-                  <Link href="/applications">
-                    <Briefcase size={17} /> Hồ sơ đã ứng tuyển
-                  </Link>
-                  {role === "company" && (
-                    <Link href="/company/jobs">
-                      <Building2 size={17} /> Quản lý doanh nghiệp
-                    </Link>
-                  )}
-                  {role === "admin" && (
-                    <Link href="/admin">
-                      <ShieldCheck size={17} /> Trang quản trị hệ thống
-                    </Link>
+                  {isWork ? (
+                    <>
+                      <ButtonLink
+                        href={signedInHome(role!)}
+                        variant="secondary"
+                        className="full"
+                      >
+                        {role === "admin"
+                          ? "Trang quản trị hệ thống"
+                          : "Quản lý tuyển dụng"}
+                      </ButtonLink>
+                      <div className="menu-divider" />
+                      <span className="menu-label">
+                        {role === "admin" ? "QUẢN TRỊ" : "DOANH NGHIỆP"}
+                      </span>
+                      {(role === "admin"
+                        ? businessNav.slice(1)
+                        : businessNav.filter((item) =>
+                            [
+                              "/company/posts",
+                              "/company/settings",
+                              "/company/team",
+                              "/company/verification",
+                            ].includes(item.href),
+                          )
+                      ).map(({ href, label, icon: Icon }) => (
+                        <Link key={href} href={href}>
+                          <Icon size={17} />
+                          {label}
+                        </Link>
+                      ))}
+                      <button
+                        onClick={() => {
+                          setAccountOpen(false);
+                          setHelp(true);
+                        }}
+                      >
+                        <CircleHelp size={17} /> Trợ giúp
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <ButtonLink
+                        href="/profile"
+                        variant="secondary"
+                        className="full"
+                      >
+                        Xem hồ sơ
+                      </ButtonLink>
+                      {!data.settings.verified && (
+                        <Link className="verify-link" href="/verify-email">
+                          <ShieldCheck size={15} /> Xác minh email{" "}
+                          <ChevronRight size={14} />
+                        </Link>
+                      )}
+                      <div className="menu-divider" />
+                      <span className="menu-label">TÀI KHOẢN</span>
+                      <Link href="/settings">
+                        <Settings size={17} /> Cài đặt và quyền riêng tư
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setAccountOpen(false);
+                          setHelp(true);
+                        }}
+                      >
+                        <CircleHelp size={17} /> Trợ giúp
+                      </button>
+                      <Link href="/settings?tab=Quyền%20riêng%20tư">
+                        <Globe size={17} /> Tiếng Việt
+                      </Link>
+                      <div className="menu-divider" />
+                      <span className="menu-label">QUẢN LÝ</span>
+                      <Link href="/profile?tab=activity">
+                        <FileText size={17} /> Bài đăng và hoạt động
+                      </Link>
+                      <Link href="/cv">
+                        <FileText size={17} /> CV của tôi
+                      </Link>
+                      <Link href="/applications">
+                        <Briefcase size={17} /> Hồ sơ đã ứng tuyển
+                      </Link>
+                    </>
                   )}
                   <div className="menu-divider" />
                   <button onClick={logout}>
@@ -297,6 +414,8 @@ export function Shell({
           <button
             className="mobile-menu-btn icon-btn"
             aria-label="Mở điều hướng"
+            aria-expanded={mobileOpen}
+            aria-controls="area-navigation"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -304,9 +423,10 @@ export function Shell({
         </div>
       </header>
       <div
-        className={`app-grid ${isWork ? "workspace-grid" : ""} ${screen.feature === "jobs" ? "jobs-grid" : ""}`}
+        className={`app-grid ${isWork ? "workspace-grid" : ""} ${screen.feature === "jobs" ? "jobs-grid" : ""} ${!isWork && allowed && screen.feature === "network" ? "network-grid" : ""} ${isWideMemberScreen ? "member-wide-grid" : ""}`}
       >
         <aside
+          id="area-navigation"
           className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}
           aria-label="Điều hướng khu vực"
         >
@@ -314,20 +434,21 @@ export function Shell({
             <>
               <div className="workspace-identity">
                 <Avatar
-                  name={screen.area === "admin" ? "A" : data.company.name}
+                  name={role === "admin" ? "A" : data.company.name}
                   square
                 />
                 <div>
                   <strong>
-                    {screen.area === "admin"
-                      ? "Aresa Admin"
-                      : data.company.name}
+                    {role === "admin" ? "Aresa Admin" : data.company.name}
                   </strong>
                   <span>
-                    {screen.area === "admin"
+                    {role === "admin"
                       ? "Quản trị hệ thống"
                       : "Không gian doanh nghiệp"}
                   </span>
+                  {role === "company" && (
+                    <CompanyVerificationBadge className="company-sidebar-verification" />
+                  )}
                 </div>
               </div>
               <nav className="side-nav">
@@ -347,9 +468,6 @@ export function Shell({
                   </Link>
                 ))}
               </nav>
-              <Link className="workspace-return" href="/feed">
-                <ArrowUpRight size={17} /> Trở về bảng tin
-              </Link>
             </>
           ) : (
             <>
@@ -363,9 +481,6 @@ export function Shell({
                 <span className="small muted">{data.profile.location}</span>
                 <div className="sidebar-profile-bottom">
                   <span>Hồ sơ của bạn</span>
-                  <Link href="/profile/edit">
-                    Chỉnh sửa <ArrowUpRight size={13} />
-                  </Link>
                 </div>
               </div>
               <nav className="side-nav">
@@ -412,18 +527,6 @@ export function Shell({
                   <Bookmark size={19} /> Bài viết đã lưu
                 </Link>
               </nav>
-              {role === "company" && (
-                <Link className="workspace-return" href="/company/jobs">
-                  <Building2 size={18} /> Quản lý doanh nghiệp{" "}
-                  <ArrowUpRight size={15} />
-                </Link>
-              )}
-              {role === "admin" && (
-                <Link className="workspace-return" href="/admin">
-                  <ShieldCheck size={18} /> Quản trị hệ thống{" "}
-                  <ArrowUpRight size={15} />
-                </Link>
-              )}
             </>
           )}
           <div className="sidebar-foot">
@@ -432,8 +535,19 @@ export function Shell({
           </div>
         </aside>
         <main id="main-content" className="main-content">
+          {role === "company" &&
+            allowed &&
+            !companyLocked &&
+            !isCompanyApproved(data) &&
+            screen.path !== "/company/verification" && (
+              <CompanyVerificationBanner />
+            )}
           {allowed ? (
-            children
+            companyLocked ? (
+              <CompanyVerificationGate featureName={screen.title} />
+            ) : (
+              children
+            )
           ) : (
             <div className="card access-denied">
               <ShieldCheck size={40} />
@@ -442,10 +556,19 @@ export function Shell({
                 Đăng nhập bằng tài khoản{" "}
                 {screen.area === "admin"
                   ? "quản trị hệ thống"
-                  : "quản trị doanh nghiệp"}{" "}
+                  : screen.area === "company"
+                    ? "quản trị doanh nghiệp"
+                    : "ứng viên"}{" "}
                 để tiếp tục.
               </p>
-              <ButtonLink href="/login">Chọn tài khoản trải nghiệm</ButtonLink>
+              <div className="row wrap">
+                <ButtonLink href={signedInHome(role!)}>
+                  Về khu vực của bạn
+                </ButtonLink>
+                <ButtonLink href="/login" variant="secondary">
+                  Chọn tài khoản trải nghiệm
+                </ButtonLink>
+              </div>
             </div>
           )}
         </main>
@@ -453,17 +576,41 @@ export function Shell({
       {help && (
         <Modal title="Bạn cần trợ giúp?" onClose={() => setHelp(false)}>
           <div className="stack">
-            <p>
-              Bắt đầu bằng việc hoàn thiện hồ sơ, tải CV rồi khám phá việc làm
-              phù hợp.
-            </p>
-            <details>
-              <summary>Cách ứng tuyển công việc</summary>
-              <p>
-                Mở Việc làm → chọn một công việc → Ứng tuyển. Chọn CV, trả lời
-                câu hỏi và kiểm tra trước khi gửi.
-              </p>
-            </details>
+            {isWork ? (
+              <>
+                <p>
+                  {role === "admin"
+                    ? "Quản lý tài khoản, xem xét báo cáo vi phạm và xét duyệt yêu cầu doanh nghiệp trong menu quản trị."
+                    : "Đăng tin tuyển dụng, xem hồ sơ ứng viên và trao đổi qua hộp thư doanh nghiệp trong menu bên trái."}
+                </p>
+                <details>
+                  <summary>
+                    {role === "admin"
+                      ? "Xử lý báo cáo và yêu cầu"
+                      : "Quản lý tuyển dụng"}
+                  </summary>
+                  <p>
+                    {role === "admin"
+                      ? "Mở một báo cáo hoặc yêu cầu, xem nội dung và nhập lý do trước khi xác nhận quyết định."
+                      : "Mở Tin tuyển dụng để tạo hoặc chỉnh sửa tin. Mở Ứng viên để xem hồ sơ và cập nhật trạng thái tuyển dụng."}
+                  </p>
+                </details>
+              </>
+            ) : (
+              <>
+                <p>
+                  Bắt đầu bằng việc hoàn thiện hồ sơ, tải CV rồi khám phá việc
+                  làm phù hợp.
+                </p>
+                <details>
+                  <summary>Cách ứng tuyển công việc</summary>
+                  <p>
+                    Mở Việc làm → chọn một công việc → Ứng tuyển. Chọn CV, trả
+                    lời câu hỏi và kiểm tra trước khi gửi.
+                  </p>
+                </details>
+              </>
+            )}
             <details>
               <summary>Dữ liệu của bản trải nghiệm</summary>
               <p>

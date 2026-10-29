@@ -1,0 +1,143 @@
+.auth-form.auth-registration-form {
+  max-width: 440px;
+}
+
+.auth-role-choice {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 24px;
+}
+
+.auth-role-choice legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.auth-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.auth-role-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 17px 15px;
+  border: 1px solid #dedede;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.auth-role-option > input {
+  position: absolute;
+  top: 15px;
+  right: 14px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.auth-role-option > svg {
+  margin-bottom: 5px;
+  color: #5b5b5b;
+}
+
+.auth-role-option > strong {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.auth-role-option > span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-role-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.auth-role-option.is-selected > svg,
+.auth-role-option.is-selected > strong {
+  color: var(--accent-dark);
+}
+
+.auth-role-option:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.auth-role-choice:disabled .auth-role-option {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.auth-company-registration-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 23px;
+}
+
+.auth-company-registration-note > svg {
+  color: var(--accent-dark);
+  margin-top: 3px;
+}
+
+.auth-company-registration-note > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+@media (max-width: 400px) {
+  .auth-role-options {
+    gap: 9px;
+  }
+
+  .auth-role-option {
+    padding: 15px 11px;
+  }
+
+  .auth-role-option > strong {
+    font-size: 16px;
+  }
+
+  .auth-role-option > span {
+    font-size: 13px;
+  }
+
+  .auth-company-registration-note {
+    padding: 13px;
+  }
+
+  .auth-company-registration-note > p {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-role-option {
+    transition: none;
+  }
+}

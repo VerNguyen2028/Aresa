@@ -1,4 +1,6 @@
 import { findScreen } from "./routes";
+import type { Screen } from "./routes";
+import type { Role } from "@/types";
 
 const guestPaths = new Set([
   "/",
@@ -44,3 +46,19 @@ export const landingHref = (returnTo: string) => withReturnTo("/", returnTo);
 
 export const signedInHome = (role: "member" | "company" | "admin") =>
   role === "admin" ? "/admin" : role === "company" ? "/company/jobs" : "/feed";
+
+export const canAccessScreen = (role: Role, screen: Screen) =>
+  screen.area === role ||
+  (screen.area === "auth" &&
+    (role === "member" ||
+      !["verify", "onboarding"].includes(screen.mode ?? "")));
+
+export function signedInDestination(role: Role, value?: string | null) {
+  const destination = safeReturnTo(value);
+  const screen = destination
+    ? findScreen(new URL(destination, "https://aresa.local").pathname)
+    : undefined;
+  return screen && canAccessScreen(role, screen)
+    ? destination!
+    : signedInHome(role);
+}

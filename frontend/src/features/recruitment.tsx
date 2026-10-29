@@ -30,12 +30,18 @@ import {
 import { useApp } from "@/components/provider";
 import { service, downloadText } from "@/services/aresa-service";
 import type { Job } from "@/types";
+import {
+  companyOwnsApplication,
+  companyOwnsJob,
+} from "@/lib/company-workspaces";
 const stages = ["Mới", "Đang xem xét", "Phỏng vấn", "Đã tuyển", "Từ chối"];
 export default function Recruitment({ mode }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
   const router = useRouter();
   const params = useSearchParams();
-  const existing = data.jobs.find((j) => j.id === params.get("id") && j.owned);
+  const existing = data.jobs.find(
+    (j) => j.id === params.get("id") && companyOwnsJob(data.company, j),
+  );
   const [job, setJob] = useState<Job>(
     existing ?? {
       id: "",
@@ -44,7 +50,8 @@ export default function Recruitment({ mode }: { mode?: string }) {
           ? (params.get("title") ?? "").trim().slice(0, 120)
           : "",
       company: data.company.name,
-      initials: "L",
+      companySlug: data.company.slug,
+      initials: data.company.name.charAt(0),
       color: "blue",
       location: ["Hà Nội", "Đà Nẵng", "TP. Hồ Chí Minh"].includes(
         params.get("location") ?? "",
@@ -79,7 +86,8 @@ export default function Recruitment({ mode }: { mode?: string }) {
   const [showCV, setShowCV] = useState(false);
   const candidate = data.applications.find(
     (a) =>
-      a.id === (params.get("id") ?? "a2") && a.company === data.company.name,
+      a.id === (params.get("id") ?? "a2") &&
+      companyOwnsApplication(data.company, a, data.jobs),
   );
   const [stage, setStage] = useState(candidate?.stage ?? "Mới");
   const [assignee, setAssignee] = useState(
@@ -87,14 +95,23 @@ export default function Recruitment({ mode }: { mode?: string }) {
   );
   const set = (key: string, value: string) =>
     setJob((j) => ({ ...j, [key]: value }));
-  const owned = data.jobs.filter((j) => j.owned);
-  const candidates = data.applications.filter(
+  const owned = data.jobs.filter((j) => companyOwnsJob(data.company, j));
+  const companyApplications = data.applications.filter((a) =>
+    companyOwnsApplication(data.company, a, data.jobs),
+  );
+  const candidates = companyApplications.filter(
     (a) =>
-      a.company === data.company.name &&
       a.name.toLowerCase().includes(search.toLowerCase()) &&
       (filterJob === "all" || a.jobId === filterJob) &&
       (tab === "Tất cả" || a.stage === tab),
   );
+  if (mode === "editor" && params.get("id") && !existing)
+    return (
+      <Empty
+        title="Không tìm thấy tin tuyển dụng"
+        action={<ButtonLink href="/company/jobs">Về tin tuyển dụng</ButtonLink>}
+      />
+    );
   if (mode === "editor")
     return (
       <div className="form-width">
@@ -583,21 +600,12 @@ export default function Recruitment({ mode }: { mode?: string }) {
         </Card>
         <Card className="stat-card">
           <span>Hồ sơ ứng viên</span>
-          <strong>
-            {
-              data.applications.filter((a) => a.company === data.company.name)
-                .length
-            }
-          </strong>
+          <strong>{companyApplications.length}</strong>
         </Card>
         <Card className="stat-card">
           <span>Chờ xem xét</span>
           <strong>
-            {
-              data.applications.filter(
-                (a) => a.company === data.company.name && a.stage === "Mới",
-              ).length
-            }
+            {companyApplications.filter((a) => a.stage === "Mới").length}
           </strong>
         </Card>
       </div>
@@ -637,7 +645,10 @@ export default function Recruitment({ mode }: { mode?: string }) {
                   </td>
                   <td>
                     <Link href={`/company/candidates?job=${j.id}`}>
-                      {data.applications.filter((a) => a.jobId === j.id).length}{" "}
+                      {
+                        companyApplications.filter((a) => a.jobId === j.id)
+                          .length
+                      }{" "}
                       ứng viên
                     </Link>
                   </td>

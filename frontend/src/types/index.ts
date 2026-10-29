@@ -20,6 +20,8 @@ export type Profile = {
 export type Post = {
   id: string;
   author: string;
+  authorType?: "person" | "company";
+  companySlug?: string;
   headline: string;
   initials: string;
   color: string;
@@ -32,10 +34,13 @@ export type Post = {
   own?: boolean;
   audience?: string;
   image?: string;
+  imageAlt?: string;
+  images?: { src: string; alt: string }[];
   comments: { id: string; author: string; content: string }[];
 };
 export type Job = {
   id: string;
+  companySlug?: string;
   postedAt?: string;
   featured?: boolean;
   title: string;
@@ -60,6 +65,7 @@ export type Job = {
 };
 export type Application = {
   id: string;
+  companySlug?: string;
   jobId: string;
   jobTitle: string;
   company: string;
@@ -96,6 +102,7 @@ export type Message = {
 };
 export type Conversation = {
   id: string;
+  companySlug?: string;
   name: string;
   headline: string;
   initials: string;
@@ -154,6 +161,7 @@ export type Report = {
 export type CompanyRequest = {
   id: string;
   company: string;
+  companySlug?: string;
   sender: string;
   kind: "Xác minh" | "Vô hiệu hóa";
   tax: string;
@@ -161,9 +169,12 @@ export type CompanyRequest = {
   status: string;
   evidence: string;
   reason?: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
 };
 export type Account = {
   id: string;
+  companySlug?: string;
   name: string;
   email: string;
   role: string;
@@ -174,6 +185,7 @@ export type Account = {
   googleSub?: string;
 };
 export type DemoData = {
+  demoFeedVersion?: number;
   session: Session | null;
   profile: Profile;
   posts: Post[];
@@ -183,6 +195,7 @@ export type DemoData = {
   conversations: Conversation[];
   notifications: Notice[];
   company: Company;
+  companyProfiles?: Company[];
   reports: Report[];
   requests: CompanyRequest[];
   accounts: Account[];

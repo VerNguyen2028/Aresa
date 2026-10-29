@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import {
   ThumbsUp,
   MessageCircle,
@@ -16,6 +16,10 @@ import {
   Trash2,
   Pencil,
   Flag,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Globe2,
 } from "lucide-react";
 import { useApp } from "@/components/provider";
 import {
@@ -35,16 +39,143 @@ import {
 import { service, validateFile } from "@/services/aresa-service";
 import type { Post } from "@/types";
 import { loginHref } from "@/lib/access";
+import { canManageCompanyPost } from "@/lib/post-ownership";
+import "./feed-posts.css";
 
 const publicPost = (post: Post) =>
   !post.audience || post.audience === "Công khai";
 
+function PostMedia({ post }: { post: Post }) {
+  const photos = post.images?.length
+    ? post.images
+    : post.image
+      ? [
+          {
+            src: post.image,
+            alt: post.imageAlt || "Hình ảnh đính kèm bài viết",
+          },
+        ]
+      : [];
+  const track = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [preview, setPreview] = useState<(typeof photos)[number] | null>(null);
+  const gallery = photos.length > 1;
+  const goTo = (next: number) => {
+    const container = track.current;
+    const item = container?.children[next] as HTMLElement | undefined;
+    if (!container || !item) return;
+    const left =
+      item.getBoundingClientRect().left -
+      container.getBoundingClientRect().left +
+      container.scrollLeft;
+    container.scrollTo({
+      left,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  };
+  if (!photos.length) return null;
+  return (
+    <>
+      <div
+        className={`post-media ${gallery ? "is-gallery" : ""}`}
+        role="region"
+        aria-label={`Ảnh trong bài viết của ${post.author}`}
+      >
+        <div
+          ref={track}
+          className="post-media-track"
+          onScroll={() => {
+            const container = track.current;
+            if (!container || !gallery) return;
+            let closest = 0;
+            let distance = Infinity;
+            Array.from(container.children).forEach((item, i) => {
+              const delta = Math.abs(
+                item.getBoundingClientRect().left -
+                  container.getBoundingClientRect().left,
+              );
+              if (delta < distance) {
+                distance = delta;
+                closest = i;
+              }
+            });
+            setIndex(closest);
+          }}
+        >
+          {photos.map((photo, i) => (
+            <button
+              type="button"
+              className="post-media-item"
+              key={`${photo.src}-${i}`}
+              onClick={() => setPreview(photo)}
+              aria-label={`Xem ảnh ${i + 1} của ${post.author}: ${photo.alt}`}
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                className="post-image"
+                width={1200}
+                height={800}
+                loading="lazy"
+              />
+              <span className="post-media-open" aria-hidden="true">
+                <Expand size={17} />
+              </span>
+            </button>
+          ))}
+        </div>
+        {gallery && (
+          <>
+            <span className="post-media-count" aria-live="polite">
+              {index + 1} / {photos.length} ảnh
+            </span>
+            <button
+              type="button"
+              className="post-media-nav previous"
+              aria-label="Ảnh trước"
+              disabled={index === 0}
+              onClick={() => goTo(index - 1)}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className="post-media-nav next"
+              aria-label="Ảnh tiếp theo"
+              disabled={index === photos.length - 1}
+              onClick={() => goTo(index + 1)}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </>
+        )}
+      </div>
+      {preview && (
+        <Modal
+          title={`Ảnh trong bài viết của ${post.author}`}
+          className="post-photo-dialog"
+          onClose={() => setPreview(null)}
+        >
+          <figure className="post-photo-preview">
+            <img src={preview.src} alt={preview.alt} />
+            <figcaption>{preview.alt}</figcaption>
+          </figure>
+        </Modal>
+      )}
+    </>
+  );
+}
+
 export function PostCard({
   post,
   expanded = false,
+  management = false,
 }: {
   post: Post;
   expanded?: boolean;
+  management?: boolean;
 }) {
   const { data, run, toast, requireAuth } = useApp();
   const [comments, setComments] = useState(expanded);
@@ -53,10 +184,28 @@ export function PostCard({
   const [report, setReport] = useState(false);
   const [reason, setReason] = useState("Spam hoặc quảng cáo");
   const [remove, setRemove] = useState(false);
+  const [fullContent, setFullContent] = useState(expanded);
+  const contentId = useId();
+  const longContent =
+    post.content.length > 260 || post.content.split("\n").length > 5;
+  const companyPost = post.authorType === "company";
+  const companyOwner = management && canManageCompanyPost(data, post);
+  const memberOwner =
+    data.session?.role === "member" && post.own && !companyPost;
+  const person = data.people.find((person) => person.name === post.author);
+  const authorHref = companyPost
+    ? undefined
+    : post.own
+      ? "/profile"
+      : person
+        ? `/network/profile?id=${person.id}`
+        : undefined;
   const guest = !data.session;
   const liked = !guest && post.liked;
   const saved = !guest && post.saved;
-  const detailHref = `/posts/detail?id=${post.id}`;
+  const detailHref = management
+    ? "/company/posts"
+    : `/posts/detail?id=${post.id}`;
   const addComment = async (e: FormEvent) => {
     e.preventDefault();
     if (!requireAuth(detailHref)) return;
@@ -64,14 +213,28 @@ export function PostCard({
   };
   if (guest && !publicPost(post)) return null;
   return (
-    <Card className="post-card">
+    <Card
+      className={`post-card ${companyPost ? "company-post" : "person-post"}`}
+    >
       <div className="post-author">
-        <Avatar name={post.author} color={post.color} />
+        <Avatar name={post.author} color={post.color} square={companyPost} />
         <div className="grow">
-          <h3>{post.author}</h3>
-          <p>{post.headline}</p>
+          <h3>
+            {authorHref ? (
+              <Link className="post-author-name" href={authorHref}>
+                {post.author}
+              </Link>
+            ) : (
+              post.author
+            )}
+          </h3>
+          <p className="post-headline">{post.headline}</p>
           <span className="post-time">
-            {post.time} · {post.audience ?? "Công khai"}
+            {companyPost && (
+              <span className="post-author-kind">Doanh nghiệp · </span>
+            )}
+            {post.time} · {post.audience ?? "Công khai"}{" "}
+            {publicPost(post) && <Globe2 size={12} aria-hidden="true" />}
           </span>
         </div>
         <IconButton
@@ -85,9 +248,12 @@ export function PostCard({
       </div>
       {menu && (
         <div className="post-menu">
-          {data.session && post.own ? (
+          {companyOwner || memberOwner ? (
             <>
-              <ButtonLink variant="ghost" href={`/posts/new?id=${post.id}`}>
+              <ButtonLink
+                variant="ghost"
+                href={`${companyOwner ? "/company/posts/new" : "/posts/new"}?id=${post.id}`}
+              >
                 <Pencil size={14} />
                 Chỉnh sửa
               </ButtonLink>
@@ -110,15 +276,31 @@ export function PostCard({
           )}
         </div>
       )}
-      <p className="post-content">{post.content}</p>
-      {post.image && (
-        <img
-          src={post.image}
-          alt="Hình ảnh đính kèm bài viết"
-          className="post-image"
-        />
-      )}
-      {post.tag && <p className="post-tag">#{post.tag.replaceAll(" ", "")}</p>}
+      <div className="post-body">
+        <p
+          id={contentId}
+          className={`post-content ${longContent && !fullContent ? "is-collapsed" : ""}`}
+        >
+          {post.content}
+        </p>
+        {longContent && (
+          <button
+            type="button"
+            className="post-read-more"
+            aria-expanded={fullContent}
+            aria-controls={contentId}
+            onClick={() => setFullContent(!fullContent)}
+          >
+            {fullContent ? "Thu gọn" : "Xem thêm"}
+          </button>
+        )}
+        {post.tag && (
+          <p className="post-tag">
+            #{post.tag.replace(/^#+/, "").replaceAll(" ", "")}
+          </p>
+        )}
+      </div>
+      <PostMedia post={post} />
       <div className="post-count">
         <span>
           <i className="like-dot">
@@ -126,56 +308,69 @@ export function PostCard({
           </i>
           {post.likes} lượt thích
         </span>
-        <Link href={`/posts/detail?id=${post.id}`}>
-          {post.comments.length} bình luận
-        </Link>
+        {management ? (
+          <button
+            type="button"
+            className="post-comment-count"
+            aria-expanded={comments}
+            onClick={() => setComments(!comments)}
+          >
+            {post.comments.length} bình luận
+          </button>
+        ) : (
+          <Link href={`/posts/detail?id=${post.id}`}>
+            {post.comments.length} bình luận
+          </Link>
+        )}
       </div>
-      <div className="post-actions">
-        <button
-          className={liked ? "is-active" : ""}
-          aria-pressed={liked}
-          onClick={() => {
-            if (requireAuth(detailHref))
-              run(service.postAction(post.id, "like"));
-          }}
-        >
-          <ThumbsUp size={17} />
-          {liked ? "Đã thích" : "Thích"}
-        </button>
-        <button onClick={() => setComments(!comments)}>
-          <MessageCircle size={17} />
-          Bình luận
-        </button>
-        <button
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(
-                `${location.origin}/posts/detail?id=${post.id}`,
-              );
-              toast("Đã sao chép liên kết");
-            } catch {
-              toast(
-                "Không thể sao chép. Bạn có thể lấy liên kết từ trang chi tiết.",
-                true,
-              );
-            }
-          }}
-        >
-          <Share2 size={17} />
-          Chia sẻ
-        </button>
-        <button
-          aria-pressed={saved}
-          className={saved ? "is-active" : ""}
-          onClick={() => {
-            if (requireAuth(detailHref))
-              run(service.postAction(post.id, "save"));
-          }}
-        >
-          <Bookmark size={17} />
-          {saved ? "Đã lưu" : "Lưu"}
-        </button>
-      </div>
+      {!management && (
+        <div className="post-actions">
+          <button
+            className={liked ? "is-active" : ""}
+            aria-pressed={liked}
+            onClick={() => {
+              if (requireAuth(detailHref))
+                run(service.postAction(post.id, "like"));
+            }}
+          >
+            <ThumbsUp size={17} />
+            {liked ? "Đã thích" : "Thích"}
+          </button>
+          <button onClick={() => setComments(!comments)}>
+            <MessageCircle size={17} />
+            Bình luận
+          </button>
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  `${location.origin}/posts/detail?id=${post.id}`,
+                );
+                toast("Đã sao chép liên kết");
+              } catch {
+                toast(
+                  "Không thể sao chép. Bạn có thể lấy liên kết từ trang chi tiết.",
+                  true,
+                );
+              }
+            }}
+          >
+            <Share2 size={17} />
+            Chia sẻ
+          </button>
+          <button
+            aria-pressed={saved}
+            className={saved ? "is-active" : ""}
+            onClick={() => {
+              if (requireAuth(detailHref))
+                run(service.postAction(post.id, "save"));
+            }}
+          >
+            <Bookmark size={17} />
+            {saved ? "Đã lưu" : "Lưu"}
+          </button>
+        </div>
+      )}
       {comments && (
         <div className="stack-sm section-gap">
           {post.comments.map((c) => (
@@ -184,7 +379,7 @@ export function PostCard({
               <p>{c.content}</p>
             </div>
           ))}
-          {guest ? (
+          {management ? null : guest ? (
             <ButtonLink href={loginHref(detailHref)} variant="secondary">
               Đăng nhập để bình luận
             </ButtonLink>
@@ -259,7 +454,7 @@ export function PostCard({
       {remove && (
         <Modal title="Xóa bài viết này?" onClose={() => setRemove(false)}>
           <p className="muted">
-            Bài viết và các bình luận sẽ được xóa khỏi bản trải nghiệm.
+            Bài viết và các bình luận sẽ được gỡ khỏi Bảng tin.
           </p>
           <div className="form-actions">
             <Button variant="secondary" onClick={() => setRemove(false)}>
@@ -267,9 +462,17 @@ export function PostCard({
             </Button>
             <Button
               variant="danger"
-              onClick={() =>
-                run(service.postAction(post.id, "delete"), "Đã xóa bài viết")
-              }
+              onClick={async () => {
+                if (
+                  await run(
+                    companyOwner
+                      ? service.deleteCompanyPost(post.id)
+                      : service.postAction(post.id, "delete"),
+                    "Đã xóa bài viết",
+                  )
+                )
+                  setRemove(false);
+              }}
             >
               Xóa bài viết
             </Button>

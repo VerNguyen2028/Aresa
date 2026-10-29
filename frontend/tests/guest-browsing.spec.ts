@@ -7,15 +7,6 @@ const appSurfaces =
   ".app-grid, .topbar, .sidebar, .post-card, .jobs-split, .person-profile-hero, .chat";
 const demoJobs = initialData.jobs.filter((job) => job.status === "Đang tuyển");
 
-function demoJobCard(page: Page, title: string) {
-  return page.locator(".landing-job-card").filter({
-    has: page.getByRole("heading", {
-      name: title.replace(/ · Tin mẫu$/, ""),
-      exact: true,
-    }),
-  });
-}
-
 async function signIn(
   page: Page,
   role: "Thành viên" | "Doanh nghiệp" | "Quản trị viên" = "Thành viên",
@@ -49,7 +40,7 @@ async function expectLogin(page: Page, destination: string) {
   expect(new URL(page.url()).searchParams.get("next")).toBe(destination);
 }
 
-test("guests see only company and job demos on a responsive marketing page", async ({
+test("guests see the introduction without company or featured job lists", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -61,39 +52,11 @@ test("guests see only company and job demos on a responsive marketing page", asy
     await page.setViewportSize(viewport);
     await page.goto("/");
     await expectLanding(page);
-    const jobs = page.locator(".landing-job-card");
-    const companies = page.locator(".landing-company-card");
-    await expect(jobs).toHaveCount(demoJobs.length);
-    await expect(companies).toHaveCount(4);
-    for (const job of demoJobs) {
-      const card = demoJobCard(page, job.title);
-      await expect(card).toHaveCount(1);
-      await expect(card).toContainText(job.company);
-      await expect(card).toContainText(/demo/i);
-      const href = await card
-        .getByRole("link", { name: "Xem công việc", exact: true })
-        .getAttribute("href");
-      const url = new URL(href!, page.url());
-      expect(url.pathname).toBe("/login");
-      expect(url.searchParams.get("next")).toBe(`/jobs/detail?id=${job.id}`);
-    }
-    await expect(companies.filter({ hasText: "MB Bank" })).toHaveCount(1);
     await expect(
-      companies.filter({ hasText: "MB Bank" }).locator("img"),
-    ).toHaveAttribute("src", "/demo/companies/mb-bank.png");
-    await expect
-      .poll(() =>
-        companies
-          .locator("img")
-          .evaluateAll(
-            (images) =>
-              images.length === 4 &&
-              images.every(
-                (image) => (image as HTMLImageElement).naturalWidth > 0,
-              ),
-          ),
-      )
-      .toBe(true);
+      page.locator(
+        "#demo-jobs, #companies, .landing-job-card, .landing-company-card",
+      ),
+    ).toHaveCount(0);
     await expect(
       page
         .locator("header")
@@ -185,8 +148,11 @@ test("a demo job prompts login and resumes the exact job detail without guest mu
 }) => {
   await page.goto("/");
   const job = demoJobs[0];
-  await demoJobCard(page, job.title)
-    .getByRole("link", { name: "Xem công việc", exact: true })
+  await page.goto(`/jobs/detail?id=${job.id}`);
+  await expectLanding(page, `/jobs/detail?id=${job.id}`);
+  await page
+    .locator("header")
+    .getByRole("link", { name: "Đăng nhập", exact: true })
     .click();
   await expectLogin(page, `/jobs/detail?id=${job.id}`);
   expect(
@@ -235,7 +201,7 @@ test("marketing login, session reload, logout and browser back use the correct p
   await expectLanding(page);
 });
 
-test("marketing demos ignore persisted private profile, post and recruitment data", async ({
+test("introduction does not expose persisted profile, social or recruitment data", async ({
   page,
 }) => {
   const data = structuredClone(initialData);
@@ -278,9 +244,9 @@ test("marketing demos ignore persisted private profile, post and recruitment dat
     "Công ty trong tài khoản",
   ])
     await expect(page.getByText(text, { exact: true })).toHaveCount(0);
-  await expect(page.locator(".landing-job-card")).toHaveCount(demoJobs.length);
-  for (const job of demoJobs)
-    await expect(demoJobCard(page, job.title)).toHaveCount(1);
+  await expect(
+    page.locator(".landing-job-card, .landing-company-card"),
+  ).toHaveCount(0);
   const before = await page.evaluate(
     (key) => localStorage.getItem(key),
     storageKey,
@@ -297,8 +263,11 @@ test("registration and onboarding preserve the selected demo job", async ({
 }) => {
   const job = demoJobs[1];
   await page.goto("/");
-  await demoJobCard(page, job.title)
-    .getByRole("link", { name: "Xem công việc", exact: true })
+  await page.goto(`/jobs/detail?id=${job.id}`);
+  await expectLanding(page, `/jobs/detail?id=${job.id}`);
+  await page
+    .locator("header")
+    .getByRole("link", { name: "Đăng nhập", exact: true })
     .click();
   await expectLogin(page, `/jobs/detail?id=${job.id}`);
   await page

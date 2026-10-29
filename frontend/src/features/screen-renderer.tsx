@@ -35,6 +35,12 @@ const Notifications = dynamic(
   { loading: Skeleton },
 );
 const Company = dynamic(() => import("./company"), { loading: Skeleton });
+const CompanyPosts = dynamic(() => import("./company-posts"), {
+  loading: Skeleton,
+});
+const CompanyVerification = dynamic(() => import("./company-verification"), {
+  loading: Skeleton,
+});
 const Recruitment = dynamic(() => import("./recruitment"), {
   loading: Skeleton,
 });
@@ -57,6 +63,8 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
     messages: Messages,
     notifications: Notifications,
     company: Company,
+    "company-posts": CompanyPosts,
+    "company-verification": CompanyVerification,
     recruitment: Recruitment,
     admin: Admin,
   };
@@ -64,7 +72,11 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
   return (
     <Shell screen={screen}>
       <Component
-        key={`${screen.path}?${params.toString()}`}
+        key={
+          screen.feature === "network"
+            ? screen.path
+            : `${screen.path}?${params.toString()}`
+        }
         mode={screen.mode}
       />
     </Shell>

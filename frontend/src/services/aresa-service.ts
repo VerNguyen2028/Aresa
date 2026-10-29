@@ -1,5 +1,21 @@
 import { initialData } from "@/lib/seed";
-import type { DemoData, Role, Job, Profile } from "@/types";
+import { extraNetworkDemoPeople } from "@/lib/network-demo-people";
+import { feedDemoPosts, legacyPostMediaRecord } from "@/lib/feed-demo-posts";
+import { canManageCompanyPost, getPostCompanySlug } from "@/lib/post-ownership";
+import {
+  getCompanyVerification,
+  isCompanyApproved,
+  isCompanyRequest,
+} from "@/lib/company-verification";
+import {
+  companyOwnsApplication,
+  companyOwnsConversation,
+  companyOwnsJob,
+  getCompanyAccountSlug,
+  getCompanyProfile,
+  getJobCompanySlug,
+} from "@/lib/company-workspaces";
+import type { Company, DemoData, Role, Job, Profile, Post } from "@/types";
 
 const KEY = "aresa.frontend.v1";
 const clone = <T>(value: T): T => structuredClone(value);
@@ -12,14 +28,246 @@ export class AuthenticationRequiredError extends Error {
   }
 }
 
-function persist(data: DemoData, change: (data: DemoData) => void): DemoData {
+export class VerificationRequiredError extends Error {
+  constructor() {
+    super(
+      "Doanh nghiệp cần được duyệt xác minh trước khi sử dụng tính năng này. Hãy hoàn thiện thông tin và gửi hồ sơ xác minh.",
+    );
+    this.name = "VerificationRequiredError";
+  }
+}
+
+export function requireApprovedCompany(data: DemoData): void {
+  if (!data.session) throw new AuthenticationRequiredError();
+  if (data.session.role !== "company")
+    throw new Error("Bạn cần quyền quản trị doanh nghiệp.");
+  if (!isCompanyApproved(data)) throw new VerificationRequiredError();
+}
+
+function rememberActiveCompany(data: DemoData): void {
+  data.companyProfiles ??= [];
+  const index = data.companyProfiles.findIndex(
+    (company) => company.slug === data.company.slug,
+  );
+  if (index < 0) data.companyProfiles.push(clone(data.company));
+  else data.companyProfiles[index] = clone(data.company);
+}
+
+// Add identifiers to the original one-company demo without discarding its
+// profile, approvals, recruitment records or conversations.
+function ensureCompanyWorkspaces(data: DemoData): boolean {
+  let changed = false;
+  if (!Array.isArray(data.companyProfiles)) {
+    data.companyProfiles = [];
+    changed = true;
+  }
+  if (
+    !data.companyProfiles.some((company) => company.slug === data.company.slug)
+  ) {
+    data.companyProfiles.push(clone(data.company));
+    changed = true;
+  }
+  if (!getCompanyProfile(data, "lumi")) {
+    data.companyProfiles.push(clone(initialData.company));
+    changed = true;
+  }
+  for (const account of data.accounts) {
+    if (account.role === "Quản trị doanh nghiệp" && !account.companySlug) {
+      account.companySlug = "lumi";
+      changed = true;
+    }
+  }
+  for (const job of data.jobs) {
+    if (!job.companySlug && job.owned) {
+      job.companySlug = "lumi";
+      changed = true;
+    }
+  }
+  for (const application of data.applications) {
+    const job = data.jobs.find((item) => item.id === application.jobId);
+    if (!application.companySlug && job && getJobCompanySlug(job)) {
+      application.companySlug = getJobCompanySlug(job);
+      changed = true;
+    }
+  }
+  for (const conversation of data.conversations) {
+    if (!conversation.companySlug && conversation.business) {
+      conversation.companySlug = "lumi";
+      changed = true;
+    }
+  }
+  for (const request of data.requests) {
+    if (request.companySlug) continue;
+    const company =
+      request.id === "req1" && request.kind === "Xác minh"
+        ? getCompanyProfile(data, "lumi")
+        : [data.company, ...data.companyProfiles].find(
+            (profile) =>
+              profile.name.trim().toLowerCase() ===
+              request.company.trim().toLowerCase(),
+          );
+    if (company) {
+      request.companySlug = company.slug;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function selectCompanyWorkspace(data: DemoData, slug: string): void {
+  rememberActiveCompany(data);
+  const company = getCompanyProfile(data, slug);
+  if (!company)
+    throw new Error("Không tìm thấy hồ sơ doanh nghiệp của tài khoản.");
+  data.company = clone(company);
+}
+
+function restoreCompanyWorkspace(data: DemoData): boolean {
+  if (!data.session) return false;
+  const changed = ensureCompanyWorkspaces(data);
+  const account = data.accounts.find(
+    (item) => item.email.toLowerCase() === data.session!.email.toLowerCase(),
+  );
+  const slug =
+    data.session.role === "member"
+      ? "lumi"
+      : data.session.role === "company"
+        ? (account && getCompanyAccountSlug(account)) || "lumi"
+        : data.company.slug;
+  if (slug === data.company.slug) return changed;
+  selectCompanyWorkspace(data, slug);
+  return true;
+}
+
+// The latest review is authoritative for each stored company. Read-only guest
+// visits do not rewrite saved data.
+function synchronizeCompanyVerification(data: DemoData): boolean {
+  if (!data.session) return false;
+  let changed = false;
+  for (const company of [data.company, ...(data.companyProfiles ?? [])]) {
+    const approved = isCompanyApproved({ company, requests: data.requests });
+    if (company.verified !== approved) {
+      company.verified = approved;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+// A member's editable profile is the display identity throughout the demo.
+// Older saved data updated the session name but left the account name stale.
+function synchronizeMemberIdentity(data: DemoData): boolean {
+  if (data.session?.role !== "member") return false;
+  const email = data.session.email.trim().toLowerCase();
+  const account = data.accounts.find(
+    (item) =>
+      item.role === "Thành viên" && item.email.trim().toLowerCase() === email,
+  );
+  if (!account) return false;
+  const name = data.profile.name.trim() || account.name;
+  const changed =
+    data.profile.name !== name ||
+    data.session.name !== name ||
+    account.name !== name;
+  data.profile.name = name;
+  data.session.name = name;
+  account.name = name;
+  return changed;
+}
+
+// Upgrade older member previews once, retaining every saved relation and follow.
+function addMissingNetworkDemoPeople(data: DemoData): boolean {
+  if (data.session?.role !== "member" || !Array.isArray(data.people))
+    return false;
+  const ids = new Set(data.people.map((person) => person.id));
+  const missing = extraNetworkDemoPeople.filter(
+    (person) => !ids.has(person.id),
+  );
+  data.people.push(...clone(missing));
+  return missing.length > 0;
+}
+
+// A versioned upgrade keeps user posts and interactions, and does not restore
+// demo posts removed later through moderation or other authenticated actions.
+function upgradeDemoFeed(data: DemoData): boolean {
+  if (
+    !data.session ||
+    (data.demoFeedVersion ?? 0) >= 1 ||
+    !Array.isArray(data.posts)
+  )
+    return false;
+  const ids = new Set(data.posts.map((post) => post.id));
+  const missing = feedDemoPosts.filter((post) => !ids.has(post.id));
+  const demoIds = new Set([
+    ...feedDemoPosts.map((post) => post.id),
+    ...Object.keys(legacyPostMediaRecord),
+  ]);
+  const firstDemo = data.posts.findIndex(
+    (post) => !post.own && demoIds.has(post.id),
+  );
+  data.posts.splice(
+    firstDemo < 0 ? data.posts.length : firstDemo,
+    0,
+    ...clone(missing),
+  );
+  for (const post of data.posts) {
+    const media = legacyPostMediaRecord[post.id];
+    const seed = media && initialData.posts.find((item) => item.id === post.id);
+    if (
+      seed &&
+      !post.own &&
+      post.author === seed.author &&
+      post.content === seed.content
+    ) {
+      if (!post.image && !post.images?.length) Object.assign(post, media);
+      post.authorType ??= seed.authorType;
+    }
+  }
+  data.demoFeedVersion = 1;
+  return true;
+}
+
+function validCompanyImageSource(src: string): boolean {
+  if (
+    /^\/(?:demo|landing)\/[\w/.-]+\.(?:jpe?g|png|webp)$/i.test(src) &&
+    !src.split("/").includes("..")
+  )
+    return true;
+  const match =
+    /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(src);
+  if (!match || match[2].length % 4 !== 0) return false;
+  try {
+    const bytes = atob(match[2]);
+    return match[1] === "png"
+      ? bytes.startsWith("\x89PNG\r\n\x1a\n")
+      : match[1] === "jpeg"
+        ? bytes.startsWith("\xff\xd8\xff")
+        : bytes.startsWith("RIFF") && bytes.slice(8, 12) === "WEBP";
+  } catch {
+    return false;
+  }
+}
+
+function persist(
+  data: DemoData,
+  change: (data: DemoData) => void,
+  requirePersistence = false,
+  persistenceError = "Chưa thể lưu bài viết. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt hoặc giảm dung lượng ảnh rồi thử lại.",
+): DemoData {
+  ensureCompanyWorkspaces(data);
   change(data);
-  memory = clone(data);
+  addMissingNetworkDemoPeople(data);
+  upgradeDemoFeed(data);
+  synchronizeMemberIdentity(data);
+  synchronizeCompanyVerification(data);
+  rememberActiveCompany(data);
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch {
+    if (requirePersistence) throw new Error(persistenceError);
     /* Private mode / storage limit: keep this session usable. */
   }
+  memory = clone(data);
   return data;
 }
 // For local demo accounts only. Production authentication must happen on the server.
@@ -61,6 +309,20 @@ export const service = {
               job.featured ??= seed.featured;
             }
           }
+          const restoredWorkspace = restoreCompanyWorkspace(data);
+          const addedPeople = addMissingNetworkDemoPeople(data);
+          const upgradedFeed = upgradeDemoFeed(data);
+          // Repair an existing signed-in member without resetting their profile.
+          const repairedIdentity = synchronizeMemberIdentity(data);
+          const repairedVerification = synchronizeCompanyVerification(data);
+          if (
+            addedPeople ||
+            upgradedFeed ||
+            repairedIdentity ||
+            repairedVerification ||
+            restoredWorkspace
+          )
+            return persist(data, () => {});
           return data;
         }
       }
@@ -69,10 +331,93 @@ export const service = {
     }
     return clone(memory ?? initialData);
   },
-  async update(change: (data: DemoData) => void): Promise<DemoData> {
+  async update(
+    change: (data: DemoData) => void,
+    options?: { requirePersistence?: boolean; persistenceError?: string },
+  ): Promise<DemoData> {
     const data = this.read();
     if (!data.session) throw new AuthenticationRequiredError();
-    return persist(data, change);
+    if (data.session.role === "company") requireApprovedCompany(data);
+    const protectReview = data.session.role !== "admin";
+    const protectedState = JSON.stringify({
+      requests: data.requests,
+      slug: data.company.slug,
+      verified: data.company.verified,
+      companyProfiles: data.companyProfiles,
+      session: data.session,
+      accounts: data.accounts,
+    });
+    const foreignCompanyState =
+      data.session.role === "company"
+        ? JSON.stringify({
+            jobs: data.jobs.filter((job) => !companyOwnsJob(data.company, job)),
+            applications: data.applications.filter(
+              (application) =>
+                !companyOwnsApplication(data.company, application, data.jobs),
+            ),
+            conversations: data.conversations.filter(
+              (conversation) =>
+                !companyOwnsConversation(data.company, conversation),
+            ),
+            posts: data.posts.filter(
+              (post) => getPostCompanySlug(post) !== data.company.slug,
+            ),
+            profile: data.profile,
+            people: data.people,
+          })
+        : undefined;
+    return persist(
+      data,
+      (current) => {
+        change(current);
+        if (
+          protectReview &&
+          protectedState !==
+            JSON.stringify({
+              requests: current.requests,
+              slug: current.company.slug,
+              verified: current.company.verified,
+              companyProfiles: current.companyProfiles,
+              session: current.session,
+              accounts: current.accounts,
+            })
+        )
+          throw new Error(
+            "Không thể thay đổi quyền tài khoản hoặc kết quả xác minh qua thao tác này.",
+          );
+        if (
+          foreignCompanyState !== undefined &&
+          foreignCompanyState !==
+            JSON.stringify({
+              jobs: current.jobs.filter(
+                (job) => !companyOwnsJob(current.company, job),
+              ),
+              applications: current.applications.filter(
+                (application) =>
+                  !companyOwnsApplication(
+                    current.company,
+                    application,
+                    current.jobs,
+                  ),
+              ),
+              conversations: current.conversations.filter(
+                (conversation) =>
+                  !companyOwnsConversation(current.company, conversation),
+              ),
+              posts: current.posts.filter(
+                (post) => getPostCompanySlug(post) !== current.company.slug,
+              ),
+              profile: current.profile,
+              people: current.people,
+            })
+        )
+          throw new Error(
+            "Bạn chỉ có thể thay đổi dữ liệu thuộc doanh nghiệp của mình.",
+          );
+      },
+      options?.requirePersistence,
+      options?.persistenceError,
+    );
   },
   async reset() {
     memory = clone(initialData);
@@ -105,6 +450,10 @@ export const service = {
           : user.role === "Quản trị doanh nghiệp"
             ? "company"
             : "member";
+      if (role === "member") data.profile.name = user.name;
+      if (role === "company")
+        selectCompanyWorkspace(data, getCompanyAccountSlug(user) || "lumi");
+      if (role === "member") selectCompanyWorkspace(data, "lumi");
       data.session = { name: user.name, email: user.email, role };
     });
   },
@@ -156,7 +505,7 @@ export const service = {
         };
         data.accounts.push(account);
       }
-      account.name = identity.name;
+      // Keep a display name edited in Aresa on subsequent Google sign-ins.
       account.email = identity.email;
       data.session = {
         name: account.name,
@@ -164,29 +513,86 @@ export const service = {
         role: "member",
       };
       data.profile.name = account.name;
+      selectCompanyWorkspace(data, "lumi");
       data.settings.verified = true;
     });
   },
-  async register(name: string, email: string, password: string) {
+  async register(
+    name: string,
+    email: string,
+    password: string,
+    options?: { role: "member" | "company"; companyName?: string },
+  ) {
     const passwordDigest = await digest(password);
-    return persist(this.read(), (data) => {
-      if (
-        data.accounts.some((a) => a.email.toLowerCase() === email.toLowerCase())
-      )
-        throw new Error("Email này đã có hồ sơ trải nghiệm.");
-      data.accounts.push({
-        id: uid(),
-        name,
-        email,
-        role: "Thành viên",
-        status: "Đang hoạt động",
-        joined: date(),
-        passwordDigest,
-      });
-      data.profile.name = name;
-      data.session = { name, email, role: "member" };
-      data.settings.verified = false;
-    });
+    const role = options?.role === "company" ? "company" : "member";
+    const companyName = options?.companyName?.trim();
+    if (role === "company" && !companyName)
+      throw new Error("Hãy nhập tên doanh nghiệp để tạo hồ sơ nhà tuyển dụng.");
+    return persist(
+      this.read(),
+      (data) => {
+        if (
+          data.accounts.some(
+            (a) => a.email.toLowerCase() === email.trim().toLowerCase(),
+          )
+        )
+          throw new Error("Email này đã có hồ sơ trải nghiệm.");
+        let companySlug: string | undefined;
+        if (role === "company") {
+          rememberActiveCompany(data);
+          const base =
+            companyName!
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .replace(/[đĐ]/g, "d")
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "")
+              .slice(0, 48) || "doanh-nghiep";
+          do {
+            companySlug = `${base}-${uid().slice(0, 8)}`;
+          } while (getCompanyProfile(data, companySlug));
+          data.company = {
+            name: companyName!,
+            slug: companySlug,
+            industry: "",
+            size: "",
+            location: "",
+            website: "",
+            about: "",
+            verified: false,
+            following: false,
+            admins: [
+              {
+                id: uid(),
+                name: name.trim(),
+                email: email.trim(),
+                role: "Quản trị viên chính",
+                status: "Đang hoạt động",
+              },
+            ],
+            chatbot: false,
+            botSources: [],
+            handoffRule: "",
+          };
+        } else selectCompanyWorkspace(data, "lumi");
+        data.accounts.push({
+          id: uid(),
+          name: name.trim(),
+          email: email.trim(),
+          role: role === "company" ? "Quản trị doanh nghiệp" : "Thành viên",
+          ...(companySlug ? { companySlug } : {}),
+          status: "Đang hoạt động",
+          joined: date(),
+          passwordDigest,
+        });
+        if (role === "member") data.profile.name = name.trim();
+        data.session = { name: name.trim(), email: email.trim(), role };
+        if (role === "member") data.settings.verified = false;
+      },
+      role === "company",
+      "Chưa thể tạo tài khoản doanh nghiệp. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại.",
+    );
   },
   async logout() {
     return persist(this.read(), (data) => {
@@ -196,9 +602,157 @@ export const service = {
   saveProfile(profile: Partial<Profile>) {
     return this.update((data) => {
       Object.assign(data.profile, profile);
-      if (profile.name && data.session?.role === "member")
-        data.session.name = profile.name;
     });
+  },
+  async saveCompanyProfile(company: Company): Promise<DemoData> {
+    const data = this.read();
+    if (!data.session) throw new AuthenticationRequiredError();
+    if (data.session.role !== "company")
+      throw new Error("Bạn cần quyền quản trị doanh nghiệp.");
+    const fields = [
+      "name",
+      "industry",
+      "size",
+      "location",
+      "website",
+      "about",
+    ] as const;
+    const basic = {} as Pick<Company, (typeof fields)[number]>;
+    for (const key of fields) {
+      if (typeof company[key] !== "string")
+        throw new Error("Thông tin doanh nghiệp chưa hợp lệ.");
+      basic[key] = company[key].trim();
+    }
+    if (
+      [
+        basic.name,
+        basic.industry,
+        basic.size,
+        basic.location,
+        basic.about,
+      ].some((value) => !value)
+    )
+      throw new Error(
+        "Hãy bổ sung tên, lĩnh vực, quy mô, địa chỉ và giới thiệu doanh nghiệp.",
+      );
+    if (basic.website) {
+      try {
+        if (!["https:", "http:"].includes(new URL(basic.website).protocol))
+          throw new Error();
+      } catch {
+        throw new Error("Website cần là đường dẫn http hoặc https hợp lệ.");
+      }
+    }
+    const approved = isCompanyApproved(data);
+    return persist(
+      data,
+      (current) => {
+        const slug = current.company.slug;
+        const companyRequests = current.requests.filter((request) =>
+          isCompanyRequest(request, current.company),
+        );
+        // Only editable profile fields come from the form. Preserve the current
+        // approval, stable slug, administrators and member-follow state.
+        Object.assign(current.company, basic);
+        if (approved) {
+          if (typeof company.chatbot === "boolean")
+            current.company.chatbot = company.chatbot;
+          if (
+            Array.isArray(company.botSources) &&
+            company.botSources.every((source) => typeof source === "string")
+          )
+            current.company.botSources = [...company.botSources];
+          if (typeof company.handoffRule === "string")
+            current.company.handoffRule = company.handoffRule;
+        }
+        for (const post of current.posts) {
+          if (getPostCompanySlug(post) !== slug) continue;
+          post.companySlug = slug;
+          post.author = basic.name;
+          post.headline = `${basic.industry} · ${basic.location}`;
+        }
+        for (const job of current.jobs) {
+          if (companyOwnsJob(current.company, job)) {
+            job.company = basic.name;
+            job.companySlug = slug;
+          }
+        }
+        for (const application of current.applications) {
+          if (
+            companyOwnsApplication(current.company, application, current.jobs)
+          ) {
+            application.company = basic.name;
+            application.companySlug = slug;
+          }
+        }
+        for (const request of companyRequests) {
+          request.company = basic.name;
+          request.companySlug = slug;
+        }
+      },
+      true,
+      "Chưa thể lưu thông tin doanh nghiệp. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại.",
+    );
+  },
+  async submitCompanyVerification(
+    tax: string,
+    evidence: string,
+  ): Promise<DemoData> {
+    const data = this.read();
+    if (!data.session) throw new AuthenticationRequiredError();
+    if (data.session.role !== "company")
+      throw new Error("Bạn cần quyền quản trị doanh nghiệp.");
+    const verification = getCompanyVerification(data);
+    if (verification.status === "approved")
+      throw new Error("Doanh nghiệp đã được duyệt xác minh.");
+    if (verification.status === "pending")
+      throw new Error(
+        "Hồ sơ xác minh đang chờ xét duyệt. Bạn không cần gửi lại.",
+      );
+    if (
+      !data.company.slug?.trim() ||
+      [
+        data.company.name,
+        data.company.industry,
+        data.company.size,
+        data.company.location,
+        data.company.about,
+      ].some((value) => typeof value !== "string" || !value.trim())
+    )
+      throw new Error(
+        "Hãy hoàn thiện thông tin doanh nghiệp trước khi gửi hồ sơ xác minh.",
+      );
+    if (typeof tax !== "string" || !/^\d{10,13}$/.test(tax.trim()))
+      throw new Error("Mã số thuế cần có từ 10 đến 13 chữ số.");
+    if (
+      typeof evidence !== "string" ||
+      !evidence.trim() ||
+      evidence.trim().length > 255 ||
+      /[\\/]/.test(evidence) ||
+      !/\.(?:pdf|docx)$/i.test(evidence.trim())
+    )
+      throw new Error(
+        "Hãy chọn giấy đăng ký doanh nghiệp định dạng PDF hoặc DOCX.",
+      );
+    return persist(
+      data,
+      (current) => {
+        current.requests.unshift({
+          id: uid(),
+          company: current.company.name,
+          companySlug: current.company.slug,
+          sender: current.session!.name,
+          kind: "Xác minh",
+          tax: tax.trim(),
+          date: date(),
+          status: "Chờ xét duyệt",
+          evidence: evidence.trim(),
+        });
+        current.company.verified = false;
+      },
+      true,
+      "Chưa thể gửi hồ sơ xác minh. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại.",
+    );
   },
   saveJob(id: string) {
     return this.update((data) => {
@@ -213,10 +767,14 @@ export const service = {
     editId?: string,
   ) {
     return this.update((data) => {
+      if (data.session?.role !== "member")
+        throw new Error("Hãy đăng bài trong khu vực dành cho doanh nghiệp.");
       if (!content.trim())
         throw new Error("Hãy viết một vài dòng trước khi đăng.");
       if (editId) {
-        const post = data.posts.find((p) => p.id === editId && p.own);
+        const post = data.posts.find(
+          (p) => p.id === editId && p.own && p.authorType !== "company",
+        );
         if (!post) throw new Error("Bạn không thể sửa bài viết này.");
         post.content = content;
         post.audience = audience;
@@ -225,6 +783,7 @@ export const service = {
         data.posts.unshift({
           id: uid(),
           author: data.session?.name ?? data.profile.name,
+          authorType: "person",
           headline: data.profile.headline,
           initials: "MA",
           color: "blue",
@@ -241,6 +800,118 @@ export const service = {
       data.drafts.post = "";
     });
   },
+  async saveCompanyPost(
+    content: string,
+    images: NonNullable<Post["images"]> = [],
+    editId?: string,
+  ) {
+    const data = this.read();
+    requireApprovedCompany(data);
+    return persist(
+      data,
+      (current) => {
+        if (current.session?.role !== "company")
+          throw new Error(
+            "Chỉ nhà tuyển dụng mới có thể đăng bài cho doanh nghiệp.",
+          );
+        if (
+          typeof current.company.slug !== "string" ||
+          !current.company.slug.trim()
+        )
+          throw new Error(
+            "Thông tin doanh nghiệp chưa hợp lệ. Vui lòng cập nhật trang doanh nghiệp.",
+          );
+        const text = content.trim();
+        if (!text || text.length > 5000)
+          throw new Error("Nội dung bài viết cần từ 1 đến 5.000 ký tự.");
+        if (!Array.isArray(images) || images.length > 4)
+          throw new Error("Mỗi bài viết được đính kèm tối đa 4 ảnh.");
+        const photos = images.map((image, index) => {
+          if (
+            !image ||
+            typeof image.src !== "string" ||
+            !validCompanyImageSource(image.src)
+          ) {
+            throw new Error(
+              "Ảnh chưa hợp lệ. Hãy chọn ảnh PNG, JPG hoặc WEBP.",
+            );
+          }
+          return {
+            src: image.src,
+            alt:
+              (typeof image.alt === "string"
+                ? image.alt.trim().slice(0, 180)
+                : "") ||
+              `Ảnh ${index + 1} trong bài viết của ${current.company.name}`,
+          };
+        });
+        if (
+          photos.reduce((total, image) => total + image.src.length, 0) >
+          2 * 1024 * 1024
+        )
+          throw new Error(
+            "Tổng dung lượng ảnh quá lớn. Hãy giảm số ảnh rồi thử lại.",
+          );
+        const media = {
+          image: photos[0]?.src,
+          imageAlt: photos[0]?.alt,
+          images: photos,
+        };
+        if (editId) {
+          const post = current.posts.find((post) => post.id === editId);
+          if (!post || !canManageCompanyPost(current, post))
+            throw new Error("Bạn không có quyền chỉnh sửa bài viết này.");
+          Object.assign(post, {
+            content: text,
+            author: current.company.name,
+            authorType: "company",
+            companySlug: current.company.slug,
+            headline: `${current.company.industry} · ${current.company.location}`,
+            audience: "Công khai",
+            own: false,
+            ...media,
+          });
+        } else {
+          current.posts.unshift({
+            id: uid(),
+            author: current.company.name,
+            authorType: "company",
+            companySlug: current.company.slug,
+            headline: `${current.company.industry} · ${current.company.location}`,
+            initials: current.company.name
+              .split(" ")
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join(""),
+            color: "blue",
+            content: text,
+            audience: "Công khai",
+            ...media,
+            time: "Vừa xong",
+            likes: 0,
+            liked: false,
+            saved: false,
+            comments: [],
+          });
+        }
+      },
+      true,
+    );
+  },
+  async deleteCompanyPost(id: string) {
+    const data = this.read();
+    requireApprovedCompany(data);
+    return persist(
+      data,
+      (current) => {
+        const post = current.posts.find((post) => post.id === id);
+        if (!post || !canManageCompanyPost(current, post))
+          throw new Error("Bạn không có quyền xóa bài viết này.");
+        current.posts = current.posts.filter((post) => post.id !== id);
+      },
+      true,
+    );
+  },
   postAction(id: string, action: "like" | "save" | "delete" | "hide") {
     return this.update((data) => {
       const post = data.posts.find((p) => p.id === id);
@@ -250,7 +921,12 @@ export const service = {
         post.likes += post.liked ? 1 : -1;
       }
       if (action === "save") post.saved = !post.saved;
-      if (action === "delete" && !post.own)
+      if (
+        action === "delete" &&
+        (data.session?.role !== "member" ||
+          !post.own ||
+          post.authorType === "company")
+      )
         throw new Error("Bạn chỉ có thể xóa bài của mình.");
       if (action === "delete" || action === "hide")
         data.posts = data.posts.filter((p) => p.id !== id);
@@ -297,6 +973,7 @@ export const service = {
         throw new Error("Hãy bổ sung CV và trả lời đủ câu hỏi.");
       data.applications.unshift({
         id: uid(),
+        companySlug: getJobCompanySlug(job),
         jobId,
         jobTitle: job.title,
         company: job.company,
@@ -328,6 +1005,15 @@ export const service = {
     return this.update((data) => {
       const thread = data.conversations.find((c) => c.id === id);
       if (!thread || !content.trim()) return;
+      if (
+        data.session?.role === "company" &&
+        !companyOwnsConversation(data.company, thread)
+      )
+        throw new Error(
+          "Bạn chỉ có thể nhắn trong hộp thư của doanh nghiệp mình.",
+        );
+      if (data.session?.role === "member" && thread.business)
+        throw new Error("Cuộc trò chuyện này thuộc hộp thư doanh nghiệp.");
       if (thread.request)
         throw new Error("Hãy chấp nhận yêu cầu trước khi trả lời.");
       thread.messages.push({
@@ -345,12 +1031,23 @@ export const service = {
     return this.update((data) => {
       if (data.session?.role !== "company")
         throw new Error("Bạn cần quyền quản trị doanh nghiệp.");
-      const index = data.jobs.findIndex((j) => j.id === job.id && j.owned);
+      const index = data.jobs.findIndex((j) => j.id === job.id);
+      if (index >= 0 && !companyOwnsJob(data.company, data.jobs[index]))
+        throw new Error(
+          "Bạn không có quyền chỉnh sửa tin tuyển dụng của doanh nghiệp khác.",
+        );
       const postedAt =
         (index >= 0 ? data.jobs[index].postedAt : undefined) ??
         (job.status === "Đang tuyển" ? new Date().toISOString() : undefined);
-      if (index >= 0) data.jobs[index] = { ...job, postedAt };
-      else data.jobs.unshift({ ...job, postedAt, id: uid(), owned: true });
+      const ownedJob = {
+        ...job,
+        company: data.company.name,
+        companySlug: data.company.slug,
+        postedAt,
+        owned: true,
+      };
+      if (index >= 0) data.jobs[index] = ownedJob;
+      else data.jobs.unshift({ ...ownedJob, id: uid() });
     });
   },
   updateApplication(
@@ -362,10 +1059,12 @@ export const service = {
     return this.update((data) => {
       if (data.session?.role !== "company")
         throw new Error("Bạn cần quyền quản trị doanh nghiệp.");
-      const item = data.applications.find(
-        (a) => a.id === id && a.company === data.company.name,
-      );
+      const item = data.applications.find((a) => a.id === id);
       if (!item) return;
+      if (!companyOwnsApplication(data.company, item, data.jobs))
+        throw new Error(
+          "Bạn không có quyền thay đổi hồ sơ ứng viên của doanh nghiệp khác.",
+        );
       if (stage !== item.stage) item.history.push(`${date()} · ${stage}`);
       item.stage = stage;
       item.assignee = assignee;
@@ -378,59 +1077,91 @@ export const service = {
     decision: string,
     reason: string,
   ) {
-    return this.update((data) => {
-      if (data.session?.role !== "admin")
-        throw new Error("Bạn cần quyền quản trị hệ thống.");
-      if (
-        ["Đã khóa", "Đã gỡ", "Đã từ chối"].includes(decision) &&
-        !reason.trim()
-      )
-        throw new Error("Vui lòng nhập lý do xử lý.");
-      if (kind === "account") {
-        const item = data.accounts.find((a) => a.id === id);
-        if (item) {
-          if (item.email === data.session.email)
-            throw new Error("Không thể khóa tài khoản đang sử dụng.");
-          item.status = decision;
-          item.reason = reason;
+    return this.update(
+      (data) => {
+        if (data.session?.role !== "admin")
+          throw new Error("Bạn cần quyền quản trị hệ thống.");
+        if (
+          ["Đã khóa", "Đã gỡ", "Đã từ chối"].includes(decision) &&
+          !reason.trim()
+        )
+          throw new Error("Vui lòng nhập lý do xử lý.");
+        if (kind === "account") {
+          const item = data.accounts.find((a) => a.id === id);
+          if (item) {
+            if (item.email === data.session.email)
+              throw new Error("Không thể khóa tài khoản đang sử dụng.");
+            item.status = decision;
+            item.reason = reason;
+          }
         }
-      }
-      if (kind === "report") {
-        const item = data.reports.find((a) => a.id === id);
-        if (item) {
-          if (item.status !== "Chờ xử lý")
-            throw new Error("Báo cáo đã được xử lý.");
-          item.status = decision;
-          item.resolution = reason;
-          if (decision === "Đã gỡ" && item.targetId) {
-            if (item.type === "Bài viết")
-              data.posts = data.posts.filter((p) => p.id !== item.targetId);
-            if (item.type === "Tin tuyển dụng") {
-              const job = data.jobs.find((j) => j.id === item.targetId);
-              if (job) job.status = "Đã đóng";
+        if (kind === "report") {
+          const item = data.reports.find((a) => a.id === id);
+          if (item) {
+            if (item.status !== "Chờ xử lý")
+              throw new Error("Báo cáo đã được xử lý.");
+            item.status = decision;
+            item.resolution = reason;
+            if (decision === "Đã gỡ" && item.targetId) {
+              if (item.type === "Bài viết")
+                data.posts = data.posts.filter((p) => p.id !== item.targetId);
+              if (item.type === "Tin tuyển dụng") {
+                const job = data.jobs.find((j) => j.id === item.targetId);
+                if (job) job.status = "Đã đóng";
+              }
             }
           }
         }
-      }
-      if (kind === "request") {
-        const item = data.requests.find((a) => a.id === id);
-        if (item) {
+        if (kind === "request") {
+          if (!["Đã phê duyệt", "Đã từ chối"].includes(decision))
+            throw new Error("Kết quả xét duyệt chưa hợp lệ.");
+          const item = data.requests.find((a) => a.id === id);
+          if (!item) throw new Error("Không tìm thấy yêu cầu cần xét duyệt.");
           if (item.status !== "Chờ xét duyệt")
             throw new Error("Yêu cầu đã được xử lý.");
+          const requestCompany = item.companySlug
+            ? getCompanyProfile(data, item.companySlug)
+            : [data.company, ...(data.companyProfiles ?? [])].find((company) =>
+                isCompanyRequest(item, company),
+              );
+          if (item.kind === "Xác minh") {
+            const latest = requestCompany
+              ? getCompanyVerification({
+                  company: requestCompany,
+                  requests: data.requests,
+                }).request
+              : data.requests.find(
+                  (candidate) =>
+                    candidate.kind === "Xác minh" &&
+                    (candidate.companySlug && item.companySlug
+                      ? candidate.companySlug === item.companySlug
+                      : candidate.company.trim().toLowerCase() ===
+                        item.company.trim().toLowerCase()),
+                );
+            if (latest?.id !== item.id)
+              throw new Error(
+                "Doanh nghiệp đã gửi hồ sơ xác minh mới hơn. Hãy xét duyệt hồ sơ mới nhất.",
+              );
+          }
           item.status = decision;
-          item.reason = reason;
-          if (
-            item.company === data.company.name &&
-            item.kind === "Xác minh" &&
-            decision === "Đã phê duyệt"
-          )
-            data.company.verified = true;
+          item.reason = reason.trim();
+          item.reviewedAt = new Date().toISOString();
+          item.reviewedBy = data.session.email;
+          if (requestCompany && item.kind === "Xác minh")
+            requestCompany.verified = decision === "Đã phê duyệt";
         }
-      }
-      data.audit.unshift(
-        `${date()} · ${decision} · ${id}${reason ? ` · ${reason}` : ""}`,
-      );
-    });
+        data.audit.unshift(
+          `${date()} · ${decision} · ${id}${reason ? ` · ${reason}` : ""}`,
+        );
+      },
+      kind === "request"
+        ? {
+            requirePersistence: true,
+            persistenceError:
+              "Chưa thể lưu kết quả xét duyệt. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại.",
+          }
+        : undefined,
+    );
   },
 };
 let memory: DemoData | null = null;

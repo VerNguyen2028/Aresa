@@ -32,6 +32,9 @@ import {
 import { useApp } from "@/components/provider";
 import { service, validateFile } from "@/services/aresa-service";
 import { JobCard } from "./jobs";
+import { isCompanyApproved } from "@/lib/company-verification";
+import { companyOwnsJob } from "@/lib/company-workspaces";
+import { CompanyVerificationBadge } from "./company-verification";
 export default function Company({ mode }: { mode?: string }) {
   const { data, run, toast, busy, requireAuth } = useApp();
   const router = useRouter();
@@ -40,8 +43,6 @@ export default function Company({ mode }: { mode?: string }) {
   const [invite, setInvite] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("Biên tập viên");
-  const [tax, setTax] = useState("");
-  const [evidence, setEvidence] = useState("");
   const [remove, setRemove] = useState<string | null>(null);
   const [test, setTest] = useState(false);
   const [question, setQuestion] = useState("");
@@ -50,28 +51,22 @@ export default function Company({ mode }: { mode?: string }) {
   const set = (key: string, value: string | boolean) =>
     setCompany((c) => ({ ...c, [key]: value }));
   const save = () =>
-    run(
-      service.update((d) => {
-        const previous = d.company.name;
-        d.company = { ...company };
-        d.jobs.forEach((j) => {
-          if (j.company === previous) j.company = company.name;
-        });
-        d.applications.forEach((a) => {
-          if (a.company === previous) a.company = company.name;
-        });
-        d.requests.forEach((r) => {
-          if (r.company === previous) r.company = company.name;
-        });
-      }),
-      "Đã lưu thông tin doanh nghiệp",
-    );
-  if (mode === "public")
+    run(service.saveCompanyProfile(company), "Đã lưu thông tin doanh nghiệp");
+  if (mode === "public" || mode === "preview")
     return (
       <>
         <PageHeading
-          title="Trang doanh nghiệp"
-          description="Tìm hiểu đội ngũ trước khi bắt đầu hành trình mới."
+          title={
+            mode === "preview"
+              ? "Xem trước trang doanh nghiệp"
+              : "Trang doanh nghiệp"
+          }
+          description={
+            mode === "preview"
+              ? "Kiểm tra thông tin và các tin đang tuyển của doanh nghiệp."
+              : "Tìm hiểu đội ngũ trước khi bắt đầu hành trình mới."
+          }
+          back={mode === "preview" ? "/company/settings" : undefined}
         />
         <div className="stack">
           <Card className="profile-hero">
@@ -82,8 +77,8 @@ export default function Company({ mode }: { mode?: string }) {
                 <div>
                   <h1>
                     {data.company.name}{" "}
-                    {data.company.verified && (
-                      <ShieldCheck size={21} className="blue" />
+                    {isCompanyApproved(data) && (
+                      <ShieldCheck size={21} className="success-color" />
                     )}
                   </h1>
                   <p>
@@ -91,39 +86,54 @@ export default function Company({ mode }: { mode?: string }) {
                   </p>
                   <p className="small space-top">{data.company.size}</p>
                 </div>
-                <Button
-                  variant={
-                    data.session && data.company.following
-                      ? "secondary"
-                      : "primary"
-                  }
-                  onClick={() => {
-                    if (requireAuth())
-                      run(
-                        service.update((d) => {
-                          d.company.following = !d.company.following;
-                        }),
-                      );
-                  }}
-                >
-                  {data.session && data.company.following ? (
-                    <>
-                      <Check size={16} />
-                      Đang theo dõi
-                    </>
-                  ) : (
-                    "+ Theo dõi"
-                  )}
-                </Button>
+                {mode === "preview" ? (
+                  <ButtonLink href="/company/settings" variant="secondary">
+                    Chỉnh sửa thông tin
+                  </ButtonLink>
+                ) : (
+                  <Button
+                    variant={
+                      data.session && data.company.following
+                        ? "secondary"
+                        : "primary"
+                    }
+                    onClick={() => {
+                      if (requireAuth())
+                        run(
+                          service.update((d) => {
+                            d.company.following = !d.company.following;
+                          }),
+                        );
+                    }}
+                  >
+                    {data.session && data.company.following ? (
+                      <>
+                        <Check size={16} />
+                        Đang theo dõi
+                      </>
+                    ) : (
+                      "+ Theo dõi"
+                    )}
+                  </Button>
+                )}
               </div>
             </div>
           </Card>
           <Tabs
-            items={["Giới thiệu", "Việc làm"]}
-            value={tab}
+            items={
+              mode === "preview" && !isCompanyApproved(data)
+                ? ["Giới thiệu"]
+                : ["Giới thiệu", "Việc làm"]
+            }
+            value={
+              mode === "preview" && !isCompanyApproved(data)
+                ? "Giới thiệu"
+                : tab
+            }
             onChange={setTab}
           />
-          {tab === "Giới thiệu" ? (
+          {tab === "Giới thiệu" ||
+          (mode === "preview" && !isCompanyApproved(data)) ? (
             <Card>
               <h2>Về {data.company.name}</h2>
               <p className="pre-line muted space-top">{data.company.about}</p>
@@ -150,9 +160,41 @@ export default function Company({ mode }: { mode?: string }) {
             data.jobs
               .filter(
                 (j) =>
-                  j.company === data.company.name && j.status === "Đang tuyển",
+                  j.company === data.company.name &&
+                  j.status === "Đang tuyển" &&
+                  (mode !== "preview" || companyOwnsJob(data.company, j)),
               )
-              .map((j) => <JobCard key={j.id} job={j} />)
+              .map((j) =>
+                mode === "preview" ? (
+                  <Card key={j.id}>
+                    <div className="between wrap">
+                      <div>
+                        <h2>{j.title}</h2>
+                        <p className="muted">
+                          {j.location} · {j.salary}
+                        </p>
+                      </div>
+                      <Status value={j.status} />
+                    </div>
+                    <div className="row wrap space-top">
+                      <ButtonLink
+                        href={`/company/jobs/new?id=${j.id}`}
+                        variant="secondary"
+                      >
+                        Chỉnh sửa tin
+                      </ButtonLink>
+                      <ButtonLink
+                        href={`/company/candidates?job=${j.id}`}
+                        variant="secondary"
+                      >
+                        Xem ứng viên
+                      </ButtonLink>
+                    </div>
+                  </Card>
+                ) : (
+                  <JobCard key={j.id} job={j} />
+                ),
+              )
           )}
         </div>
       </>
@@ -164,7 +206,7 @@ export default function Company({ mode }: { mode?: string }) {
           title="Thông tin doanh nghiệp"
           description="Một trang rõ ràng giúp ứng viên hiểu hơn về đội ngũ."
           action={
-            <ButtonLink href="/companies/lumi" variant="secondary">
+            <ButtonLink href="/company/preview" variant="secondary">
               Xem trang
             </ButtonLink>
           }
@@ -181,9 +223,7 @@ export default function Company({ mode }: { mode?: string }) {
               <Avatar name={data.company.name} size="lg" square />
               <div>
                 <h3>{company.name}</h3>
-                <Status
-                  value={company.verified ? "Đã xác minh" : "Chưa xác minh"}
-                />
+                <CompanyVerificationBadge />
               </div>
             </div>
             <Field
@@ -199,18 +239,29 @@ export default function Company({ mode }: { mode?: string }) {
                 onChange={(e) => set("industry", e.target.value)}
                 required
               />
-              <Select
-                label="Quy mô"
-                options={[
-                  "1–10 nhân viên",
-                  "11–50 nhân viên",
-                  "51–200 nhân viên",
-                  "201–500 nhân viên",
-                  "Trên 500 nhân viên",
-                ]}
-                value={company.size}
-                onChange={(e) => set("size", e.target.value)}
-              />
+              <label className="field">
+                <span>
+                  Quy mô <b className="required">*</b>
+                </span>
+                <select
+                  value={company.size}
+                  onChange={(e) => set("size", e.target.value)}
+                  required
+                >
+                  <option value="" disabled>
+                    Chọn quy mô doanh nghiệp
+                  </option>
+                  {[
+                    "1–10 nhân viên",
+                    "11–50 nhân viên",
+                    "51–200 nhân viên",
+                    "201–500 nhân viên",
+                    "Trên 500 nhân viên",
+                  ].map((size) => (
+                    <option key={size}>{size}</option>
+                  ))}
+                </select>
+              </label>
               <Field
                 label="Địa chỉ"
                 value={company.location}
@@ -381,114 +432,6 @@ export default function Company({ mode }: { mode?: string }) {
         )}
       </>
     );
-  if (mode === "verification") {
-    const request = data.requests.find(
-      (r) => r.company === data.company.name && r.kind === "Xác minh",
-    );
-    return (
-      <div className="form-width">
-        <PageHeading
-          title="Xác minh doanh nghiệp"
-          description="Xây dựng sự tin cậy với ứng viên và cộng đồng."
-        />
-        <Card>
-          <div className="stack">
-            <ShieldCheck size={34} className="blue" />
-            {company.verified ? (
-              <>
-                <h2>Doanh nghiệp đã được xác minh</h2>
-                <p className="muted">
-                  Dấu xác minh đã được hiển thị trên trang của bạn.
-                </p>
-                <ButtonLink href="/companies/lumi" variant="secondary">
-                  Xem trang doanh nghiệp
-                </ButtonLink>
-              </>
-            ) : request?.status === "Chờ xét duyệt" ? (
-              <>
-                <h2>Yêu cầu đang được xem xét</h2>
-                <p className="muted">
-                  Hồ sơ của {request.company} được gửi ngày {request.date}.
-                </p>
-                <div className="file-row">
-                  <FileText size={24} />
-                  <span>{request.evidence}</span>
-                </div>
-                <Status value={request.status} />
-                <p className="small muted">
-                  Bạn có thể dùng tài khoản admin để trải nghiệm xét duyệt yêu
-                  cầu này.
-                </p>
-              </>
-            ) : (
-              <>
-                <h2>Gửi thông tin xác minh</h2>
-                {request?.reason && (
-                  <div className="notice-box amber">
-                    Lý do yêu cầu trước chưa được duyệt: {request.reason}
-                  </div>
-                )}
-                <form
-                  className="stack"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!evidence) {
-                      toast("Vui lòng chọn tài liệu xác minh.", true);
-                      return;
-                    }
-                    await run(
-                      service.update((d) => {
-                        d.requests.unshift({
-                          id: crypto.randomUUID(),
-                          company: d.company.name,
-                          sender: d.session?.name ?? "",
-                          kind: "Xác minh",
-                          tax,
-                          date: new Date().toLocaleDateString("vi-VN"),
-                          status: "Chờ xét duyệt",
-                          evidence,
-                        });
-                      }),
-                      "Đã lưu yêu cầu xác minh",
-                    );
-                  }}
-                >
-                  <Field
-                    label="Mã số thuế"
-                    pattern="[0-9]{10,13}"
-                    required
-                    value={tax}
-                    onChange={(e) => setTax(e.target.value)}
-                  />
-                  <Field
-                    label="Giấy đăng ký doanh nghiệp"
-                    type="file"
-                    accept=".pdf,.docx"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      try {
-                        validateFile(f, "document");
-                        setEvidence(f.name);
-                      } catch (err) {
-                        toast((err as Error).message, true);
-                      }
-                    }}
-                    required
-                  />
-                  <p className="small muted">
-                    Bản mẫu chỉ lưu tên tài liệu. Chưa tải lên hoặc xác thực
-                    giấy tờ.
-                  </p>
-                  <Button type="submit">Gửi yêu cầu mẫu</Button>
-                </form>
-              </>
-            )}
-          </div>
-        </Card>
-      </div>
-    );
-  }
   return (
     <div className="form-width">
       <PageHeading

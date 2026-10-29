@@ -35,6 +35,7 @@ import {
 } from "@/components/ui";
 import { service, validateFile } from "@/services/aresa-service";
 import type { Job, Application } from "@/types";
+import { companyOwnsJob } from "@/lib/company-workspaces";
 import JobDetail from "./job-detail";
 export function JobCard({
   job,
@@ -186,7 +187,7 @@ export function JobCard({
               <Bookmark
                 size={20}
                 color={saved ? "var(--blue)" : "currentColor"}
-                fill={saved ? "#ffe2e7" : "none"}
+                fill={saved ? "var(--accent-soft)" : "none"}
               />
             </IconButton>
             <Link
@@ -209,14 +210,20 @@ export default function Jobs({ mode }: { mode?: string }) {
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [searchDraft, setSearchDraft] = useState(params.get("q") ?? "");
   const [selectedJobId, setSelectedJobId] = useState(params.get("id") ?? "");
-  const [location, setLocation] = useState("Tất cả địa điểm");
+  const [location, setLocation] = useState(
+    ["Hà Nội", "Đà Nẵng", "TP. Hồ Chí Minh"].includes(
+      params.get("location") ?? "",
+    )
+      ? params.get("location")!
+      : "Tất cả địa điểm",
+  );
   const [work, setWork] = useState("Mọi hình thức");
   const [level, setLevel] = useState("Mọi cấp bậc");
   const job = data.jobs.find(
     (j) =>
       j.id === (params.get("id") ?? "j1") &&
       (!["Nháp", "Chờ duyệt"].includes(j.status) ||
-        (data.session?.role === "company" && j.owned)),
+        (data.session?.role === "company" && companyOwnsJob(data.company, j))),
   );
   if (mode === "detail") {
     if (!job)

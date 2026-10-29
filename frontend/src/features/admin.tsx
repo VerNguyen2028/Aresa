@@ -284,6 +284,12 @@ export default function Admin({ mode }: { mode?: string }) {
           </Card>
           <Card>
             <h3>Kết quả xét duyệt</h3>
+            {request.kind === "Xác minh" && (
+              <p className="small muted space-top">
+                Khi được phê duyệt, doanh nghiệp có thể đăng tin tuyển dụng,
+                đăng bài viết và liên hệ ứng viên.
+              </p>
+            )}
             {request.status === "Chờ xét duyệt" ? (
               <div className="stack-sm section-gap">
                 <Button onClick={() => setDecision("Đã phê duyệt")}>

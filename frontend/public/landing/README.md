@@ -1,15 +1,25 @@
-# Aresa landing image
+# Landing photograph credits
 
-`office-team-hero.webp` is an original AI-generated illustration photo for the public landing banner. It does not depict an actual Aresa office or employees.
+The current public landing page uses the three stock photographs listed below. Retrieved on **2026-10-15**.
 
-Generated with the built-in imagegen tool. Optimized to WebP for the website, 129,848 bytes.
+| Local asset                    | Photographer      | Source page                                                                                                                                                                      | Source metadata                                                                    | WebP dimensions |
+| ------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |
+| `team-collaboration-wide.webp` | Andrea Piacquadio | [Smiling multiracial coworkers working on laptop in modern workspace](https://www.pexels.com/photo/smiling-multiracial-coworkers-working-on-laptop-in-modern-workspace-3866290/) | Published 2020-03-05; taken 2020-03-04; Canon EOS 5DS; original 7680 × 5120        | 2000 × 1333     |
+| `career-workspace.webp`        | KATRIN BOLOVTSOVA | [Photo of woman using laptop](https://www.pexels.com/photo/photo-of-woman-using-laptop-4049207/)                                                                                 | Published 2020-04-01; taken 2020-03-23; Canon EOS 5D Mark IV; original 6720 × 4480 | 1200 × 800      |
+| `career-conversation.webp`     | Andrea Piacquadio | [Creative diverse people using laptop and talking](https://www.pexels.com/photo/creative-diverse-people-using-laptop-and-talking-3867189/)                                       | Published 2020-03-05; taken 2020-03-04; Canon EOS 5DS; original 7680 × 5120        | 1200 × 800      |
 
-Prompt: Photorealistic wide office photograph for a recruitment and career social network landing page. Three young adult Vietnamese/Asian professionals collaborating around a table with laptops, positioned mainly at the center/right. The left third has quiet shelves and a darker uncluttered wall for overlay text. Large windows on the right, green plants, soft natural afternoon light, candid collaboration, neutral charcoal, warm oak and off-white. Subjects are not looking at the camera. Realistic hands, faces and office scale. No text, logos, watermarks, interface or baked graphic gradient.
+## Source image URLs
 
-The reference screenshot guided composition and mood. Text, controls, dark overlay and rounded edges are implemented separately in the frontend.
+- `team-collaboration-wide.webp`: <https://images.pexels.com/photos/3866290/pexels-photo-3866290.jpeg?auto=compress&cs=tinysrgb&w=2000>
+- `career-workspace.webp`: <https://images.pexels.com/photos/4049207/pexels-photo-4049207.jpeg?auto=compress&cs=tinysrgb&w=1200>
+- `career-conversation.webp`: <https://images.pexels.com/photos/3867189/pexels-photo-3867189.jpeg?auto=compress&cs=tinysrgb&w=1200>
 
-## Career tools photographs
+## License and processing
 
-`career-job-search.webp` and `career-network.webp` are original images generated with the built-in imagegen tool in generate mode. They illustrate a smartphone job search at a desk and a professional working at a laptop in a warm coworking office. These are illustrations, not actual Aresa employees or product screenshots. Images were optimized to 900px-wide WebP.
+These photographs are provided under the [Pexels License](https://www.pexels.com/license/), which permits website use and modification. Attribution is appreciated but is not required by that license. The people shown are stock-photo models used for illustration; they are not presented as Aresa employees, customers, or endorsers.
 
-Exact final prompts and mode: [career-tools-prompts.json](./career-tools-prompts.json).
+The source photographs were resized and encoded as WebP for the website. Display crops, rounded corners, and overlays are applied by the frontend. No AI generation or AI alteration was used to produce these three assets.
+
+## Historical assets
+
+[`career-tools-prompts.json`](./career-tools-prompts.json) records prompts for older AI-generated images. It is retained as historical provenance only; those generated images are not used on the current landing page.

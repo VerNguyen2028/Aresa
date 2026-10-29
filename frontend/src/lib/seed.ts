@@ -1,6 +1,9 @@
 import type { DemoData } from "@/types";
+import { extraNetworkDemoPeople } from "@/lib/network-demo-people";
+import { feedDemoPosts, legacyPostMediaRecord } from "@/lib/feed-demo-posts";
 
 export const initialData: DemoData = {
+  demoFeedVersion: 1,
   session: null,
   profile: {
     name: "Nguyễn Minh Anh",
@@ -21,9 +24,12 @@ export const initialData: DemoData = {
     visibility: "Nhà tuyển dụng",
   },
   posts: [
+    ...feedDemoPosts,
     {
       id: "p1",
       author: "Trần Hà Linh",
+      authorType: "person",
+      ...legacyPostMediaRecord.p1,
       headline: "Product Designer tại Mono Studio",
       initials: "HL",
       color: "peach",
@@ -46,6 +52,8 @@ export const initialData: DemoData = {
     {
       id: "p2",
       author: "Lumi Technology",
+      authorType: "company",
+      ...legacyPostMediaRecord.p2,
       headline: "Công nghệ · Đà Nẵng",
       initials: "L",
       color: "blue",
@@ -61,6 +69,8 @@ export const initialData: DemoData = {
     {
       id: "p3",
       author: "Nguyễn Đức Huy",
+      authorType: "person",
+      ...legacyPostMediaRecord.p3,
       headline: "Software Engineer tại Nova Digital",
       initials: "DH",
       color: "mint",
@@ -365,6 +375,7 @@ export const initialData: DemoData = {
       relation: "sent",
       followed: false,
     },
+    ...extraNetworkDemoPeople,
   ],
   conversations: [
     {

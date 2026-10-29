@@ -1,6 +1,9 @@
+import { extraNetworkDemoAvatars } from "@/lib/network-demo-people";
+
 type DemoAvatar = { src: string; kind: "person" | "company" };
 const people: Record<string, string> = {
   "Nguyễn Minh Anh": "minh-anh",
+  "Đồng Vinh": "minh-anh",
   "Trần Hà Linh": "ha-linh",
   "Nguyễn Đức Huy": "duc-huy",
   "Lê Quốc Bảo": "quoc-bao",
@@ -9,6 +12,7 @@ const people: Record<string, string> = {
   "Vũ Thanh An": "thanh-an",
   "Trần Mai": "tran-mai",
   "Nguyễn Hải": "nguyen-hai",
+  ...extraNetworkDemoAvatars,
 };
 const companies: Record<string, string> = {
   "MB Bank": "mb-bank.png",

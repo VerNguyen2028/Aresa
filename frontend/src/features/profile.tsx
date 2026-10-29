@@ -1,17 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Check,
-  FileText,
-  Upload,
-  Download,
-  Trash2,
-  MapPin,
-  Briefcase,
-  GraduationCap,
-  ShieldCheck,
-} from "lucide-react";
+import { Check, FileText, Upload, Download, Trash2 } from "lucide-react";
 import {
   Avatar,
   Badge,
@@ -30,16 +20,12 @@ import {
 } from "@/components/ui";
 import { useApp } from "@/components/provider";
 import { service, validateFile, downloadText } from "@/services/aresa-service";
-import { PostCard } from "./feed";
+import { CandidateProfile } from "./candidate-profile";
 export default function Profile({ mode }: { mode?: string }) {
   const { data, run, busy } = useApp();
   const router = useRouter();
-  const params = useSearchParams();
   const [profile, setProfile] = useState({ ...data.profile });
   const [skills, setSkills] = useState(data.profile.skills.join(", "));
-  const [tab, setTab] = useState(
-    params.get("tab") === "activity" ? "Hoạt động" : "Giới thiệu",
-  );
   const edit = (key: string, value: string | boolean) =>
     setProfile((p) => ({ ...p, [key]: value }));
   if (mode === "edit" || mode === "preferences")
@@ -182,116 +168,7 @@ export default function Profile({ mode }: { mode?: string }) {
         </Card>
       </div>
     );
-  return (
-    <>
-      <PageHeading
-        title="Hồ sơ của tôi"
-        description="Câu chuyện nghề nghiệp của bạn, trong một nơi."
-        action={
-          <ButtonLink href="/profile/edit" variant="secondary">
-            Chỉnh sửa hồ sơ
-          </ButtonLink>
-        }
-      />
-      <div className="stack">
-        <Card className="profile-hero">
-          <div className="large-banner" />
-          <div className="profile-info">
-            <Avatar name={data.profile.name} size="xl" />
-            <div className="between">
-              <div>
-                <h1>{data.profile.name}</h1>
-                <p>{data.profile.headline}</p>
-                <p className="row gap-sm space-top small">
-                  <MapPin size={14} />
-                  {data.profile.location}
-                </p>
-              </div>
-              <ButtonLink href="/cv" variant="secondary">
-                <FileText size={16} />
-                CV của tôi
-              </ButtonLink>
-            </div>
-            <div className="tag-list">
-              {data.profile.openToWork && (
-                <Badge tone="green">Sẵn sàng cho cơ hội mới</Badge>
-              )}
-              {data.settings.verified && (
-                <Badge>
-                  <ShieldCheck size={12} />
-                  Email đã xác minh
-                </Badge>
-              )}
-            </div>
-          </div>
-        </Card>
-        <Tabs
-          items={["Giới thiệu", "Hoạt động"]}
-          value={tab}
-          onChange={setTab}
-        />
-        {tab === "Hoạt động" ? (
-          <>
-            {data.posts
-              .filter((p) => p.own)
-              .map((p) => (
-                <PostCard post={p} key={p.id} />
-              ))}
-            {!data.posts.some((p) => p.own) && (
-              <Card>
-                <Empty
-                  title="Chia sẻ câu chuyện đầu tiên"
-                  description="Một kiến thức mới, một dự án hay một trải nghiệm làm việc."
-                  action={<ButtonLink href="/posts/new">Viết bài</ButtonLink>}
-                />
-              </Card>
-            )}
-          </>
-        ) : (
-          <>
-            <Card>
-              <h2>Giới thiệu</h2>
-              <p className="pre-line muted space-top">
-                {data.profile.about || "Bạn chưa thêm lời giới thiệu."}
-              </p>
-            </Card>
-            <div className="two-columns">
-              <Card>
-                <h2>Kinh nghiệm</h2>
-                <div className="row space-top">
-                  <Avatar name={data.profile.company || "CV"} square />
-                  <div>
-                    <strong className="small">{data.profile.company}</strong>
-                    <p className="small muted pre-line">
-                      {data.profile.experience}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-              <Card>
-                <h2>Học vấn & chứng chỉ</h2>
-                <div className="row space-top">
-                  <GraduationCap className="blue" size={25} />
-                  <div>
-                    <strong className="small">{data.profile.school}</strong>
-                    <p className="small muted">{data.profile.certificate}</p>
-                  </div>
-                </div>
-              </Card>
-            </div>
-            <Card>
-              <h2>Kỹ năng</h2>
-              <div className="tag-list space-top">
-                {data.profile.skills.map((s) => (
-                  <Badge key={s}>{s}</Badge>
-                ))}
-              </div>
-            </Card>
-          </>
-        )}
-      </div>
-    </>
-  );
+  return <CandidateProfile />;
 }
 export function Settings() {
   const { data, run } = useApp();

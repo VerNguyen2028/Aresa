@@ -233,6 +233,14 @@ export const screens: Screen[] = [
     mode: "public",
   },
   {
+    id: 46,
+    path: "/company/preview",
+    title: "Xem trước trang doanh nghiệp",
+    area: "company",
+    feature: "company",
+    mode: "preview",
+  },
+  {
     id: 29,
     path: "/company/settings",
     title: "Thông tin doanh nghiệp",
@@ -253,8 +261,7 @@ export const screens: Screen[] = [
     path: "/company/verification",
     title: "Xác minh doanh nghiệp",
     area: "company",
-    feature: "company",
-    mode: "verification",
+    feature: "company-verification",
   },
   {
     id: 32,
@@ -270,6 +277,21 @@ export const screens: Screen[] = [
     title: "Tin tuyển dụng",
     area: "company",
     feature: "recruitment",
+  },
+  {
+    id: 47,
+    path: "/company/posts",
+    title: "Bài viết doanh nghiệp",
+    area: "company",
+    feature: "company-posts",
+  },
+  {
+    id: 48,
+    path: "/company/posts/new",
+    title: "Đăng bài viết doanh nghiệp",
+    area: "company",
+    feature: "company-posts",
+    mode: "editor",
   },
   {
     id: 34,

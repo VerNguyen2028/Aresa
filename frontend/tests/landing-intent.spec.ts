@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
+import { approveCompanyFixture } from "./helpers/company";
 
 const storageKey = "aresa.frontend.v1";
 
-test("hero intents preserve demo browsing and carry a recruitment draft through company login", async ({
+test("hero intents preserve form drafts and carry a recruitment draft through company login", async ({
   page,
 }) => {
   await page.goto("/");
@@ -18,22 +19,14 @@ test("hero intents preserve demo browsing and carry a recruitment draft through 
   });
   await expect(work).toHaveAttribute("aria-pressed", "true");
   await expect(hire).toHaveAttribute("aria-pressed", "false");
-  const demoSearch = page.getByRole("form", { name: "Tìm việc làm demo" });
+  const demoSearch = page.getByRole("form", { name: "Tìm việc làm" });
   await demoSearch
     .getByRole("textbox", { name: "Từ khóa công việc" })
     .fill("React");
   await demoSearch
     .getByRole("combobox", { name: "Địa điểm làm việc" })
     .selectOption("Hà Nội");
-  await demoSearch
-    .getByRole("button", { name: "Tìm kiếm", exact: true })
-    .click();
-  const jobs = page.locator(".landing-job-card");
-  await expect(jobs).toHaveCount(1);
-  await expect(jobs).toContainText("MB Bank");
-
-  // Both intent choices are real keyboard-operable controls, and switching
-  // intent does not change the applied search or persist guest data.
+  // Switching intent preserves the local search draft without guest writes.
   await hire.focus();
   await page.keyboard.press("Enter");
   await expect(hire).toHaveAttribute("aria-pressed", "true");
@@ -41,13 +34,13 @@ test("hero intents preserve demo browsing and carry a recruitment draft through 
   await expect(
     page.getByRole("form", { name: "Chuẩn bị tin tuyển dụng" }),
   ).toBeVisible();
-  await expect(jobs).toHaveCount(1);
   await work.focus();
   await page.keyboard.press("Space");
   await expect(work).toHaveAttribute("aria-pressed", "true");
   await expect(demoSearch).toBeVisible();
-  await expect(jobs).toHaveCount(1);
-  await expect(jobs).toContainText("MB Bank");
+  await expect(
+    demoSearch.getByRole("textbox", { name: "Từ khóa công việc" }),
+  ).toHaveValue("React");
   expect(
     await page.evaluate((key) => localStorage.getItem(key), storageKey),
   ).toBeNull();
@@ -85,6 +78,14 @@ test("hero intents preserve demo browsing and carry a recruitment draft through 
     .poll(() => new URL(page.url()).pathname)
     .toBe("/company/jobs/new");
   await expect(
+    page.getByRole("heading", {
+      name: "Doanh nghiệp đang chờ duyệt",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Chức danh tuyển dụng")).toHaveCount(0);
+  await approveCompanyFixture(page);
+  await expect(
     page.getByRole("textbox", { name: "Chức danh tuyển dụng *", exact: true }),
   ).toHaveValue(title);
   await expect(
@@ -97,7 +98,9 @@ test("hero intents preserve demo browsing and carry a recruitment draft through 
     (key) => JSON.parse(localStorage.getItem(key)!),
     storageKey,
   );
-  expect(stored.jobs).toEqual(initialData.jobs);
+  expect(stored.jobs).toEqual(
+    initialData.jobs.map((job) => expect.objectContaining(job)),
+  );
 
   const existing = initialData.jobs.find((job) => job.owned)!;
   const editParams = new URLSearchParams({

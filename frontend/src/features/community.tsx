@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   Bell,
   Briefcase,
   Check,
@@ -11,11 +12,11 @@ import {
   Send,
   Users,
   MessageSquare,
+  X,
 } from "lucide-react";
 import { useApp } from "@/components/provider";
 import {
   Avatar,
-  Badge,
   Button,
   ButtonLink,
   Card,
@@ -26,7 +27,9 @@ import {
   Tabs,
 } from "@/components/ui";
 import { service } from "@/services/aresa-service";
-import { PostCard } from "./feed";
+import { companyOwnsConversation } from "@/lib/company-workspaces";
+import { CandidateProfile } from "./candidate-profile";
+import "./network.css";
 
 function useMessagePerson() {
   const { data, run, requireAuth } = useApp();
@@ -70,19 +73,59 @@ function useMessagePerson() {
 export function Network({ mode }: { mode?: string }) {
   const { data, run, requireAuth } = useApp();
   const message = useMessagePerson();
-  const [tab, setTab] = useState(
-    mode === "invitations" ? "Đã nhận" : "Gợi ý cho bạn",
-  );
+  const router = useRouter();
+  const params = useSearchParams();
+  const invitations = mode === "invitations";
+  const requestedTab = params.get("tab");
+  const tab = invitations
+    ? requestedTab === "sent"
+      ? "Đã gửi"
+      : "Đã nhận"
+    : requestedTab === "connected"
+      ? "Đã kết nối"
+      : requestedTab === "following"
+        ? "Đang theo dõi"
+        : "Gợi ý cho bạn";
   const [search, setSearch] = useState("");
-  const tabs =
-    mode === "invitations"
-      ? ["Đã nhận", "Đã gửi"]
-      : ["Gợi ý cho bạn", "Đã kết nối", "Đang theo dõi"];
+  const [hiddenSuggestions, setHiddenSuggestions] = useState<string[]>([]);
+  const peopleHeadingRef = useRef<HTMLHeadingElement>(null);
+  const suggestionButtons = useRef(new Map<string, HTMLButtonElement>());
+  const tabs = invitations
+    ? ["Đã nhận", "Đã gửi"]
+    : ["Gợi ý cho bạn", "Đã kết nối", "Đang theo dõi"];
+  const receivedCount = data.people.filter(
+    (p) => p.relation === "received",
+  ).length;
+  const sentCount = data.people.filter((p) => p.relation === "sent").length;
+  const connectedCount = data.people.filter(
+    (p) => p.relation === "connected",
+  ).length;
+  const followedCount = data.people.filter((p) => p.followed).length;
+  const sectionTitles: Record<string, string> = {
+    "Gợi ý cho bạn": "Những người bạn có thể biết",
+    "Đã kết nối": "Kết nối của bạn",
+    "Đang theo dõi": "Những người bạn theo dõi",
+    "Đã nhận": "Lời mời đã nhận",
+    "Đã gửi": "Lời mời đã gửi",
+  };
+  const selectTab = (nextTab: string) => {
+    const queries: Record<string, string> = {
+      "Đã kết nối": "connected",
+      "Đang theo dõi": "following",
+      "Đã gửi": "sent",
+    };
+    const query = queries[nextTab];
+    router.replace(
+      `${invitations ? "/network/invitations" : "/network"}${query ? `?tab=${query}` : ""}`,
+      { scroll: false },
+    );
+  };
   const people = data.people.filter(
     (p) =>
       `${p.name} ${p.headline} ${p.company}`
         .toLowerCase()
-        .includes(search.toLowerCase()) &&
+        .includes(search.trim().toLowerCase()) &&
+      (tab !== "Gợi ý cho bạn" || !hiddenSuggestions.includes(p.id)) &&
       (!data.session ||
         (tab === "Gợi ý cho bạn"
           ? p.relation === "suggested"
@@ -94,288 +137,249 @@ export function Network({ mode }: { mode?: string }) {
                 ? p.relation === "received"
                 : p.relation === "sent")),
   );
+  const dismissSuggestion = (id: string) => {
+    const index = people.findIndex((p) => p.id === id);
+    const nextPerson = people[index + 1] ?? people[index - 1];
+    setHiddenSuggestions((hidden) => [...hidden, id]);
+    if (nextPerson) suggestionButtons.current.get(nextPerson.id)?.focus();
+    else peopleHeadingRef.current?.focus();
+  };
   return (
-    <>
-      <PageHeading
-        title={
-          mode === "invitations" ? "Lời mời kết nối" : "Cùng nhau phát triển"
-        }
-        description="Kết nối với những người cùng chia sẻ mối quan tâm nghề nghiệp."
-        action={
-          data.session ? (
-            <ButtonLink
-              variant="secondary"
-              href={
-                mode === "invitations" ? "/network" : "/network/invitations"
-              }
-            >
-              {mode === "invitations"
-                ? "Về mạng lưới"
-                : `Lời mời (${data.people.filter((p) => p.relation === "received").length})`}
-            </ButtonLink>
-          ) : undefined
-        }
-      />
-      {data.session && <Tabs items={tabs} value={tab} onChange={setTab} />}
-      <div className="filter-bar">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Tìm người theo tên hoặc chuyên môn"
-        />
-      </div>
-      <div className="people-grid">
-        {people.map((p) => (
-          <Card
-            className={`person-card ${!data.session ? "guest-person-card" : ""}`}
-            key={p.id}
-          >
+    <div className="network-layout">
+      <aside
+        className="network-overview-column"
+        aria-label="Tổng quan mạng lưới"
+      >
+        <Card className="network-overview">
+          <div className="network-overview-heading">
+            <Users size={21} aria-hidden="true" />
+            <h2>Tổng quan về mạng lưới</h2>
+          </div>
+          <div className="network-stats">
             <Link
-              className="person-card-profile"
-              href={`/network/profile?id=${encodeURIComponent(p.id)}`}
-              aria-label={`Xem hồ sơ ${p.name}`}
+              href="/network/invitations?tab=sent"
+              className={`network-stat ${tab === "Đã gửi" ? "is-active" : ""}`}
+              aria-label={`Lời mời đã gửi: ${sentCount}`}
             >
-              <Avatar name={p.name} color={p.color} size="lg" />
-              <h3>{p.name}</h3>
-              <p>
-                {p.headline}
-                <br />
-                {p.company}
-              </p>
-              {data.session && <small>{p.mutual} kết nối chung</small>}
+              <strong>{sentCount}</strong>
+              <span>Đã gửi lời mời</span>
             </Link>
-            {!data.session ? (
-              <Button
-                variant="secondary"
-                onClick={() => requireAuth(`/network/profile?id=${p.id}`)}
-              >
-                + Kết nối
-              </Button>
-            ) : p.relation === "received" ? (
-              <div className="stack-sm">
-                <Button
-                  onClick={() =>
-                    run(service.connect(p.id, "accept"), "Đã chấp nhận kết nối")
-                  }
-                >
-                  Chấp nhận
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    run(service.connect(p.id, "remove"), "Đã bỏ qua lời mời")
-                  }
-                >
-                  Bỏ qua
-                </Button>
-              </div>
-            ) : p.relation === "sent" ? (
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  run(service.connect(p.id, "remove"), "Đã thu hồi lời mời")
-                }
-              >
-                Thu hồi lời mời
-              </Button>
-            ) : p.relation === "connected" ? (
-              <Button variant="secondary" onClick={() => message(p.id)}>
-                <MessageSquare size={14} />
-                Nhắn tin
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  run(service.connect(p.id, "send"), "Đã gửi lời mời kết nối")
-                }
-              >
-                + Kết nối
-              </Button>
-            )}
-            {(!data.session || !["received", "sent"].includes(p.relation)) && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  if (requireAuth(`/network/profile?id=${p.id}`))
-                    run(service.connect(p.id, "follow"));
-                }}
-              >
-                {data.session && p.followed ? "Bỏ theo dõi" : "Theo dõi"}
-              </Button>
-            )}
-          </Card>
-        ))}
-      </div>
-      {!people.length && (
-        <Card>
-          <Empty
-            title="Chưa có kết quả trong mục này"
-            description="Thử tìm tên khác hoặc khám phá gợi ý kết nối."
-          />
+            <Link
+              href="/network?tab=connected"
+              className={`network-stat ${tab === "Đã kết nối" ? "is-active" : ""}`}
+              aria-label={`Kết nối: ${connectedCount}`}
+            >
+              <strong>{connectedCount}</strong>
+              <span>Kết nối</span>
+            </Link>
+            <Link
+              href="/network?tab=following"
+              className={`network-stat ${tab === "Đang theo dõi" ? "is-active" : ""}`}
+              aria-label={`Đang theo dõi: ${followedCount}`}
+            >
+              <strong>{followedCount}</strong>
+              <span>Đang theo dõi</span>
+            </Link>
+          </div>
+          <Link className="network-overview-link" href="/network/invitations">
+            Quản lý lời mời
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </Card>
-      )}
-    </>
+        <p className="network-overview-foot">Aresa · Kết nối để tiến xa</p>
+      </aside>
+
+      <section className="network-main" aria-label="Kết nối nghề nghiệp">
+        <Card className="network-invitations-bar">
+          <div className="network-invitation-title">
+            <Users size={21} aria-hidden="true" />
+            <h1>
+              {invitations
+                ? "Lời mời kết nối"
+                : receivedCount
+                  ? `Bạn có ${receivedCount} lời mời đang chờ`
+                  : "Không có lời mời nào đang chờ"}
+            </h1>
+          </div>
+          <Link
+            className="network-manage-link"
+            href={invitations ? "/network" : "/network/invitations"}
+          >
+            {invitations ? "Về mạng lưới" : "Quản lý"}
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </Card>
+
+        <Card className="network-discovery">
+          <div className="network-section-heading">
+            <div>
+              <h2
+                id="network-people-title"
+                ref={peopleHeadingRef}
+                tabIndex={-1}
+              >
+                {sectionTitles[tab]}
+              </h2>
+              <span className="network-result-count" aria-live="polite">
+                {people.length} người
+              </span>
+            </div>
+            <div className="network-search">
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                label="Tìm người trong mạng lưới"
+                placeholder="Tìm tên, chuyên môn, công ty"
+              />
+            </div>
+          </div>
+          {data.session && (
+            <Tabs items={tabs} value={tab} onChange={selectTab} />
+          )}
+          <div
+            className="people-grid network-people-grid"
+            aria-labelledby="network-people-title"
+          >
+            {people.map((p) => (
+              <Card
+                className={`person-card network-person-card ${!data.session ? "guest-person-card" : ""}`}
+                key={p.id}
+              >
+                <div
+                  className={`network-person-cover network-cover-${p.color}`}
+                  aria-hidden="true"
+                />
+                {tab === "Gợi ý cho bạn" && (
+                  <button
+                    type="button"
+                    className="network-person-dismiss"
+                    aria-label={`Bỏ gợi ý ${p.name}`}
+                    ref={(element) => {
+                      if (element) suggestionButtons.current.set(p.id, element);
+                      else suggestionButtons.current.delete(p.id);
+                    }}
+                    onClick={() => dismissSuggestion(p.id)}
+                  >
+                    <X size={17} aria-hidden="true" />
+                  </button>
+                )}
+                <Link
+                  className="person-card-profile network-person-profile"
+                  href={`/network/profile?id=${encodeURIComponent(p.id)}`}
+                  aria-label={`Xem hồ sơ ${p.name}`}
+                >
+                  <Avatar name={p.name} color={p.color} size="lg" />
+                  <div className="network-person-copy">
+                    <h3>{p.name}</h3>
+                    <p className="network-person-headline">{p.headline}</p>
+                    <p className="network-person-company">{p.company}</p>
+                    {data.session && (
+                      <small className="network-person-mutual">
+                        <Users size={14} aria-hidden="true" />
+                        {p.mutual} kết nối chung
+                      </small>
+                    )}
+                  </div>
+                </Link>
+                <div className="network-person-actions">
+                  {!data.session ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => requireAuth(`/network/profile?id=${p.id}`)}
+                    >
+                      + Kết nối
+                    </Button>
+                  ) : p.relation === "received" ? (
+                    <div className="stack-sm">
+                      <Button
+                        onClick={() =>
+                          run(
+                            service.connect(p.id, "accept"),
+                            "Đã chấp nhận kết nối",
+                          )
+                        }
+                      >
+                        Chấp nhận
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          run(
+                            service.connect(p.id, "remove"),
+                            "Đã bỏ qua lời mời",
+                          )
+                        }
+                      >
+                        Bỏ qua
+                      </Button>
+                    </div>
+                  ) : p.relation === "sent" ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        run(
+                          service.connect(p.id, "remove"),
+                          "Đã thu hồi lời mời",
+                        )
+                      }
+                    >
+                      Thu hồi lời mời
+                    </Button>
+                  ) : p.relation === "connected" ? (
+                    <Button variant="secondary" onClick={() => message(p.id)}>
+                      <MessageSquare size={14} />
+                      Nhắn tin
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        run(
+                          service.connect(p.id, "send"),
+                          "Đã gửi lời mời kết nối",
+                        )
+                      }
+                    >
+                      + Kết nối
+                    </Button>
+                  )}
+                  {(!data.session ||
+                    !["received", "sent"].includes(p.relation)) && (
+                    <Button
+                      variant="ghost"
+                      aria-pressed={data.session ? p.followed : false}
+                      onClick={() => {
+                        if (requireAuth(`/network/profile?id=${p.id}`))
+                          run(service.connect(p.id, "follow"));
+                      }}
+                    >
+                      {data.session && p.followed ? "Bỏ theo dõi" : "Theo dõi"}
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+          {!people.length && (
+            <div className="network-empty">
+              <Empty
+                title="Chưa có kết quả trong mục này"
+                description="Thử tìm tên khác hoặc khám phá gợi ý kết nối."
+              />
+            </div>
+          )}
+        </Card>
+      </section>
+    </div>
   );
 }
 
 export function PersonProfile() {
-  const { data, run, requireAuth } = useApp();
   const params = useSearchParams();
   const message = useMessagePerson();
-  const [tab, setTab] = useState("Giới thiệu");
-  const person = data.people.find((p) => p.id === params.get("id"));
-
-  if (!person) {
-    return (
-      <>
-        <PageHeading title="Hồ sơ cá nhân" back="/network" />
-        <Card>
-          <Empty
-            title="Không tìm thấy hồ sơ"
-            description="Người này có thể không còn trong mạng lưới của bạn."
-            action={<ButtonLink href="/network">Về mạng lưới</ButtonLink>}
-          />
-        </Card>
-      </>
-    );
-  }
-
-  const posts = data.posts.filter(
-    (post) =>
-      post.author === person.name &&
-      (post.audience === undefined || post.audience === "Công khai"),
-  );
-
+  const personId = params.get("id") ?? "";
   return (
-    <>
-      <PageHeading title="Hồ sơ cá nhân" back="/network" />
-      <div className="stack">
-        <Card className="profile-hero person-profile-hero">
-          <div className="large-banner" />
-          <div className="profile-info">
-            <Avatar name={person.name} color={person.color} size="xl" />
-            <h1>{person.name}</h1>
-            <p>{person.headline}</p>
-            <p>{person.company}</p>
-            {data.session && (
-              <div className="person-profile-meta">
-                <strong>{person.mutual} kết nối chung</strong>
-                {person.relation === "connected" && (
-                  <Badge tone="green">Đã kết nối</Badge>
-                )}
-                {person.relation === "sent" && (
-                  <Badge tone="amber">Đã gửi lời mời</Badge>
-                )}
-                {person.relation === "received" && (
-                  <Badge tone="amber">Đã nhận lời mời</Badge>
-                )}
-              </div>
-            )}
-            <div className="person-profile-actions">
-              {!data.session ? (
-                <Button onClick={() => requireAuth()}>+ Kết nối</Button>
-              ) : person.relation === "received" ? (
-                <>
-                  <Button
-                    onClick={() =>
-                      run(
-                        service.connect(person.id, "accept"),
-                        "Đã chấp nhận kết nối",
-                      )
-                    }
-                  >
-                    Chấp nhận kết nối
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={() =>
-                      run(
-                        service.connect(person.id, "remove"),
-                        "Đã bỏ qua lời mời",
-                      )
-                    }
-                  >
-                    Bỏ qua
-                  </Button>
-                </>
-              ) : person.relation === "sent" ? (
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    run(
-                      service.connect(person.id, "remove"),
-                      "Đã thu hồi lời mời",
-                    )
-                  }
-                >
-                  Thu hồi lời mời
-                </Button>
-              ) : person.relation === "connected" ? (
-                <Button onClick={() => message(person.id)}>
-                  <MessageSquare size={16} /> Nhắn tin
-                </Button>
-              ) : (
-                <Button
-                  onClick={() =>
-                    run(
-                      service.connect(person.id, "send"),
-                      "Đã gửi lời mời kết nối",
-                    )
-                  }
-                >
-                  + Kết nối
-                </Button>
-              )}
-              {(!data.session ||
-                !["received", "sent"].includes(person.relation)) && (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    if (requireAuth())
-                      run(service.connect(person.id, "follow"));
-                  }}
-                >
-                  {data.session && person.followed ? "Bỏ theo dõi" : "Theo dõi"}
-                </Button>
-              )}
-            </div>
-          </div>
-        </Card>
-        <Tabs
-          items={["Giới thiệu", "Hoạt động"]}
-          value={tab}
-          onChange={setTab}
-        />
-        {tab === "Giới thiệu" ? (
-          <Card>
-            <h2>Thông tin nghề nghiệp</h2>
-            <dl className="person-profile-details">
-              <div>
-                <dt>Chuyên môn</dt>
-                <dd>{person.headline}</dd>
-              </div>
-              <div>
-                <dt>Đơn vị</dt>
-                <dd>{person.company}</dd>
-              </div>
-              {data.session && (
-                <div>
-                  <dt>Kết nối chung</dt>
-                  <dd>{person.mutual} người</dd>
-                </div>
-              )}
-            </dl>
-          </Card>
-        ) : posts.length ? (
-          posts.map((post) => <PostCard post={post} key={post.id} />)
-        ) : (
-          <Card>
-            <Empty title="Chưa có bài viết công khai" />
-          </Card>
-        )}
-      </div>
-    </>
+    <CandidateProfile personId={personId} onMessage={() => message(personId)} />
   );
 }
 export function Messages({ mode }: { mode?: string }) {
@@ -391,6 +395,7 @@ export function Messages({ mode }: { mode?: string }) {
   const threads = data.conversations.filter(
     (c) =>
       c.business === business &&
+      (!business || companyOwnsConversation(data.company, c)) &&
       (tab === "Lưu trữ"
         ? c.archived
         : tab === "Yêu cầu"
@@ -399,7 +404,10 @@ export function Messages({ mode }: { mode?: string }) {
       c.name.toLowerCase().includes(search.toLowerCase()),
   );
   const thread = data.conversations.find(
-    (c) => c.id === selected && c.business === business,
+    (c) =>
+      c.id === selected &&
+      c.business === business &&
+      (!business || companyOwnsConversation(data.company, c)),
   );
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "nearest" });
@@ -410,7 +418,12 @@ export function Messages({ mode }: { mode?: string }) {
     setOptions(false);
     run(
       service.update((d) => {
-        const c = d.conversations.find((c) => c.id === id);
+        const c = d.conversations.find(
+          (c) =>
+            c.id === id &&
+            c.business === business &&
+            (!business || companyOwnsConversation(d.company, c)),
+        );
         if (c) c.unread = false;
       }),
     );
@@ -421,7 +434,12 @@ export function Messages({ mode }: { mode?: string }) {
   ) =>
     run(
       service.update((d) => {
-        const c = d.conversations.find((c) => c.id === selected);
+        const c = d.conversations.find(
+          (c) =>
+            c.id === selected &&
+            c.business === business &&
+            (!business || companyOwnsConversation(d.company, c)),
+        );
         if (c) change(c);
       }),
       message,
@@ -472,7 +490,11 @@ export function Messages({ mode }: { mode?: string }) {
             {!threads.length && (
               <Empty
                 title="Chưa có cuộc trò chuyện"
-                description="Kết nối với mọi người để bắt đầu."
+                description={
+                  business
+                    ? "Các cuộc trò chuyện với ứng viên sẽ xuất hiện tại đây."
+                    : "Kết nối với mọi người để bắt đầu."
+                }
               />
             )}
           </div>

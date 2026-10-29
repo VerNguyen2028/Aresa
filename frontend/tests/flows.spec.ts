@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { screens } from "../src/lib/routes";
+import { approveCompanyFixture } from "./helpers/company";
 test("demo portraits load, MB logo appears and old saved data is preserved", async ({
   page,
 }) => {
@@ -142,11 +143,13 @@ test("avatar keyboard, role guard and admin moderation", async ({ page }) => {
   await page.getByRole("button", { name: "Phê duyệt yêu cầu" }).click();
   await page.getByLabel("Lý do xử lý").fill("Xét duyệt dữ liệu minh họa.");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await login(page, "Thành viên");
   await page.goto("/companies/lumi");
   await expect(page.locator(".profile-info h1 svg")).toBeVisible();
 });
 test("company can publish a job and update a candidate", async ({ page }) => {
   await login(page, "Doanh nghiệp");
+  await approveCompanyFixture(page);
   await page.goto("/company/jobs/new");
   await page.getByLabel("Chức danh tuyển dụng").fill("QA Engineer");
   await page.getByLabel("Mức lương").fill("15–25 triệu");
@@ -258,7 +261,10 @@ test("all 44 screens render for the appropriate role without runtime errors", as
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   for (const area of ["auth", "member", "company", "admin"] as const) {
-    if (area === "company") await login(page, "Doanh nghiệp");
+    if (area === "company") {
+      await login(page, "Doanh nghiệp");
+      await approveCompanyFixture(page);
+    }
     if (area === "admin") await login(page, "Quản trị viên");
     for (const screen of screens.filter((s) => s.area === area)) {
       await page.goto(screen.path);

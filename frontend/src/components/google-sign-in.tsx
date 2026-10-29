@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
-import { safeReturnTo } from "@/lib/access";
+import { signedInDestination } from "@/lib/access";
 
 type GoogleIdentity = {
   initialize: (options: {
@@ -85,7 +85,12 @@ export function GoogleSignIn({
             "Đã đăng nhập bằng Google",
           )
         ) {
-          router.push(safeReturnTo(returnTo) ?? "/feed");
+          router.push(
+            signedInDestination(
+              service.read().session?.role ?? "member",
+              returnTo,
+            ),
+          );
         } else {
           // Request a fresh nonce after an expired, rejected or consumed credential.
           setAttempt((value) => value + 1);

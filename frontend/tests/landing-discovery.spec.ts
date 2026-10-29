@@ -1,132 +1,91 @@
 import { test, expect, type Page } from "@playwright/test";
-import { initialData } from "../src/lib/seed";
 
 const storageKey = "aresa.frontend.v1";
-const demoJobs = initialData.jobs.filter((job) => job.status === "Đang tuyển");
-
-async function expectJobs(page: Page, ids: string[]) {
-  const cards = page.locator(".landing-job-card");
-  await expect(cards).toHaveCount(ids.length);
-  for (const id of ids) {
-    const job = demoJobs.find((item) => item.id === id)!;
-    await expect(
-      cards.getByRole("heading", {
-        name: job.title.replace(/ · Tin mẫu$/, ""),
-        exact: true,
-      }),
-    ).toHaveCount(1);
-  }
-}
-
 async function expectGuestStorageUntouched(page: Page) {
   expect(
     await page.evaluate((key) => localStorage.getItem(key), storageKey),
   ).toBeNull();
 }
 
-test("landing search combines normalized company or skills with location and supports Enter", async ({
+test("landing search resumes the jobs page with keyword and location after login", async ({
   page,
 }) => {
   await page.goto("/");
-  await expectJobs(
-    page,
-    demoJobs.map((job) => job.id),
+  const search = page.getByRole("form", { name: "Tìm việc làm", exact: true });
+  await search
+    .getByRole("textbox", { name: "Từ khóa công việc" })
+    .fill("React");
+  await search
+    .getByRole("combobox", { name: "Địa điểm làm việc" })
+    .selectOption("Hà Nội");
+  await search
+    .getByRole("textbox", { name: "Từ khóa công việc" })
+    .press("Enter");
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
+  const destination = new URL(
+    new URL(page.url()).searchParams.get("next")!,
+    "http://127.0.0.1",
   );
-  const search = page.getByRole("form", { name: "Tìm việc làm demo" });
-  const keyword = search.getByRole("textbox", { name: "Từ khóa công việc" });
-  const location = search.getByRole("combobox", {
-    name: "Địa điểm làm việc",
-  });
-
-  await keyword.fill("LÚMI TECHNÓLOGY");
-  await location.selectOption("Đà Nẵng");
-  // Editing a search draft does not filter until the form is submitted.
-  await expectJobs(
-    page,
-    demoJobs.map((job) => job.id),
-  );
-  await keyword.press("Enter");
-  await expectJobs(page, ["j1", "j4"]);
-  expect(new URL(page.url()).pathname).toBe("/");
-  expect(new URL(page.url()).hash).toBe("#demo-jobs");
-
-  await keyword.fill("RÉACT");
-  await location.selectOption("Hà Nội");
-  await search.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
-  await expectJobs(page, ["j-mb-demo"]);
-
-  await keyword.fill("POSTGRESQL");
-  await search.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
-  await expectJobs(page, ["j3"]);
+  expect(destination.pathname).toBe("/jobs");
+  expect(destination.searchParams.get("q")).toBe("React");
+  expect(destination.searchParams.get("location")).toBe("Hà Nội");
   await expectGuestStorageUntouched(page);
+  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(
+    page.getByRole("searchbox", {
+      name: "Tìm việc theo kỹ năng, chức danh hoặc công ty",
+    }),
+  ).toHaveValue("React");
+  await expect(
+    page.getByRole("combobox", { name: "Địa điểm", exact: true }),
+  ).toHaveValue("Hà Nội");
+  await expect(page.locator(".job-card")).toHaveCount(1);
+  await expect(page.locator(".job-card")).toContainText("MB Bank");
 });
 
-test("empty search, reset, categories and location tabs keep filter state coherent", async ({
+test("landing categories and quick searches lead to login instead of removed lists", async ({
   page,
 }) => {
+  for (const [label, query] of [
+    ["Frontend", "Frontend"],
+    ["Backend", "Backend"],
+    ["Thiết kế UI/UX", "UI/UX"],
+    ["Fullstack", "Fullstack"],
+  ]) {
+    await page.goto("/");
+    await page
+      .locator("#categories")
+      .getByRole("button", { name: label, exact: true })
+      .click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
+    const destination = new URL(
+      new URL(page.url()).searchParams.get("next")!,
+      "http://127.0.0.1",
+    );
+    expect(destination.pathname).toBe("/jobs");
+    expect(destination.searchParams.get("q")).toBe(query);
+  }
+  for (const term of ["React", "UI/UX", "Java"]) {
+    await page.goto("/");
+    await page
+      .locator(".landing-quick-search")
+      .getByRole("button", { name: term, exact: true })
+      .click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
+    const destination = new URL(
+      new URL(page.url()).searchParams.get("next")!,
+      "http://127.0.0.1",
+    );
+    expect(destination.searchParams.get("q")).toBe(term);
+  }
   await page.goto("/");
-  const keyword = page.getByRole("textbox", { name: "Từ khóa công việc" });
-  const location = page.getByRole("combobox", { name: "Địa điểm làm việc" });
-  const categories = page.locator("#categories");
-  const tabs = page.locator(".landing-job-filters");
-
-  await keyword.fill("Công việc chưa có trong dữ liệu demo");
-  await keyword.press("Enter");
-  await expectJobs(page, []);
-  await expect(
-    page.getByRole("heading", { name: "Chưa có công việc demo phù hợp" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Xóa bộ lọc", exact: true }).click();
-  await expectJobs(
-    page,
-    demoJobs.map((job) => job.id),
-  );
-  await expect(keyword).toHaveValue("");
-  await expect(location).toHaveValue("");
-
-  await keyword.fill("Figma");
-  await keyword.press("Enter");
-  await expectJobs(page, ["j2"]);
-  await tabs.getByRole("button", { name: "Hà Nội", exact: true }).click();
-  await expectJobs(page, ["j-mb-demo", "j3"]);
-  await expect(keyword).toHaveValue("");
-  await expect(location).toHaveValue("Hà Nội");
-
-  await categories
-    .getByRole("button", { name: "Backend", exact: true })
+  await page
+    .getByRole("form", { name: "Tìm việc làm", exact: true })
+    .getByRole("button", { name: "Tìm kiếm", exact: true })
     .click();
-  await expectJobs(page, ["j4"]);
-  await expect(
-    categories.getByRole("button", { name: "Backend", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(keyword).toHaveValue("");
-  await expect(location).toHaveValue("");
-
-  // Location tabs preserve the chosen industry, so Hanoi has no backend demo.
-  await tabs.getByRole("button", { name: "Hà Nội", exact: true }).click();
-  await expectJobs(page, []);
-  await tabs.getByRole("button", { name: "Đà Nẵng", exact: true }).click();
-  await expectJobs(page, ["j4"]);
-  await page.getByRole("button", { name: "Xóa bộ lọc", exact: true }).click();
-  await expectJobs(
-    page,
-    demoJobs.map((job) => job.id),
-  );
-  await expect(
-    categories.getByRole("button", { name: "Backend", exact: true }),
-  ).toHaveAttribute("aria-pressed", "false");
-
-  await categories
-    .getByRole("button", { name: "Thiết kế UI/UX", exact: true })
-    .click();
-  await expectJobs(page, ["j2"]);
-  // A new hero search starts a broad search instead of inheriting a category.
-  await keyword.fill("Java");
-  await keyword.press("Enter");
-  await expectJobs(page, ["j4"]);
-  await expect(
-    categories.getByRole("button", { name: "Thiết kế UI/UX", exact: true }),
-  ).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/jobs");
   await expectGuestStorageUntouched(page);
 });
 
@@ -186,13 +145,21 @@ test("landing discovery sections fit mobile, tablet and desktop without runtime 
     await page.goto("/");
     await expect(page.locator(".landing-page")).toBeVisible();
     await expect(
-      page.getByRole("form", { name: "Tìm việc làm demo" }),
+      page.getByRole("form", { name: "Tìm việc làm", exact: true }),
     ).toBeVisible();
-    await expectJobs(
-      page,
-      demoJobs.map((job) => job.id),
-    );
-    await expect(page.locator(".landing-company-card")).toHaveCount(4);
+    await expect(
+      page.locator(
+        "#demo-jobs, #companies, .landing-job-card, .landing-company-card",
+      ),
+    ).toHaveCount(0);
+    const brokenAnchors = await page
+      .locator('a[href^="#"]')
+      .evaluateAll((links) =>
+        links
+          .filter((link) => !document.querySelector(link.getAttribute("href")!))
+          .map((link) => link.getAttribute("href")),
+      );
+    expect(brokenAnchors).toEqual([]);
     for (const selector of [
       "#categories",
       "#career-tools",

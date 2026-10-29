@@ -2,23 +2,50 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, Briefcase } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, UserRound } from "lucide-react";
 import { Brand } from "@/components/shell";
-import { Avatar, Badge, Button, Field, Select } from "@/components/ui";
+import { Button, Field } from "@/components/ui";
+import { AuthCareerScene } from "@/components/auth-career-scene";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
 import { GoogleSignIn } from "@/components/google-sign-in";
-import { safeReturnTo, withReturnTo } from "@/lib/access";
+import { safeReturnTo, signedInDestination, withReturnTo } from "@/lib/access";
+import "./auth-registration.css";
 
 export default function Auth({ mode = "login" }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
   const router = useRouter();
   const params = useSearchParams();
   const returnTo = safeReturnTo(params.get("next"));
+  const companyReturnTo =
+    returnTo !== null &&
+    /^\/company(?:\/|$)/.test(
+      new URL(returnTo, "https://aresa.local").pathname,
+    );
+  const [registrationRole, setRegistrationRole] = useState<
+    "member" | "company"
+  >(params.get("role") === "company" || companyReturnTo ? "company" : "member");
+  const companyRegistration =
+    mode === "register" && registrationRole === "company";
+  const registrationReturnTo =
+    mode === "register" && registrationRole === "member" && companyReturnTo
+      ? null
+      : returnTo;
+  const authHref = (path: "/login" | "/register") => {
+    const query = new URLSearchParams();
+    if (registrationReturnTo) query.set("next", registrationReturnTo);
+    const employerIntent =
+      mode === "register"
+        ? registrationRole === "company"
+        : params.get("role") === "company" || companyReturnTo;
+    if (employerIntent) query.set("role", "company");
+    return query.size ? `${path}?${query.toString()}` : path;
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [name, setName] = useState("");
+  const [companyName, setCompanyName] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [accepted, setAccepted] = useState(false);
@@ -49,14 +76,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     if (mode === "login") {
       if (await run(service.login(email, password))) {
         const role = service.read().session?.role;
-        router.push(
-          returnTo ??
-            (role === "admin"
-              ? "/admin"
-              : role === "company"
-                ? "/company/jobs"
-                : "/feed"),
-        );
+        router.push(signedInDestination(role ?? "member", returnTo));
       }
     } else if (mode === "register") {
       if (password !== confirm) {
@@ -65,11 +85,20 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
       }
       if (
         await run(
-          service.register(name.trim(), email.trim(), password),
-          "Đã tạo hồ sơ trải nghiệm",
+          service.register(name.trim(), email.trim(), password, {
+            role: registrationRole,
+            companyName: companyName.trim(),
+          }),
+          companyRegistration
+            ? "Đã tạo tài khoản doanh nghiệp"
+            : "Đã tạo hồ sơ trải nghiệm",
         )
       )
-        router.push(withReturnTo("/verify-email", returnTo));
+        router.push(
+          companyRegistration
+            ? "/company/verification"
+            : withReturnTo("/verify-email", registrationReturnTo),
+        );
     } else if (mode === "verify") {
       if (code !== "123456") {
         toast("Mã dùng thử là 123456.", true);
@@ -94,7 +123,9 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     } else if (
       await run(service.saveProfile({ headline, location }), "Đã lưu thông tin")
     )
-      router.push(returnTo ?? "/feed");
+      router.push(
+        signedInDestination(service.read().session?.role ?? "member", returnTo),
+      );
   };
   return (
     <div className="auth-page">
@@ -103,50 +134,39 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
         <div className="auth-story-content">
           <span className="eyebrow">KẾT NỐI ĐỂ ĐI XA HƠN</span>
           <h1 className="space-top">
-            Cơ hội tốt hơn.
+            {companyRegistration ? "Đội ngũ phù hợp." : "Cơ hội tốt hơn."}
             <br />
-            <span>Bắt đầu từ bạn.</span>
+            <span>
+              {companyRegistration ? "Bắt đầu từ Aresa." : "Bắt đầu từ bạn."}
+            </span>
           </h1>
           <p>
-            Một nơi để chia sẻ, gặp gỡ những người cùng chí hướng và tìm công
-            việc bạn yêu thích.
+            {companyRegistration
+              ? "Xây dựng thương hiệu doanh nghiệp, chia sẻ câu chuyện đội ngũ và kết nối với ứng viên phù hợp."
+              : "Một nơi để chia sẻ, gặp gỡ những người cùng chí hướng và tìm công việc bạn yêu thích."}
           </p>
-          <div className="auth-preview">
-            <div className="row">
-              <Avatar name="Lumi Technology" square />
-              <div>
-                <h3>Frontend Developer</h3>
-                <p style={{ margin: 0, fontSize: 11 }}>
-                  Lumi Technology · Đà Nẵng
-                </p>
-              </div>
-            </div>
-            <div className="tag-list">
-              <Badge>React</Badge>
-              <Badge>Next.js</Badge>
-              <Badge tone="green">Hybrid</Badge>
-            </div>
-            <div className="divider" />
-            <div className="between small">
-              <span className="muted">Cùng tạo nên điều có ý nghĩa</span>
-              <Briefcase size={17} className="blue" />
-            </div>
-          </div>
+          <AuthCareerScene />
         </div>
         <span className="auth-footer">Aresa © 2026 · Kết nối nghề nghiệp</span>
       </aside>
       <main className="auth-form-panel">
-        <div className="auth-form">
+        <div
+          className={`auth-form ${mode === "register" ? "auth-registration-form" : ""}`}
+        >
           <Brand />
-          <h1>{titles[mode]?.[0]}</h1>
+          <h1>
+            {companyRegistration ? "Đăng ký doanh nghiệp" : titles[mode]?.[0]}
+          </h1>
           <p>
-            {mode === "login" && returnTo
-              ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
-              : titles[mode]?.[1]}
+            {companyRegistration
+              ? "Tạo tài khoản để giới thiệu doanh nghiệp và tuyển dụng trên Aresa."
+              : mode === "login" && returnTo
+                ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
+                : titles[mode]?.[1]}
           </p>
           {sent ? (
             <div className="stack">
-              <CheckCircle2 size={40} className="blue" />
+              <CheckCircle2 size={40} className="success-color" />
               <h2>
                 {mode === "forgot"
                   ? "Xem trước bước khôi phục"
@@ -167,14 +187,80 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           ) : (
             <form onSubmit={submit}>
               {mode === "register" && (
-                <Field
-                  label="Họ và tên"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  maxLength={80}
-                />
+                <>
+                  <fieldset className="auth-role-choice" disabled={busy}>
+                    <legend>Bạn muốn đăng ký với vai trò nào?</legend>
+                    <div className="auth-role-options">
+                      {[
+                        {
+                          value: "member" as const,
+                          label: "Ứng viên",
+                          description: "Tìm việc và kết nối",
+                          Icon: UserRound,
+                        },
+                        {
+                          value: "company" as const,
+                          label: "Doanh nghiệp",
+                          description: "Tuyển dụng nhân tài",
+                          Icon: Building2,
+                        },
+                      ].map(({ value, label, description, Icon }) => (
+                        <label
+                          key={value}
+                          className={`auth-role-option ${registrationRole === value ? "is-selected" : ""}`}
+                        >
+                          <input
+                            type="radio"
+                            name="registration-role"
+                            value={value}
+                            aria-label={label}
+                            checked={registrationRole === value}
+                            onChange={() => setRegistrationRole(value)}
+                          />
+                          <Icon size={24} aria-hidden="true" />
+                          <strong>{label}</strong>
+                          <span>{description}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {companyRegistration && (
+                    <div className="auth-company-registration-note">
+                      <Building2 size={20} aria-hidden="true" />
+                      <p>
+                        Sau khi đăng ký, hoàn thiện thông tin và gửi hồ sơ xác
+                        minh doanh nghiệp. Các tính năng tuyển dụng sẽ mở khi
+                        được quản trị viên duyệt.
+                      </p>
+                    </div>
+                  )}
+                  {companyRegistration && (
+                    <Field
+                      label="Tên doanh nghiệp"
+                      autoComplete="organization"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      placeholder="Nhập tên doanh nghiệp"
+                      required
+                      maxLength={120}
+                      disabled={busy}
+                    />
+                  )}
+                  <Field
+                    label="Họ và tên"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    hint={
+                      companyRegistration
+                        ? "Người đại diện hoặc người phụ trách tuyển dụng."
+                        : undefined
+                    }
+                    required
+                    maxLength={80}
+                    disabled={busy}
+                  />
+                </>
               )}{" "}
               {["login", "register", "forgot"].includes(mode) && (
                 <Field
@@ -274,7 +360,9 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                   : mode === "login"
                     ? "Đăng nhập"
                     : mode === "register"
-                      ? "Tạo tài khoản"
+                      ? companyRegistration
+                        ? "Tạo tài khoản doanh nghiệp"
+                        : "Tạo tài khoản"
                       : mode === "verify"
                         ? "Xác minh email"
                         : mode === "forgot"
@@ -286,17 +374,17 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               </Button>
             </form>
           )}
-          {["login", "register"].includes(mode) && (
+          {["login", "register"].includes(mode) && !companyRegistration && (
             <GoogleSignIn
               disabled={mode === "register" && !accepted}
-              returnTo={returnTo}
+              returnTo={registrationReturnTo}
             />
           )}
           {mode === "login" && (
             <>
               <div className="auth-switch">
                 Bạn chưa có tài khoản?{" "}
-                <Link href={withReturnTo("/register", returnTo)}>Đăng ký</Link>
+                <Link href={authHref("/register")}>Đăng ký</Link>
               </div>
               <div className="demo-accounts">
                 <p>KHÁM PHÁ VỚI TÀI KHOẢN MẪU</p>
@@ -325,9 +413,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           )}
           {mode !== "login" && (
             <div className="auth-switch">
-              <Link href={withReturnTo("/login", returnTo)}>
-                Quay lại đăng nhập
-              </Link>
+              <Link href={authHref("/login")}>Quay lại đăng nhập</Link>
             </div>
           )}
           {["login", "register"].includes(mode) && (

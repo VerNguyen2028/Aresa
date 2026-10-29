@@ -86,6 +86,12 @@ test("verified Google identity enters member demo, persists, and rejects default
   expect(
     await page.evaluate(() => localStorage.getItem("aresa.frontend.v1")),
   ).not.toContain("test-credential");
+  await page.goto("/profile/edit");
+  await page
+    .getByRole("textbox", { name: /^Họ và tên/ })
+    .fill("Đồng Vinh Google");
+  await page.getByRole("button", { name: "Lưu thay đổi", exact: true }).click();
+  await expect(page).toHaveURL(/\/profile$/);
   await page.goto("/login");
   await page.getByLabel(/^Email/).fill("google.test@gmail.com");
   await page.getByLabel(/^Mật khẩu/).fill("Aresa123!");
@@ -95,6 +101,13 @@ test("verified Google identity enters member demo, persists, and rejects default
   );
   await page.getByRole("button", { name: "Tiếp tục với Google" }).click();
   await expect(page).toHaveURL(/\/feed$/);
+  await expect(page.locator(".sidebar-profile strong")).toHaveText(
+    "Đồng Vinh Google",
+  );
+  await page.getByRole("button", { name: "Mở menu tài khoản" }).click();
+  await expect(page.locator(".account-summary strong")).toHaveText(
+    "Đồng Vinh Google",
+  );
   expect(
     await page.evaluate(
       () =>
