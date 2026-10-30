@@ -21,6 +21,10 @@ public class IamException extends RuntimeException {
         return new IamException(400, code, message, false);
     }
 
+    public static IamException unAuthenticated(String code, String message) {
+        return new IamException(401, code, message, false);
+    }
+
     public static IamException conflict(String code, String message) {
         return new IamException(409, code, message, false);
     }

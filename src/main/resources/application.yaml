@@ -12,3 +12,4 @@ spring:
     enabled: true # Fly automatically runs when starting the application.
     schemas: account_permission, lifecycle_reconciliation, session_security
     locations: classpath:db/migration
+
