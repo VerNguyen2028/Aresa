@@ -54,7 +54,7 @@ public class AuthController {
                                            @NotNull @AssertTrue Boolean accepted) {}
 
     public record ReauthRequest(@NotBlank @Pattern(regexp="PASSWORD_CHANGE|EMAIL_CHANGE|DEACTIVATE|ERASE") String purpose,
-                                @NotBlank @Pattern(regexp="[1-9][0-9]{0,18") String targetVersion,
+                                @NotBlank @Pattern(regexp="[1-9][0-9]{0,18}") String targetVersion,
                                 @NotBlank @Pattern(regexp="[A-Za-z0-9_-]{43}") String codeChallenge,
                                 @NotBlank @Size(max=2048) String redirectUri,
                                 @Email @Size(max=320) String newEmail) {}

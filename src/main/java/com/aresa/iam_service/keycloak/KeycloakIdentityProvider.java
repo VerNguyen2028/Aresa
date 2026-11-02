@@ -9,17 +9,20 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 
 import java.net.URI;
+import java.net.URLDecoder;
 import java.net.http.HttpClient;
+import java.io.IOException;
+import java.net.http.HttpTimeoutException;
 import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.LinkedHashMap;
+import java.time.DateTimeException;
+import java.util.*;
 import java.time.Duration;
 import java.time.Instant;
 import com.aresa.iam_service.port.IdentityProvider;
-import java.util.Set;
+
 import java.util.stream.Collectors;
 
 @Component
@@ -48,10 +51,24 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
     }
 
     public static String issuer(IamProperties props) {
-        return p.get("keycloak-base-url", "http://localhost:8081").replaceAll("/+$", "") + "/realms/" + segment(p.get("keycloak-realm", "aresa"));
+        return props.get("keycloak-base-url", "http://localhost:8081").replaceAll("/+$", "") + "/realms/" + segment(props.get("keycloak-realm", "aresa"));
     }
 
-    static void validateBase() {}
+    static void validateBase(IamProperties props) {
+        try {
+            URI base = URI.create(props.get("keycloak-base-url", "http://localhost:8081"));
+
+            if(base.getHost() == null || base.getUserInfo() != null || base.getQuery() != null || base.getFragment() != null) {
+                throw new IllegalArgumentException();
+            }
+
+            if(!"http".equals(base.getScheme()) && !("https".equals(base.getScheme()) && props.flag("allow-insecure-http", false))) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException e) {
+            throw IamException.unavailable("IAM_IDP_CONFIGURATION. ", "Identity provider require a valid https base url.");
+        }
+    }
 
     private URI checked(String uri) {
         validateBase(props);
@@ -68,8 +85,8 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
     // We use challenge to implement PKCE
     // We use prompt=consent -> refreshToken will be sent back to client in each time.
     // We use access_type=offline -> get the refreshToken
-    public URI authorizationUri(String redirect, String state, String challenge, String provider, boolean reauth) {
-        Map<String, Object> values = new LinkedHashMap<>();
+    public URI authorizationUri(String redirect, String state, String nonce, String challenge, String provider, boolean reauth) {
+        Map<String, String> values = new LinkedHashMap<>();
         values.put("client-id", props.get("keycloak-client-id", "aresa-iam"));
         values.put("response-type", "code");
         values.put("scope", "openid email profile");
@@ -77,6 +94,7 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
         values.put("state", state);
         values.put("access_type", "offline");
         values.put("prompt", "consent");
+        values.put("nonce", nonce);
         values.put("code-challenge", challenge);
         values.put("code-challenge-method", "S256"); // Use S256 to hash the code-verifier to receive code-challenge
 
@@ -119,11 +137,11 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
 
     private Tokens tokens(Map<String, Object> value, String expectedNonce, boolean codeExchange) {
         try {
-            if(!"Bearer".equalsIgnoreCase(require(value, "token_type"))) {
+            if(!"Bearer".equalsIgnoreCase(required(value, "token_type"))) {
                 throw invalidResponse();
             }
             // Get the access token
-            String access = require(value, "access_token");
+            String access = required(value, "access_token");
             Jwt jwt = accessDecoder.decode(access);
 
             String session = jwt.getClaimAsString("sid");
@@ -191,6 +209,42 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
 
     }
 
+    // Sign up withoput using email
+    public String createUser(String email, String password, String displayName, String operationId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("username", email);
+        body.put("email", email);
+        body.put("enable", true);
+        body.put("emailVerified", false);
+
+        body.put("attributes", Map.of("aresaOperationId", List.of(operationId)));
+        body.put("credentials", List.of(Map.of("type", "password", "temporary", false, "value", password)));
+
+        HttpResponse<String> response = send("POST", adminUrl("/users"), json.writeValueAsString(body),
+                "application/json", adminToken(), Set.of(201));
+
+        String location = response.headers().firstValue("Location").orElseThrow(KeyCloakIdentityProvider::invalidResponse);
+        try {
+            URI base = checked(adminUrl("/users/"));
+            URI raw = URI.create(location);
+            URI uri = base.resolve(raw).normalize();
+            String prefix = base.getRawPath();
+
+            if(!sameOrigin(base, uri) || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null
+                    || !uri.getRawPath().startsWith(prefix)) {
+                throw invalidResponse();
+            }
+            String id = URLDecoder.decode(uri.getRawPath().substring(prefix.length()), StandardCharsets.UTF_8);
+
+            if(id.isBlank() || id.contains("/") || id.equals(".") || id.equals("..")) {
+                throw invalidResponse();
+            }
+            return id;
+        } catch (IllegalArgumentException e) {
+            throw invalidResponse();
+        }
+    }
+
     public void setPassword(String subject, String password) {
 
     }
@@ -211,10 +265,25 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
             throw IamException.unavailable("IAM_IDP_CONFIGURATION. ", "Identity provider service account is not configured.");
         }
 
-        Map<String, Object> value = parse(send("POST", ))
+        Map<String, Object> value = parse(send("POST", tokenUrl(), form(Map.of("grant_type", "client_credentials","client_id", client, "client_secret", secret)), "application/x-www-form-urlencoded", null, Set.of(200)));
+
+        if(!"Bearer".equalsIgnoreCase(required(value, "token_type"))) {
+            throw invalidResponse();
+        }
+
+        String candidate = required(value, "access_token");
+        long seconds = positiveSeconds(value, "expires_in");
+
+        try {
+            adminTokenUntil = Instant.now().plusSeconds(Math.max(0, seconds - 15));
+        } catch (DateTimeException | ArithmeticException e) {
+            throw invalidResponse();
+        }
+        adminToken = candidate;
+        return adminToken;
     }
 
-    private static HttpResponse<String> send(String method, String url, String body, String contentType, String bearer, Set<Integer> expected) {
+    private HttpResponse<String> send(String method, String url, String body, String contentType, String bearer, Set<Integer> expected) {
         HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(checked(url)).timeout(props.duration("keycloak-request-timeout", Duration.ofSeconds(5))).header("Accept", "application/json");
 
         if(bearer != null) {
@@ -236,13 +305,18 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
                 return response;
             }
 
-            // If error occur when call internal, api error handler can not process. We implement manually.
-            ì(code == 401 || code == 403) {
+            // If error occur when call internal, We will implement to map error codes.
+            //  404: Bad Request
+            //  401: Lack of invalid authorization information
+            //  403: Forbidden
+            //  409: Conflict
+            //  502: Bad Gateway : Receive an invalid response from the upstream server.
+            //  503: Service Unavailable : Server can not handle requests from the client (heavy traffic, maintained server).
+            if(code == 401 || code == 403) {
                 if(bearer != null) {
                     adminToken = null;
                     throw new IamException(503, "IAM_IDP_ACCESS_DENIED. ", "Identity provider service account authorization failed.", false);
                 }
-
                 throw new IamException(401, "IAM_IDP_AUTHENTICATION_FAILED. ", "Identity provider authentication failed.", false);
             }
 
@@ -263,16 +337,41 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
             }
 
             throw new IamException(503, "IAM_IDP_UNAVAILABLE. ", "Identity provider is unavailable", false);
-
-
-
-
-
+            
         } catch (HttpTimeoutException e) {
-            throw
+            throw new IamException(504, "IAM_IDP_TIMEOUT. ", "Identity provider outcome could not be confirmed.", false);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IamException(503, "IAM_IDP_INTERRUPTED. ", "Identity provider outcome could not be confirmed.", false);
+        } catch (IOException e) {
+            throw new IamException(503, "IAM_IDP_UNAVAILABLE. ", "Identity provider outcome could not be confirmed.", false);
+       }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> parse(HttpResponse<String> response) {
+        try {
+            return json.readValue(response.body(), Map.class);
+        } catch (Exception e) {
+            throw invalidResponse();
+        }
+    }
+
+    private static long positiveSeconds(Map<String, Object> value, String field) {
+        Object raw = value.get(field);
+        if(!(raw instanceof Number) || !raw.toString().matches("[0-9]+")) {
+            throw invalidResponse();
         }
 
-
+        try {
+            long seconds = Long.parseLong(raw.toString());
+            if(seconds < 1) {
+                throw invalidResponse();
+            }
+            return seconds;
+        } catch (NumberFormatException e) {
+            throw invalidResponse();
+        }
     }
 
     private Map<String, String> clientForm() {
@@ -319,8 +418,25 @@ public class KeyCloakIdentityProvider implements IdentityProvider {
         return s;
     }
 
-    private static String form(Map<String, Object> values) {
+    private static String form(Map<String, String> values) {
         return values.entrySet().stream().map(e -> segment(e.getKey()) + "=" + segment((String) e.getValue())).collect(Collectors.joining("&"));
+    }
+
+    private static int effectivePort(URI uri) {
+        return uri.getPort() >= 0 ? uri.getPort() : ("https".equals(uri.getScheme()) ? 443 : 80);
+    }
+
+    private static boolean sameOrigin(URI first, URI second) {
+        return Objects.equals(first.getScheme(), second.getScheme()) && first.getHost() != null && second.getHost() != null
+                && first.getHost().equalsIgnoreCase(second.getHost()) && effectivePort(first) == effectivePort(second);
+    }
+
+    private String tokenUrl() {
+        return issuer(props) + "/protocol/openid-connect/token";
+    }
+
+    private String adminUrl(String suffix) {
+        return props.get("keycloak-base-url", "http://localhost:8081").replaceAll("/+$", "") + "/admin/realms/" + segment(props.get("keycloak-realm", "aresa")) + suffix;
     }
 
 

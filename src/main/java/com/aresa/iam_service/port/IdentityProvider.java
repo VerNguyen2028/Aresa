@@ -17,11 +17,11 @@ public interface IdentityProvider {
     Tokens exchange(String code, String verifier, String redirectUri, String expectedNonce);
     Tokens refresh(String refreshToken);
     String createUser(String email, String password, String displayName, String operatedId);
-    void setPassword(String subject, String password);
-    void updateEmail(String subject, String email);
-    void setEmailVerified(String subject, String email, boolean verified);
-    void setEnabled(String subject, boolean enabled);
-    void revokeSession(String providerSessionId);
-    void logoutAll(String subject);
-    Optional<Identity> findByOperation(String operationId);
+//    void setPassword(String subject, String password);
+//    void updateEmail(String subject, String email);
+//    void setEmailVerified(String subject, String email, boolean verified);
+//    void setEnabled(String subject, boolean enabled);
+//    void revokeSession(String providerSessionId);
+//    void logoutAll(String subject);
+//    Optional<Identity> findByOperation(String operationId);
 }
