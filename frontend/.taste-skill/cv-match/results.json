@@ -1,0 +1,65 @@
+{
+  "base": "http://127.0.0.1:3089",
+  "results": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "form": {
+        "left": 310,
+        "right": 1036,
+        "top": 310.6875,
+        "bottom": 931.59375
+      },
+      "panel": {
+        "left": 1060,
+        "right": 1380,
+        "top": 310.6875,
+        "bottom": 1144.46875
+      },
+      "findings": [
+        {
+          "level": "WARN",
+          "id": "ragged-row",
+          "width": 1440,
+          "message": "1 pair(s) of cards in one row end at different heights (by 212px).",
+          "fix": "Cards that share a row share a bottom edge: balance them by their content (the same number of rows, a block of similar height beside it), or stack them. In testing, ragged rows were marked down every time."
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "form": {
+        "left": 244,
+        "right": 743,
+        "top": 345.6875,
+        "bottom": 987.78125
+      },
+      "panel": {
+        "left": 244,
+        "right": 743,
+        "top": 1007.78125,
+        "bottom": 1793.5625
+      },
+      "findings": []
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "form": {
+        "left": 16,
+        "right": 374,
+        "top": 333.21875,
+        "bottom": 991
+      },
+      "panel": {
+        "left": 16,
+        "right": 374,
+        "top": 1007,
+        "bottom": 1835.78125
+      },
+      "findings": []
+    }
+  ],
+  "errors": []
+}

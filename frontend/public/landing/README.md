@@ -1,6 +1,6 @@
 # Landing photograph credits
 
-The current public landing page uses the three stock photographs listed below. Retrieved on **2026-10-15**.
+The current public landing page uses the three stock photographs listed below and the existing `public/demo/feed/learning.jpg` photograph in the CV section. The latter is credited in [`public/demo/README.md`](../demo/README.md). Retrieved on **2026-10-15**.
 
 | Local asset                    | Photographer      | Source page                                                                                                                                                                      | Source metadata                                                                    | WebP dimensions |
 | ------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------- |

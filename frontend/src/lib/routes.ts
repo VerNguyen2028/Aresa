@@ -209,14 +209,6 @@ export const screens: Screen[] = [
     feature: "applications",
   },
   {
-    id: 26,
-    path: "/cv/analysis",
-    title: "Phân tích CV",
-    area: "member",
-    feature: "cv",
-    mode: "analysis",
-  },
-  {
     id: 27,
     path: "/cv/editor",
     title: "Cải thiện CV",

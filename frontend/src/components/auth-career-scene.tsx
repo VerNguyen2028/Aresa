@@ -10,7 +10,7 @@ export function AuthCareerScene() {
   const scene = useRef<CareerScene | null>(null);
   const [status, setStatus] = useState("loading");
   useEffect(() => {
-    const desktop = matchMedia("(min-width: 761px)");
+    const desktop = matchMedia("(min-width: 1001px)");
     let active = true;
     let generation = 0;
     const mount = () => {

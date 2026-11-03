@@ -1,0 +1,4060 @@
+{
+  "report": [
+    {
+      "width": 1440,
+      "route": "/feed",
+      "url": "http://127.0.0.1:3000/feed",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.",
+          "t": "Ảnh / Bài viết",
+          "h": 25,
+          "w": 114
+        },
+        {
+          "s": "a.",
+          "t": "Khám phá việc làm",
+          "h": 25,
+          "w": 154
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Viết bài",
+          "h": 37,
+          "w": 105
+        },
+        {
+          "s": "select.",
+          "t": "Sắp xếp bảng tin",
+          "h": 21,
+          "w": 82
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Tùy chọn bài viết của Lumi Technology",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.post-read-more",
+          "t": "Xem thêm",
+          "h": 27,
+          "w": 69
+        },
+        {
+          "s": "button.post-media-nav.previous",
+          "t": "Ảnh trước",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.post-media-nav.next",
+          "t": "Ảnh tiếp theo",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "+ Kết nối",
+          "h": 26,
+          "w": 44
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "+ Kết nối",
+          "h": 26,
+          "w": 44
+        }
+      ],
+      "headings": [
+        {
+          "s": "h3.",
+          "t": "Lumi Technology",
+          "size": "18px",
+          "y": 332
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 1093
+        },
+        {
+          "s": "h3.",
+          "t": "Mono Studio",
+          "size": "18px",
+          "y": 1936
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 2698
+        },
+        {
+          "s": "h3.",
+          "t": "Nova Digital",
+          "size": "18px",
+          "y": 3541
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Ngọc Hân",
+          "size": "18px",
+          "y": 4385
+        },
+        {
+          "s": "h3.",
+          "t": "Orbit Labs",
+          "size": "18px",
+          "y": 5228
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Tuấn Kiệt",
+          "size": "18px",
+          "y": 6071
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 6914
+        },
+        {
+          "s": "h3.",
+          "t": "Lumi Technology",
+          "size": "18px",
+          "y": 7757
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 8650
+        },
+        {
+          "s": "h2.rail-heading",
+          "t": "Cơ hội dành cho bạn",
+          "size": "17px",
+          "y": 125
+        },
+        {
+          "s": "h2.rail-heading",
+          "t": "Mở rộng mạng lưới",
+          "size": "17px",
+          "y": 633
+        },
+        {
+          "s": "h3.",
+          "t": "Sẵn sàng cho cơ hội tiếp theo?",
+          "size": "18px",
+          "y": 1031
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.composer",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "18px 20px",
+          "w": 736,
+          "h": 152
+        },
+        {
+          "s": "section.card.post-card.company-post",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px 18px 10px",
+          "w": 736,
+          "h": 754
+        },
+        {
+          "s": "section.card",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "18px",
+          "w": 254,
+          "h": 488
+        },
+        {
+          "s": "section.card",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "18px",
+          "w": 254,
+          "h": 335
+        }
+      ],
+      "small": [
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "+ Kết nối",
+          "size": "10px"
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "+ Kết nối",
+          "size": "10px"
+        }
+      ],
+      "images": [
+        {
+          "src": "/demo/people/minh-anh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        },
+        {
+          "src": "/demo/feed/teamwork.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/feed/workspace.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/mb-bank.png",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/mono.svg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/duc-huy.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/jobs",
+      "url": "http://127.0.0.1:3000/jobs",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tìm việc theo kỹ năng, chức danh hoặc công ty",
+          "h": 42,
+          "w": 676
+        },
+        {
+          "s": "button.",
+          "t": "Tìm kiếm việc làm",
+          "h": 42,
+          "w": 48
+        },
+        {
+          "s": "a.job-title-link",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "h": 25,
+          "w": 444
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Lưu Frontend Developer (React) · Tin mẫu",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Xem công việc",
+          "h": 34,
+          "w": 134
+        },
+        {
+          "s": "a.job-title-link",
+          "t": "Frontend Developer",
+          "h": 25,
+          "w": 444
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Ứng tuyển ngay",
+          "h": 42,
+          "w": 572
+        },
+        {
+          "s": "button.job-detail-save",
+          "t": "Lưu việc làm",
+          "h": 42,
+          "w": 44
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Việc làm",
+          "size": "32px",
+          "y": 102
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "size": "18px",
+          "y": 276
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer",
+          "size": "18px",
+          "y": 714
+        },
+        {
+          "s": "h3.",
+          "t": "UI/UX Designer",
+          "size": "18px",
+          "y": 1175
+        },
+        {
+          "s": "h3.",
+          "t": "Fullstack Developer",
+          "size": "18px",
+          "y": 1616
+        },
+        {
+          "s": "h3.",
+          "t": "Backend Developer",
+          "size": "18px",
+          "y": 2051
+        },
+        {
+          "s": "h2#job-detail-title.",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "size": "20px",
+          "y": 249
+        },
+        {
+          "s": "h2.",
+          "t": "1 lý do hàng đầu để gia nhập cùng chúng tôi",
+          "size": "19px",
+          "y": 710
+        },
+        {
+          "s": "h2.",
+          "t": "Mô tả công việc",
+          "size": "19px",
+          "y": 809
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng và kinh nghiệm của bạn",
+          "size": "19px",
+          "y": 933
+        },
+        {
+          "s": "h3.",
+          "t": "Chúng tôi đang tìm kiếm điều gì?",
+          "size": "17px",
+          "y": 971
+        }
+      ],
+      "panels": [
+        {
+          "s": "div.job-card-hit",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 478,
+          "h": 416
+        },
+        {
+          "s": "section.card.job-card.job-card-selected",
+          "radius": "8px",
+          "shadow": "rgba(11, 107, 203, 0.125) 0px 0px 0px 2px",
+          "pad": "16px",
+          "w": 478,
+          "h": 416
+        },
+        {
+          "s": "div.job-card-top",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 444,
+          "h": 22
+        },
+        {
+          "s": "div.row.gap-sm.job-card-actions",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 176,
+          "h": 34
+        },
+        {
+          "s": "div.job-card-hit",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 478,
+          "h": 451
+        },
+        {
+          "s": "section.card.job-card",
+          "radius": "8px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px",
+          "w": 478,
+          "h": 451
+        },
+        {
+          "s": "div.job-card-top",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 444,
+          "h": 27
+        },
+        {
+          "s": "section.card.job-detail-sheet",
+          "radius": "8px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "20px",
+          "w": 670,
+          "h": 839
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/companies/mb-bank.png",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/mb-bank.png",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/network",
+      "url": "http://127.0.0.1:3000/network",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.network-manage-link",
+          "t": "Quản lý",
+          "h": 40,
+          "w": 80
+        },
+        {
+          "s": "input.",
+          "t": "Tìm người trong mạng lưới",
+          "h": 26,
+          "w": 266
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Trần Hà Linh",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Theo dõi",
+          "h": 42,
+          "w": 263
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Nguyễn Đức Huy",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Theo dõi",
+          "h": 42,
+          "w": 263
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Nguyễn Tuấn Kiệt",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Theo dõi",
+          "h": 42,
+          "w": 263
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Phạm Ngọc Hân",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Trần Gia Phúc",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Lê Phương Thảo",
+          "h": 32,
+          "w": 32
+        }
+      ],
+      "headings": [
+        {
+          "s": "h2.",
+          "t": "Tổng quan về mạng lưới",
+          "size": "20px",
+          "y": 133
+        },
+        {
+          "s": "h1.",
+          "t": "Bạn có 2 lời mời đang chờ",
+          "size": "20px",
+          "y": 134
+        },
+        {
+          "s": "h2#network-people-title.",
+          "t": "Những người bạn có thể biết",
+          "size": "21px",
+          "y": 241
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 499
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 499
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Tuấn Kiệt",
+          "size": "18px",
+          "y": 499
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Ngọc Hân",
+          "size": "18px",
+          "y": 920
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Gia Phúc",
+          "size": "18px",
+          "y": 920
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Phương Thảo",
+          "size": "18px",
+          "y": 920
+        },
+        {
+          "s": "h3.",
+          "t": "Hoàng Minh Quân",
+          "size": "18px",
+          "y": 1341
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Khánh Ngọc",
+          "size": "18px",
+          "y": 1341
+        },
+        {
+          "s": "h3.",
+          "t": "Đặng Quốc Dũng",
+          "size": "18px",
+          "y": 1341
+        },
+        {
+          "s": "h3.",
+          "t": "Vũ Thu Hà",
+          "size": "18px",
+          "y": 1762
+        },
+        {
+          "s": "h3.",
+          "t": "Bùi Đức Long",
+          "size": "18px",
+          "y": 1762
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Yến Nhi",
+          "size": "18px",
+          "y": 1762
+        },
+        {
+          "s": "h3.",
+          "t": "Phan Nhật Minh",
+          "size": "18px",
+          "y": 2183
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Bích Ngân",
+          "size": "18px",
+          "y": 2183
+        },
+        {
+          "s": "h3.",
+          "t": "Lý Anh Khoa",
+          "size": "18px",
+          "y": 2183
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Thanh Trúc",
+          "size": "18px",
+          "y": 2603
+        },
+        {
+          "s": "h3.",
+          "t": "Võ Thành Đạt",
+          "size": "18px",
+          "y": 2603
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoài An",
+          "size": "18px",
+          "y": 2603
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quang Vinh",
+          "size": "18px",
+          "y": 3024
+        },
+        {
+          "s": "h3.",
+          "t": "Dương Mỹ Duyên",
+          "size": "18px",
+          "y": 3024
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.network-overview",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "22px 0px 0px",
+          "w": 320,
+          "h": 237
+        },
+        {
+          "s": "section.card.network-invitations-bar",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "17px 24px",
+          "w": 976,
+          "h": 76
+        },
+        {
+          "s": "section.card.network-discovery",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "24px",
+          "w": 976,
+          "h": 3111
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 297,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 295,
+          "h": 196
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 297,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 295,
+          "h": 196
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 297,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 295,
+          "h": 196
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 297,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 295,
+          "h": 196
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 297,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 295,
+          "h": 196
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 297,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 295,
+          "h": 196
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/duc-huy.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/tuan-kiet.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/ngoc-han.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/gia-phuc.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/phuong-thao.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/network/profile?id=u1",
+      "url": "http://127.0.0.1:3000/network/profile?id=u1",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.back-link",
+          "t": "Quay lại mạng lưới",
+          "h": 24,
+          "w": 150
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Thông tin liên hệ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Chia sẻ hồ sơ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.text-button",
+          "t": "Thông tin liên hệ",
+          "h": 23,
+          "w": 112
+        },
+        {
+          "s": "button.btn.btn-primary",
+          "t": "+ Kết nối",
+          "h": 40,
+          "w": 119
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Nhắn tin",
+          "h": 40,
+          "w": 129
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Theo dõi",
+          "h": 40,
+          "w": 132
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Khám phá việc làm",
+          "h": 40,
+          "w": 190
+        },
+        {
+          "s": "a.",
+          "t": "Nguyễn Đức Huy",
+          "h": 19,
+          "w": 119
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Kết nối với Nguyễn Đức Huy",
+          "h": 33,
+          "w": 96
+        },
+        {
+          "s": "a.",
+          "t": "Lê Quốc Bảo",
+          "h": 19,
+          "w": 88
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Xem hồ sơ",
+          "h": 33,
+          "w": 95
+        },
+        {
+          "s": "a.",
+          "t": "Đỗ Thảo Vy",
+          "h": 19,
+          "w": 82
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Trần Hà Linh",
+          "size": "32px",
+          "y": 439
+        },
+        {
+          "s": "h2.",
+          "t": "Giới thiệu",
+          "size": "22px",
+          "y": 784
+        },
+        {
+          "s": "h2.",
+          "t": "Nổi bật",
+          "size": "22px",
+          "y": 959
+        },
+        {
+          "s": "h3.",
+          "t": "Làm gọn hành trình đăng ký",
+          "size": "16px",
+          "y": 1211
+        },
+        {
+          "s": "h3.",
+          "t": "Từ cuộc trò chuyện đến bản thiết kế",
+          "size": "16px",
+          "y": 1211
+        },
+        {
+          "s": "h2.",
+          "t": "Hoạt động",
+          "size": "22px",
+          "y": 1369
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 1533
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 1533
+        },
+        {
+          "s": "h2.",
+          "t": "Kinh nghiệm",
+          "size": "22px",
+          "y": 2168
+        },
+        {
+          "s": "h3.",
+          "t": "Product Designer",
+          "size": "17px",
+          "y": 2214
+        },
+        {
+          "s": "h2.",
+          "t": "Học vấn",
+          "size": "22px",
+          "y": 2393
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng",
+          "size": "22px",
+          "y": 2538
+        },
+        {
+          "s": "h2.",
+          "t": "Đi xa hơn cùng những kết nối tốt.",
+          "size": "19px",
+          "y": 367
+        },
+        {
+          "s": "h2.",
+          "t": "Các hồ sơ khác dành cho bạn",
+          "size": "18px",
+          "y": 593
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "15px",
+          "y": 643
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quốc Bảo",
+          "size": "15px",
+          "y": 769
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy",
+          "size": "15px",
+          "y": 895
+        },
+        {
+          "s": "h2.",
+          "t": "Những người bạn có thể biết",
+          "size": "18px",
+          "y": 1104
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoàng Nam",
+          "size": "15px",
+          "y": 1155
+        },
+        {
+          "s": "h3.",
+          "t": "Vũ Thanh An",
+          "size": "15px",
+          "y": 1281
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.candidate-hero.person-profile-hero",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 996,
+          "h": 509
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "25px 28px",
+          "w": 996,
+          "h": 155
+        },
+        {
+          "s": "section.card.candidate-rail-promo",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 300,
+          "h": 397
+        },
+        {
+          "s": "section.card.candidate-suggestions",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "21px 20px 6px",
+          "w": 300,
+          "h": 491
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/mono.svg",
+          "ok": true
+        },
+        {
+          "src": "/landing/career-conversation.webp",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/duc-huy.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/quoc-bao.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/thao-vy.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/profile",
+      "url": "http://127.0.0.1:3000/profile",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "button.icon-btn",
+          "t": "Thông tin liên hệ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.text-button",
+          "t": "Thông tin liên hệ",
+          "h": 23,
+          "w": 112
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Chỉnh sửa hồ sơ",
+          "h": 40,
+          "w": 187
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "CV của tôi",
+          "h": 40,
+          "w": 143
+        },
+        {
+          "s": "a.",
+          "t": "Cập nhật mong muốn nghề nghiệp",
+          "h": 17,
+          "w": 223
+        },
+        {
+          "s": "a.",
+          "t": "Chỉnh sửa giới thiệu",
+          "h": 23,
+          "w": 17
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Khám phá việc làm",
+          "h": 40,
+          "w": 190
+        },
+        {
+          "s": "a.",
+          "t": "Trần Hà Linh",
+          "h": 19,
+          "w": 87
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Kết nối với Trần Hà Linh",
+          "h": 33,
+          "w": 96
+        },
+        {
+          "s": "a.",
+          "t": "Nguyễn Đức Huy",
+          "h": 19,
+          "w": 119
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Kết nối với Nguyễn Đức Huy",
+          "h": 33,
+          "w": 96
+        },
+        {
+          "s": "a.",
+          "t": "Lê Quốc Bảo",
+          "h": 19,
+          "w": 88
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Nguyễn Minh Anh",
+          "size": "32px",
+          "y": 395
+        },
+        {
+          "s": "h2.",
+          "t": "Giới thiệu",
+          "size": "22px",
+          "y": 840
+        },
+        {
+          "s": "h2.",
+          "t": "Nổi bật",
+          "size": "22px",
+          "y": 1015
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyen-Minh-Anh-CV.pdf",
+          "size": "16px",
+          "y": 1266
+        },
+        {
+          "s": "h2.",
+          "t": "Hoạt động",
+          "size": "22px",
+          "y": 1405
+        },
+        {
+          "s": "h3.",
+          "t": "Chia sẻ câu chuyện đầu tiên",
+          "size": "22px",
+          "y": 1688
+        },
+        {
+          "s": "h2.",
+          "t": "Kinh nghiệm",
+          "size": "22px",
+          "y": 1972
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer",
+          "size": "17px",
+          "y": 2018
+        },
+        {
+          "s": "h2.",
+          "t": "Học vấn",
+          "size": "22px",
+          "y": 2197
+        },
+        {
+          "s": "h3.",
+          "t": "Đại học Bách khoa Đà Nẵng",
+          "size": "17px",
+          "y": 2243
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng",
+          "size": "22px",
+          "y": 2367
+        },
+        {
+          "s": "h2.",
+          "t": "Đi xa hơn cùng những kết nối tốt.",
+          "size": "19px",
+          "y": 323
+        },
+        {
+          "s": "h2.",
+          "t": "Các hồ sơ khác dành cho bạn",
+          "size": "18px",
+          "y": 549
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "15px",
+          "y": 599
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "15px",
+          "y": 725
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quốc Bảo",
+          "size": "15px",
+          "y": 851
+        },
+        {
+          "s": "h2.",
+          "t": "Những người bạn có thể biết",
+          "size": "18px",
+          "y": 1060
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy",
+          "size": "15px",
+          "y": 1111
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoàng Nam",
+          "size": "15px",
+          "y": 1237
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.candidate-hero",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 996,
+          "h": 609
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "25px 28px",
+          "w": 996,
+          "h": 155
+        },
+        {
+          "s": "section.card.candidate-rail-promo",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 300,
+          "h": 397
+        },
+        {
+          "s": "section.card.candidate-suggestions",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "21px 20px 6px",
+          "w": 300,
+          "h": 491
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/minh-anh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        },
+        {
+          "src": "/landing/career-conversation.webp",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/duc-huy.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/quoc-bao.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/cv",
+      "url": "http://127.0.0.1:3000/cv",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tải CV",
+          "h": 26,
+          "w": 230
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Xóa CV",
+          "h": 42,
+          "w": 42
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "CV của tôi",
+          "size": "32px",
+          "y": 110
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "24px",
+          "w": 740,
+          "h": 506
+        }
+      ],
+      "small": [],
+      "images": [],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/messages",
+      "url": "http://127.0.0.1:3000/messages",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tìm cuộc trò chuyện",
+          "h": 32,
+          "w": 201
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Tin nhắn",
+          "size": "32px",
+          "y": 110
+        },
+        {
+          "s": "h3.",
+          "t": "Bắt đầu một cuộc trò chuyện",
+          "size": "22px",
+          "y": 348
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.inbox",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "0px",
+          "w": 1320,
+          "h": 670
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/tran-mai.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/quoc-bao.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 1440,
+      "route": "/notifications",
+      "url": "http://127.0.0.1:3000/notifications",
+      "scroll": 1440,
+      "viewport": 1440,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Thông báo",
+          "size": "32px",
+          "y": 110
+        },
+        {
+          "s": "h3.",
+          "t": "Lumi Technology có công việc phù hợp với bạn",
+          "size": "18px",
+          "y": 313
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy muốn kết nối với bạn",
+          "size": "18px",
+          "y": 447
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Mai đã gửi cho bạn một tin nhắn",
+          "size": "18px",
+          "y": 581
+        },
+        {
+          "s": "h3.",
+          "t": "Hồ sơ của bạn đang được xem xét",
+          "size": "18px",
+          "y": 715
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.no-padding",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "0px",
+          "w": 1320,
+          "h": 536
+        }
+      ],
+      "small": [],
+      "images": [],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/feed",
+      "url": "http://127.0.0.1:3000/feed",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [
+        {
+          "s": "button.post-media-item",
+          "t": "Xem ảnh 2 của Lumi Technology: Góc làm việc với máy tính, màn hình và sổ ghi chép",
+          "r": 985,
+          "l": 617
+        },
+        {
+          "s": "img.post-image",
+          "t": "",
+          "r": 985,
+          "l": 617
+        },
+        {
+          "s": "span.post-media-open",
+          "t": "",
+          "r": 973,
+          "l": 941
+        },
+        {
+          "s": "svg",
+          "t": "",
+          "r": 965,
+          "l": 948
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 963,
+          "l": 959
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 954,
+          "l": 950
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 963,
+          "l": 959
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 954,
+          "l": 950
+        },
+        {
+          "s": "button.post-media-item",
+          "t": "Xem ảnh 2 của Mono Studio: Các thành viên cùng thảo luận về ý tưởng thiết kế",
+          "r": 985,
+          "l": 617
+        },
+        {
+          "s": "img.post-image",
+          "t": "",
+          "r": 985,
+          "l": 617
+        },
+        {
+          "s": "span.post-media-open",
+          "t": "",
+          "r": 973,
+          "l": 941
+        },
+        {
+          "s": "svg",
+          "t": "",
+          "r": 965,
+          "l": 948
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 963,
+          "l": 959
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 954,
+          "l": 950
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 963,
+          "l": 959
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 954,
+          "l": 950
+        }
+      ],
+      "shortControls": [
+        {
+          "s": "a.",
+          "t": "Ảnh / Bài viết",
+          "h": 25,
+          "w": 114
+        },
+        {
+          "s": "a.",
+          "t": "Khám phá việc làm",
+          "h": 25,
+          "w": 154
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Viết bài",
+          "h": 37,
+          "w": 105
+        },
+        {
+          "s": "select.",
+          "t": "Sắp xếp bảng tin",
+          "h": 21,
+          "w": 82
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Tùy chọn bài viết của Lumi Technology",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.post-read-more",
+          "t": "Xem thêm",
+          "h": 27,
+          "w": 69
+        },
+        {
+          "s": "button.post-media-nav.previous",
+          "t": "Ảnh trước",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.post-media-nav.next",
+          "t": "Ảnh tiếp theo",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "a.",
+          "t": "3 bình luận",
+          "h": 20,
+          "w": 66
+        },
+        {
+          "s": "button.",
+          "t": "Thích",
+          "h": 41,
+          "w": 85
+        },
+        {
+          "s": "button.",
+          "t": "Bình luận",
+          "h": 41,
+          "w": 111
+        },
+        {
+          "s": "button.",
+          "t": "Chia sẻ",
+          "h": 41,
+          "w": 97
+        },
+        {
+          "s": "button.",
+          "t": "Lưu",
+          "h": 41,
+          "w": 71
+        },
+        {
+          "s": "a.post-author-name",
+          "t": "Trần Hà Linh",
+          "h": 21,
+          "w": 103
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Tùy chọn bài viết của Trần Hà Linh",
+          "h": 34,
+          "w": 34
+        }
+      ],
+      "headings": [
+        {
+          "s": "h3.",
+          "t": "Lumi Technology",
+          "size": "18px",
+          "y": 331
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 961
+        },
+        {
+          "s": "h3.",
+          "t": "Mono Studio",
+          "size": "18px",
+          "y": 1646
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 2276
+        },
+        {
+          "s": "h3.",
+          "t": "Nova Digital",
+          "size": "18px",
+          "y": 2961
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Ngọc Hân",
+          "size": "18px",
+          "y": 3647
+        },
+        {
+          "s": "h3.",
+          "t": "Orbit Labs",
+          "size": "18px",
+          "y": 4332
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Tuấn Kiệt",
+          "size": "18px",
+          "y": 5017
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 5702
+        },
+        {
+          "s": "h3.",
+          "t": "Lumi Technology",
+          "size": "18px",
+          "y": 6387
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 7148
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.composer",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "18px 20px",
+          "w": 499,
+          "h": 152
+        },
+        {
+          "s": "section.card.post-card.company-post",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px 18px 10px",
+          "w": 499,
+          "h": 622
+        },
+        {
+          "s": "section.card.post-card.person-post",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px 18px 10px",
+          "w": 499,
+          "h": 677
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/minh-anh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        },
+        {
+          "src": "/demo/feed/teamwork.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/feed/workspace.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/jobs",
+      "url": "http://127.0.0.1:3000/jobs",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tìm việc theo kỹ năng, chức danh hoặc công ty",
+          "h": 42,
+          "w": 366
+        },
+        {
+          "s": "button.",
+          "t": "Tìm kiếm việc làm",
+          "h": 42,
+          "w": 48
+        },
+        {
+          "s": "a.job-title-link",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "h": 25,
+          "w": 684
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Lưu Frontend Developer (React) · Tin mẫu",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Xem công việc",
+          "h": 34,
+          "w": 134
+        },
+        {
+          "s": "a.job-title-link",
+          "t": "Frontend Developer",
+          "h": 25,
+          "w": 684
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Việc làm",
+          "size": "32px",
+          "y": 102
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "size": "18px",
+          "y": 330
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer",
+          "size": "18px",
+          "y": 745
+        },
+        {
+          "s": "h3.",
+          "t": "UI/UX Designer",
+          "size": "18px",
+          "y": 1206
+        },
+        {
+          "s": "h3.",
+          "t": "Fullstack Developer",
+          "size": "18px",
+          "y": 1646
+        },
+        {
+          "s": "h3.",
+          "t": "Backend Developer",
+          "size": "18px",
+          "y": 2082
+        }
+      ],
+      "panels": [
+        {
+          "s": "div.job-card-hit",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 718,
+          "h": 393
+        },
+        {
+          "s": "section.card.job-card.job-card-selected",
+          "radius": "8px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px",
+          "w": 718,
+          "h": 393
+        },
+        {
+          "s": "div.job-card-top",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 684,
+          "h": 22
+        },
+        {
+          "s": "div.row.gap-sm.job-card-actions",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 176,
+          "h": 34
+        },
+        {
+          "s": "div.job-card-hit",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 718,
+          "h": 451
+        },
+        {
+          "s": "section.card.job-card",
+          "radius": "8px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px",
+          "w": 718,
+          "h": 451
+        },
+        {
+          "s": "div.job-card-top",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 684,
+          "h": 27
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/companies/mb-bank.png",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/network",
+      "url": "http://127.0.0.1:3000/network",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.network-manage-link",
+          "t": "Quản lý",
+          "h": 40,
+          "w": 80
+        },
+        {
+          "s": "input.",
+          "t": "Tìm người trong mạng lưới",
+          "h": 26,
+          "w": 266
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Trần Hà Linh",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Theo dõi",
+          "h": 42,
+          "w": 291
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Nguyễn Đức Huy",
+          "h": 32,
+          "w": 32
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Theo dõi",
+          "h": 42,
+          "w": 291
+        }
+      ],
+      "headings": [
+        {
+          "s": "h2.",
+          "t": "Tổng quan về mạng lưới",
+          "size": "20px",
+          "y": 128
+        },
+        {
+          "s": "h1.",
+          "t": "Bạn có 2 lời mời đang chờ",
+          "size": "20px",
+          "y": 402
+        },
+        {
+          "s": "h2#network-people-title.",
+          "t": "Những người bạn có thể biết",
+          "size": "21px",
+          "y": 501
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 813
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 813
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Tuấn Kiệt",
+          "size": "18px",
+          "y": 1234
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Ngọc Hân",
+          "size": "18px",
+          "y": 1234
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Gia Phúc",
+          "size": "18px",
+          "y": 1655
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Phương Thảo",
+          "size": "18px",
+          "y": 1655
+        },
+        {
+          "s": "h3.",
+          "t": "Hoàng Minh Quân",
+          "size": "18px",
+          "y": 2076
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Khánh Ngọc",
+          "size": "18px",
+          "y": 2076
+        },
+        {
+          "s": "h3.",
+          "t": "Đặng Quốc Dũng",
+          "size": "18px",
+          "y": 2497
+        },
+        {
+          "s": "h3.",
+          "t": "Vũ Thu Hà",
+          "size": "18px",
+          "y": 2497
+        },
+        {
+          "s": "h3.",
+          "t": "Bùi Đức Long",
+          "size": "18px",
+          "y": 2918
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Yến Nhi",
+          "size": "18px",
+          "y": 2918
+        },
+        {
+          "s": "h3.",
+          "t": "Phan Nhật Minh",
+          "size": "18px",
+          "y": 3339
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Bích Ngân",
+          "size": "18px",
+          "y": 3339
+        },
+        {
+          "s": "h3.",
+          "t": "Lý Anh Khoa",
+          "size": "18px",
+          "y": 3760
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Thanh Trúc",
+          "size": "18px",
+          "y": 3760
+        },
+        {
+          "s": "h3.",
+          "t": "Võ Thành Đạt",
+          "size": "18px",
+          "y": 4180
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoài An",
+          "size": "18px",
+          "y": 4180
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quang Vinh",
+          "size": "18px",
+          "y": 4601
+        },
+        {
+          "s": "h3.",
+          "t": "Dương Mỹ Duyên",
+          "size": "18px",
+          "y": 4601
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.network-overview",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "22px 0px 0px",
+          "w": 718,
+          "h": 216
+        },
+        {
+          "s": "section.card.network-invitations-bar",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "17px 24px",
+          "w": 718,
+          "h": 76
+        },
+        {
+          "s": "section.card.network-discovery",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "24px",
+          "w": 718,
+          "h": 4420
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 325,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 323,
+          "h": 196
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 325,
+          "h": 403
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 323,
+          "h": 196
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/duc-huy.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/network/profile?id=u1",
+      "url": "http://127.0.0.1:3000/network/profile?id=u1",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.back-link",
+          "t": "Quay lại mạng lưới",
+          "h": 24,
+          "w": 150
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Thông tin liên hệ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Chia sẻ hồ sơ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.text-button",
+          "t": "Thông tin liên hệ",
+          "h": 23,
+          "w": 112
+        },
+        {
+          "s": "button.btn.btn-primary",
+          "t": "+ Kết nối",
+          "h": 40,
+          "w": 119
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Nhắn tin",
+          "h": 40,
+          "w": 129
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Theo dõi",
+          "h": 40,
+          "w": 132
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Trần Hà Linh",
+          "size": "32px",
+          "y": 434
+        },
+        {
+          "s": "h2.",
+          "t": "Giới thiệu",
+          "size": "22px",
+          "y": 779
+        },
+        {
+          "s": "h2.",
+          "t": "Nổi bật",
+          "size": "22px",
+          "y": 983
+        },
+        {
+          "s": "h3.",
+          "t": "Làm gọn hành trình đăng ký",
+          "size": "16px",
+          "y": 1234
+        },
+        {
+          "s": "h3.",
+          "t": "Từ cuộc trò chuyện đến bản thiết kế",
+          "size": "16px",
+          "y": 1234
+        },
+        {
+          "s": "h2.",
+          "t": "Hoạt động",
+          "size": "22px",
+          "y": 1413
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 1577
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 2173
+        },
+        {
+          "s": "h2.",
+          "t": "Kinh nghiệm",
+          "size": "22px",
+          "y": 2807
+        },
+        {
+          "s": "h3.",
+          "t": "Product Designer",
+          "size": "17px",
+          "y": 2854
+        },
+        {
+          "s": "h2.",
+          "t": "Học vấn",
+          "size": "22px",
+          "y": 3057
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng",
+          "size": "22px",
+          "y": 3202
+        },
+        {
+          "s": "h2.",
+          "t": "Đi xa hơn cùng những kết nối tốt.",
+          "size": "19px",
+          "y": 3545
+        },
+        {
+          "s": "h2.",
+          "t": "Các hồ sơ khác dành cho bạn",
+          "size": "18px",
+          "y": 3355
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "15px",
+          "y": 3405
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quốc Bảo",
+          "size": "15px",
+          "y": 3531
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy",
+          "size": "15px",
+          "y": 3657
+        },
+        {
+          "s": "h2.",
+          "t": "Những người bạn có thể biết",
+          "size": "18px",
+          "y": 3866
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoàng Nam",
+          "size": "15px",
+          "y": 3916
+        },
+        {
+          "s": "h3.",
+          "t": "Vũ Thanh An",
+          "size": "15px",
+          "y": 4042
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.candidate-hero.person-profile-hero",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 718,
+          "h": 509
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "25px 24px",
+          "w": 718,
+          "h": 184
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "25px 24px",
+          "w": 718,
+          "h": 410
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/mono.svg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/profile",
+      "url": "http://127.0.0.1:3000/profile",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "button.icon-btn",
+          "t": "Thông tin liên hệ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.text-button",
+          "t": "Thông tin liên hệ",
+          "h": 23,
+          "w": 112
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Chỉnh sửa hồ sơ",
+          "h": 40,
+          "w": 187
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "CV của tôi",
+          "h": 40,
+          "w": 143
+        },
+        {
+          "s": "a.",
+          "t": "Cập nhật mong muốn nghề nghiệp",
+          "h": 17,
+          "w": 223
+        },
+        {
+          "s": "a.",
+          "t": "Chỉnh sửa giới thiệu",
+          "h": 23,
+          "w": 17
+        },
+        {
+          "s": "a.",
+          "t": "Quản lý CV",
+          "h": 22,
+          "w": 92
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Nguyễn Minh Anh",
+          "size": "32px",
+          "y": 390
+        },
+        {
+          "s": "h2.",
+          "t": "Giới thiệu",
+          "size": "22px",
+          "y": 835
+        },
+        {
+          "s": "h2.",
+          "t": "Nổi bật",
+          "size": "22px",
+          "y": 1010
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyen-Minh-Anh-CV.pdf",
+          "size": "16px",
+          "y": 1261
+        },
+        {
+          "s": "h2.",
+          "t": "Hoạt động",
+          "size": "22px",
+          "y": 1420
+        },
+        {
+          "s": "h3.",
+          "t": "Chia sẻ câu chuyện đầu tiên",
+          "size": "22px",
+          "y": 1703
+        },
+        {
+          "s": "h2.",
+          "t": "Kinh nghiệm",
+          "size": "22px",
+          "y": 1987
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer",
+          "size": "17px",
+          "y": 2033
+        },
+        {
+          "s": "h2.",
+          "t": "Học vấn",
+          "size": "22px",
+          "y": 2212
+        },
+        {
+          "s": "h3.",
+          "t": "Đại học Bách khoa Đà Nẵng",
+          "size": "17px",
+          "y": 2258
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng",
+          "size": "22px",
+          "y": 2382
+        },
+        {
+          "s": "h2.",
+          "t": "Đi xa hơn cùng những kết nối tốt.",
+          "size": "19px",
+          "y": 2725
+        },
+        {
+          "s": "h2.",
+          "t": "Các hồ sơ khác dành cho bạn",
+          "size": "18px",
+          "y": 2535
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "15px",
+          "y": 2585
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "15px",
+          "y": 2711
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quốc Bảo",
+          "size": "15px",
+          "y": 2837
+        },
+        {
+          "s": "h2.",
+          "t": "Những người bạn có thể biết",
+          "size": "18px",
+          "y": 3046
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy",
+          "size": "15px",
+          "y": 3096
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoàng Nam",
+          "size": "15px",
+          "y": 3222
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.candidate-hero",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 718,
+          "h": 609
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "25px 24px",
+          "w": 718,
+          "h": 155
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "25px 24px",
+          "w": 718,
+          "h": 390
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/minh-anh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/cv",
+      "url": "http://127.0.0.1:3000/cv",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tải CV",
+          "h": 26,
+          "w": 230
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Xóa CV",
+          "h": 42,
+          "w": 42
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "CV của tôi",
+          "size": "32px",
+          "y": 105
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "21px",
+          "w": 499,
+          "h": 500
+        }
+      ],
+      "small": [],
+      "images": [],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/messages",
+      "url": "http://127.0.0.1:3000/messages",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tìm cuộc trò chuyện",
+          "h": 32,
+          "w": 131
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Tin nhắn",
+          "size": "32px",
+          "y": 105
+        },
+        {
+          "s": "h3.",
+          "t": "Bắt đầu một cuộc trò chuyện",
+          "size": "22px",
+          "y": 364
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.inbox",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "21px",
+          "w": 718,
+          "h": 794
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/tran-mai.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/quoc-bao.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 768,
+      "route": "/notifications",
+      "url": "http://127.0.0.1:3000/notifications",
+      "scroll": 768,
+      "viewport": 768,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Thông báo",
+          "size": "32px",
+          "y": 105
+        },
+        {
+          "s": "h3.",
+          "t": "Lumi Technology có công việc phù hợp với bạn",
+          "size": "18px",
+          "y": 329
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy muốn kết nối với bạn",
+          "size": "18px",
+          "y": 463
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Mai đã gửi cho bạn một tin nhắn",
+          "size": "18px",
+          "y": 597
+        },
+        {
+          "s": "h3.",
+          "t": "Hồ sơ của bạn đang được xem xét",
+          "size": "18px",
+          "y": 731
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.no-padding",
+          "radius": "12px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "21px",
+          "w": 718,
+          "h": 578
+        }
+      ],
+      "small": [],
+      "images": [],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/feed",
+      "url": "http://127.0.0.1:3000/feed",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [
+        {
+          "s": "button.post-media-item",
+          "t": "Xem ảnh 2 của Lumi Technology: Góc làm việc với máy tính, màn hình và sổ ghi chép",
+          "r": 626,
+          "l": 324
+        },
+        {
+          "s": "img.post-image",
+          "t": "",
+          "r": 626,
+          "l": 324
+        },
+        {
+          "s": "span.post-media-open",
+          "t": "",
+          "r": 614,
+          "l": 582
+        },
+        {
+          "s": "svg",
+          "t": "",
+          "r": 607,
+          "l": 590
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 605,
+          "l": 600
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 596,
+          "l": 592
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 605,
+          "l": 600
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 596,
+          "l": 592
+        },
+        {
+          "s": "button.post-media-item",
+          "t": "Xem ảnh 2 của Mono Studio: Các thành viên cùng thảo luận về ý tưởng thiết kế",
+          "r": 626,
+          "l": 324
+        },
+        {
+          "s": "img.post-image",
+          "t": "",
+          "r": 626,
+          "l": 324
+        },
+        {
+          "s": "span.post-media-open",
+          "t": "",
+          "r": 614,
+          "l": 582
+        },
+        {
+          "s": "svg",
+          "t": "",
+          "r": 607,
+          "l": 590
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 605,
+          "l": 600
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 596,
+          "l": 592
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 605,
+          "l": 600
+        },
+        {
+          "s": "path",
+          "t": "",
+          "r": 596,
+          "l": 592
+        }
+      ],
+      "shortControls": [
+        {
+          "s": "a.",
+          "t": "Ảnh / Bài viết",
+          "h": 25,
+          "w": 114
+        },
+        {
+          "s": "a.",
+          "t": "Khám phá việc làm",
+          "h": 25,
+          "w": 154
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Viết bài",
+          "h": 37,
+          "w": 105
+        },
+        {
+          "s": "select.",
+          "t": "Sắp xếp bảng tin",
+          "h": 21,
+          "w": 82
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Tùy chọn bài viết của Lumi Technology",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.post-read-more",
+          "t": "Xem thêm",
+          "h": 27,
+          "w": 69
+        },
+        {
+          "s": "button.post-media-nav.previous",
+          "t": "Ảnh trước",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.post-media-nav.next",
+          "t": "Ảnh tiếp theo",
+          "h": 34,
+          "w": 34
+        }
+      ],
+      "headings": [
+        {
+          "s": "h3.",
+          "t": "Lumi Technology",
+          "size": "16px",
+          "y": 359
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 975
+        },
+        {
+          "s": "h3.",
+          "t": "Mono Studio",
+          "size": "16px",
+          "y": 1581
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "16px",
+          "y": 2196
+        },
+        {
+          "s": "h3.",
+          "t": "Nova Digital",
+          "size": "16px",
+          "y": 2802
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Ngọc Hân",
+          "size": "16px",
+          "y": 3428
+        },
+        {
+          "s": "h3.",
+          "t": "Orbit Labs",
+          "size": "16px",
+          "y": 4034
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Tuấn Kiệt",
+          "size": "16px",
+          "y": 4660
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 5286
+        },
+        {
+          "s": "h3.",
+          "t": "Lumi Technology",
+          "size": "16px",
+          "y": 5891
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "16px",
+          "y": 6636
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.composer",
+          "radius": "10px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "15px",
+          "w": 358,
+          "h": 204
+        },
+        {
+          "s": "section.card.post-card.company-post",
+          "radius": "10px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "12px 12px 8px",
+          "w": 358,
+          "h": 608
+        }
+      ],
+      "small": [
+        {
+          "s": "span.post-media-count",
+          "t": "1 / 2 ảnh",
+          "size": "11px"
+        }
+      ],
+      "images": [
+        {
+          "src": "/demo/people/minh-anh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        },
+        {
+          "src": "/demo/feed/teamwork.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/feed/workspace.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/jobs",
+      "url": "http://127.0.0.1:3000/jobs",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tìm việc theo kỹ năng, chức danh hoặc công ty",
+          "h": 42,
+          "w": 308
+        },
+        {
+          "s": "button.",
+          "t": "Tìm kiếm việc làm",
+          "h": 42,
+          "w": 48
+        },
+        {
+          "s": "a.job-title-link",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "h": 25,
+          "w": 324
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Lưu Frontend Developer (React) · Tin mẫu",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Xem công việc",
+          "h": 40,
+          "w": 134
+        },
+        {
+          "s": "a.job-title-link",
+          "t": "Frontend Developer",
+          "h": 25,
+          "w": 324
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Việc làm",
+          "size": "32px",
+          "y": 84
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer (React) · Tin mẫu",
+          "size": "18px",
+          "y": 348
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer",
+          "size": "18px",
+          "y": 843
+        },
+        {
+          "s": "h3.",
+          "t": "UI/UX Designer",
+          "size": "18px",
+          "y": 1384
+        },
+        {
+          "s": "h3.",
+          "t": "Fullstack Developer",
+          "size": "18px",
+          "y": 1858
+        },
+        {
+          "s": "h3.",
+          "t": "Backend Developer",
+          "size": "18px",
+          "y": 2327
+        }
+      ],
+      "panels": [
+        {
+          "s": "div.job-card-hit",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 358,
+          "h": 473
+        },
+        {
+          "s": "section.card.job-card.job-card-selected",
+          "radius": "8px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px",
+          "w": 358,
+          "h": 473
+        },
+        {
+          "s": "div.job-card-top",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 324,
+          "h": 22
+        },
+        {
+          "s": "div.row.gap-sm.job-card-actions",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 176,
+          "h": 40
+        },
+        {
+          "s": "div.job-card-hit",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 358,
+          "h": 531
+        },
+        {
+          "s": "section.card.job-card",
+          "radius": "8px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "16px",
+          "w": 358,
+          "h": 531
+        },
+        {
+          "s": "div.job-card-top",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 324,
+          "h": 27
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/companies/mb-bank.png",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/network",
+      "url": "http://127.0.0.1:3000/network",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.network-manage-link",
+          "t": "Quản lý",
+          "h": 40,
+          "w": 77
+        },
+        {
+          "s": "input.",
+          "t": "Tìm người trong mạng lưới",
+          "h": 26,
+          "w": 270
+        },
+        {
+          "s": "button.network-person-dismiss",
+          "t": "Bỏ gợi ý Trần Hà Linh",
+          "h": 32,
+          "w": 32
+        }
+      ],
+      "headings": [
+        {
+          "s": "h2.",
+          "t": "Tổng quan về mạng lưới",
+          "size": "20px",
+          "y": 109
+        },
+        {
+          "s": "h1.",
+          "t": "Bạn có 2 lời mời đang chờ",
+          "size": "18px",
+          "y": 372
+        },
+        {
+          "s": "h2#network-people-title.",
+          "t": "Những người bạn có thể biết",
+          "size": "20px",
+          "y": 478
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "18px",
+          "y": 784
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "18px",
+          "y": 1181
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Tuấn Kiệt",
+          "size": "18px",
+          "y": 1577
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Ngọc Hân",
+          "size": "18px",
+          "y": 1974
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Gia Phúc",
+          "size": "18px",
+          "y": 2370
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Phương Thảo",
+          "size": "18px",
+          "y": 2767
+        },
+        {
+          "s": "h3.",
+          "t": "Hoàng Minh Quân",
+          "size": "18px",
+          "y": 3163
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Khánh Ngọc",
+          "size": "18px",
+          "y": 3560
+        },
+        {
+          "s": "h3.",
+          "t": "Đặng Quốc Dũng",
+          "size": "18px",
+          "y": 3956
+        },
+        {
+          "s": "h3.",
+          "t": "Vũ Thu Hà",
+          "size": "18px",
+          "y": 4352
+        },
+        {
+          "s": "h3.",
+          "t": "Bùi Đức Long",
+          "size": "18px",
+          "y": 4749
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Yến Nhi",
+          "size": "18px",
+          "y": 5145
+        },
+        {
+          "s": "h3.",
+          "t": "Phan Nhật Minh",
+          "size": "18px",
+          "y": 5542
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Bích Ngân",
+          "size": "18px",
+          "y": 5938
+        },
+        {
+          "s": "h3.",
+          "t": "Lý Anh Khoa",
+          "size": "18px",
+          "y": 6335
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Thanh Trúc",
+          "size": "18px",
+          "y": 6731
+        },
+        {
+          "s": "h3.",
+          "t": "Võ Thành Đạt",
+          "size": "18px",
+          "y": 7128
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoài An",
+          "size": "18px",
+          "y": 7524
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quang Vinh",
+          "size": "18px",
+          "y": 7921
+        },
+        {
+          "s": "h3.",
+          "t": "Dương Mỹ Duyên",
+          "size": "18px",
+          "y": 8317
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.network-overview",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "22px 0px 0px",
+          "w": 358,
+          "h": 216
+        },
+        {
+          "s": "section.card.network-invitations-bar",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "14px 18px",
+          "w": 358,
+          "h": 80
+        },
+        {
+          "s": "section.card.network-discovery",
+          "radius": "12px",
+          "shadow": "rgba(18, 53, 81, 0.02) 0px 2px 8px 0px",
+          "pad": "18px 16px",
+          "w": 358,
+          "h": 8125
+        },
+        {
+          "s": "section.card.person-card.network-person-card",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 324,
+          "h": 380
+        },
+        {
+          "s": "a.person-card-profile.network-person-profile",
+          "radius": "0px",
+          "shadow": "none",
+          "pad": "0px 16px",
+          "w": 322,
+          "h": 174
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/network/profile?id=u1",
+      "url": "http://127.0.0.1:3000/network/profile?id=u1",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.back-link",
+          "t": "Quay lại mạng lưới",
+          "h": 24,
+          "w": 150
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Thông tin liên hệ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Chia sẻ hồ sơ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.text-button",
+          "t": "Thông tin liên hệ",
+          "h": 23,
+          "w": 112
+        },
+        {
+          "s": "button.btn.btn-primary",
+          "t": "+ Kết nối",
+          "h": 40,
+          "w": 105
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Nhắn tin",
+          "h": 40,
+          "w": 113
+        },
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Theo dõi",
+          "h": 40,
+          "w": 116
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Trần Hà Linh",
+          "size": "26px",
+          "y": 353
+        },
+        {
+          "s": "h2.",
+          "t": "Giới thiệu",
+          "size": "21px",
+          "y": 827
+        },
+        {
+          "s": "h2.",
+          "t": "Nổi bật",
+          "size": "21px",
+          "y": 1077
+        },
+        {
+          "s": "h3.",
+          "t": "Làm gọn hành trình đăng ký",
+          "size": "16px",
+          "y": 1341
+        },
+        {
+          "s": "h3.",
+          "t": "Từ cuộc trò chuyện đến bản thiết kế",
+          "size": "16px",
+          "y": 1675
+        },
+        {
+          "s": "h2.",
+          "t": "Hoạt động",
+          "size": "21px",
+          "y": 1838
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 1998
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "16px",
+          "y": 2655
+        },
+        {
+          "s": "h2.",
+          "t": "Kinh nghiệm",
+          "size": "21px",
+          "y": 3349
+        },
+        {
+          "s": "h3.",
+          "t": "Product Designer",
+          "size": "16px",
+          "y": 3394
+        },
+        {
+          "s": "h2.",
+          "t": "Học vấn",
+          "size": "21px",
+          "y": 3628
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng",
+          "size": "21px",
+          "y": 3761
+        },
+        {
+          "s": "h2.",
+          "t": "Đi xa hơn cùng những kết nối tốt.",
+          "size": "19px",
+          "y": 4204
+        },
+        {
+          "s": "h2.",
+          "t": "Các hồ sơ khác dành cho bạn",
+          "size": "18px",
+          "y": 4400
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "15px",
+          "y": 4450
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quốc Bảo",
+          "size": "15px",
+          "y": 4576
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy",
+          "size": "15px",
+          "y": 4702
+        },
+        {
+          "s": "h2.",
+          "t": "Những người bạn có thể biết",
+          "size": "18px",
+          "y": 4907
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoàng Nam",
+          "size": "15px",
+          "y": 4957
+        },
+        {
+          "s": "h3.",
+          "t": "Vũ Thanh An",
+          "size": "15px",
+          "y": 5083
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.candidate-hero.person-profile-hero",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 358,
+          "h": 587
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "22px 20px",
+          "w": 358,
+          "h": 234
+        }
+      ],
+      "small": [
+        {
+          "s": "small.",
+          "t": "Kết nối để tiến xa",
+          "size": "11px"
+        }
+      ],
+      "images": [
+        {
+          "src": "/demo/people/ha-linh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/mono.svg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/profile",
+      "url": "http://127.0.0.1:3000/profile",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "button.icon-btn",
+          "t": "Thông tin liên hệ",
+          "h": 38,
+          "w": 38
+        },
+        {
+          "s": "button.text-button",
+          "t": "Thông tin liên hệ",
+          "h": 23,
+          "w": 112
+        },
+        {
+          "s": "a.btn.btn-primary",
+          "t": "Chỉnh sửa hồ sơ",
+          "h": 40,
+          "w": 164
+        },
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "CV của tôi",
+          "h": 40,
+          "w": 126
+        },
+        {
+          "s": "a.",
+          "t": "Cập nhật mong muốn nghề nghiệp",
+          "h": 39,
+          "w": 237
+        },
+        {
+          "s": "a.",
+          "t": "Chỉnh sửa giới thiệu",
+          "h": 22,
+          "w": 17
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Nguyễn Minh Anh",
+          "size": "26px",
+          "y": 309
+        },
+        {
+          "s": "h2.",
+          "t": "Giới thiệu",
+          "size": "21px",
+          "y": 822
+        },
+        {
+          "s": "h2.",
+          "t": "Nổi bật",
+          "size": "21px",
+          "y": 1044
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyen-Minh-Anh-CV.pdf",
+          "size": "16px",
+          "y": 1308
+        },
+        {
+          "s": "h2.",
+          "t": "Hoạt động",
+          "size": "21px",
+          "y": 1451
+        },
+        {
+          "s": "h3.",
+          "t": "Chia sẻ câu chuyện đầu tiên",
+          "size": "22px",
+          "y": 1733
+        },
+        {
+          "s": "h2.",
+          "t": "Kinh nghiệm",
+          "size": "21px",
+          "y": 2068
+        },
+        {
+          "s": "h3.",
+          "t": "Frontend Developer",
+          "size": "16px",
+          "y": 2114
+        },
+        {
+          "s": "h2.",
+          "t": "Học vấn",
+          "size": "21px",
+          "y": 2301
+        },
+        {
+          "s": "h3.",
+          "t": "Đại học Bách khoa Đà Nẵng",
+          "size": "16px",
+          "y": 2345
+        },
+        {
+          "s": "h2.",
+          "t": "Kỹ năng",
+          "size": "21px",
+          "y": 2456
+        },
+        {
+          "s": "h2.",
+          "t": "Đi xa hơn cùng những kết nối tốt.",
+          "size": "19px",
+          "y": 2855
+        },
+        {
+          "s": "h2.",
+          "t": "Các hồ sơ khác dành cho bạn",
+          "size": "18px",
+          "y": 3051
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Hà Linh",
+          "size": "15px",
+          "y": 3101
+        },
+        {
+          "s": "h3.",
+          "t": "Nguyễn Đức Huy",
+          "size": "15px",
+          "y": 3227
+        },
+        {
+          "s": "h3.",
+          "t": "Lê Quốc Bảo",
+          "size": "15px",
+          "y": 3353
+        },
+        {
+          "s": "h2.",
+          "t": "Những người bạn có thể biết",
+          "size": "18px",
+          "y": 3558
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy",
+          "size": "15px",
+          "y": 3609
+        },
+        {
+          "s": "h3.",
+          "t": "Phạm Hoàng Nam",
+          "size": "15px",
+          "y": 3735
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.candidate-hero",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "0px",
+          "w": 358,
+          "h": 626
+        },
+        {
+          "s": "section.card.candidate-section",
+          "radius": "12px",
+          "shadow": "none",
+          "pad": "22px 20px",
+          "w": 358,
+          "h": 205
+        }
+      ],
+      "small": [
+        {
+          "s": "small.",
+          "t": "Kết nối để tiến xa",
+          "size": "11px"
+        }
+      ],
+      "images": [
+        {
+          "src": "/demo/people/minh-anh.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/companies/lumi.svg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/cv",
+      "url": "http://127.0.0.1:3000/cv",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "a.btn.btn-secondary",
+          "t": "Tạo CV từ hồ sơ",
+          "h": 42,
+          "w": 145
+        },
+        {
+          "s": "input.",
+          "t": "Tải CV",
+          "h": 26,
+          "w": 230
+        },
+        {
+          "s": "button.btn.btn-ghost",
+          "t": "Xóa CV",
+          "h": 42,
+          "w": 42
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "CV của tôi",
+          "size": "27px",
+          "y": 86
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card",
+          "radius": "10px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "20px",
+          "w": 358,
+          "h": 608
+        }
+      ],
+      "small": [],
+      "images": [],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/messages",
+      "url": "http://127.0.0.1:3000/messages",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "input.",
+          "t": "Tìm cuộc trò chuyện",
+          "h": 32,
+          "w": 268
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Tin nhắn",
+          "size": "27px",
+          "y": 86
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.inbox",
+          "radius": "10px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "0px",
+          "w": 358,
+          "h": 660
+        }
+      ],
+      "small": [],
+      "images": [
+        {
+          "src": "/demo/people/tran-mai.jpg",
+          "ok": true
+        },
+        {
+          "src": "/demo/people/quoc-bao.jpg",
+          "ok": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "width": 390,
+      "route": "/notifications",
+      "url": "http://127.0.0.1:3000/notifications",
+      "scroll": 390,
+      "viewport": 390,
+      "overflow": [],
+      "shortControls": [
+        {
+          "s": "button.btn.btn-secondary",
+          "t": "Đọc tất cả",
+          "h": 42,
+          "w": 125
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        },
+        {
+          "s": "button.icon-btn",
+          "t": "Xóa thông báo",
+          "h": 34,
+          "w": 34
+        }
+      ],
+      "headings": [
+        {
+          "s": "h1.",
+          "t": "Thông báo",
+          "size": "27px",
+          "y": 86
+        },
+        {
+          "s": "h3.",
+          "t": "Lumi Technology có công việc phù hợp với bạn",
+          "size": "17px",
+          "y": 325
+        },
+        {
+          "s": "h3.",
+          "t": "Đỗ Thảo Vy muốn kết nối với bạn",
+          "size": "17px",
+          "y": 524
+        },
+        {
+          "s": "h3.",
+          "t": "Trần Mai đã gửi cho bạn một tin nhắn",
+          "size": "17px",
+          "y": 699
+        },
+        {
+          "s": "h3.",
+          "t": "Hồ sơ của bạn đang được xem xét",
+          "size": "17px",
+          "y": 874
+        }
+      ],
+      "panels": [
+        {
+          "s": "section.card.no-padding",
+          "radius": "10px",
+          "shadow": "rgba(24, 24, 27, 0.043) 0px 4px 18px 0px",
+          "pad": "0px",
+          "w": 358,
+          "h": 725
+        }
+      ],
+      "small": [],
+      "images": [],
+      "unlabeled": []
+    }
+  ],
+  "errors": []
+}

@@ -62,7 +62,7 @@ test("WebGL fallback leaves the login form usable", async ({ page }) => {
   await expect(page).toHaveURL(/\/company\/jobs$/);
 });
 
-test("reduced motion has a still scene and mobile does not allocate a canvas", async ({
+test("reduced motion has a still scene and compact screens do not allocate a canvas", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -73,12 +73,14 @@ test("reduced motion has a still scene and mobile does not allocate a canvas", a
   await page.waitForTimeout(200);
   expect((await canvas.screenshot()).equals(still)).toBe(true);
   await expect(page.locator(".auth-career-scene button")).toHaveCount(0);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".auth-scene-canvas canvas")).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: /^Email/ })).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  for (const width of [768, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.locator(".auth-scene-canvas canvas")).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: /^Email/ })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
 });

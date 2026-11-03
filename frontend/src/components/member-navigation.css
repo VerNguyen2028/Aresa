@@ -1,7 +1,7 @@
 .topbar.member-topbar {
   background: #fff;
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 12px #3b192005;
+  box-shadow: 0 2px 12px #12355105;
 }
 
 .member-topbar .topbar-inner {
@@ -19,7 +19,7 @@
   min-width: 150px;
   margin-right: 0;
   border-color: var(--border);
-  background: #fff8f9;
+  background: var(--bg);
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
@@ -28,8 +28,8 @@
 
 .member-topbar .header-search:focus-within {
   background: #fff;
-  border-color: #e8a9b4;
-  box-shadow: 0 0 0 3px #b9142a0d;
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px #084f9e0d;
 }
 
 .member-topbar .top-nav.member-navigation {
@@ -47,7 +47,7 @@
   position: absolute;
   z-index: 0;
   inset: 0 auto auto 0;
-  border: 1px solid #f1afbb;
+  border: 1px solid var(--accent-border);
   border-radius: 10px;
   background: var(--accent-soft);
   pointer-events: none;
@@ -93,7 +93,7 @@
 }
 
 .member-topbar .member-navigation:not([data-highlighted="true"]) > a.active {
-  border-color: #f1afbb;
+  border-color: var(--accent-border);
   background: var(--accent-soft);
 }
 
@@ -131,7 +131,7 @@
 
 .member-topbar .member-navigation > a:focus-visible {
   color: var(--accent-dark);
-  background: #fff0f2;
+  background: var(--accent-soft);
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -150,7 +150,7 @@
 
 .member-topbar .account-trigger:hover,
 .member-topbar .account-trigger.selected {
-  background: #fff0f2;
+  background: var(--accent-soft);
 }
 
 .member-topbar .account-trigger:active {
@@ -160,11 +160,11 @@
 @media (hover: hover) and (pointer: fine) {
   .member-topbar .member-navigation > a:hover {
     color: var(--accent-dark);
-    background: #b9142a08;
+    background: #084f9e08;
   }
 
   .member-topbar .member-navigation > a.active:hover {
-    background: #b9142a06;
+    background: #084f9e06;
   }
 
   .member-topbar .member-navigation > a:hover > .nav-icon {

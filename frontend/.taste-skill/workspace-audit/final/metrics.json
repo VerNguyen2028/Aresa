@@ -1,0 +1,505 @@
+[
+  {
+    "url": "/company/jobs",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "30px"
+  },
+  {
+    "url": "/company/jobs",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "30px"
+  },
+  {
+    "url": "/company/jobs",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/verification",
+    "title": "Xác minh doanh nghiệp",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/verification",
+    "title": "Xác minh doanh nghiệp",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/verification",
+    "title": "Xác minh doanh nghiệp",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/posts",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "30px"
+  },
+  {
+    "url": "/company/posts",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "30px"
+  },
+  {
+    "url": "/company/posts",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/posts/new",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "30px"
+  },
+  {
+    "url": "/company/posts/new",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "30px"
+  },
+  {
+    "url": "/company/posts/new",
+    "title": "Doanh nghiệp đang chờ duyệt",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/admin",
+    "title": "Tổng quan hệ thống",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/admin",
+    "title": "Tổng quan hệ thống",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/admin",
+    "title": "Tổng quan hệ thống",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/admin/accounts",
+    "title": "Quản lý tài khoản",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/admin/accounts",
+    "title": "Quản lý tài khoản",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/admin/accounts",
+    "title": "Quản lý tài khoản",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/admin/requests",
+    "title": "Yêu cầu doanh nghiệp",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/admin/requests",
+    "title": "Yêu cầu doanh nghiệp",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/admin/requests",
+    "title": "Yêu cầu doanh nghiệp",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "text": "Đã từ chối",
+        "rect": {
+          "left": 346.46875,
+          "right": 428.921875
+        }
+      }
+    ],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/jobs",
+    "title": "Tin tuyển dụng",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/jobs",
+    "title": "Tin tuyển dụng",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/jobs",
+    "title": "Tin tuyển dụng",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [
+      {
+        "tag": "BUTTON",
+        "cls": "",
+        "text": "Đã đóng",
+        "rect": {
+          "left": 363.734375,
+          "right": 431.921875
+        }
+      }
+    ],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/verification",
+    "title": "Xác minh doanh nghiệp",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/verification",
+    "title": "Xác minh doanh nghiệp",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/verification",
+    "title": "Xác minh doanh nghiệp",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/posts",
+    "title": "Bài viết doanh nghiệp",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [
+      {
+        "tag": "BUTTON",
+        "cls": "post-media-item",
+        "text": "",
+        "rect": {
+          "left": 1054.90625,
+          "right": 1689.8125
+        }
+      },
+      {
+        "tag": "IMG",
+        "cls": "post-image",
+        "text": "",
+        "rect": {
+          "left": 1054.90625,
+          "right": 1689.8125
+        }
+      },
+      {
+        "tag": "SPAN",
+        "cls": "post-media-open",
+        "text": "",
+        "rect": {
+          "left": 1645.8125,
+          "right": 1677.8125
+        }
+      },
+      {
+        "tag": "svg",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1653.3125,
+          "right": 1670.3125
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1663.9375,
+          "right": 1668.1875
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1655.4375,
+          "right": 1659.6875
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1663.9375,
+          "right": 1668.1875
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1655.4375,
+          "right": 1659.6875
+        }
+      }
+    ],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/posts",
+    "title": "Bài viết doanh nghiệp",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [
+      {
+        "tag": "BUTTON",
+        "cls": "post-media-item",
+        "text": "",
+        "rect": {
+          "left": 559.828125,
+          "right": 1089.65625
+        }
+      },
+      {
+        "tag": "IMG",
+        "cls": "post-image",
+        "text": "",
+        "rect": {
+          "left": 559.828125,
+          "right": 1089.65625
+        }
+      },
+      {
+        "tag": "SPAN",
+        "cls": "post-media-open",
+        "text": "",
+        "rect": {
+          "left": 1045.65625,
+          "right": 1077.65625
+        }
+      },
+      {
+        "tag": "svg",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1053.15625,
+          "right": 1070.15625
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1063.78125,
+          "right": 1068.03125
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1055.28125,
+          "right": 1059.53125
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1063.78125,
+          "right": 1068.03125
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 1055.28125,
+          "right": 1059.53125
+        }
+      }
+    ],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/posts",
+    "title": "Bài viết doanh nghiệp",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [
+      {
+        "tag": "BUTTON",
+        "cls": "post-media-item",
+        "text": "",
+        "rect": {
+          "left": 323.59375,
+          "right": 626.1875
+        }
+      },
+      {
+        "tag": "IMG",
+        "cls": "post-image",
+        "text": "",
+        "rect": {
+          "left": 323.59375,
+          "right": 626.1875
+        }
+      },
+      {
+        "tag": "SPAN",
+        "cls": "post-media-open",
+        "text": "",
+        "rect": {
+          "left": 582.1875,
+          "right": 614.1875
+        }
+      },
+      {
+        "tag": "svg",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 589.6875,
+          "right": 606.6875
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 600.3125,
+          "right": 604.5625
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 591.8125,
+          "right": 596.0625
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 600.3125,
+          "right": 604.5625
+        }
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "rect": {
+          "left": 591.8125,
+          "right": 596.0625
+        }
+      }
+    ],
+    "h1Size": "27px"
+  },
+  {
+    "url": "/company/posts/new",
+    "title": "Đăng bài viết mới",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/posts/new",
+    "title": "Đăng bài viết mới",
+    "width": 768,
+    "scrollWidth": 768,
+    "overflow": [],
+    "h1Size": "32px"
+  },
+  {
+    "url": "/company/posts/new",
+    "title": "Đăng bài viết mới",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "h1Size": "27px"
+  }
+]

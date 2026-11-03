@@ -1,0 +1,46 @@
+[
+  {
+    "role": "admin",
+    "width": 768,
+    "menuRoute": "http://127.0.0.1:3000/admin/requests",
+    "expanded": "false"
+  },
+  {
+    "role": "admin",
+    "width": 390,
+    "menuRoute": "http://127.0.0.1:3000/admin/requests",
+    "expanded": "false"
+  },
+  {
+    "role": "admin",
+    "emptyVisible": true
+  },
+  {
+    "role": "company-approved",
+    "width": 768,
+    "menuRoute": "http://127.0.0.1:3000/company/posts",
+    "expanded": "false"
+  },
+  {
+    "role": "company-approved",
+    "width": 390,
+    "menuRoute": "http://127.0.0.1:3000/company/posts",
+    "expanded": "false"
+  },
+  {
+    "role": "company-approved",
+    "emptyVisible": true
+  },
+  {
+    "textarea": {
+      "height": 329.9375,
+      "font": "18px",
+      "lineHeight": "30.6px",
+      "rows": 10
+    }
+  },
+  {
+    "previewMatches": true,
+    "publishEnabled": true
+  }
+]

@@ -8,7 +8,6 @@ import {
   Check,
   CircleDollarSign,
   Clock,
-  FileText,
   Heart,
   MapPin,
 } from "lucide-react";
@@ -231,14 +230,6 @@ export default function JobDetail({
                 ))}
               </ul>
             </section>
-          )}
-          {data.session && (
-            <footer className="job-detail-footer">
-              <Link href={`/cv/analysis?id=${job.id}`}>
-                <FileText size={18} /> Xem phân tích CV mẫu{" "}
-                <ArrowRight size={16} />
-              </Link>
-            </footer>
           )}
         </article>
       </Card>

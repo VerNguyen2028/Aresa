@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { screens } from "../src/lib/routes";
 import { approveCompanyFixture } from "./helpers/company";
+import { fillApplicationInfo } from "./helpers/application";
 test("demo portraits load, MB logo appears and old saved data is preserved", async ({
   page,
 }) => {
@@ -97,6 +98,7 @@ test("application wizard validates and prevents duplicate applications", async (
   await page.goto("/jobs/detail?id=j1");
   await page.getByRole("link", { name: "Ứng tuyển ngay" }).click();
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
+  await fillApplicationInfo(page);
   await page
     .getByLabel("Bạn có bao nhiêu năm kinh nghiệm với React?")
     .fill("3 năm");
@@ -313,7 +315,9 @@ test("new demo member can sign in again with their chosen password", async ({
   ).toBeVisible();
   await page.getByLabel(/^Mật khẩu/).fill("DemoPassword456!");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page).toHaveURL(/\/feed$/);
+  await page.getByRole("button", { name: "Mở menu tài khoản" }).click();
   await expect(
-    page.getByRole("heading", { name: "Chào Khoa, một ngày tốt lành!" }),
+    page.locator("#account-menu").getByText("Phạm Minh Khoa", { exact: true }),
   ).toBeVisible();
 });

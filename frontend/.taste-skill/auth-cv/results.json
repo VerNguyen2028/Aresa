@@ -1,0 +1,248 @@
+[
+  {
+    "route": "/login",
+    "width": 1440,
+    "overflow": 0,
+    "form": {
+      "x": 885,
+      "y": 50,
+      "width": 390,
+      "height": 872.46875,
+      "top": 50,
+      "right": 1275,
+      "bottom": 922.46875,
+      "left": 885
+    },
+    "fields": [
+      {
+        "label": "",
+        "width": 390,
+        "right": 1275
+      },
+      {
+        "label": "",
+        "width": 390,
+        "right": 1275
+      }
+    ],
+    "scene": "ready"
+  },
+  {
+    "route": "/register",
+    "width": 1440,
+    "overflow": 0,
+    "form": {
+      "x": 860,
+      "y": 50,
+      "width": 440,
+      "height": 1092.734375,
+      "top": 50,
+      "right": 1300,
+      "bottom": 1142.734375,
+      "left": 860
+    },
+    "fields": [
+      {
+        "label": "",
+        "width": 440,
+        "right": 1300
+      },
+      {
+        "label": "",
+        "width": 440,
+        "right": 1300
+      },
+      {
+        "label": "",
+        "width": 440,
+        "right": 1300
+      },
+      {
+        "label": "",
+        "width": 440,
+        "right": 1300
+      }
+    ],
+    "scene": "ready"
+  },
+  {
+    "route": "/cv",
+    "width": 1440,
+    "overflow": 0,
+    "cvCheck": {
+      "focus": {
+        "style": "solid",
+        "width": "3px",
+        "active": true
+      },
+      "reset": "",
+      "unchanged": true,
+      "toast": "Định dạng hỗ trợ: pdf, docx."
+    },
+    "errors": []
+  },
+  {
+    "route": "/login",
+    "width": 768,
+    "overflow": 0,
+    "form": {
+      "x": 419,
+      "y": 35,
+      "width": 314,
+      "height": 983.890625,
+      "top": 35,
+      "right": 733,
+      "bottom": 1018.890625,
+      "left": 419
+    },
+    "fields": [
+      {
+        "label": "",
+        "width": 314,
+        "right": 733
+      },
+      {
+        "label": "",
+        "width": 314,
+        "right": 733
+      }
+    ],
+    "scene": "ready"
+  },
+  {
+    "route": "/register",
+    "width": 768,
+    "overflow": 0,
+    "form": {
+      "x": 419,
+      "y": 35,
+      "width": 314,
+      "height": 1137.734375,
+      "top": 35,
+      "right": 733,
+      "bottom": 1172.734375,
+      "left": 419
+    },
+    "fields": [
+      {
+        "label": "",
+        "width": 314,
+        "right": 733
+      },
+      {
+        "label": "",
+        "width": 314,
+        "right": 733
+      },
+      {
+        "label": "",
+        "width": 314,
+        "right": 733
+      },
+      {
+        "label": "",
+        "width": 314,
+        "right": 733
+      }
+    ],
+    "scene": "ready"
+  },
+  {
+    "route": "/cv",
+    "width": 768,
+    "overflow": 0,
+    "cvCheck": {
+      "focus": {
+        "style": "solid",
+        "width": "3px",
+        "active": true
+      },
+      "reset": "",
+      "unchanged": true,
+      "toast": "Định dạng hỗ trợ: pdf, docx."
+    },
+    "errors": []
+  },
+  {
+    "route": "/login",
+    "width": 390,
+    "overflow": 0,
+    "form": {
+      "x": 25,
+      "y": 36,
+      "width": 340,
+      "height": 1064.78125,
+      "top": 36,
+      "right": 365,
+      "bottom": 1100.78125,
+      "left": 25
+    },
+    "fields": [
+      {
+        "label": "",
+        "width": 340,
+        "right": 365
+      },
+      {
+        "label": "",
+        "width": 340,
+        "right": 365
+      }
+    ],
+    "scene": "loading"
+  },
+  {
+    "route": "/register",
+    "width": 390,
+    "overflow": 0,
+    "form": {
+      "x": 25,
+      "y": 36,
+      "width": 340,
+      "height": 1190.625,
+      "top": 36,
+      "right": 365,
+      "bottom": 1226.625,
+      "left": 25
+    },
+    "fields": [
+      {
+        "label": "",
+        "width": 340,
+        "right": 365
+      },
+      {
+        "label": "",
+        "width": 340,
+        "right": 365
+      },
+      {
+        "label": "",
+        "width": 340,
+        "right": 365
+      },
+      {
+        "label": "",
+        "width": 340,
+        "right": 365
+      }
+    ],
+    "scene": "loading"
+  },
+  {
+    "route": "/cv",
+    "width": 390,
+    "overflow": 0,
+    "cvCheck": {
+      "focus": {
+        "style": "solid",
+        "width": "3px",
+        "active": true
+      },
+      "reset": "",
+      "unchanged": true,
+      "toast": "Định dạng hỗ trợ: pdf, docx."
+    },
+    "errors": []
+  }
+]

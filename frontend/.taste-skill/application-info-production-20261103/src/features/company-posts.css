@@ -1,0 +1,370 @@
+.company-posts-page,
+.company-post-editor-layout {
+  min-width: 0;
+}
+
+.company-posts-summary.card {
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.company-post-author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.company-post-author > div {
+  min-width: 0;
+}
+
+.company-post-author strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.company-post-author span:not(.avatar) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+
+.company-posts-summary > p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.company-posts-summary > p svg,
+.company-post-upload-title svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.company-posts-list {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.company-post-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.company-post-editor-card.card {
+  padding: 28px;
+}
+
+.company-post-form {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.company-post-public-note {
+  margin: -6px 0 0;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.company-post-content-field textarea {
+  font-size: 18px;
+  line-height: 1.7;
+  resize: vertical;
+  min-height: 260px;
+}
+
+.company-post-character-count {
+  display: block;
+  color: var(--muted);
+  text-align: right;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.company-post-upload {
+  display: grid;
+  gap: 15px;
+  padding-top: 21px;
+  border-top: 1px solid var(--border);
+}
+
+.company-post-upload-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+}
+
+.company-post-upload-title > span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.company-post-upload input[type="file"] {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+}
+
+.company-post-upload input[type="file"]::file-selector-button {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 12px;
+  border-radius: 6px;
+  margin-right: 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.company-post-upload-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.company-post-spinner {
+  animation: company-post-spin 1s linear infinite;
+}
+
+@keyframes company-post-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.company-post-image-error {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.company-post-selected-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.company-post-selected-image {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #f7f7f7;
+  aspect-ratio: 4 / 3;
+}
+
+.company-post-selected-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.company-post-selected-image > button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: rgba(20, 20, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+.company-post-selected-image > button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.company-post-selected-image > button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.company-post-selected-image > span {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  background: rgba(20, 20, 20, 0.7);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 7px;
+}
+
+.company-post-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+
+.company-post-preview {
+  min-width: 0;
+}
+
+.company-post-preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.company-post-preview-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.company-post-preview-heading > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.company-post-preview-card.card {
+  overflow: hidden;
+  padding: 22px;
+}
+
+.company-post-preview-content,
+.company-post-preview-placeholder {
+  font-size: 18px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 19px 0 0;
+}
+
+.company-post-preview-placeholder {
+  color: var(--muted);
+  min-height: 120px;
+}
+
+.company-post-preview-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 22px -22px -22px;
+  overflow: hidden;
+}
+
+.company-post-preview-images > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.company-post-preview-images.single-image {
+  grid-template-columns: 1fr;
+}
+
+.company-post-preview-images.single-image > img {
+  aspect-ratio: auto;
+  max-height: 520px;
+  object-fit: contain;
+  background: #f7f7f7;
+}
+
+.company-post-unavailable.card {
+  padding: 24px;
+}
+
+@media (max-width: 1100px) {
+  .company-post-editor-layout {
+    grid-template-columns: 1fr;
+    max-width: 800px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .company-posts-summary.card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .company-posts-page .heading-row {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .company-post-editor-card.card {
+    padding: 20px;
+  }
+
+  .company-post-form {
+    gap: 20px;
+  }
+
+  .company-post-preview-heading h2 {
+    font-size: 20px;
+  }
+
+  .company-post-form-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    align-items: stretch;
+  }
+
+  .company-post-form-actions .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding-inline: 10px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .company-post-form-actions .btn svg {
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-post-spinner {
+    animation: none;
+  }
+}

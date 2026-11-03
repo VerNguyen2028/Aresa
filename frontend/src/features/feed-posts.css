@@ -412,3 +412,262 @@
     transition: none;
   }
 }
+
+.app-grid.feed-grid {
+  --font-size-small: 15px;
+  --font-size-body: 17px;
+  --font-size-title: 23px;
+  --font-size-page: 31px;
+  font-size: 17px;
+}
+
+.feed-grid .feed-intro {
+  margin-bottom: 20px;
+}
+
+.feed-grid .feed-intro h1 {
+  font-size: 29px;
+}
+
+.feed-grid .feed-intro p,
+.feed-grid .composer-open {
+  font-size: 17px;
+}
+
+.feed-grid .composer {
+  padding: 18px 20px;
+}
+
+.feed-grid .composer-open {
+  padding: 11px 15px;
+}
+
+.feed-grid .composer-bottom {
+  margin-top: 12px;
+  padding-top: 12px;
+  gap: 10px;
+}
+
+.feed-grid .composer-bottom a,
+.feed-grid .feed-sort,
+.feed-grid .feed-sort select {
+  font-size: 15px;
+}
+
+.feed-grid .feed-sort {
+  margin: 16px 2px;
+}
+
+.feed-grid .post-card {
+  --post-inset: 18px;
+  padding-top: 16px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+}
+
+.feed-grid .post-card .post-author > .avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.feed-grid .post-card .post-author-name,
+.feed-grid .post-card .post-author h3 {
+  font-size: 18px;
+}
+
+.feed-grid .post-card .post-author .post-headline,
+.feed-grid .post-card .post-author p,
+.feed-grid .post-card .post-time,
+.feed-grid .post-card .post-count {
+  font-size: 13px;
+}
+
+.feed-grid .post-card .post-body {
+  margin: 13px 0 14px;
+}
+
+.feed-grid .post-card .post-content {
+  font-size: 17px;
+}
+
+.feed-grid .post-card .post-read-more,
+.feed-grid .post-card .post-tag {
+  font-size: 14px;
+}
+
+.feed-grid .post-card .post-media-count {
+  font-size: 12px;
+}
+
+.feed-grid .post-card .post-actions button,
+.feed-grid .post-card .post-actions a {
+  font-size: 15px;
+}
+
+.feed-grid .comment {
+  font-size: 16px;
+}
+
+.feed-grid .comment strong {
+  font-size: 15px;
+}
+
+.feed-grid .sidebar-profile {
+  margin-bottom: 20px;
+}
+
+.feed-grid .profile-banner {
+  height: 56px;
+}
+
+.feed-grid .sidebar-profile > .avatar {
+  width: 60px;
+  height: 60px;
+  margin-top: -27px;
+  font-size: 19px;
+}
+
+.feed-grid .sidebar-profile > a {
+  font-size: 17px;
+}
+
+.feed-grid .sidebar-profile > p,
+.feed-grid .sidebar-profile > .small,
+.feed-grid .sidebar-profile-bottom {
+  font-size: 15px;
+}
+
+.feed-grid .sidebar-profile-bottom {
+  margin-top: 15px;
+  padding: 10px 12px;
+}
+
+.feed-grid .side-nav > a {
+  min-height: 44px;
+  padding: 10px 13px;
+  font-size: 16px;
+}
+
+.feed-grid .right-rail .card,
+.feed-grid .rail-feature {
+  padding: 18px;
+}
+
+.feed-grid .rail-heading {
+  margin-bottom: 14px;
+  font-size: 17px;
+}
+
+.feed-grid .rail-item {
+  gap: 9px;
+  padding: 11px 0;
+}
+
+.feed-grid .rail-item h4,
+.feed-grid .rail-feature p {
+  font-size: 16px;
+}
+
+.feed-grid .rail-item p,
+.feed-grid .rail-feature .btn,
+.feed-grid .page-note {
+  font-size: 15px;
+}
+
+.feed-grid .rail-item .avatar {
+  width: 35px;
+  height: 35px;
+  font-size: 16px;
+}
+
+.feed-grid .rail-link {
+  margin: 16px -18px -18px;
+  padding: 12px;
+  font-size: 16px;
+}
+
+.feed-grid .rail-feature h3 {
+  font-size: 18px;
+}
+
+@media (min-width: 1201px) {
+  .app-grid.feed-grid {
+    width: calc(100% - 48px);
+    max-width: 1312px;
+    grid-template-columns: 208px minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 32px 56px;
+  }
+
+  .feed-grid .content-columns {
+    grid-template-columns: minmax(0, 1fr) 254px;
+    gap: 22px;
+  }
+}
+
+@media (min-width: 1500px) {
+  .app-grid.feed-grid {
+    max-width: 1360px;
+  }
+
+  .feed-grid .content-columns {
+    grid-template-columns: minmax(0, 1fr) 272px;
+  }
+}
+
+@media (max-width: 760px) {
+  .feed-grid .feed-intro h1 {
+    font-size: 27px;
+  }
+
+  .feed-grid .side-nav > a {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 600px) {
+  .feed-grid .post-card {
+    --post-inset: 12px;
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+
+  .feed-grid .post-card .post-author > .avatar {
+    width: 42px;
+    height: 42px;
+  }
+
+  .feed-grid .post-card .post-author-name,
+  .feed-grid .post-card .post-author h3,
+  .feed-grid .post-card .post-content {
+    font-size: 16px;
+  }
+
+  .feed-grid .post-card .post-body {
+    margin: 10px 0 11px;
+  }
+
+  .feed-grid .post-card .post-media-count {
+    font-size: 11px;
+  }
+
+  .feed-grid .post-card .post-actions button,
+  .feed-grid .post-card .post-actions a {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .feed-grid .feed-intro h1 {
+    font-size: 26px;
+  }
+
+  .feed-grid .composer {
+    padding: 15px;
+  }
+
+  .feed-grid .composer-open {
+    padding: 10px;
+    font-size: 16px;
+  }
+}

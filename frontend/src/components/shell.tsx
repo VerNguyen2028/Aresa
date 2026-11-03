@@ -423,7 +423,7 @@ export function Shell({
         </div>
       </header>
       <div
-        className={`app-grid ${isWork ? "workspace-grid" : ""} ${screen.feature === "jobs" ? "jobs-grid" : ""} ${!isWork && allowed && screen.feature === "network" ? "network-grid" : ""} ${isWideMemberScreen ? "member-wide-grid" : ""}`}
+        className={`app-grid ${isWork ? "workspace-grid" : ""} ${screen.path === "/feed" ? "feed-grid" : ""} ${screen.feature === "jobs" ? "jobs-grid" : ""} ${!isWork && allowed && screen.feature === "network" ? "network-grid" : ""} ${isWideMemberScreen ? "member-wide-grid" : ""}`}
       >
         <aside
           id="area-navigation"

@@ -1,10 +1,9 @@
 "use client";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, FileText, Upload, Download, Trash2 } from "lucide-react";
+import { FileText, Upload, Download, Trash2 } from "lucide-react";
 import {
   Avatar,
-  Badge,
   Button,
   ButtonLink,
   Card,
@@ -19,7 +18,7 @@ import {
   Toggle,
 } from "@/components/ui";
 import { useApp } from "@/components/provider";
-import { service, validateFile, downloadText } from "@/services/aresa-service";
+import { service, validateFile } from "@/services/aresa-service";
 import { CandidateProfile } from "./candidate-profile";
 export default function Profile({ mode }: { mode?: string }) {
   const { data, run, busy } = useApp();
@@ -307,8 +306,6 @@ export function CV({ mode }: { mode?: string }) {
   const { data, run, toast } = useApp();
   const [text, setText] = useState(data.drafts.cv);
   const [remove, setRemove] = useState(false);
-  const [jobId, setJobId] = useState(useSearchParams().get("id") ?? "j1");
-  const job = data.jobs.find((j) => j.id === jobId);
   const cv = data.profile.cv;
   const paper = (
     <div className="paper">
@@ -378,73 +375,6 @@ export function CV({ mode }: { mode?: string }) {
         </div>
       </>
     );
-  if (mode === "analysis")
-    return (
-      <>
-        <PageHeading
-          title="Phân tích CV"
-          description="Xem trước cách trình bày kết quả đối chiếu với công việc."
-          back="/cv"
-        />
-        <div className="notice-box" style={{ marginBottom: 22 }}>
-          Dữ liệu minh họa giao diện. Điểm số và nhận xét bên dưới là mẫu, chưa
-          đọc tệp CV hay gọi mô hình AI.
-        </div>
-        <Card>
-          <label className="field">
-            <span>Công việc đối chiếu</span>
-            <select value={jobId} onChange={(e) => setJobId(e.target.value)}>
-              {data.jobs
-                .filter((j) => j.status === "Đang tuyển")
-                .map((j) => (
-                  <option key={j.id} value={j.id}>
-                    {j.title} — {j.company}
-                  </option>
-                ))}
-            </select>
-          </label>
-        </Card>
-        <div className="two-columns section-gap">
-          <div>{paper}</div>
-          <div className="stack">
-            <Card>
-              <div className="row">
-                <div className="score-circle">
-                  <strong>{job?.match ?? 85}</strong>
-                  <span>/100 · mẫu</span>
-                </div>
-                <div>
-                  <Badge tone="green">Kết quả minh họa</Badge>
-                  <h3 className="space-top">Mức độ phù hợp với vị trí</h3>
-                  <p className="muted small">{job?.title}</p>
-                </div>
-              </div>
-            </Card>
-            <Card>
-              <h3>Gợi ý cải thiện</h3>
-              <div className="stack-sm space-top">
-                <div className="check-row">
-                  <Check size={17} />
-                  <span>Nêu rõ công nghệ đã dùng và vai trò trong dự án.</span>
-                </div>
-                <div className="check-row">
-                  <Check size={17} />
-                  <span>
-                    Bổ sung kết quả đo được thay vì chỉ liệt kê nhiệm vụ.
-                  </span>
-                </div>
-                <div className="notice-box amber">
-                  Thêm đường dẫn dự án hoặc portfolio để người đọc hiểu rõ hơn.
-                </div>
-              </div>
-              <ButtonLink className="full section-gap" href="/cv/editor">
-                Chỉnh sửa CV mẫu
-              </ButtonLink>
-            </Card>
-          </div>
-        </div>
-      </>
-    );
   return (
     <div className="form-width">
       <PageHeading
@@ -462,6 +392,7 @@ export function CV({ mode }: { mode?: string }) {
             <Upload size={28} />
             <strong>Chọn CV từ thiết bị</strong>
             <small>PDF, DOCX · dung lượng tối đa 5 MB</small>
+            <span className="upload-trigger">Chọn tệp</span>
             <input
               aria-label="Tải CV"
               type="file"
@@ -489,8 +420,8 @@ export function CV({ mode }: { mode?: string }) {
             />
           </label>
           <p className="small muted">
-            Bản frontend lưu thông tin tệp trên trình duyệt. Nội dung tệp sẽ
-            được tải lên khi có dịch vụ backend.
+            Bản trải nghiệm lưu thông tin CV trên trình duyệt này. Tệp chưa được
+            tải lên.
           </p>
           {cv ? (
             <>
@@ -511,7 +442,6 @@ export function CV({ mode }: { mode?: string }) {
                 </Button>
               </div>
               <div className="row wrap">
-                <ButtonLink href="/cv/analysis">Xem phân tích mẫu</ButtonLink>
                 <ButtonLink href="/career-preferences" variant="secondary">
                   Mong muốn nghề nghiệp
                 </ButtonLink>

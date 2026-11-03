@@ -38,7 +38,7 @@
   gap: 12px 24px;
   flex-wrap: wrap;
   padding: 14px 0 20px;
-  border-top: 1px solid var(--border, #efdadd);
+  border-top: 1px solid var(--border, #d7e6f5);
 }
 
 .landing-jobs-section .landing-job-filters {
@@ -61,7 +61,7 @@
 .landing-jobs-section .landing-job-filters button {
   min-height: 44px;
   padding: 9px 15px;
-  border: 1px solid var(--border, #efdadd);
+  border: 1px solid var(--border, #d7e6f5);
   border-radius: 999px;
   background: #fff;
   color: #292929;
@@ -74,15 +74,15 @@
   color: #fff;
   background: var(--landing-accent);
   border-color: var(--landing-accent);
-  box-shadow: 0 3px 9px #e11d3614;
+  box-shadow: 0 3px 9px #0b6bcb14;
 }
 
 .landing-jobs-section
   .landing-job-filters
   button:not([aria-pressed="true"]):hover {
   color: var(--landing-accent-dark);
-  background: var(--accent-soft, #fff0f2);
-  border-color: #e7a6b1;
+  background: var(--accent-soft, #eef6ff);
+  border-color: #a9cdef;
 }
 
 .landing-jobs-section .landing-results {
@@ -108,7 +108,7 @@
 }
 
 .landing-jobs-section .landing-results button:hover {
-  background: var(--accent-soft, #fff0f2);
+  background: var(--accent-soft, #eef6ff);
 }
 
 .landing-jobs-section .landing-jobs-grid {
@@ -124,9 +124,9 @@
   min-width: 0;
   padding: 20px;
   background: #fff;
-  border: 1px solid var(--border, #efdadd);
+  border: 1px solid var(--border, #d7e6f5);
   border-radius: 12px;
-  box-shadow: 0 3px 12px #48121c05;
+  box-shadow: 0 3px 12px #07294705;
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -136,7 +136,7 @@
 .landing-jobs-section .landing-job-card:hover,
 .landing-jobs-section .landing-job-card:focus-within {
   border-color: var(--landing-accent);
-  box-shadow: 0 8px 22px #b9142a12;
+  box-shadow: 0 8px 22px #084f9e12;
   transform: translateY(-2px);
 }
 
@@ -161,8 +161,8 @@
   min-height: 22px;
   padding: 2px 7px;
   border-radius: 5px;
-  color: var(--accent-dark, #b9142a);
-  background: var(--accent-soft, #fff0f2);
+  color: var(--accent-dark, #084f9e);
+  background: var(--accent-soft, #eef6ff);
   font-size: 11px;
   font-weight: 700;
 }
@@ -199,7 +199,7 @@
 .landing-jobs-section .landing-job-company .avatar {
   width: 52px;
   height: 52px;
-  border: 1px solid var(--border, #efdadd);
+  border: 1px solid var(--border, #d7e6f5);
   border-radius: 9px;
   box-shadow: none;
 }
@@ -269,7 +269,7 @@
   padding: 4px 8px;
   border: 0;
   border-radius: 5px;
-  background: #f6f3f5;
+  background: #f0f5fb;
   color: #3d3d3d;
   font-size: 12px;
   font-weight: 600;
@@ -284,7 +284,7 @@
   flex-wrap: wrap;
   margin-top: auto;
   padding-top: 13px;
-  border-top: 1px solid var(--border, #efdadd);
+  border-top: 1px solid var(--border, #d7e6f5);
 }
 
 .landing-jobs-section .landing-salary {
@@ -319,9 +319,9 @@
   min-height: 44px;
   margin: 0;
   padding: 10px 11px;
-  border: 1px solid var(--border, #efdadd);
+  border: 1px solid var(--border, #d7e6f5);
   border-radius: 8px;
-  background: var(--accent-soft, #fff0f2);
+  background: var(--accent-soft, #eef6ff);
   color: var(--landing-accent-dark);
   font-size: 14px;
   font-weight: 750;
@@ -343,8 +343,8 @@
 
 .landing-jobs-section .landing-empty {
   padding: 38px 22px;
-  border: 1px dashed var(--border, #efdadd);
-  background: var(--accent-soft, #fff0f2);
+  border: 1px dashed var(--border, #d7e6f5);
+  background: var(--accent-soft, #eef6ff);
   border-radius: 12px;
   font-size: 14px;
 }

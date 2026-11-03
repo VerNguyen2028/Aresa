@@ -30,11 +30,11 @@ export function mountCareerScene(
   camera.zoom = 1.25;
   camera.position.set(0, 2.15, 10);
   camera.lookAt(0, 0.25, 0);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb86b7a, 1.9));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b9eb8, 1.9));
   const key = new THREE.DirectionalLight(0xffffff, 3.5);
   key.position.set(-3, 6, 5);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffdce3, 2);
+  const rim = new THREE.DirectionalLight(0xdcefff, 2);
   rim.position.set(4, 3, -3);
   scene.add(rim);
 
@@ -50,11 +50,11 @@ export function mountCareerScene(
     materials.push(value);
     return value;
   };
-  const accent = material(0xe11d36, 0.22, 0.15);
+  const accent = material(0x0b6bcb, 0.22, 0.15);
   const success = material(0x16804a);
-  const rose = material(0xefb4bf);
+  const sky = material(0xb7d8fa);
   const white = material(0xffffff, 0.24);
-  const pale = material(0xfff0f2, 0.5);
+  const pale = material(0xeef6ff, 0.5);
   const ink = material(0x151515);
   const mesh = (
     geometry: THREE.BufferGeometry,
@@ -95,7 +95,7 @@ export function mountCareerScene(
   podium.rotation.y = 0.2;
   mesh(
     new THREE.CylinderGeometry(2.03, 2.03, 0.035, 64),
-    rose,
+    sky,
     scene,
     0,
     -1.24,
@@ -114,9 +114,9 @@ export function mountCareerScene(
       128,
       128,
     );
-    gradient.addColorStop(0, "rgba(84,18,31,0.24)");
-    gradient.addColorStop(0.5, "rgba(84,18,31,0.10)");
-    gradient.addColorStop(1, "rgba(84,18,31,0)");
+    gradient.addColorStop(0, "rgba(8,79,158,0.24)");
+    gradient.addColorStop(0.5, "rgba(8,79,158,0.10)");
+    gradient.addColorStop(1, "rgba(8,79,158,0)");
     shadowContext.fillStyle = gradient;
     shadowContext.fillRect(0, 0, 256, 256);
     const texture = new THREE.CanvasTexture(shadowCanvas);
@@ -141,7 +141,7 @@ export function mountCareerScene(
 
   const orbit = mesh(
     new THREE.TorusGeometry(2.24, 0.04, 12, 128),
-    rose,
+    sky,
     world,
     0,
     0.36,
@@ -157,25 +157,32 @@ export function mountCareerScene(
   box(0.17, 0.48, 0.21, 0.07, accent, briefcase, 0.43, 0.95);
   box(1.01, 0.18, 0.22, 0.07, accent, briefcase, 0, 1.17);
   box(0.4, 0.36, 0.12, 0.075, white, briefcase, 0, 0.2, 0.48);
-  box(0.13, 0.18, 0.025, 0.035, rose, briefcase, 0, 0.2, 0.555);
-  box(1.6, 0.045, 0.03, 0.01, rose, briefcase, 0, -0.48, 0.36);
+  box(0.13, 0.18, 0.025, 0.035, sky, briefcase, 0, 0.2, 0.555);
+  box(1.6, 0.045, 0.03, 0.01, sky, briefcase, 0, -0.48, 0.36);
 
   const resume = new THREE.Group();
   resume.position.set(-1.62, 0.56, 0.92);
   resume.rotation.set(-0.02, 0.18, -0.16);
   world.add(resume);
   box(1.19, 1.58, 0.16, 0.09, white, resume);
-  mesh(new THREE.SphereGeometry(0.12, 20, 16), accent, resume, -0.3, 0.48, 0.13);
-  box(0.24, 0.15, 0.065, 0.06, rose, resume, -0.3, 0.28, 0.14);
+  mesh(
+    new THREE.SphereGeometry(0.12, 20, 16),
+    accent,
+    resume,
+    -0.3,
+    0.48,
+    0.13,
+  );
+  box(0.24, 0.15, 0.065, 0.06, sky, resume, -0.3, 0.28, 0.14);
   box(0.47, 0.065, 0.035, 0.02, ink, resume, 0.16, 0.48, 0.1);
-  box(0.34, 0.045, 0.035, 0.015, rose, resume, 0.1, 0.31, 0.1);
+  box(0.34, 0.045, 0.035, 0.015, sky, resume, 0.1, 0.31, 0.1);
   [0.04, -0.14, -0.32].forEach((y, index) =>
     box(
       index === 2 ? 0.58 : 0.87,
       0.055,
       0.035,
       0.02,
-      rose,
+      sky,
       resume,
       index === 2 ? -0.15 : 0,
       y,
@@ -197,7 +204,7 @@ export function mountCareerScene(
   seal.rotation.x = Math.PI / 2;
   const ring = mesh(
     new THREE.TorusGeometry(0.36, 0.027, 10, 40),
-    rose,
+    sky,
     approved,
     0,
     0,
@@ -221,7 +228,7 @@ export function mountCareerScene(
     person.position.set(x, y, z);
     world.add(person);
     mesh(new THREE.SphereGeometry(0.22, 24, 20), white, person, 0, 0.1);
-    mesh(new THREE.SphereGeometry(0.33, 24, 20), rose, person, 0, -0.31);
+    mesh(new THREE.SphereGeometry(0.33, 24, 20), sky, person, 0, -0.31);
     person.scale.setScalar(0.75);
     people.push(person);
   });

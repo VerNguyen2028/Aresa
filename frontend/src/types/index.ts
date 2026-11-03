@@ -63,6 +63,16 @@ export type Job = {
   criteria: string;
   owned?: boolean;
 };
+export type ApplicationDetails = {
+  fullName: string;
+  phone: string;
+  preferredLocations: string[];
+  experience: string;
+  noForeignLanguages: boolean;
+  languages: { language: string; level: string }[];
+  coverLetter: string;
+  consent: boolean;
+};
 export type Application = {
   id: string;
   companySlug?: string;
@@ -77,6 +87,7 @@ export type Application = {
   date: string;
   cv: string;
   answers: string[];
+  details?: ApplicationDetails;
   notes: string[];
   assignee: string;
   mine: boolean;

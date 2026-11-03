@@ -34,9 +34,16 @@ import {
   TextArea,
 } from "@/components/ui";
 import { service, validateFile } from "@/services/aresa-service";
-import type { Job, Application } from "@/types";
+import type { Job, Application, ApplicationDetails } from "@/types";
 import { companyOwnsJob } from "@/lib/company-workspaces";
+import { getApplicationDetailsError } from "@/lib/application-details";
 import JobDetail from "./job-detail";
+import CvMatchPanel from "./cv-match-panel";
+import ApplicationInfoFields, {
+  ApplicationInfoSummary,
+} from "./application-info-fields";
+import "./jobs.css";
+import "./cv-match.css";
 export function JobCard({
   job,
   selected = false,
@@ -249,23 +256,25 @@ export default function Jobs({ mode }: { mode?: string }) {
   const selectedJob = jobs.find((item) => item.id === selectedJobId) ?? jobs[0];
   return (
     <>
-      <PageHeading
-        title={
-          mode === "saved" ? "Việc làm đã lưu" : "Tìm công việc bạn yêu thích"
-        }
-        description={
-          mode === "saved"
-            ? "Các cơ hội bạn muốn cân nhắc thêm."
-            : "Bước tiếp theo trong hành trình nghề nghiệp của bạn."
-        }
-        action={
-          data.session ? (
-            <ButtonLink variant="secondary" href="/career-preferences">
-              Mong muốn nghề nghiệp
-            </ButtonLink>
-          ) : undefined
-        }
-      />
+      {mode === "saved" ? (
+        <PageHeading
+          title="Việc làm đã lưu"
+          description="Các cơ hội bạn muốn cân nhắc thêm."
+        />
+      ) : (
+        <h1
+          style={{
+            position: "absolute",
+            width: 1,
+            height: 1,
+            overflow: "hidden",
+            clipPath: "inset(50%)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Việc làm
+        </h1>
+      )}
       <div className="filter-bar">
         <form
           role="search"
@@ -320,11 +329,19 @@ export default function Jobs({ mode }: { mode?: string }) {
           ))}
         </select>
       </div>
-      <div className="between" style={{ marginBottom: 20 }}>
+      <div
+        className="between"
+        style={{ marginBottom: 20, flexWrap: "wrap", gap: 12 }}
+      >
         <span className="small muted">
           {jobs.length} công việc{" "}
           {mode === "saved" ? "đã lưu" : "phù hợp với tìm kiếm"}
         </span>
+        {data.session && (
+          <ButtonLink variant="secondary" href="/career-preferences">
+            Mong muốn nghề nghiệp
+          </ButtonLink>
+        )}
         {(search ||
           location !== "Tất cả địa điểm" ||
           work !== "Mọi hình thức" ||
@@ -380,11 +397,33 @@ export function Applications({ mode }: { mode?: string }) {
   const params = useSearchParams();
   const [step, setStep] = useState(0);
   const [cv, setCv] = useState(data.profile.cv?.name ?? "");
+  const [cvRevision, setCvRevision] = useState(0);
+  const [information, setInformation] = useState<
+    Omit<ApplicationDetails, "consent">
+  >({
+    fullName: data.profile.name,
+    phone: "",
+    preferredLocations: [],
+    experience: "",
+    noForeignLanguages: false,
+    languages: [{ language: "", level: "" }],
+    coverLetter: "",
+  });
+  const [consentJobId, setConsentJobId] = useState<string | null>(null);
+  const [showDataTerms, setShowDataTerms] = useState(false);
   const [answers, setAnswers] = useState<string[]>([]);
   const [sent, setSent] = useState(false);
   const [tab, setTab] = useState("Tất cả");
   const [selected, setSelected] = useState<Application | null>(null);
   const job = data.jobs.find((j) => j.id === (params.get("id") ?? "j1"));
+  const applicationDetails: ApplicationDetails = {
+    ...information,
+    consent: !!job && consentJobId === job.id,
+  };
+  const selectCv = (name: string) => {
+    setCv(name);
+    setCvRevision((revision) => revision + 1);
+  };
   if (mode === "apply") {
     if (!job)
       return (
@@ -420,146 +459,200 @@ export function Applications({ mode }: { mode?: string }) {
         />
       );
     return (
-      <div className="form-width">
+      <div className="application-flow">
         <PageHeading
           title={`Ứng tuyển ${job.title}`}
           description={job.company}
           back={`/jobs/detail?id=${job.id}`}
         />
-        <Stepper steps={["Chọn CV", "Câu hỏi", "Kiểm tra"]} step={step} />
-        <Card>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (step === 0 && !cv) {
-                toast("Vui lòng chọn một CV.", true);
-                return;
-              }
-              if (step < 2) {
-                setStep(step + 1);
-                return;
-              }
-              if (await run(service.apply(job.id, cv, answers))) setSent(true);
-            }}
-          >
-            <div className="stack">
-              {step === 0 ? (
-                <>
-                  <h2>Chọn CV của bạn</h2>
-                  {data.profile.cv && (
-                    <label className="file-row">
+        <Stepper
+          steps={["Chọn CV", "Điền thông tin", "Kiểm tra"]}
+          step={step}
+        />
+        <div className="application-layout">
+          <Card>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (step === 0 && !cv) {
+                  toast("Vui lòng chọn một CV.", true);
+                  return;
+                }
+                if (step === 1) {
+                  const error = getApplicationDetailsError(applicationDetails, {
+                    requireConsent: false,
+                  });
+                  if (error) {
+                    toast(error, true);
+                    return;
+                  }
+                }
+                if (step < 2) {
+                  setStep(step + 1);
+                  return;
+                }
+                if (
+                  await run(
+                    service.apply(job.id, cv, answers, applicationDetails),
+                  )
+                )
+                  setSent(true);
+              }}
+            >
+              <div className="stack">
+                {step === 0 ? (
+                  <>
+                    <h2>Chọn CV của bạn</h2>
+                    {data.profile.cv && (
+                      <label className="file-row">
+                        <input
+                          type="radio"
+                          name="cv"
+                          checked={cv === data.profile.cv.name}
+                          onChange={() => selectCv(data.profile.cv!.name)}
+                        />
+                        <FileText size={25} />
+                        <div>
+                          <strong>{data.profile.cv.name}</strong>
+                          <p className="small muted">
+                            CV đang dùng trong hồ sơ
+                          </p>
+                        </div>
+                      </label>
+                    )}
+                    <label className="upload-box">
+                      <FileText size={26} />
+                      <strong>Hoặc tải lên CV khác</strong>
+                      <small>PDF, DOCX · tối đa 5 MB</small>
+                      <span className="upload-trigger">Chọn tệp CV</span>
                       <input
-                        type="radio"
-                        name="cv"
-                        checked={cv === data.profile.cv.name}
-                        onChange={() => setCv(data.profile.cv!.name)}
-                      />
-                      <FileText size={25} />
-                      <div>
-                        <strong>{data.profile.cv.name}</strong>
-                        <p className="small muted">CV đang dùng trong hồ sơ</p>
-                      </div>
-                    </label>
-                  )}
-                  <label className="upload-box">
-                    <FileText size={26} />
-                    <strong>Hoặc tải lên CV khác</strong>
-                    <small>PDF, DOCX · tối đa 5 MB</small>
-                    <input
-                      aria-label="Tải CV ứng tuyển"
-                      type="file"
-                      accept=".pdf,.docx"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        try {
-                          validateFile(f);
-                          setCv(f.name);
-                        } catch (err) {
-                          toast((err as Error).message, true);
-                          e.target.value = "";
-                        }
-                      }}
-                    />
-                  </label>
-                  {cv && <p className="small blue">Đã chọn: {cv}</p>}
-                  <p className="small muted">
-                    Bản thử nghiệm lưu tên tệp. Chức năng tải tệp lên máy chủ sẽ
-                    được kết nối sau.
-                  </p>
-                </>
-              ) : step === 1 ? (
-                <>
-                  <h2>Một vài câu hỏi từ nhà tuyển dụng</h2>
-                  {job.questions.length ? (
-                    job.questions.map((q, i) => (
-                      <TextArea
-                        key={q}
-                        label={q}
-                        value={answers[i] ?? ""}
-                        required
-                        maxLength={2000}
+                        aria-label="Tải CV ứng tuyển"
+                        type="file"
+                        accept=".pdf,.docx"
                         onChange={(e) => {
-                          const next = [...answers];
-                          next[i] = e.target.value;
-                          setAnswers(next);
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          try {
+                            validateFile(f);
+                            selectCv(f.name);
+                          } catch (err) {
+                            toast((err as Error).message, true);
+                            e.target.value = "";
+                          }
                         }}
                       />
-                    ))
-                  ) : (
-                    <p className="muted">
-                      Công việc này không có câu hỏi bổ sung.
+                    </label>
+                    {cv && <p className="small blue">Đã chọn: {cv}</p>}
+                    <p className="small muted">
+                      Bản trải nghiệm lưu tên CV đã chọn; tệp chưa được gửi ra
+                      ngoài.
                     </p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <h2>Kiểm tra hồ sơ</h2>
-                  <dl className="info-list">
-                    <div>
-                      <dt>Họ tên</dt>
-                      <dd>{data.profile.name}</dd>
-                    </div>
-                    <div>
-                      <dt>Email</dt>
-                      <dd>{data.session?.email}</dd>
-                    </div>
-                    <div>
-                      <dt>CV</dt>
-                      <dd>{cv}</dd>
-                    </div>
-                  </dl>
-                  {job.questions.map((q, i) => (
-                    <div key={q}>
-                      <strong className="small">{q}</strong>
-                      <p className="muted small">{answers[i]}</p>
-                    </div>
-                  ))}
-                  <label className="checkbox-row">
-                    <input type="checkbox" required />
-                    Tôi đã kiểm tra thông tin và đồng ý lưu hồ sơ ứng tuyển
-                    trong bản trải nghiệm.
-                  </label>
-                </>
-              )}
-            </div>
-            <div className="form-actions">
-              {step > 0 && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setStep(step - 1)}
-                >
-                  Quay lại
+                  </>
+                ) : step === 1 ? (
+                  <>
+                    <ApplicationInfoFields
+                      value={information}
+                      onChange={setInformation}
+                    />
+                    {job.questions.length > 0 && (
+                      <h2>Câu hỏi từ nhà tuyển dụng</h2>
+                    )}
+                    {job.questions.length > 0 &&
+                      job.questions.map((q, i) => (
+                        <TextArea
+                          key={q}
+                          label={q}
+                          value={answers[i] ?? ""}
+                          required
+                          maxLength={2000}
+                          onChange={(e) => {
+                            const next = [...answers];
+                            next[i] = e.target.value;
+                            setAnswers(next);
+                          }}
+                        />
+                      ))}
+                  </>
+                ) : (
+                  <>
+                    <h2>Kiểm tra hồ sơ</h2>
+                    <ApplicationInfoSummary details={applicationDetails} />
+                    <dl className="info-list">
+                      <div>
+                        <dt>Email</dt>
+                        <dd>{data.session?.email}</dd>
+                      </div>
+                      <div>
+                        <dt>CV</dt>
+                        <dd>{cv}</dd>
+                      </div>
+                    </dl>
+                    {job.questions.map((q, i) => (
+                      <div key={q}>
+                        <strong className="small">{q}</strong>
+                        <p className="muted small">{answers[i]}</p>
+                      </div>
+                    ))}
+                    <label className="checkbox-row">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={applicationDetails.consent}
+                        onChange={(event) =>
+                          setConsentJobId(event.target.checked ? job.id : null)
+                        }
+                      />
+                      Tôi đã kiểm tra thông tin và đồng ý với thỏa thuận sử dụng
+                      dữ liệu cá nhân cho hồ sơ ứng tuyển này.
+                    </label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="application-terms-link"
+                      onClick={() => setShowDataTerms(true)}
+                    >
+                      Xem thỏa thuận sử dụng dữ liệu cá nhân
+                    </Button>
+                  </>
+                )}
+              </div>
+              <div className="form-actions">
+                {step > 0 && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setStep(step - 1)}
+                  >
+                    Quay lại
+                  </Button>
+                )}
+                <Button type="submit" disabled={busy}>
+                  {step === 2 ? "Gửi hồ sơ mẫu" : "Tiếp tục"}
+                  <ArrowRight size={15} />
                 </Button>
-              )}
-              <Button type="submit" disabled={busy}>
-                {step === 2 ? "Gửi hồ sơ mẫu" : "Tiếp tục"}
-                <ArrowRight size={15} />
+              </div>
+            </form>
+          </Card>
+          <CvMatchPanel key={`${job.id}-${cvRevision}`} job={job} cvName={cv} />
+        </div>
+        {showDataTerms && (
+          <Modal
+            title="Thỏa thuận sử dụng dữ liệu cá nhân"
+            onClose={() => setShowDataTerms(false)}
+          >
+            <div className="stack">
+              <p>Đây là nội dung minh hoạ cho bước đồng ý sử dụng dữ liệu.</p>
+              <p>
+                Trong bản trải nghiệm, thông tin cá nhân, câu trả lời và tên CV
+                chỉ được lưu trên trình duyệt này để xem trước quy trình ứng
+                tuyển. Chưa có dữ liệu nào được chuyển tới doanh nghiệp.
+              </p>
+              <Button type="button" onClick={() => setShowDataTerms(false)}>
+                Đã hiểu
               </Button>
             </div>
-          </form>
-        </Card>
+          </Modal>
+        )}
       </div>
     );
   }
@@ -633,6 +726,9 @@ export function Applications({ mode }: { mode?: string }) {
                 <p className="muted small">Thông tin tệp CV đã chọn</p>
               </div>
             </div>
+            {selected.details && (
+              <ApplicationInfoSummary details={selected.details} />
+            )}
             <div className="timeline">
               {selected.history.map((h, i) => (
                 <div key={i}>{h}</div>

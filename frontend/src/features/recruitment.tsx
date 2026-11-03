@@ -34,6 +34,7 @@ import {
   companyOwnsApplication,
   companyOwnsJob,
 } from "@/lib/company-workspaces";
+import { ApplicationInfoSummary } from "./application-info-fields";
 const stages = ["Mới", "Đang xem xét", "Phỏng vấn", "Đã tuyển", "Từ chối"];
 export default function Recruitment({ mode }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
@@ -304,6 +305,12 @@ export default function Recruitment({ mode }: { mode?: string }) {
                 </Button>
               </div>
             </Card>
+            {candidate.details && (
+              <Card>
+                <h3>Thông tin ứng tuyển</h3>
+                <ApplicationInfoSummary details={candidate.details} />
+              </Card>
+            )}
             <Card>
               <h3>Câu trả lời ứng tuyển</h3>
               <div className="stack section-gap">

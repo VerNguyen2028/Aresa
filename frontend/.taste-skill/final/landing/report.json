@@ -1,0 +1,2155 @@
+{
+ "url": "http://127.0.0.1:3088/",
+ "at": "2026-11-02T18:38:07.148Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 4,
+   "filled": [
+    0.71,
+    0.48,
+    0.65,
+    0.75
+   ],
+   "motion": {
+    "elements": 8,
+    "css": 8,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 3172,
+     "screens": 3.5,
+     "words": 446,
+     "img": 7,
+     "video": 0,
+     "canvas": 0,
+     "svg": 18,
+     "sections": 5,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 1,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 1,
+     "pictureSamples": [
+      "team-collaboration-wide.webp",
+      "learning.jpg",
+      "career-workspace.webp",
+      "career-conversation.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Tìm đúng việc. Đi xa cùng nhau.",
+     "words": 7,
+     "chars": 31,
+     "lines": 2,
+     "size": 60,
+     "vw": 4.2,
+     "font": "inter",
+     "weight": 700,
+     "tracking": -0.035,
+     "leading": 1.14,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.49,
+     "top": 176,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Tìm đúng việc. Đi xa cùng nhau.",
+     "words": 7,
+     "lines": 2,
+     "size": 60,
+     "font": "inter"
+    },
+    "headings": [
+     {
+      "text": "a aresa.",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 29,
+      "vw": 2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.069,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.08,
+      "top": 20,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "Tìm đúng việc. Đi xa cùng nhau.",
+      "words": 7,
+      "chars": 31,
+      "lines": 2,
+      "size": 60,
+      "vw": 4.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.035,
+      "leading": 1.14,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.49,
+      "top": 176,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "662",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.17,
+      "top": 843,
+      "tag": "strong",
+      "kind": "heading"
+     },
+     {
+      "text": "41.524",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.17,
+      "top": 843,
+      "tag": "strong",
+      "kind": "heading"
+     },
+     {
+      "text": "14.937",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.17,
+      "top": 843,
+      "tag": "strong",
+      "kind": "heading"
+     },
+     {
+      "text": "Tìm hướng đi của bạn.",
+      "words": 5,
+      "chars": 21,
+      "lines": 1,
+      "size": 42,
+      "vw": 2.9,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.28,
+      "top": 1399,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Cơ hội mới. Bắt đầu từ chính bạn.",
+      "words": 8,
+      "chars": 33,
+      "lines": 2,
+      "size": 42,
+      "vw": 2.9,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.27,
+      "top": 1714,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Đúng người. Cùng tiến xa.",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 44,
+      "vw": 3.1,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.35,
+      "top": 2486,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "aresa.",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 38,
+      "vw": 2.6,
+      "font": "inter",
+      "weight": 750,
+      "tracking": -0.045,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.07,
+      "top": 2885,
+      "tag": "a",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 9,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "inter",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      22,
+      26,
+      27,
+      28,
+      29,
+      38,
+      42,
+      44,
+      60
+     ],
+     "sizeCount": 15,
+     "notLoaded": [],
+     "body": {
+      "font": "inter",
+      "size": 18,
+      "leading": 1.6,
+      "weight": 400,
+      "tracking": -0.01,
+      "contrast": 13.9
+     },
+     "measureChars": 60,
+     "max": {
+      "size": 60,
+      "vw": 4.2,
+      "font": "inter",
+      "text": "Tìm đúng việc.Đi xa cùng nhau."
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.04,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f5f9ff",
+     "bodyBgHsl": {
+      "h": 216,
+      "s": 1,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f5f9ff",
+       "top": 0,
+       "hsl": {
+        "h": 216,
+        "s": 1,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#072947",
+       "top": 118,
+       "hsl": {
+        "h": 208,
+        "s": 0.82,
+        "l": 0.15
+       }
+      },
+      {
+       "color": "#093c64",
+       "top": 714,
+       "hsl": {
+        "h": 206,
+        "s": 0.83,
+        "l": 0.21
+       }
+      },
+      {
+       "color": "#eef6ff",
+       "top": 2430,
+       "hsl": {
+        "h": 212,
+        "s": 1,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 2821,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#3d3d3d",
+       "share": 0.42
+      },
+      {
+       "color": "#151515",
+       "share": 0.17
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.08
+      },
+      {
+       "color": "#f2f8ff",
+       "share": 0.05
+      },
+      {
+       "color": "#c5e2f4",
+       "share": 0.05
+      }
+     ],
+     "button": {
+      "bg": "#0b6bcb",
+      "hsl": {
+       "h": 210,
+       "s": 0.9,
+       "l": 0.42
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 6,
+     "inHero": 5,
+     "radius": 8,
+     "height": 44,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Chuyển đến nội dung chính",
+      "Đăng ký",
+      "Tôi muốn tìm việc",
+      "Tôi muốn tuyển dụng",
+      "Tìm kiếm"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 13,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 4,
+     "mediaRadius": 16,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1485
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.58
+     }
+    ],
+    "nav": {
+     "links": 7,
+     "fixed": true,
+     "height": 86,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "inter",
+     "inter fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 3172,
+    "margins": {
+     "left": 68,
+     "right": 77
+    },
+    "sections": [
+     {
+      "sel": "section#about.landing-hero",
+      "tag": "section",
+      "top": 118,
+      "height": 560,
+      "words": 54,
+      "media": 0,
+      "middle": 10,
+      "heading": {
+       "text": "Tìm đúng việc.",
+       "size": 60,
+       "tag": "h1"
+      },
+      "left": 144,
+      "right": 603,
+      "textLeft": 144,
+      "textRight": 646,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#job-market.landing-market",
+      "tag": "section",
+      "top": 714,
+      "height": 575,
+      "words": 97,
+      "media": 2,
+      "middle": 21,
+      "heading": {
+       "text": "662",
+       "size": 30,
+       "tag": "strong"
+      },
+      "left": 122,
+      "right": 122,
+      "textLeft": 122,
+      "textRight": 122,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#categories.landing-section.landing-categories",
+      "tag": "section",
+      "top": 1289,
+      "height": 337,
+      "words": 51,
+      "media": 0,
+      "middle": 18,
+      "heading": {
+       "text": "Tìm hướng đi của bạn.",
+       "size": 42,
+       "tag": "h2"
+      },
+      "left": 68,
+      "right": 68,
+      "textLeft": 68,
+      "textRight": 94,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#career-tools.landing-section.landing-tools",
+      "tag": "section",
+      "top": 1626,
+      "height": 708,
+      "words": 104,
+      "media": 3,
+      "middle": 28,
+      "heading": {
+       "text": "Cơ hội mới.",
+       "size": 42,
+       "tag": "h2"
+      },
+      "left": 68,
+      "right": 68,
+      "textLeft": 68,
+      "textRight": 78,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#employers.landing-employer",
+      "tag": "section",
+      "top": 2430,
+      "height": 303,
+      "words": 33,
+      "media": 0,
+      "middle": 459,
+      "heading": {
+       "text": "Đúng người.",
+       "size": 44,
+       "tag": "h2"
+      },
+      "left": 124,
+      "right": 153,
+      "textLeft": 124,
+      "textRight": 153,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.landing-site-footer",
+      "tag": "footer",
+      "top": 2821,
+      "height": 350,
+      "words": 59,
+      "media": 0,
+      "middle": 236,
+      "heading": {
+       "text": "aresa",
+       "size": 38,
+       "tag": "a"
+      },
+      "left": 128,
+      "right": 128,
+      "textLeft": 128,
+      "textRight": 128,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Tìm đúng việc. Đi xa cùng nhau.",
+      "size": 60,
+      "top": 176,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 68,
+      "n": 5
+     },
+     {
+      "x": 122,
+      "n": 5
+     },
+     {
+      "x": 144,
+      "n": 3
+     },
+     {
+      "x": 958,
+      "n": 3
+     },
+     {
+      "x": 514,
+      "n": 2
+     },
+     {
+      "x": 1007,
+      "n": 2
+     }
+    ],
+    "leftBlocks": 20,
+    "bodySize": 18,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.04,
+    "voidBox": {
+     "x": 0,
+     "y": 120,
+     "w": 60,
+     "h": 780
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 4,
+   "filled": [
+    0.61,
+    0.71,
+    0.48,
+    0.89
+   ],
+   "motion": {
+    "elements": 8,
+    "css": 8,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 4013,
+     "screens": 3.9,
+     "words": 444,
+     "img": 7,
+     "video": 0,
+     "canvas": 0,
+     "svg": 18,
+     "sections": 5,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 1,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 1,
+     "pictureSamples": [
+      "team-collaboration-wide.webp",
+      "learning.jpg",
+      "career-workspace.webp",
+      "career-conversation.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Tìm đúng việc. Đi xa cùng nhau.",
+     "words": 7,
+     "chars": 31,
+     "lines": 2,
+     "size": 48,
+     "vw": 6.3,
+     "font": "inter",
+     "weight": 700,
+     "tracking": -0.035,
+     "leading": 1.14,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "center",
+     "widthRatio": 0.92,
+     "top": 486,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Tìm đúng việc. Đi xa cùng nhau.",
+     "words": 7,
+     "lines": 2,
+     "size": 48,
+     "font": "inter"
+    },
+    "headings": [
+     {
+      "text": "a aresa.",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 29,
+      "vw": 3.8,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.069,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.15,
+      "top": 18,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "Tìm đúng việc. Đi xa cùng nhau.",
+      "words": 7,
+      "chars": 31,
+      "lines": 2,
+      "size": 48,
+      "vw": 6.3,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.035,
+      "leading": 1.14,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 486,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "Tìm hướng đi của bạn.",
+      "words": 5,
+      "chars": 21,
+      "lines": 1,
+      "size": 34,
+      "vw": 4.4,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.42,
+      "top": 1843,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Cơ hội mới. Bắt đầu từ chính bạn.",
+      "words": 8,
+      "chars": 33,
+      "lines": 2,
+      "size": 34,
+      "vw": 4.4,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.41,
+      "top": 2338,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Đúng người. Cùng tiến xa.",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 40,
+      "vw": 5.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.65,
+      "top": 3066,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "aresa.",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 38,
+      "vw": 4.9,
+      "font": "inter",
+      "weight": 750,
+      "tracking": -0.045,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.13,
+      "top": 3548,
+      "tag": "a",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 6,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "inter",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      22,
+      26,
+      29,
+      34,
+      38,
+      40,
+      48
+     ],
+     "sizeCount": 13,
+     "notLoaded": [],
+     "body": {
+      "font": "inter",
+      "size": 18,
+      "leading": 1.6,
+      "weight": 400,
+      "tracking": -0.01,
+      "contrast": 10.3
+     },
+     "measureChars": 73,
+     "max": {
+      "size": 48,
+      "vw": 6.3,
+      "font": "inter",
+      "text": "Tìm đúng việc.Đi xa cùng nhau."
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.04,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f5f9ff",
+     "bodyBgHsl": {
+      "h": 216,
+      "s": 1,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f5f9ff",
+       "top": 0,
+       "hsl": {
+        "h": 216,
+        "s": 1,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#093c64",
+       "top": 938,
+       "hsl": {
+        "h": 206,
+        "s": 0.83,
+        "l": 0.21
+       }
+      },
+      {
+       "color": "#eef6ff",
+       "top": 3022,
+       "hsl": {
+        "h": 212,
+        "s": 1,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 3484,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#3d3d3d",
+       "share": 0.52
+      },
+      {
+       "color": "#151515",
+       "share": 0.19
+      },
+      {
+       "color": "#c5e2f4",
+       "share": 0.05
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.05
+      },
+      {
+       "color": "#f5fbff",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#0b6bcb",
+      "hsl": {
+       "h": 210,
+       "s": 0.9,
+       "l": 0.42
+      },
+      "fg": "#151515"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 9,
+     "inHero": 8,
+     "radius": 8,
+     "height": 38,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Chuyển đến nội dung chính",
+      "Đăng ký",
+      "Tôi muốn tìm việc",
+      "Tôi muốn tuyển dụng",
+      "Tìm kiếm"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 12,
+     "boxRadius": 16,
+     "squareMedia": 0,
+     "roundedMedia": 1,
+     "mediaRadius": 20,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 2012
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.33
+     }
+    ],
+    "nav": {
+     "links": 6,
+     "fixed": true,
+     "height": 78,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "inter",
+     "inter fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 4013,
+    "margins": {
+     "left": 32,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section#about.landing-hero",
+      "tag": "section",
+      "top": 110,
+      "height": 792,
+      "words": 54,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Tìm đúng việc.",
+       "size": 48,
+       "tag": "h1"
+      },
+      "left": 32,
+      "right": 39,
+      "textLeft": 32,
+      "textRight": 82,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#job-market.landing-market",
+      "tag": "section",
+      "top": 938,
+      "height": 816,
+      "words": 97,
+      "media": 2,
+      "middle": 0,
+      "heading": {
+       "text": "Thị trường việc làm hôm nay",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 52,
+      "right": 52,
+      "textLeft": 52,
+      "textRight": 52,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#categories.landing-section.landing-categories",
+      "tag": "section",
+      "top": 1755,
+      "height": 495,
+      "words": 51,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Tìm hướng đi của bạn.",
+       "size": 34,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 129,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#career-tools.landing-section.landing-tools",
+      "tag": "section",
+      "top": 2250,
+      "height": 700,
+      "words": 104,
+      "media": 3,
+      "middle": 0,
+      "heading": {
+       "text": "Cơ hội mới.",
+       "size": 34,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 58,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#employers.landing-employer",
+      "tag": "section",
+      "top": 3022,
+      "height": 390,
+      "words": 33,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Đúng người.",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 72,
+      "right": 206,
+      "textLeft": 72,
+      "textRight": 206,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.landing-site-footer",
+      "tag": "footer",
+      "top": 3484,
+      "height": 529,
+      "words": 59,
+      "media": 0,
+      "middle": 66,
+      "heading": {
+       "text": "aresa",
+       "size": 38,
+       "tag": "a"
+      },
+      "left": 48,
+      "right": 48,
+      "textLeft": 48,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Tìm đúng việc. Đi xa cùng nhau.",
+      "size": 48,
+      "top": 486,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 32,
+      "n": 10
+     },
+     {
+      "x": 72,
+      "n": 3
+     },
+     {
+      "x": 515,
+      "n": 3
+     },
+     {
+      "x": 275,
+      "n": 2
+     },
+     {
+      "x": 52,
+      "n": 1
+     },
+     {
+      "x": 333,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 20,
+    "bodySize": 18,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 7,
+   "filled": [
+    0.78,
+    0.79,
+    0.76,
+    0.75,
+    0.7,
+    0.78,
+    0.97
+   ],
+   "motion": {
+    "elements": 8,
+    "css": 8,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 5609,
+     "screens": 6.6,
+     "words": 444,
+     "img": 7,
+     "video": 0,
+     "canvas": 0,
+     "svg": 18,
+     "sections": 5,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 1,
+     "uiAbuse": false,
+     "realPictures": 4,
+     "videoCount": 0,
+     "uiPictures": 1,
+     "pictureSamples": [
+      "team-collaboration-wide.webp",
+      "learning.jpg",
+      "career-workspace.webp",
+      "career-conversation.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Tìm đúng việc. Đi xa cùng nhau.",
+     "words": 7,
+     "chars": 31,
+     "lines": 2,
+     "size": 38,
+     "vw": 9.7,
+     "font": "inter",
+     "weight": 700,
+     "tracking": -0.035,
+     "leading": 1.2,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "center",
+     "widthRatio": 0.9,
+     "top": 335,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Tìm đúng việc. Đi xa cùng nhau.",
+     "words": 7,
+     "lines": 2,
+     "size": 38,
+     "font": "inter"
+    },
+    "headings": [
+     {
+      "text": "a aresa.",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 29,
+      "vw": 7.4,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.069,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.29,
+      "top": 14,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "Tìm đúng việc. Đi xa cùng nhau.",
+      "words": 7,
+      "chars": 31,
+      "lines": 2,
+      "size": 38,
+      "vw": 9.7,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.035,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.9,
+      "top": 335,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "Thị trường việc làm hôm nay",
+      "words": 6,
+      "chars": 27,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.3,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.72,
+      "top": 889,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "662",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 23,
+      "vw": 5.9,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 1490,
+      "tag": "strong",
+      "kind": "heading"
+     },
+     {
+      "text": "41.524",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 23,
+      "vw": 5.9,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.2,
+      "top": 1552,
+      "tag": "strong",
+      "kind": "heading"
+     },
+     {
+      "text": "14.937",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 23,
+      "vw": 5.9,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.2,
+      "top": 1614,
+      "tag": "strong",
+      "kind": "heading"
+     },
+     {
+      "text": "Tìm hướng đi của bạn.",
+      "words": 5,
+      "chars": 21,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.79,
+      "top": 2356,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Cơ hội mới. Bắt đầu từ chính bạn.",
+      "words": 8,
+      "chars": 33,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.75,
+      "top": 2858,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Để năng lực của bạn lên tiếng.",
+      "words": 7,
+      "chars": 30,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.35,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.84,
+      "top": 3292,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Bước tiếp trên con đường bạn chọn.",
+      "words": 7,
+      "chars": 34,
+      "lines": 2,
+      "size": 24,
+      "vw": 6.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.35,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.89,
+      "top": 3731,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Gặp gỡ hôm nay. Mở lối ngày mai.",
+      "words": 8,
+      "chars": 32,
+      "lines": 2,
+      "size": 24,
+      "vw": 6.2,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.35,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.46,
+      "top": 4202,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Đúng người. Cùng tiến xa.",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 34,
+      "vw": 8.7,
+      "font": "inter",
+      "weight": 700,
+      "tracking": -0.025,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.76,
+      "top": 4487,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "aresa.",
+      "words": 1,
+      "chars": 6,
+      "lines": 1,
+      "size": 38,
+      "vw": 9.7,
+      "font": "inter",
+      "weight": 750,
+      "tracking": -0.045,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.25,
+      "top": 4939,
+      "tag": "a",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 5,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "inter",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      22,
+      24,
+      26,
+      29,
+      32,
+      34,
+      38
+     ],
+     "sizeCount": 14,
+     "notLoaded": [],
+     "body": {
+      "font": "inter",
+      "size": 18,
+      "leading": 1.6,
+      "weight": 400,
+      "tracking": -0.01,
+      "contrast": 10.3
+     },
+     "measureChars": 39,
+     "max": {
+      "size": 38,
+      "vw": 9.7,
+      "font": "inter",
+      "text": "Tìm đúng việc.Đi xa cùng nhau."
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.04,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f5f9ff",
+     "bodyBgHsl": {
+      "h": 216,
+      "s": 1,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f5f9ff",
+       "top": 0,
+       "hsl": {
+        "h": 216,
+        "s": 1,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#093c64",
+       "top": 871,
+       "hsl": {
+        "h": 206,
+        "s": 0.83,
+        "l": 0.21
+       }
+      },
+      {
+       "color": "#0a304f",
+       "top": 1951,
+       "hsl": {
+        "h": 207,
+        "s": 0.78,
+        "l": 0.17
+       }
+      },
+      {
+       "color": "#eef6ff",
+       "top": 4453,
+       "hsl": {
+        "h": 212,
+        "s": 1,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 4893,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#3d3d3d",
+       "share": 0.52
+      },
+      {
+       "color": "#151515",
+       "share": 0.19
+      },
+      {
+       "color": "#c5e2f4",
+       "share": 0.05
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.05
+      },
+      {
+       "color": "#f5fbff",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#0b6bcb",
+      "hsl": {
+       "h": 210,
+       "s": 0.9,
+       "l": 0.42
+      },
+      "fg": "#151515"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 9,
+     "inHero": 8,
+     "radius": 8,
+     "height": 44,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Chuyển đến nội dung chính",
+      "Đăng ký",
+      "Tôi muốn tìm việc",
+      "Tôi muốn tuyển dụng",
+      "Tìm kiếm"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 1,
+     "hairlineSamples": [
+      "div.landing-search-keyword 334px"
+     ],
+     "outlinedBoxes": 1,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 13,
+     "boxRadius": 14,
+     "squareMedia": 0,
+     "roundedMedia": 4,
+     "mediaRadius": 16,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 2510
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.2
+     }
+    ],
+    "nav": {
+     "links": 6,
+     "fixed": true,
+     "height": 116,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "inter",
+     "inter fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 5609,
+    "margins": {
+     "left": 20,
+     "right": 20
+    },
+    "sections": [
+     {
+      "sel": "section#about.landing-hero",
+      "tag": "section",
+      "top": 140,
+      "height": 708,
+      "words": 54,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Tìm đúng việc.",
+       "size": 38,
+       "tag": "h1"
+      },
+      "left": 20,
+      "right": 23,
+      "textLeft": 20,
+      "textRight": 23,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#job-market.landing-market",
+      "tag": "section",
+      "top": 871,
+      "height": 1427,
+      "words": 97,
+      "media": 2,
+      "middle": 0,
+      "heading": {
+       "text": "Thị trường việc làm hôm nay",
+       "size": 22,
+       "tag": "h2"
+      },
+      "left": 36,
+      "right": 48,
+      "textLeft": 36,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#categories.landing-section.landing-categories",
+      "tag": "section",
+      "top": 2298,
+      "height": 502,
+      "words": 51,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Tìm hướng đi của bạn.",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 20,
+      "right": 20,
+      "textLeft": 20,
+      "textRight": 31,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.landing-section-heading",
+      "tag": "div",
+      "top": 2858,
+      "height": 167,
+      "words": 25,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Cơ hội mới.",
+       "size": 32,
+       "tag": "h2"
+      },
+      "left": 20,
+      "right": 23,
+      "textLeft": 20,
+      "textRight": 23,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "div.landing-tools-grid",
+      "tag": "div",
+      "top": 3052,
+      "height": 1337,
+      "words": 79,
+      "media": 3,
+      "middle": 0,
+      "heading": {
+       "text": "Để năng lực của bạn lên tiếng.",
+       "size": 24,
+       "tag": "h3"
+      },
+      "left": 20,
+      "right": 20,
+      "textLeft": 22,
+      "textRight": 28,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#employers.landing-employer",
+      "tag": "section",
+      "top": 4453,
+      "height": 384,
+      "words": 33,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Đúng người.",
+       "size": 34,
+       "tag": "h2"
+      },
+      "left": 46,
+      "right": 63,
+      "textLeft": 46,
+      "textRight": 63,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.landing-site-footer",
+      "tag": "footer",
+      "top": 4893,
+      "height": 716,
+      "words": 59,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "aresa",
+       "size": 38,
+       "tag": "a"
+      },
+      "left": 24,
+      "right": 72,
+      "textLeft": 24,
+      "textRight": 72,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Tìm đúng việc. Đi xa cùng nhau.",
+      "size": 38,
+      "top": 335,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 20,
+      "n": 15
+     },
+     {
+      "x": 36,
+      "n": 5
+     }
+    ],
+    "leftBlocks": 20,
+    "bodySize": 18,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "15 different font sizes (13, 14, 15, 16, 17, 18, 22, 26, 27, 28, 29, 38, 42, 44, 60).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "WARN",
+   "id": "still-page",
+   "width": 1440,
+   "message": "Little motion: 8 element(s) moved while the page loaded and scrolled.",
+   "fix": "Give every section an entrance for its parts (not one fade of the whole block) and add one moving picture: a looping clip or a slow move on a photograph."
+  },
+  {
+   "level": "WARN",
+   "id": "hairline",
+   "width": 390,
+   "message": "1 thin rule(s)/divider line(s): div.landing-search-keyword 334px",
+   "fix": "Delete. Separate with space, a tone change, or scale. Lines are only for real tables and form fields."
+  },
+  {
+   "level": "WARN",
+   "id": "outlined-box",
+   "width": 390,
+   "message": "1 box(es) drawn with a 1px outline.",
+   "fix": "Prefer a filled surface or no box."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\.taste-skill\\final\\landing\\desktop-fold.jpg",
+   "pages": [
+    "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\.taste-skill\\final\\landing\\desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\.taste-skill\\final\\landing\\tablet-fold.jpg",
+   "pages": [
+    "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\.taste-skill\\final\\landing\\tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\.taste-skill\\final\\landing\\mobile-fold.jpg",
+   "pages": [
+    "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\.taste-skill\\final\\landing\\mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

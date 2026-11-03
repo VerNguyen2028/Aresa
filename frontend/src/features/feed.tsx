@@ -594,24 +594,17 @@ export default function Feed({ mode }: { mode?: string }) {
             .sort((a, b) => (sort === "Nổi bật" ? b.likes - a.likes : 0));
   return (
     <>
-      <div className="feed-intro">
-        <h1>
-          {mode === "saved"
-            ? "Bài viết đã lưu"
-            : mode === "detail"
-              ? "Chi tiết bài viết"
-              : data.session
-                ? `Chào ${data.profile.name.split(" ").at(-1)}, một ngày tốt lành!`
-                : "Khám phá cộng đồng nghề nghiệp"}
-        </h1>
-        <p>
-          {mode === "saved"
-            ? "Những chia sẻ bạn muốn đọc lại."
-            : mode === "detail"
-              ? "Cùng chia sẻ góc nhìn của bạn."
-              : "Một chút cảm hứng, một kết nối mới, một cơ hội tốt hơn."}
-        </p>
-      </div>
+      {!mode && <h1 className="visually-hidden">Bảng tin</h1>}
+      {mode && (
+        <div className="feed-intro">
+          <h1>{mode === "saved" ? "Bài viết đã lưu" : "Chi tiết bài viết"}</h1>
+          <p>
+            {mode === "saved"
+              ? "Những chia sẻ bạn muốn đọc lại."
+              : "Cùng chia sẻ góc nhìn của bạn."}
+          </p>
+        </div>
+      )}
       <div className="content-columns">
         <div>
           {!mode && (
@@ -720,9 +713,9 @@ export default function Feed({ mode }: { mode?: string }) {
                       className="btn btn-ghost"
                       style={{
                         padding: "5px 0",
-                        minHeight: 25,
-                        fontSize: 10,
-                        color: "var(--blue)",
+                        minHeight: 32,
+                        fontSize: 13,
+                        color: "var(--blue-dark)",
                       }}
                       onClick={() =>
                         run(

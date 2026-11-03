@@ -2,6 +2,7 @@ import { initialData } from "@/lib/seed";
 import { extraNetworkDemoPeople } from "@/lib/network-demo-people";
 import { feedDemoPosts, legacyPostMediaRecord } from "@/lib/feed-demo-posts";
 import { canManageCompanyPost, getPostCompanySlug } from "@/lib/post-ownership";
+import { getApplicationDetailsError } from "@/lib/application-details";
 import {
   getCompanyVerification,
   isCompanyApproved,
@@ -15,7 +16,15 @@ import {
   getCompanyProfile,
   getJobCompanySlug,
 } from "@/lib/company-workspaces";
-import type { Company, DemoData, Role, Job, Profile, Post } from "@/types";
+import type {
+  ApplicationDetails,
+  Company,
+  DemoData,
+  Role,
+  Job,
+  Profile,
+  Post,
+} from "@/types";
 
 const KEY = "aresa.frontend.v1";
 const clone = <T>(value: T): T => structuredClone(value);
@@ -958,7 +967,12 @@ export const service = {
               : "suggested";
     });
   },
-  apply(jobId: string, cv: string, answers: string[]) {
+  apply(
+    jobId: string,
+    cv: string,
+    answers: string[],
+    details: ApplicationDetails,
+  ) {
     return this.update((data) => {
       const job = data.jobs.find((j) => j.id === jobId);
       if (
@@ -971,13 +985,32 @@ export const service = {
         throw new Error("Bạn đã ứng tuyển công việc này.");
       if (!cv || job.questions.some((_, i) => !answers[i]?.trim()))
         throw new Error("Hãy bổ sung CV và trả lời đủ câu hỏi.");
+      const detailsError = getApplicationDetailsError(details);
+      if (detailsError) throw new Error(detailsError);
+      const snapshot: ApplicationDetails = {
+        fullName: details.fullName.trim(),
+        phone: details.phone.trim(),
+        preferredLocations: details.preferredLocations.map((location) =>
+          location.trim(),
+        ),
+        experience: details.experience.trim(),
+        noForeignLanguages: details.noForeignLanguages,
+        languages: details.noForeignLanguages
+          ? []
+          : details.languages.map((entry) => ({
+              language: entry.language.trim(),
+              level: entry.level.trim(),
+            })),
+        coverLetter: details.coverLetter.trim(),
+        consent: details.consent,
+      };
       data.applications.unshift({
         id: uid(),
         companySlug: getJobCompanySlug(job),
         jobId,
         jobTitle: job.title,
         company: job.company,
-        name: data.profile.name,
+        name: snapshot.fullName,
         headline: data.profile.headline,
         email: data.session?.email ?? "",
         stage: "Mới",
@@ -985,6 +1018,7 @@ export const service = {
         date: date(),
         cv,
         answers,
+        details: snapshot,
         notes: [],
         assignee: "Chưa phân công",
         mine: true,

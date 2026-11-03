@@ -20,6 +20,7 @@ import {
   LandingFooter,
 } from "./landing-sections";
 import "./landing.css";
+import LandingMarket from "./landing-market";
 
 const locations = ["Hà Nội", "Đà Nẵng", "TP. Hồ Chí Minh"];
 const categoryQueries: Record<string, string> = {
@@ -104,13 +105,10 @@ export default function Landing() {
             />
           </div>
           <div className="landing-hero-content">
-            <span className="landing-hero-eyebrow">
-              <span aria-hidden="true" /> VIỆC LÀM & KẾT NỐI NGHỀ NGHIỆP
-            </span>
             <h1 id="landing-title">
               Tìm đúng việc.
               <br />
-              <span>Đi xa cùng nhau.</span>
+              Đi xa cùng nhau.
             </h1>
             <p className="landing-hero-copy">
               Một công việc bạn yêu thích. Những người cùng chí hướng. Bước tiếp
@@ -216,6 +214,7 @@ export default function Landing() {
           </div>
         </section>
 
+        <LandingMarket />
         <CategoriesSection
           onSelectCategory={(category) =>
             openJobs(categoryQueries[category] ?? "")

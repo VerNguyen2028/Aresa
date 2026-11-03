@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "route": "/login",
+      "overflow": false,
+      "canvas": 1
+    },
+    {
+      "width": 1440,
+      "route": "/register",
+      "overflow": false,
+      "canvas": 1
+    },
+    {
+      "width": 768,
+      "route": "/login",
+      "overflow": false,
+      "canvas": 0
+    },
+    {
+      "width": 768,
+      "route": "/register",
+      "overflow": false,
+      "canvas": 0
+    },
+    {
+      "width": 390,
+      "route": "/login",
+      "overflow": false,
+      "canvas": 0
+    },
+    {
+      "width": 390,
+      "route": "/register",
+      "overflow": false,
+      "canvas": 0
+    },
+    {
+      "route": "/cv",
+      "width": 390,
+      "keyboardFocus": true,
+      "invalidFileRejected": true,
+      "previousCvPreserved": true
+    }
+  ],
+  "errors": []
+}
