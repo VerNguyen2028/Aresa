@@ -1,14 +1,20 @@
 import { Platform } from "react-native";
 
 export const colors = {
-  primary: "#e11d36",
-  primaryDark: "#b9142a",
-  soft: "#fff0f2",
-  ink: "#191a20",
-  muted: "#6b7280",
-  background: "#f5f6f8",
+  primary: "#0b6bcb",
+  primaryDark: "#084f9e",
+  soft: "#eef6ff",
+  tint: "#dcecff",
+  primaryBorder: "#a9cbee",
+  cover: "#c5ddf5",
+  ink: "#151515",
+  muted: "#3d3d3d",
+  background: "#f5f9ff",
   surface: "#ffffff",
-  border: "#e9eaee",
+  border: "#d7e6f5",
+  danger: "#b3132b",
+  dangerSoft: "#fff1f0",
+  dangerBorder: "#f2bdc5",
   success: "#18805b",
   warning: "#b7791f",
 };
@@ -16,13 +22,5 @@ export const colors = {
 export const fontFamily = Platform.select({
   ios: "System",
   android: "sans-serif",
-  default: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  default: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
 });
-
-export const shadow = {
-  shadowColor: "#182033",
-  shadowOffset: { width: 0, height: 3 },
-  shadowOpacity: 0.04,
-  shadowRadius: 14,
-  elevation: 1,
-};

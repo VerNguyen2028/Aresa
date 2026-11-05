@@ -6,7 +6,7 @@
     "scheme": "aresa",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f5f6f8",
+    "backgroundColor": "#f5f9ff",
     "icon": "./assets/brand/app-icon.png",
     "ios": { "supportsTablet": true, "bundleIdentifier": "com.aresa.mobile" },
     "android": { "package": "com.aresa.mobile" },

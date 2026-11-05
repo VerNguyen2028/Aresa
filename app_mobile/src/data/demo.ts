@@ -1,4 +1,4 @@
-import type { Company, Job, Notice, Person, Post, Thread } from "../types";
+import type { Job, Notice, Person, Post, Thread } from "../types";
 
 const avatars = {
   vinh: require("../../assets/people/minh-anh.jpg"),
@@ -305,6 +305,7 @@ export const demoJobs: Job[] = [
 export const demoThreads: Thread[] = [
   {
     id: "t1",
+    personId: "u3",
     name: "Lê Thảo Vy",
     headline: "Talent Acquisition · Lumi Technology",
     avatar: avatars.vy,
@@ -333,6 +334,7 @@ export const demoThreads: Thread[] = [
   },
   {
     id: "t2",
+    personId: "u1",
     name: "Trần Hà Linh",
     headline: "Product Designer · Mono Studio",
     avatar: avatars.linh,
@@ -355,6 +357,7 @@ export const demoThreads: Thread[] = [
   },
   {
     id: "t3",
+    personId: "u2",
     name: "Nguyễn Đức Huy",
     headline: "Software Engineer · Nova Digital",
     avatar: avatars.huy,
@@ -406,14 +409,3 @@ export const demoNotices: Notice[] = [
     icon: "person-circle-outline",
   },
 ];
-
-export const demoCompany: Company = {
-  name: "Lumi Technology",
-  industry: "Công nghệ phần mềm",
-  location: "Đà Nẵng",
-  about:
-    "Cùng xây dựng những sản phẩm số hữu ích, nơi mỗi ý tưởng đều được lắng nghe.",
-  verification: "pending",
-  reason:
-    "Vui lòng bổ sung giấy đăng ký doanh nghiệp rõ thông tin và mã số thuế.",
-};

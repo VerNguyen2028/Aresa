@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Animated, Platform, View } from "react-native";
+import { AccessibilityInfo, Animated, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "../../src/components/ui";
 import { useDemo } from "../../src/state/DemoProvider";
@@ -9,11 +9,21 @@ import { colors } from "../../src/theme";
 function TabIcon({ name, focused }: { name: string; focused: boolean }) {
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.spring(scale, {
-      toValue: focused ? 1 : 0.92,
-      friction: 5,
-      useNativeDriver: Platform.OS !== "web",
-    }).start();
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
+      if (!active) return;
+      if (reduced) scale.setValue(1);
+      else
+        Animated.spring(scale, {
+          toValue: focused ? 1 : 0.92,
+          friction: 5,
+          useNativeDriver: Platform.OS !== "web",
+        }).start();
+    });
+    return () => {
+      active = false;
+      scale.stopAnimation();
+    };
   }, [focused, scale]);
   return (
     <Animated.View
@@ -24,12 +34,12 @@ function TabIcon({ name, focused }: { name: string; focused: boolean }) {
         alignItems: "center",
         justifyContent: "center",
         borderRadius: 10,
-        backgroundColor: focused ? colors.soft : "transparent",
+        backgroundColor: "transparent",
       }}
     >
       <Icon
         name={name}
-        color={focused ? colors.primary : "#969aa5"}
+        color={focused ? colors.primary : colors.muted}
         size={23}
       />
     </Animated.View>
@@ -45,20 +55,22 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: "#747b89",
+        tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
-          height: 76 + inset.bottom,
-          paddingTop: 10,
-          paddingBottom: Math.max(12, inset.bottom),
+          height: 72 + inset.bottom,
+          paddingTop: 6,
+          paddingBottom: Math.max(8, inset.bottom),
           borderTopColor: colors.border,
           backgroundColor: "#fff",
           elevation: 0,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 12,
           lineHeight: 16,
           fontWeight: "600",
           marginTop: 2,
+          flexShrink: 0,
+          maxWidth: "120%",
         },
         tabBarBadgeStyle: {
           backgroundColor: colors.primary,

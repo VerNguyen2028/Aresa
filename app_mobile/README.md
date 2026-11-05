@@ -1,6 +1,6 @@
 # Aresa Mobile
 
-Khung giao diện React Native + Expo + TypeScript của Aresa, tông đỏ `#e11d36`. Dự án độc lập, nằm **ngang hàng** với frontend web:
+Khung giao diện React Native + Expo + TypeScript của Aresa, tông xanh nước biển `#0b6bcb` đồng bộ với frontend web. Dự án độc lập, nằm **ngang hàng** với frontend web:
 
 ```text
 Aresa/
@@ -33,12 +33,12 @@ Web preview chạy riêng tại **http://localhost:8081**, không dùng cổng 3
 - Chi tiết việc làm, xem thử ứng tuyển, việc đã lưu và danh sách đã ứng tuyển mẫu.
 - Hồ sơ người trong mạng lưới, kết nối/theo dõi, viết bài và thông báo.
 - Trò chuyện mẫu, chỉnh sửa hồ sơ, xem khung CV.
-- Chọn vai trò và khu vực doanh nghiệp riêng, hồ sơ công ty và xác minh.
-- Trang xác minh có bốn mẫu trạng thái: chưa gửi, chờ duyệt, được duyệt, cần bổ sung. Chỉ mẫu đã duyệt mở các công cụ tuyển dụng.
+- Đăng nhập/đăng ký dành riêng cho ứng viên. Doanh nghiệp và quản trị viên sử dụng giao diện web.
+- Các đường dẫn doanh nghiệp/quản trị cũ chuyển về trang đăng nhập ứng viên, không mở công cụ quản lý trên mobile.
 
 ## Phạm vi bản giao diện
 
-App khởi động ở tài khoản ứng viên mẫu Đồng Vinh để xem ngay giao diện. Trong Cá nhân có lối vào màn hình chọn vai trò và doanh nghiệp. Đây là **bản xem thử giao diện**: không xác thực tài khoản thật, không gửi tin nhắn hay hồ sơ, không có API hoặc database. Các thay đổi được giữ trong React state và trở về mẫu khi khởi động lại phiên ứng dụng. Những mẫu trạng thái duyệt chỉ phục vụ xem thiết kế, không cấp quyền thật.
+App khởi động ở tài khoản ứng viên mẫu Đồng Vinh để xem ngay giao diện. Màn hình tài khoản chỉ có đăng nhập/đăng ký ứng viên; không có chuyển vai trò hoặc công cụ doanh nghiệp/quản trị. Ứng viên vẫn đọc được bài viết công ty và tin tuyển dụng. Đây là **bản xem thử giao diện**: không xác thực tài khoản thật, không gửi tin nhắn hay hồ sơ, không có API hoặc database. Các thay đổi được giữ trong React state và trở về mẫu khi khởi động lại phiên ứng dụng.
 
 Ảnh dùng bản cục bộ từ bộ demo của frontend. Người trong ảnh chỉ minh họa, không xác nhận danh tính của các nhân vật demo. Nguồn ảnh và giấy phép ở `assets/SOURCES.md`. Các công ty, mức lương và vị trí là dữ liệu minh họa.
 
@@ -57,14 +57,18 @@ src/
 assets/                    # Ảnh được đóng gói cùng app
 ```
 
-Khi có backend, triển khai `AresaRepository` trong `src/services`, thay dữ liệu/actions của `DemoProvider` bằng adapter hoặc hooks truy vấn tương ứng. App và web sẽ gọi cùng API; database nằm phía backend. Không cần thay cấu trúc điều hướng. Đăng nhập, quyền truy cập doanh nghiệp, upload CV/giấy tờ và xét duyệt cần được thực hiện thật ở backend lúc tích hợp.
+Khi có backend, triển khai `AresaRepository` trong `src/services`, thay dữ liệu/actions của `DemoProvider` bằng adapter hoặc hooks truy vấn tương ứng. App và web sẽ gọi cùng API; database nằm phía backend. Khi tích hợp đăng nhập, backend phải xác nhận tài khoản ứng viên trước khi cấp phiên mobile; tài khoản doanh nghiệp/quản trị dùng web. Upload CV và các nghiệp vụ ứng tuyển cũng cần được thực hiện thật ở backend.
 
 ## Kiểm tra
 
 ```powershell
 npm run typecheck
+npm run test:state
+npm run test:ui
 npm run export:web
 npm run export:native
 ```
+
+Kiểm tra UI dùng Playwright đã cài trong thư mục `frontend` cùng cấp và Chrome trên máy. Chạy Expo web tại cổng 8081 trước; ảnh và kết quả được lưu trong `.taste-skill/mobile-review/qa`.
 
 Lệnh export kiểm tra bundle giao diện cho các nền tảng, không tạo APK/IPA hoặc xuất bản lên store.

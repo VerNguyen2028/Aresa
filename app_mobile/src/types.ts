@@ -1,8 +1,5 @@
 import type { ImageSourcePropType } from "react-native";
 
-export type Role = "member" | "company";
-export type VerificationStatus =
-  "unsubmitted" | "pending" | "approved" | "rejected";
 export type Person = {
   id: string;
   name: string;
@@ -53,6 +50,7 @@ export type Job = {
 export type Message = { id: string; text: string; own: boolean; time: string };
 export type Thread = {
   id: string;
+  personId: string;
   name: string;
   headline: string;
   avatar: ImageSourcePropType;
@@ -67,12 +65,4 @@ export type Notice = {
   time: string;
   read: boolean;
   icon: string;
-};
-export type Company = {
-  name: string;
-  industry: string;
-  location: string;
-  about: string;
-  verification: VerificationStatus;
-  reason: string;
 };

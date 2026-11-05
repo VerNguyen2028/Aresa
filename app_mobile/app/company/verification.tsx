@@ -1,1 +1,1 @@
-export { VerificationScreen as default } from "../../src/screens/AccountScreens";
+export { default } from "./index";

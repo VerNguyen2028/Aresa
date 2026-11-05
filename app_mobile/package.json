@@ -9,6 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web --port 8081",
     "typecheck": "tsc --noEmit",
+    "test:state": "node tests/local-state.test.cjs",
+    "test:ui": "node tests/ui-smoke.cjs",
     "export:web": "expo export --platform web",
     "export:native": "expo export --platform android --platform ios"
   },

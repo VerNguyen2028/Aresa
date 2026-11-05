@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -14,7 +15,6 @@ import {
   View,
 } from "react-native";
 import {
-  demoCompany,
   demoJobs,
   demoNotices,
   demoPeople,
@@ -23,23 +23,35 @@ import {
   demoThreads,
 } from "../data/demo";
 import { colors, fontFamily } from "../theme";
-import type { Company, Person, Role, VerificationStatus } from "../types";
+import type { Person } from "../types";
 
 function useDemoState() {
   const [profile, setProfile] = useState(demoProfile);
-  const [role, setRole] = useState<Role>("member");
   const [posts, setPosts] = useState(demoPosts);
   const [people, setPeople] = useState(demoPeople);
   const [jobs, setJobs] = useState(demoJobs);
   const [threads, setThreads] = useState(demoThreads);
   const [notices, setNotices] = useState(demoNotices);
-  const [company, setCompany] = useState(demoCompany);
   const [appliedJobs, setAppliedJobs] = useState<string[]>([]);
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(
     null,
   );
 
   const showToast = (text: string) => setNotice({ id: Date.now(), text });
+  const markThreadRead = useCallback((id: string) => {
+    setThreads((items) =>
+      items.some(
+        (thread) =>
+          (thread.id === id || thread.personId === id) && thread.unread > 0,
+      )
+        ? items.map((thread) =>
+            thread.id === id || thread.personId === id
+              ? { ...thread, unread: 0 }
+              : thread,
+          )
+        : items,
+    );
+  }, []);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 3600);
@@ -48,16 +60,15 @@ function useDemoState() {
 
   return {
     profile,
-    role,
     posts,
     people,
     jobs,
     threads,
     notices,
-    company,
     appliedJobs,
     notice,
     showToast,
+    markThreadRead,
     dismissToast: () => setNotice(null),
     toggleLike: (id: string) =>
       setPosts((items) =>
@@ -88,11 +99,11 @@ function useDemoState() {
       setPosts((items) => [
         {
           id: `local-${Date.now()}`,
-          authorId: "me",
-          author: role === "company" ? company.name : profile.name,
-          company: role === "company",
-          avatar: role === "company" ? undefined : profile.avatar,
-          headline: role === "company" ? company.industry : profile.headline,
+          authorId: profile.id,
+          author: profile.name,
+          company: false,
+          avatar: profile.avatar,
+          headline: profile.headline,
           time: "Vừa xong",
           content: content.trim(),
           audience,
@@ -119,28 +130,9 @@ function useDemoState() {
       setProfile((p) => ({ ...p, ...patch }));
       showToast("Đã cập nhật hồ sơ trong bản xem thử.");
     },
-    enterAs: (nextRole: Role, name?: string, companyName?: string) => {
-      setRole(nextRole);
-      if (nextRole === "member" && name?.trim())
-        setProfile((p) => ({ ...p, name: name.trim() }));
-      if (nextRole === "company" && companyName?.trim())
-        setCompany({
-          ...demoCompany,
-          name: companyName.trim(),
-          industry: "",
-          location: "",
-          about: "",
-          verification: "unsubmitted",
-        });
+    enterCandidate: (name?: string) => {
+      if (name?.trim()) setProfile((p) => ({ ...p, name: name.trim() }));
     },
-    signOut: () => {
-      setRole("member");
-      showToast("Đã trở về giao diện ứng viên mẫu.");
-    },
-    updateCompany: (patch: Partial<Company>) =>
-      setCompany((c) => ({ ...c, ...patch })),
-    setVerification: (verification: VerificationStatus) =>
-      setCompany((c) => ({ ...c, verification })),
     sendMessage: (id: string, text: string) => {
       if (!text.trim()) return;
       const message = {
@@ -153,9 +145,9 @@ function useDemoState() {
         }),
       };
       setThreads((items) => {
-        if (items.some((t) => t.id === id))
+        if (items.some((t) => t.id === id || t.personId === id))
           return items.map((t) =>
-            t.id === id
+            t.id === id || t.personId === id
               ? { ...t, unread: 0, messages: [...t.messages, message] }
               : t,
           );
@@ -164,6 +156,7 @@ function useDemoState() {
         return [
           {
             id,
+            personId: person.id,
             name: person.name,
             headline: person.headline,
             avatar: person.avatar,

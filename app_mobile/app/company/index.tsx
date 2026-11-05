@@ -1,1 +1,5 @@
-export { CompanyScreen as default } from "../../src/screens/AccountScreens";
+import { Redirect } from "expo-router";
+
+export default function CompanyRedirect() {
+  return <Redirect href="/auth" />;
+}

@@ -5,11 +5,14 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { colors } from "../theme";
 import {
@@ -39,6 +42,7 @@ function AuthorAvatar({ post, size = 44 }: { post: DemoPost; size?: number }) {
 }
 
 function PostCard({ post, onHide }: { post: DemoPost; onHide: () => void }) {
+  const insets = useSafeAreaInsets();
   const { profile, toggleLike, toggleSavePost, showToast } = useDemo();
   const [expanded, setExpanded] = useState(false);
   const [options, setOptions] = useState(false);
@@ -155,7 +159,7 @@ function PostCard({ post, onHide }: { post: DemoPost; onHide: () => void }) {
             size={20}
             color={post.liked ? colors.primary : colors.muted}
           />
-          <Text style={[styles.actionText, post.liked && styles.redText]}>
+          <Text style={[styles.actionText, post.liked && styles.primaryText]}>
             Thích
           </Text>
         </Pressable>
@@ -180,7 +184,7 @@ function PostCard({ post, onHide }: { post: DemoPost; onHide: () => void }) {
             size={19}
             color={post.saved ? colors.primary : colors.muted}
           />
-          <Text style={[styles.actionText, post.saved && styles.redText]}>
+          <Text style={[styles.actionText, post.saved && styles.primaryText]}>
             {post.saved ? "Đã lưu" : "Lưu"}
           </Text>
         </Pressable>
@@ -251,7 +255,12 @@ function PostCard({ post, onHide }: { post: DemoPost; onHide: () => void }) {
             onPress={() => setCommentsOpen(false)}
             accessibilityLabel="Đóng bình luận"
           />
-          <View style={styles.bottomSheet}>
+          <View
+            style={[
+              styles.bottomSheet,
+              { paddingBottom: Math.max(20, insets.bottom) },
+            ]}
+          >
             <View style={styles.sheetHandle} />
             <View style={styles.between}>
               <Text style={styles.sheetTitle}>Cùng trò chuyện</Text>
@@ -261,24 +270,30 @@ function PostCard({ post, onHide }: { post: DemoPost; onHide: () => void }) {
                 onPress={() => setCommentsOpen(false)}
               />
             </View>
-            <Text style={styles.commentContext} numberOfLines={2}>
-              {post.content}
-            </Text>
-            {comments.length ? (
-              comments.slice(-3).map((text, index) => (
-                <View key={`${index}-${text}`} style={styles.commentRow}>
-                  <Avatar person={profile} size={34} />
-                  <View style={styles.commentBubble}>
-                    <Text style={styles.commentName}>{profile.name}</Text>
-                    <Text style={styles.commentCopy}>{text}</Text>
-                  </View>
-                </View>
-              ))
-            ) : (
-              <Text style={styles.commentPrompt}>
-                Bạn có góc nhìn nào muốn chia sẻ?
+            <ScrollView
+              style={{ maxHeight: 260 }}
+              contentContainerStyle={{ gap: 12 }}
+              keyboardShouldPersistTaps="handled"
+            >
+              <Text style={styles.commentContext} numberOfLines={2}>
+                {post.content}
               </Text>
-            )}
+              {comments.length ? (
+                comments.map((text, index) => (
+                  <View key={`${index}-${text}`} style={styles.commentRow}>
+                    <Avatar person={profile} size={34} />
+                    <View style={styles.commentBubble}>
+                      <Text style={styles.commentName}>{profile.name}</Text>
+                      <Text style={styles.commentCopy}>{text}</Text>
+                    </View>
+                  </View>
+                ))
+              ) : (
+                <Text style={styles.commentPrompt}>
+                  Bạn có góc nhìn nào muốn chia sẻ?
+                </Text>
+              )}
+            </ScrollView>
             <View style={styles.commentComposer}>
               <View style={styles.flex}>
                 <Input
@@ -292,7 +307,7 @@ function PostCard({ post, onHide }: { post: DemoPost; onHide: () => void }) {
               </View>
               <IconButton
                 name="arrow-up-circle"
-                label="Gửi bình luận mẫu"
+                label="Gửi bình luận"
                 active={!!comment.trim()}
                 onPress={() => {
                   if (!comment.trim()) return;
@@ -317,7 +332,6 @@ export function FeedScreen() {
     (post) =>
       !hidden.includes(post.id) &&
       (filter === "Dành cho bạn" ||
-        post.company ||
         post.authorId === profile.id ||
         people.some(
           (person) => person.id === post.authorId && person.following,
@@ -345,27 +359,6 @@ export function FeedScreen() {
           </View>
         }
       />
-      <Card style={styles.greetingCard}>
-        <View style={styles.between}>
-          <Text style={styles.eyebrow}>MỖI NGÀY MỘT BƯỚC TIẾN</Text>
-          <View style={styles.greetingIcon}>
-            <Icon name="sparkles" size={20} color={colors.primary} />
-          </View>
-        </View>
-        <Text style={styles.greetingTitle}>
-          Kết nối hôm nay.{`\n`}Mở lối ngày mai.
-        </Text>
-        <Pressable
-          onPress={() => router.push("/(tabs)/jobs")}
-          style={styles.greetingLink}
-          accessibilityRole="button"
-        >
-          <Text style={styles.greetingLinkText}>
-            Khám phá cơ hội dành cho bạn
-          </Text>
-          <Icon name="arrow-forward" size={17} color={colors.primary} />
-        </Pressable>
-      </Card>
       <Card style={styles.composerCard}>
         <Pressable
           style={styles.composerTop}
@@ -444,6 +437,9 @@ export function FeedScreen() {
 }
 
 export function NetworkScreen() {
+  const { width, fontScale } = useWindowDimensions();
+  const cardWidth =
+    width < 360 || fontScale > 1.2 ? "100%" : (Math.min(width, 620) - 44) / 2;
   const { people, toggleConnect } = useDemo();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("Gợi ý cho bạn");
@@ -517,7 +513,10 @@ export function NetworkScreen() {
       </View>
       <View style={styles.peopleGrid}>
         {list.map((person, index) => (
-          <Card key={person.id} style={styles.personCard}>
+          <Card
+            key={person.id}
+            style={[styles.personCard, { width: cardWidth }]}
+          >
             <Pressable
               onPress={() =>
                 router.push({
@@ -596,7 +595,8 @@ export function NetworkScreen() {
 
 export function PersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { people, profile, toggleConnect, toggleFollow, posts } = useDemo();
+  const { people, profile, toggleConnect, toggleFollow, posts, threads } =
+    useDemo();
   const person =
     people.find((item) => item.id === id) ??
     (profile.id === id ? profile : undefined);
@@ -674,7 +674,12 @@ export function PersonScreen() {
                   onPress={() =>
                     router.push({
                       pathname: "/conversation/[id]",
-                      params: { id: person.id },
+                      params: {
+                        id:
+                          threads.find(
+                            (thread) => thread.personId === person.id,
+                          )?.id ?? person.id,
+                      },
                     })
                   }
                   style={styles.flex}
@@ -780,7 +785,7 @@ export function ComposeScreen() {
   const publish = () => {
     if (!content.trim()) return;
     addPost(content.trim(), audience);
-    showToast("Đã thêm bài viết vào bảng tin mẫu.");
+    showToast("Đã thêm bài viết trong phiên này.");
     router.replace("/(tabs)");
   };
   return (
@@ -824,7 +829,7 @@ export function ComposeScreen() {
         onChangeText={setContent}
         style={styles.composeInput}
         placeholder="Một câu chuyện, một góc nhìn hay một cơ hội mới..."
-        placeholderTextColor="#969ba5"
+        placeholderTextColor="#606c7a"
         multiline
         maxLength={3000}
         textAlignVertical="top"
@@ -952,7 +957,7 @@ export function NotificationsScreen() {
         ))}
       </View>
       {!!visible.length && (
-        <Text style={styles.noticeGroupLabel}>CẬP NHẬT GẦN ĐÂY</Text>
+        <Text style={styles.noticeGroupLabel}>Cập nhật gần đây</Text>
       )}
       <View style={styles.noticeList}>
         {visible.map((notice, index) => (
@@ -979,13 +984,7 @@ export function NotificationsScreen() {
                       : "chatbubble-outline"
                 }
                 size={23}
-                color={
-                  index % 3 === 0
-                    ? colors.primary
-                    : index % 3 === 1
-                      ? "#3b68ad"
-                      : colors.success
-                }
+                color={colors.primaryDark}
               />
             </View>
             <View style={styles.flex}>
@@ -1016,7 +1015,7 @@ export function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screenContent: { gap: 18, paddingHorizontal: 16, paddingBottom: 24 },
+  screenContent: { gap: 16, paddingHorizontal: 16, paddingBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
   tinyGap: { gap: 4 },
@@ -1026,46 +1025,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  redText: { color: colors.primary },
-  greetingCard: {
-    backgroundColor: colors.soft,
-    borderColor: "#ffe0e5",
-    padding: 19,
-    gap: 11,
-  },
-  eyebrow: {
-    fontSize: 10,
-    letterSpacing: 1.35,
-    fontWeight: "700",
-    color: colors.primaryDark,
-  },
-  greetingIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  greetingTitle: {
-    color: colors.ink,
-    fontSize: 27,
-    fontWeight: "800",
-    letterSpacing: -0.75,
-    lineHeight: 34,
-  },
-  greetingLink: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingTop: 3,
-  },
-  greetingLinkText: {
-    color: colors.primaryDark,
-    fontSize: 12,
-    fontWeight: "600",
-    flexShrink: 1,
-  },
+  primaryText: { color: colors.primary },
   composerCard: { padding: 14, gap: 13 },
   composerTop: { flexDirection: "row", gap: 10, alignItems: "center" },
   composerPlaceholder: {
@@ -1095,7 +1055,7 @@ const styles = StyleSheet.create({
     gap: 6,
     alignItems: "center",
     flexShrink: 1,
-    minHeight: 28,
+    minHeight: 44,
   },
   composerShortcutText: {
     fontSize: 12,
@@ -1115,7 +1075,7 @@ const styles = StyleSheet.create({
   authorAvatar: { paddingTop: 2 },
   authorText: { flex: 1, minWidth: 0, gap: 3 },
   authorName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "700",
     color: colors.ink,
     flexShrink: 1,
@@ -1130,6 +1090,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     paddingTop: 2,
+    minHeight: 44,
+    textAlignVertical: "center",
   },
   hashtag: {
     color: colors.primaryDark,
@@ -1193,6 +1155,7 @@ const styles = StyleSheet.create({
   },
   modalDismiss: { flex: 1 },
   bottomSheet: {
+    maxHeight: "90%",
     backgroundColor: colors.surface,
     paddingHorizontal: 22,
     paddingTop: 12,
@@ -1266,7 +1229,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: -0.6,
   },
-  summaryLabel: { color: colors.muted, fontSize: 11 },
+  summaryLabel: { color: colors.muted, fontSize: 12 },
   summaryDivider: { height: 32, width: 1, backgroundColor: colors.border },
   networkTabs: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   sectionHeading: {
@@ -1276,19 +1239,20 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
     flex: 1,
   },
-  resultCount: { fontSize: 11, color: colors.muted },
+  resultCount: { fontSize: 12, color: colors.muted },
   peopleGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   personCard: {
-    width: "48%",
-    flexGrow: 1,
-    maxWidth: "49%",
     padding: 0,
     overflow: "hidden",
     gap: 0,
   },
-  personCover: { height: 51, backgroundColor: "#f5dce1", overflow: "hidden" },
-  personCoverBlue: { backgroundColor: "#dde6f2" },
-  personCoverGreen: { backgroundColor: "#dce9e4" },
+  personCover: {
+    height: 51,
+    backgroundColor: colors.cover,
+    overflow: "hidden",
+  },
+  personCoverBlue: { backgroundColor: colors.tint },
+  personCoverGreen: { backgroundColor: colors.soft },
   coverCircle: {
     width: 100,
     height: 100,
@@ -1326,14 +1290,14 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     minHeight: 34,
   },
-  personCompany: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  personCompany: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   personFooter: { padding: 12, gap: 11 },
-  mutualText: { color: colors.muted, fontSize: 10, flexShrink: 1 },
+  mutualText: { color: colors.muted, fontSize: 12, flexShrink: 1 },
   connectButton: { minHeight: 44, paddingHorizontal: 8, paddingVertical: 8 },
   profileCard: { padding: 0, overflow: "hidden" },
   profileCover: {
     height: 116,
-    backgroundColor: "#f1cbd2",
+    backgroundColor: colors.cover,
     position: "relative",
     overflow: "hidden",
   },
@@ -1358,9 +1322,9 @@ const styles = StyleSheet.create({
     top: -72,
   },
   coverWordmark: {
-    fontSize: 8,
-    letterSpacing: 1.9,
-    color: "#ab5366",
+    fontSize: 12,
+    letterSpacing: 0,
+    color: colors.primaryDark,
     fontWeight: "700",
     position: "absolute",
     top: 29,
@@ -1385,7 +1349,7 @@ const styles = StyleSheet.create({
   },
   profileIdentityBadgeText: {
     color: colors.primaryDark,
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: "600",
   },
   profileName: {
@@ -1495,8 +1459,8 @@ const styles = StyleSheet.create({
   characterCount: { color: colors.muted, fontSize: 11 },
   composeDivider: { height: 1, backgroundColor: colors.border },
   writingPrompt: {
-    backgroundColor: "#fffcf3",
-    borderColor: "#f3e7c7",
+    backgroundColor: colors.soft,
+    borderColor: colors.border,
     gap: 9,
     padding: 16,
   },
@@ -1507,7 +1471,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   writingPromptCopy: { fontSize: 12, color: colors.muted, lineHeight: 21 },
-  publishButton: { minHeight: 36, paddingHorizontal: 16, paddingVertical: 8 },
+  publishButton: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
   previewCopy: {
     color: colors.ink,
     fontSize: 14,
@@ -1516,9 +1480,9 @@ const styles = StyleSheet.create({
   },
   noticeGroupLabel: {
     color: colors.muted,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "700",
-    letterSpacing: 1.4,
+    letterSpacing: 0,
     paddingTop: 2,
   },
   noticeList: { gap: 10 },
@@ -1532,17 +1496,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  noticeUnread: { backgroundColor: "#fff4f5", borderColor: "#f7dbe0" },
+  noticeUnread: { backgroundColor: colors.soft, borderColor: colors.border },
   noticeIcon: {
     width: 43,
     height: 43,
     borderRadius: 12,
-    backgroundColor: "#ffe6eb",
+    backgroundColor: colors.tint,
     alignItems: "center",
     justifyContent: "center",
   },
-  noticeIconBlue: { backgroundColor: "#eaf0fc" },
-  noticeIconGreen: { backgroundColor: "#e6f2ec" },
+  noticeIconBlue: { backgroundColor: colors.tint },
+  noticeIconGreen: { backgroundColor: colors.soft },
   noticeTitle: {
     color: colors.ink,
     fontSize: 14,

@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   Image,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,7 +17,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useSegments } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, fontFamily, shadow } from "../theme";
+import { colors, fontFamily } from "../theme";
 import type { Person } from "../types";
 
 const HeaderInset = createContext(0);
@@ -66,13 +67,19 @@ export function Screen({
     >
       <HeaderInset.Provider value={inset}>
         {scroll ? (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[s.scrollContent, contentStyle]}
-            keyboardShouldPersistTaps="handled"
+          <KeyboardAvoidingView
+            style={s.fixedContent}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
           >
-            {children}
-          </ScrollView>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[s.scrollContent, contentStyle]}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+            >
+              {children}
+            </ScrollView>
+          </KeyboardAvoidingView>
         ) : (
           <View style={[s.fixedContent, contentStyle]}>{children}</View>
         )}
@@ -83,7 +90,7 @@ export function Screen({
 
 export function Brand() {
   return (
-    <View style={s.brand}>
+    <View style={s.brand} accessibilityRole="header" accessibilityLabel="Aresa">
       <View style={s.brandMark}>
         <Text style={s.brandLetter}>
           a<Text style={s.brandDot}>.</Text>
@@ -122,7 +129,13 @@ export function Header({
         />
       )}
       <View style={s.headerText}>
-        {brand ? <Brand /> : <Text style={s.headerTitle}>{title}</Text>}
+        {brand ? (
+          <Brand />
+        ) : title ? (
+          <Text accessibilityRole="header" style={s.headerTitle}>
+            {title}
+          </Text>
+        ) : null}
         {subtitle && <Text style={s.headerSubtitle}>{subtitle}</Text>}
       </View>
       {right}
@@ -168,10 +181,12 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const color = variant === "primary" ? "#fff" : colors.primary;
+  const color = variant === "primary" ? "#fff" : colors.primaryDark;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={(e) => {
         e.stopPropagation();
@@ -188,11 +203,15 @@ export function Button({
               : s.ghost,
         style,
         pressed && { opacity: 0.78 },
-        disabled && { opacity: 0.42 },
+        disabled && { backgroundColor: colors.border },
       ]}
     >
-      {icon && <Icon name={icon} size={19} color={color} />}
-      <Text style={[s.buttonLabel, { color }]}>{label}</Text>
+      {icon && (
+        <Icon name={icon} size={19} color={disabled ? colors.muted : color} />
+      )}
+      <Text style={[s.buttonLabel, { color: disabled ? colors.muted : color }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -271,9 +290,14 @@ export function Chip({
   return onPress ? (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [style, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [
+        style,
+        { minHeight: 44, justifyContent: "center" },
+        pressed && { opacity: 0.7 },
+      ]}
     >
       {content}
     </Pressable>
@@ -295,6 +319,7 @@ export function Avatar({
 }) {
   const [failed, setFailed] = useState(false);
   const uri = person?.avatar ?? source;
+  useEffect(() => setFailed(false), [uri]);
   const initials = (person?.name ?? name ?? "Aresa")
     .trim()
     .split(/\s+/)
@@ -420,7 +445,7 @@ export function Input({
           accessibilityLabel={
             props.accessibilityLabel ?? label ?? props.placeholder
           }
-          placeholderTextColor="#9298a4"
+          placeholderTextColor="#606c7a"
           style={[
             s.input,
             props.multiline && { minHeight: 98, textAlignVertical: "top" },
@@ -451,12 +476,23 @@ export function SectionTitle({
 }) {
   return (
     <View style={s.sectionTitle}>
-      <Text style={s.sectionHeading}>{title}</Text>
+      <Text
+        accessibilityRole="header"
+        {...(Platform.OS === "web" ? { "aria-level": 2 } : {})}
+        style={s.sectionHeading}
+      >
+        {title}
+      </Text>
       {action && (
         <Pressable
           onPress={onAction}
           accessibilityRole="button"
-          style={{ paddingVertical: 10, paddingLeft: 12 }}
+          style={{
+            minHeight: 44,
+            justifyContent: "center",
+            paddingVertical: 10,
+            paddingLeft: 12,
+          }}
         >
           <Text style={s.sectionAction}>{action}</Text>
         </Pressable>
@@ -500,14 +536,14 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingVertical: 18,
-    minHeight: 74,
+    paddingVertical: 12,
+    minHeight: 64,
     gap: 10,
     backgroundColor: colors.surface,
   },
   headerText: { flex: 1, minWidth: 0 },
   headerTitle: {
-    fontSize: 25,
+    fontSize: 24,
     lineHeight: 32,
     fontWeight: "700",
     color: colors.ink,
@@ -538,7 +574,7 @@ const s = StyleSheet.create({
     paddingRight: 3,
     marginTop: -3,
   },
-  brandDot: { color: "#ffadb8", fontSize: 25 },
+  brandDot: { color: colors.tint, fontSize: 25 },
   brandName: {
     color: colors.ink,
     fontSize: 29,
@@ -547,11 +583,10 @@ const s = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 18,
-    ...shadow,
   },
   button: {
     minHeight: 46,
@@ -565,7 +600,11 @@ const s = StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.soft },
-  outline: { borderWidth: 1, borderColor: "#f3a6b1", backgroundColor: "#fff" },
+  outline: {
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    backgroundColor: colors.surface,
+  },
   ghost: { backgroundColor: "transparent" },
   buttonLabel: {
     fontSize: 15,
@@ -606,10 +645,13 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  chipSelected: { borderColor: "#f5c0c7", backgroundColor: colors.soft },
+  chipSelected: {
+    borderColor: colors.primaryBorder,
+    backgroundColor: colors.soft,
+  },
   chipText: {
-    color: "#5a606e",
-    fontSize: 13,
+    color: colors.muted,
+    fontSize: 14,
     fontWeight: "500",
     lineHeight: 18,
   },

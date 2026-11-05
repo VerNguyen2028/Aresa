@@ -1,10 +1,9 @@
-import { router, Stack, useSegments } from "expo-router";
-import { useEffect } from "react";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
-import { DemoProvider, useDemo } from "../src/state/DemoProvider";
+import { DemoProvider } from "../src/state/DemoProvider";
 import { colors } from "../src/theme";
 
 export default function RootLayout() {
@@ -19,21 +18,17 @@ export default function RootLayout() {
 }
 
 function AppNavigator() {
-  const { role } = useDemo();
-  const segments = useSegments() as string[];
-  useEffect(() => {
-    if (
-      role === "company" &&
-      segments.length > 0 &&
-      !["company", "auth"].includes(segments[0] ?? "")
-    )
-      router.replace("/company");
-  }, [role, segments]);
   return (
     <>
       <StatusBar style="dark" />
       <View
-        style={{ flex: 1, width: "100%", maxWidth: 620, alignSelf: "center" }}
+        style={{
+          flex: 1,
+          width: "100%",
+          maxWidth: 620,
+          alignSelf: "center",
+          backgroundColor: colors.background,
+        }}
       >
         <Stack
           screenOptions={{

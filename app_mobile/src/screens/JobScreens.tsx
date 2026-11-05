@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
   Card,
@@ -88,10 +89,6 @@ function JobCard({ job }: { job: Job }) {
         ))}
       </View>
       <View style={styles.cardBottom}>
-        <View style={styles.match}>
-          <Icon name="sparkles-outline" size={14} color={colors.success} />
-          <Text style={styles.matchText}>{job.match}% phù hợp</Text>
-        </View>
         <Pressable
           style={styles.viewJob}
           accessibilityRole="button"
@@ -110,6 +107,7 @@ function JobCard({ job }: { job: Job }) {
 }
 
 export function JobsScreen() {
+  const inset = useSafeAreaInsets();
   const { jobs } = useDemo();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("Tất cả");
@@ -220,35 +218,6 @@ export function JobsScreen() {
             />
           ))}
         </ScrollView>
-        {!query && !savedOnly && city === "Tất cả" && activeFilters === 0 && (
-          <View style={styles.opportunityBanner}>
-            <View style={styles.opportunityCopy}>
-              <View style={styles.eyebrowRow}>
-                <View style={styles.redDash} />
-                <Text style={styles.eyebrow}>CƠ HỘI DÀNH CHO BẠN</Text>
-              </View>
-              <Text style={styles.bannerTitle}>
-                Một bước mới.{"\n"}Nhiều khả năng hơn.
-              </Text>
-              <Text style={styles.bannerDescription}>
-                Khám phá đội ngũ phù hợp với điều bạn đang tìm kiếm.
-              </Text>
-            </View>
-            <View style={styles.briefcaseArt}>
-              <View style={styles.artRing} />
-              <View style={styles.artIcon}>
-                <Icon
-                  name="briefcase-outline"
-                  size={42}
-                  color={colors.primaryDark}
-                />
-              </View>
-              <View style={styles.artSpark}>
-                <Icon name="sparkles" size={15} color={colors.primary} />
-              </View>
-            </View>
-          </View>
-        )}
         <View style={styles.categoryRow}>
           {["Tất cả", "Công nghệ", "Thiết kế"].map((value) => (
             <Pressable
@@ -274,7 +243,7 @@ export function JobsScreen() {
         </View>
         <View style={styles.resultsHeading}>
           <Text style={styles.resultTitle}>
-            {savedOnly ? "Việc làm đã lưu" : "Gợi ý dành cho bạn"}
+            {savedOnly ? "Việc làm đã lưu" : "Công việc dành cho bạn"}
           </Text>
           <Text style={styles.resultCount}>{filtered.length} việc làm</Text>
         </View>
@@ -315,7 +284,14 @@ export function JobsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Đóng bộ lọc"
           />
-          <View style={styles.sheet}>
+          <ScrollView
+            style={styles.sheet}
+            contentContainerStyle={[
+              styles.sheetContent,
+              { paddingBottom: Math.max(24, inset.bottom + 16) },
+            ]}
+            keyboardShouldPersistTaps="handled"
+          >
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeading}>
               <Text style={styles.sheetTitle}>Tìm đúng công việc</Text>
@@ -373,7 +349,7 @@ export function JobsScreen() {
                 />
               </View>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </Screen>
@@ -397,6 +373,7 @@ function BulletSection({ title, items }: { title: string; items: string[] }) {
 }
 
 export function JobDetailScreen() {
+  const inset = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id: string }>();
   const { jobs, toggleSaveJob, applyJob, appliedJobs } = useDemo();
   const job = jobs.find((item) => item.id === params.id);
@@ -443,9 +420,6 @@ export function JobDetailScreen() {
                 <Text style={styles.factText}>{job.location}</Text>
               </View>
             </View>
-            <View style={styles.detailDemoBadge}>
-              <Text style={styles.detailDemoText}>Tin mẫu</Text>
-            </View>
           </View>
           <Text style={styles.detailTitle}>{job.title}</Text>
           <View style={styles.detailSalary}>
@@ -481,15 +455,10 @@ export function JobDetailScreen() {
         </View>
         <View style={styles.detailContent}>
           <View style={styles.detailMatch}>
-            <View style={styles.detailMatchIcon}>
-              <Icon name="sparkles-outline" size={22} color={colors.success} />
-            </View>
             <View style={styles.grow}>
-              <Text style={styles.detailMatchTitle}>
-                {job.match}% phù hợp với hồ sơ
-              </Text>
+              <Text style={styles.detailMatchTitle}>Phân tích độ phù hợp</Text>
               <Text style={styles.detailMatchDescription}>
-                Gợi ý minh họa dựa trên kỹ năng trong hồ sơ mẫu.
+                Dịch vụ phân tích CV chưa được kết nối.
               </Text>
             </View>
           </View>
@@ -546,7 +515,14 @@ export function JobDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="Đóng bản xem trước ứng tuyển"
           />
-          <View style={styles.sheet}>
+          <ScrollView
+            style={styles.sheet}
+            contentContainerStyle={[
+              styles.sheetContent,
+              { paddingBottom: Math.max(24, inset.bottom + 16) },
+            ]}
+            keyboardShouldPersistTaps="handled"
+          >
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeading}>
               <Text style={styles.sheetTitle}>Xem trước ứng tuyển</Text>
@@ -596,7 +572,7 @@ export function JobDetailScreen() {
                 setConfirmOpen(false);
               }}
             />
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </Screen>
@@ -693,84 +669,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  filterCountText: { color: "#fff", fontWeight: "700", fontSize: 10 },
+  filterCountText: { color: "#fff", fontWeight: "700", fontSize: 11 },
   cityFilters: { flexDirection: "row", gap: 8, paddingBottom: 1 },
-  opportunityBanner: {
-    backgroundColor: colors.soft,
-    borderRadius: 16,
-    padding: 20,
-    flexDirection: "row",
-    overflow: "hidden",
-    minHeight: 173,
-  },
-  opportunityCopy: { flex: 1, zIndex: 1 },
-  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  redDash: {
-    width: 14,
-    height: 3,
-    backgroundColor: colors.primary,
-    borderRadius: 2,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: 9,
-    fontWeight: "700",
-    letterSpacing: 1,
-  },
-  bannerTitle: {
-    fontSize: 23,
-    fontWeight: "700",
-    color: colors.ink,
-    lineHeight: 30,
-    marginTop: 12,
-    letterSpacing: -0.6,
-  },
-  bannerDescription: {
-    color: colors.muted,
-    fontSize: 12,
-    lineHeight: 19,
-    maxWidth: 200,
-    marginTop: 8,
-  },
-  briefcaseArt: {
-    width: 78,
-    alignSelf: "center",
-    height: 100,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: -12,
-  },
-  artRing: {
-    position: "absolute",
-    width: 108,
-    height: 108,
-    borderRadius: 54,
-    borderWidth: 1,
-    borderColor: "#f5c8d0",
-    right: -40,
-  },
-  artIcon: {
-    width: 76,
-    height: 76,
-    borderRadius: 20,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-    transform: [{ rotate: "-10deg" }],
-    borderWidth: 1,
-    borderColor: "#f7d5db",
-  },
-  artSpark: {
-    width: 29,
-    height: 29,
-    borderRadius: 15,
-    backgroundColor: "#fff",
-    position: "absolute",
-    right: -7,
-    top: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   categoryRow: {
     flexDirection: "row",
     gap: 23,
@@ -778,6 +678,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   category: {
+    minHeight: 44,
+    justifyContent: "center",
     paddingTop: 3,
     paddingBottom: 13,
     borderBottomWidth: 2,
@@ -794,6 +696,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   resultTitle: {
+    flex: 1,
     fontSize: 18,
     fontWeight: "700",
     color: colors.ink,
@@ -812,8 +715,18 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: -0.35,
   },
-  salaryRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  salary: { color: colors.primaryDark, fontSize: 16, fontWeight: "700" },
+  salaryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  salary: {
+    color: colors.primaryDark,
+    fontSize: 16,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
   salaryUnit: { color: colors.muted, fontSize: 12 },
   facts: {
     flexDirection: "row",
@@ -822,24 +735,32 @@ const styles = StyleSheet.create({
     columnGap: 7,
     rowGap: 5,
   },
-  fact: { flexDirection: "row", alignItems: "center", gap: 4 },
-  factText: { fontSize: 12, color: colors.muted, lineHeight: 18 },
+  fact: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
+  factText: {
+    fontSize: 12,
+    color: colors.muted,
+    lineHeight: 18,
+    flexShrink: 1,
+  },
   factDot: { fontSize: 15, color: "#b8bcc5" },
   skills: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   cardBottom: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     gap: 8,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 12,
     marginTop: 1,
   },
-  match: { flexDirection: "row", alignItems: "center", gap: 4 },
-  matchText: { color: colors.success, fontSize: 11, fontWeight: "600" },
-  viewJob: { flexDirection: "row", alignItems: "center", gap: 5 },
-  viewJobText: { color: colors.primary, fontSize: 12, fontWeight: "600" },
+  viewJob: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    minHeight: 44,
+  },
+  viewJobText: { color: colors.primary, fontSize: 14, fontWeight: "600" },
   endNote: {
     flexDirection: "row",
     alignItems: "center",
@@ -847,7 +768,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 5,
   },
-  endNoteText: { fontSize: 10, color: colors.muted, flexShrink: 1 },
+  endNoteText: { fontSize: 12, color: colors.muted, flexShrink: 1 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(15,19,30,0.42)",
@@ -855,14 +776,18 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: "100%",
+    maxHeight: "90%",
     maxWidth: 600,
+    flexGrow: 0,
+    flexShrink: 1,
     alignSelf: "center",
     backgroundColor: colors.surface,
-    padding: 22,
-    paddingTop: 10,
-    paddingBottom: 32,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+  },
+  sheetContent: {
+    padding: 20,
+    paddingTop: 10,
     gap: 18,
   },
   sheetHandle: {
@@ -902,22 +827,20 @@ const styles = StyleSheet.create({
     color: colors.ink,
     marginBottom: 5,
   },
-  detailDemoBadge: {
-    backgroundColor: colors.background,
-    borderRadius: 5,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-  },
-  detailDemoText: { fontSize: 9, fontWeight: "600", color: colors.muted },
   detailTitle: {
-    fontSize: 27,
+    fontSize: 24,
     fontWeight: "700",
-    lineHeight: 35,
-    letterSpacing: -0.8,
+    lineHeight: 32,
+    letterSpacing: -0.5,
     color: colors.ink,
   },
   detailSalary: { flexDirection: "row", alignItems: "center", gap: 9 },
-  detailSalaryText: { fontSize: 21, fontWeight: "700", color: colors.primary },
+  detailSalaryText: {
+    fontSize: 21,
+    fontWeight: "700",
+    color: colors.primary,
+    flexShrink: 1,
+  },
   detailSalaryUnit: { fontSize: 13, color: colors.muted, fontWeight: "400" },
   detailFacts: {
     flexDirection: "row",
@@ -926,7 +849,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     paddingVertical: 14,
   },
-  detailFact: { flex: 1, paddingHorizontal: 15, gap: 5 },
+  detailFact: { flex: 1, minWidth: 0, paddingHorizontal: 15, gap: 5 },
   detailFactLabel: { fontSize: 11, color: colors.muted, marginTop: 3 },
   detailFactValue: {
     fontSize: 12,
@@ -937,28 +860,20 @@ const styles = StyleSheet.create({
   detailPosted: { flexDirection: "row", alignItems: "center", gap: 5 },
   detailContent: { padding: 20, gap: 24 },
   detailMatch: {
-    backgroundColor: "#edf7f2",
+    backgroundColor: colors.surface,
     padding: 15,
     borderRadius: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 11,
   },
-  detailMatchIcon: {
-    width: 42,
-    height: 42,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   detailMatchTitle: {
-    color: "#176347",
+    color: colors.ink,
     fontSize: 14,
     fontWeight: "700",
     marginBottom: 4,
   },
-  detailMatchDescription: { color: "#4f7262", fontSize: 11, lineHeight: 17 },
+  detailMatchDescription: { color: colors.muted, fontSize: 14, lineHeight: 21 },
   detailSection: { gap: 12 },
   detailSectionTitle: {
     fontSize: 18,
@@ -987,8 +902,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   companyAboutText: {
-    fontSize: 11,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.muted,
     marginTop: 4,
   },
