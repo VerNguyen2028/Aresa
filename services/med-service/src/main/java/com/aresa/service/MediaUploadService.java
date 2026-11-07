@@ -97,6 +97,20 @@ public class MediaUploadService {
         FileObject fileObject = fileObjectRepository.findById(uploadId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy upload: " + uploadId));
 
+        if (fileObject.getStatus() == FileObjectStatus.READY && fileObject.getCurrentVersionId() != null) {
+            // Retry sau khi mất response (cùng idempotencyKey): trả lại kết quả cũ, không tạo version thứ hai.
+            ObjectVersion current = objectVersionRepository.findById(fileObject.getCurrentVersionId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy version hiện tại của file"));
+            return CompleteUploadResponse.builder()
+                    .file(FileRefDto.builder()
+                            .fileId(fileObject.getId())
+                            .fileVersion(current.getId())
+                            .sha256(current.getChecksumSha256())
+                            .sizeBytes(current.getSizeBytes())
+                            .build())
+                    .state(fileObject.getStatus().name())
+                    .build();
+        }
         if (fileObject.getStatus() != FileObjectStatus.UPLOADING) {
             throw new ConflictException("File không ở trạng thái UPLOADING, không thể hoàn tất upload");
         }

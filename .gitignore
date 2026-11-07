@@ -52,3 +52,4 @@ jobs/**/*workspace
 # will be tracked by git.
 gov-service/src/main/resources/application-local.yml
 med-service/src/main/resources/application-local.yml
+/CHANGES-fix.md

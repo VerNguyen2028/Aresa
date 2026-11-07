@@ -38,12 +38,16 @@ public class ReportService {
     public ReportResponse createReport(CreateReportRequest request) {
         ReportTargetType targetType = parseTargetType(request.getTargetType());
 
+        abuseReportRepository.lock("report:" + request.getReporterId() + ":" + targetType + ":" + request.getTargetId());
+
         abuseReportRepository
                 .findByReporterIdAndTargetTypeAndTargetIdAndStatus(
                         request.getReporterId(), targetType, request.getTargetId(), ReportStatus.PENDING)
                 .ifPresent(existing -> {
                     throw new ConflictException("Đã có báo cáo đang chờ xử lý cho đối tượng này");
                 });
+
+        abuseReportRepository.lock("case:" + targetType + ":" + request.getTargetId());
 
         ModerationCase moderationCase = moderationCaseRepository
                 .findByTargetTypeAndTargetIdAndStatus(targetType, request.getTargetId(), CaseStatus.OPEN)
