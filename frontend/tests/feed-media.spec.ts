@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { expect, test } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
 import { feedDemoPosts } from "../src/lib/feed-demo-posts";
@@ -8,7 +9,7 @@ test("mixed company and member posts show real photos and an accessible gallery 
   page,
 }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await fillTestCredentials(page, "Thành viên");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),
@@ -220,7 +221,7 @@ test("guest storage stays unchanged until login upgrades the older feed", async 
     await page.evaluate((storageKey) => localStorage.getItem(storageKey), key),
   ).toBe(JSON.stringify(legacy));
   await page.goto("/login");
-  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await fillTestCredentials(page, "Thành viên");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),

@@ -121,14 +121,14 @@ export function JobCard({
         <div className="job-salary">
           <CircleDollarSign size={22} />
           <strong>
-            {job.salary}
-            {job.salary === "Thỏa thuận" ? "" : " / tháng"}
+            {job.salary || "Chưa có thông tin lương"}
+            {!job.salary || job.salary === "Thỏa thuận" ? "" : " / tháng"}
           </strong>
         </div>
         <div className="job-facts">
           <div>
             <Briefcase size={19} />
-            <span>Cấp bậc: {job.level}</span>
+            <span>Cấp bậc: {job.level || "Chưa cung cấp"}</span>
           </div>
           <div>
             <Building2 size={19} />
@@ -179,7 +179,7 @@ export function JobCard({
           <small>
             Nhận hồ sơ đến{" "}
             <strong className="key-info key-deadline">
-              {new Date(job.deadline).toLocaleDateString("vi-VN")}
+              {job.deadline ? new Date(job.deadline).toLocaleDateString("vi-VN") : "Chưa cung cấp"}
             </strong>
           </small>
           <div className="row gap-sm job-card-actions">
@@ -440,8 +440,8 @@ export function Applications({ mode }: { mode?: string }) {
           </div>
           <h2>Hồ sơ đã sẵn sàng!</h2>
           <p>
-            Đã lưu hồ sơ ứng tuyển {job.title} tại {job.company} trong bản trải
-            nghiệm. Chưa có dữ liệu nào được gửi ra bên ngoài.
+            Đã lưu hồ sơ ứng tuyển {job.title} tại {job.company} trên trình
+            duyệt này. Hồ sơ chưa được chuyển tới doanh nghiệp.
           </p>
           <ButtonLink href="/applications">
             Theo dõi hồ sơ
@@ -544,8 +544,7 @@ export function Applications({ mode }: { mode?: string }) {
                     </label>
                     {cv && <p className="small blue">Đã chọn: {cv}</p>}
                     <p className="small muted">
-                      Bản trải nghiệm lưu tên CV đã chọn; tệp chưa được gửi ra
-                      ngoài.
+                      Đã lưu tên CV đã chọn. Tệp chưa được tải lên máy chủ.
                     </p>
                   </>
                 ) : step === 1 ? (
@@ -627,7 +626,7 @@ export function Applications({ mode }: { mode?: string }) {
                   </Button>
                 )}
                 <Button type="submit" disabled={busy}>
-                  {step === 2 ? "Gửi hồ sơ mẫu" : "Tiếp tục"}
+                  {step === 2 ? "Gửi hồ sơ" : "Tiếp tục"}
                   <ArrowRight size={15} />
                 </Button>
               </div>
@@ -641,11 +640,11 @@ export function Applications({ mode }: { mode?: string }) {
             onClose={() => setShowDataTerms(false)}
           >
             <div className="stack">
-              <p>Đây là nội dung minh hoạ cho bước đồng ý sử dụng dữ liệu.</p>
+              <p>Thông tin sử dụng dữ liệu hồ sơ ứng tuyển.</p>
               <p>
-                Trong bản trải nghiệm, thông tin cá nhân, câu trả lời và tên CV
-                chỉ được lưu trên trình duyệt này để xem trước quy trình ứng
-                tuyển. Chưa có dữ liệu nào được chuyển tới doanh nghiệp.
+                Thông tin cá nhân, câu trả lời và tên CV hiện được lưu trên
+                trình duyệt này. Dữ liệu chưa được chuyển tới doanh nghiệp; tệp
+                CV chưa được tải lên máy chủ.
               </p>
               <Button type="button" onClick={() => setShowDataTerms(false)}>
                 Đã hiểu

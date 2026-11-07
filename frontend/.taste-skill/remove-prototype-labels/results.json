@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "prototypeLabels": false,
+      "fakeCvScore": false,
+      "preservesCustomJobBenefits": true
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "prototypeLabels": false,
+      "fakeCvScore": false,
+      "preservesCustomJobBenefits": null
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "prototypeLabels": false,
+      "fakeCvScore": false,
+      "preservesCustomJobBenefits": null
+    }
+  ],
+  "errors": []
+}

@@ -570,7 +570,7 @@ export function Messages({ mode }: { mode?: string }) {
               )}
               <div className="chat-messages">
                 <p className="text-center small muted">
-                  Cuộc trò chuyện mẫu · Không gửi ra bên ngoài
+                  Tin nhắn đang được lưu trên trình duyệt này.
                 </p>
                 {thread.messages.map((m) => (
                   <div

@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { test, expect, type Page } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
 import { screens } from "../src/lib/routes";
@@ -11,7 +12,7 @@ async function signIn(
   page: Page,
   role: "Thành viên" | "Doanh nghiệp" | "Quản trị viên" = "Thành viên",
 ) {
-  await page.getByRole("button", { name: role, exact: true }).click();
+  await fillTestCredentials(page, role);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),
@@ -19,9 +20,13 @@ async function signIn(
 }
 
 async function signOut(page: Page) {
+  const admin = new URL(page.url()).pathname.startsWith("/admin");
   await page.getByRole("button", { name: "Mở menu tài khoản" }).click();
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
-  await expectLanding(page);
+  if (admin) {
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { name: "Đăng nhập quản trị" })).toBeVisible();
+  } else await expectLanding(page);
 }
 
 async function expectLanding(page: Page, destination?: string) {
@@ -89,7 +94,7 @@ test("all application and account-setup routes redirect guests before private UI
     new MutationObserver(() => {
       if (document.querySelector(selectors)) state.privateUiMounted = true;
     }).observe(document, { childList: true, subtree: true });
-  }, `${appSurfaces}, .auth-page`);
+  }, `${appSurfaces}, .bluebird-auth`);
   const publicPaths = new Set([
     "/",
     "/login",
@@ -113,7 +118,7 @@ test("all application and account-setup routes redirect guests before private UI
   ]) {
     await page.setViewportSize(viewport);
     for (const screen of screens.filter(
-      (screen) => !publicPaths.has(screen.path),
+      (screen) => !publicPaths.has(screen.path) && screen.area !== "admin",
     )) {
       const route = screen.path + (queries[screen.path] ?? "");
       await page.goto(route);
@@ -138,7 +143,7 @@ test("all application and account-setup routes redirect guests before private UI
     "/reset-password",
   ]) {
     await page.goto(route);
-    await expect(page.locator(".auth-page")).toBeVisible();
+    await expect(page.locator(".bluebird-auth")).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(route);
   }
 });
@@ -271,7 +276,7 @@ test("registration and onboarding preserve the selected demo job", async ({
     .click();
   await expectLogin(page, `/jobs/detail?id=${job.id}`);
   await page
-    .locator(".auth-switch")
+    .getByRole("navigation", { name: "Đăng nhập hoặc đăng ký" })
     .getByRole("link", { name: "Đăng ký", exact: true })
     .click();
   expect(new URL(page.url()).searchParams.get("next")).toBe(

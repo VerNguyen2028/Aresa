@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { test, expect } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
 import { approveCompanyFixture } from "./helpers/company";
@@ -72,7 +73,7 @@ test("hero intents preserve form drafts and carry a recruitment draft through co
     await page.evaluate((key) => localStorage.getItem(key), storageKey),
   ).toBeNull();
 
-  await page.getByRole("button", { name: "Doanh nghiệp", exact: true }).click();
+  await fillTestCredentials(page, "Doanh nghiệp");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect
     .poll(() => new URL(page.url()).pathname)

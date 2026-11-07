@@ -8,6 +8,7 @@ const guestPaths = new Set([
   "/register",
   "/forgot-password",
   "/reset-password",
+  "/admin",
 ]);
 
 export const canVisitAsGuest = (path: string) => guestPaths.has(path);

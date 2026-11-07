@@ -1,0 +1,583 @@
+.bluebird-auth {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 24px;
+  min-height: 100dvh;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px;
+  color: #17233b;
+  background:
+    radial-gradient(ellipse at 100% 0%, #e3f4ff 0, transparent 56%), #fbfdff;
+}
+
+.bluebird-visual {
+  position: sticky;
+  top: 16px;
+  height: calc(100dvh - 32px);
+  min-height: 680px;
+  overflow: hidden;
+  border-radius: 32px;
+  isolation: isolate;
+  background: #2157a5;
+}
+
+.bluebird-visual > img,
+.bluebird-visual::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bluebird-visual > img {
+  object-fit: cover;
+}
+.bluebird-visual::after {
+  content: "";
+  background: linear-gradient(
+    160deg,
+    #193c8fc7 0%,
+    #123f91c7 56%,
+    #0e4c91d9 100%
+  );
+}
+.bluebird-visual-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: clamp(32px, 3.4vw, 56px);
+  color: #fff;
+}
+.bluebird-visual .brand {
+  color: #fff;
+  width: fit-content;
+}
+.bluebird-visual .brand-mark {
+  background: #ffffff25;
+  border: 1px solid #ffffff4d;
+}
+.bluebird-visual .brand-dot {
+  color: #fff;
+}
+.bluebird-story {
+  max-width: 520px;
+  padding: 36px 0;
+  animation: bluebird-enter 220ms ease-out;
+}
+.bluebird-story h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(36px, 3.5vw, 56px);
+  line-height: 1.17;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.bluebird-story > p {
+  margin: 26px 0 24px;
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 470px;
+}
+.bluebird-feature-glass {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 18px 20px;
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
+  background: #ffffff14;
+  backdrop-filter: blur(12px);
+}
+.bluebird-feature-icons {
+  display: flex;
+  flex-shrink: 0;
+  padding-right: 2px;
+}
+.bluebird-feature-icons > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #c9e6ff;
+  border-radius: 50%;
+  background: #f4faff;
+  color: #1769c3;
+}
+.bluebird-feature-icons > span + span {
+  margin-left: -9px;
+}
+.bluebird-feature-icons > span:nth-child(2) {
+  background: #159ee3;
+  color: #fff;
+}
+.bluebird-feature-glass strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.bluebird-feature-glass > div:last-child > span {
+  display: block;
+  font-size: 13px;
+  color: #e4efff;
+}
+.bluebird-visual-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.bluebird-visual-footer > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #eff6ff;
+}
+
+.bluebird-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 42px 34px;
+}
+.bluebird-auth .bluebird-form {
+  width: 100%;
+  max-width: 470px;
+}
+.bluebird-mobile-brand {
+  display: none;
+}
+.bluebird-auth .bluebird-form .bluebird-mobile-brand .brand {
+  display: flex;
+}
+.bluebird-role-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.bluebird-role {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 13px 16px;
+  border: 1px solid #d7e2f1;
+  border-radius: 20px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms,
+    box-shadow 150ms;
+}
+.bluebird-role input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.bluebird-role-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: #5a6b83;
+  background: #eff4fb;
+}
+.bluebird-role strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bluebird-role.is-selected {
+  color: #086be6;
+  background: #e2f2ff;
+  border-color: #1579ff;
+  box-shadow: 0 16px 30px -22px #125fba70;
+}
+.bluebird-role.is-selected .bluebird-role-icon {
+  background: linear-gradient(135deg, #1476ef, #10a8e6);
+  color: #fff;
+}
+.bluebird-role:hover {
+  border-color: #5d9fe9;
+}
+.bluebird-role:has(input:focus-visible) {
+  outline: 3px solid #7bb8ff;
+  outline-offset: 3px;
+}
+.bluebird-role-choice:disabled .bluebird-role {
+  opacity: 0.65;
+  cursor: wait;
+}
+.bluebird-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 32px;
+  background: #edf3fa;
+  border-radius: 17px;
+}
+.bluebird-auth .bluebird-mode-tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  color: #5a6a80;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bluebird-auth .bluebird-mode-tabs a[aria-current="page"] {
+  color: #086be6;
+  background: #fff;
+  box-shadow: 0 2px 3px #1737650d;
+}
+.bluebird-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.bluebird-auth .bluebird-heading {
+  font-size: 30px;
+  margin: 0 0 14px;
+  color: #17233b;
+}
+.bluebird-auth .bluebird-form > p.bluebird-intro {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0 0 24px;
+  color: #5a6b83;
+}
+.bluebird-fields {
+  display: grid;
+  gap: 21px;
+}
+.bluebird-field {
+  position: relative;
+}
+.bluebird-auth .bluebird-field .field {
+  margin: 0;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.bluebird-field .field > span {
+  font-weight: 500;
+  color: #17233b;
+}
+.bluebird-auth .bluebird-field .field input {
+  height: 54px;
+  padding: 12px 16px 12px 46px;
+  border: 1px solid #cfddef;
+  border-radius: 15px;
+  color: #17233b;
+  background: #fff;
+  font-size: 16px;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.bluebird-auth .bluebird-password .field input {
+  padding-right: 54px;
+}
+.bluebird-field .field input::placeholder {
+  color: #7e8a9e;
+  opacity: 1;
+}
+.bluebird-auth .bluebird-field .field input:focus {
+  outline: none;
+  border-color: #1674ef;
+  box-shadow: 0 0 0 4px #1674ef14;
+}
+.bluebird-field .required {
+  display: none;
+}
+.bluebird-field-icon {
+  position: absolute;
+  left: 16px;
+  top: 47px;
+  color: #60728c;
+  pointer-events: none;
+}
+.bluebird-password-toggle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 5px;
+  top: 35px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #60728c;
+  cursor: pointer;
+}
+.bluebird-password-toggle:hover {
+  background: #edf4fd;
+  color: #086be6;
+}
+.bluebird-forgot {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.bluebird-auth .bluebird-forgot a {
+  color: #086be6;
+}
+.bluebird-auth .bluebird-submit {
+  min-height: 54px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #146fe9, #0da4e7);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  box-shadow: 0 18px 32px -22px #1369cc80;
+}
+.bluebird-auth .bluebird-submit:hover {
+  filter: brightness(0.96);
+}
+.bluebird-auth .bluebird-submit:disabled {
+  filter: none;
+  box-shadow: none;
+  cursor: wait;
+  opacity: 0.7;
+}
+.bluebird-auth :is(a, button):focus-visible {
+  outline: 3px solid #70aaf5;
+  outline-offset: 3px;
+}
+.bluebird-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #5a6a80;
+  line-height: 1.65;
+  cursor: pointer;
+}
+.bluebird-consent input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: #086be6;
+}
+.bluebird-verification-note {
+  margin: -3px 0 0;
+  color: #5a6b83;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.bluebird-switch {
+  margin-top: 24px;
+  color: #5a6b83;
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.7;
+}
+.bluebird-auth .bluebird-switch a {
+  color: #086be6;
+  font-weight: 600;
+}
+.bluebird-auth .bluebird-explore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  margin: 18px auto 0;
+  color: #5a6b83;
+  font-size: 13px;
+}
+.bluebird-auth .google-placeholder {
+  min-height: 52px;
+  border: 1px solid #cfddef;
+  border-radius: 15px;
+  color: #17233b;
+  font-size: 16px;
+}
+.bluebird-auth .auth-divider {
+  margin: 22px 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #60728c;
+}
+.bluebird-auth .auth-divider::before,
+.bluebird-auth .auth-divider::after {
+  background: #dce6f3;
+}
+.bluebird-auth .bluebird-form .google-note {
+  font-size: 12px;
+  color: #60728c;
+}
+.bluebird-service-note {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.bluebird-service-note h2 {
+  font-size: 23px;
+}
+.bluebird-service-note p {
+  color: #5a6b83;
+}
+.bluebird-register .bluebird-fields {
+  gap: 17px;
+}
+.bluebird-register .bluebird-mode-tabs {
+  margin-bottom: 24px;
+}
+
+@keyframes bluebird-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1100px) {
+  .bluebird-auth {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .bluebird-visual-content {
+    padding: 32px;
+  }
+  .bluebird-form-panel {
+    padding: 32px 20px;
+  }
+  .bluebird-story h2 {
+    font-size: 38px;
+  }
+  .bluebird-story > p {
+    font-size: 16px;
+  }
+  .bluebird-feature-glass {
+    gap: 12px;
+    padding: 16px;
+  }
+  .bluebird-feature-icons > span {
+    width: 30px;
+    height: 30px;
+  }
+  .bluebird-feature-glass strong {
+    font-size: 13px;
+  }
+  .bluebird-feature-glass > div > span {
+    font-size: 12px;
+  }
+  .bluebird-role {
+    gap: 9px;
+    padding-inline: 12px;
+  }
+  .bluebird-role-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  .bluebird-role strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .bluebird-auth {
+    display: block;
+    padding: 0;
+  }
+  .bluebird-visual {
+    display: none;
+  }
+  .bluebird-form-panel {
+    min-height: 100dvh;
+    padding: 36px 24px;
+  }
+  .bluebird-mobile-brand {
+    display: block;
+    margin-bottom: 36px;
+  }
+  .bluebird-role {
+    padding: 14px 16px;
+  }
+  .bluebird-role strong {
+    font-size: 16px;
+  }
+  .bluebird-role-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .bluebird-form-panel {
+    padding: 28px 20px;
+  }
+  .bluebird-mobile-brand {
+    margin-bottom: 28px;
+  }
+  .bluebird-role-choice {
+    gap: 10px;
+  }
+  .bluebird-role {
+    padding: 12px;
+    gap: 9px;
+    min-height: 66px;
+    border-radius: 16px;
+  }
+  .bluebird-role strong {
+    font-size: 14px;
+  }
+  .bluebird-role-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 12px;
+  }
+  .bluebird-mode-tabs {
+    margin-bottom: 27px;
+  }
+  .bluebird-forgot {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bluebird-story {
+    animation: none;
+  }
+  .bluebird-auth *,
+  .bluebird-auth *::before,
+  .bluebird-auth *::after {
+    transition: none;
+  }
+}

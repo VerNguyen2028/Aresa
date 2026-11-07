@@ -86,7 +86,7 @@ export const initialData: DemoData = {
   jobs: [
     {
       id: "j-mb-demo",
-      title: "Frontend Developer (React) · Tin mẫu",
+      title: "Frontend Developer (React)",
       company: "MB Bank",
       initials: "MB",
       color: "blue",
@@ -96,17 +96,15 @@ export const initialData: DemoData = {
       level: "Middle",
       skills: ["React", "TypeScript", "Next.js"],
       description:
-        "Tin tuyển dụng minh họa giao diện Aresa, không phải thông báo tuyển dụng chính thức của MB Bank. Nội dung công việc, địa điểm và hình thức làm việc bên dưới chỉ là dữ liệu mẫu.",
-      requirements:
-        "Dữ liệu mẫu: kinh nghiệm React, TypeScript và xây dựng giao diện web dễ sử dụng.",
-      benefits:
-        "Nội dung minh họa cho phần quyền lợi, chưa có thông tin tuyển dụng được xác thực.",
+        "Thông tin tuyển dụng chưa được doanh nghiệp xác nhận. Vui lòng kiểm tra với nhà tuyển dụng trước khi ứng tuyển.",
+      requirements: "Yêu cầu chuyên môn đang chờ doanh nghiệp xác nhận.",
+      benefits: "Quyền lợi đang chờ nhà tuyển dụng cập nhật.",
       deadline: "2027-12-31",
       status: "Đang tuyển",
       saved: false,
       match: 90,
       questions: ["Giới thiệu một dự án React bạn đã thực hiện."],
-      criteria: "Dữ liệu mẫu: React, TypeScript, Next.js",
+      criteria: "React, TypeScript, Next.js",
     },
     {
       id: "j1",

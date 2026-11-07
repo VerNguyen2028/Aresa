@@ -190,7 +190,7 @@ export function GoogleSignIn({
             : pending
               ? "Đang xác minh tài khoản Google…"
               : disabled
-                ? "Vui lòng xác nhận điều kiện trải nghiệm ở trên để tiếp tục."
+                ? "Vui lòng xác nhận đồng ý tạo tài khoản ở trên để tiếp tục."
                 : !config || !loaded
                   ? "Đang kết nối Google…"
                   : "Sử dụng tài khoản Google hoặc Gmail của bạn.")}

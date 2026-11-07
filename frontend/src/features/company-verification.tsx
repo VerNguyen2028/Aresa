@@ -15,7 +15,16 @@ import {
 import { useApp } from "@/components/provider";
 import { Button, ButtonLink, Card, Field, PageHeading } from "@/components/ui";
 import { getCompanyVerification } from "@/lib/company-verification";
+import {
+  emptyVerificationInfo,
+  getVerificationInfoError,
+} from "@/lib/verification-info";
 import { service, validateFile } from "@/services/aresa-service";
+import type { CompanyVerificationInfo } from "@/types";
+import {
+  VerificationInfoDetails,
+  VerificationInfoFields,
+} from "./verification-info";
 import "./company-verification.css";
 
 const statusLabels = {
@@ -111,7 +120,7 @@ function VerificationSteps({
   const steps = [
     {
       title: "Thông tin doanh nghiệp",
-      description: "Cập nhật tên, lĩnh vực, quy mô, địa chỉ và giới thiệu.",
+      description: "Cung cấp thông tin pháp lý, địa chỉ và thông tin liên hệ.",
       done: submitted,
     },
     {
@@ -205,16 +214,21 @@ export default function CompanyVerification({
 }) {
   const { data, busy, run, toast } = useApp();
   const { status, request } = getCompanyVerification(data);
-  const [tax, setTax] = useState(request?.tax ?? "");
+  const [info, setInfo] = useState<CompanyVerificationInfo>(() => ({
+    ...emptyVerificationInfo,
+    legalName: data.company.name,
+    taxId: request?.tax ?? "",
+    registeredAddress: data.company.location,
+    industry: data.company.industry,
+    companySize: data.company.size,
+    website: data.company.website,
+    description: data.company.about,
+    contactEmail: data.session?.email ?? "",
+    ...request?.businessInfo,
+  }));
   const [evidence, setEvidence] = useState("");
   const [fileError, setFileError] = useState("");
-  const profileComplete = [
-    data.company.name,
-    data.company.industry,
-    data.company.size,
-    data.company.location,
-    data.company.about,
-  ].every((value) => Boolean(value.trim()));
+  const [logoError, setLogoError] = useState("");
   const editable = status === "unsubmitted" || status === "rejected";
 
   return (
@@ -245,6 +259,24 @@ export default function CompanyVerification({
                 Bạn có thể đăng tin tuyển dụng, chia sẻ bài viết và quản lý ứng
                 viên. Dấu xác minh được hiển thị trên trang doanh nghiệp.
               </p>
+              <VerificationInfoDetails
+                info={request?.businessInfo}
+                legalName={request?.company ?? data.company.name}
+                taxId={request?.tax}
+              />
+              <dl className="company-verification-receipt">
+                <div>
+                  <dt>Ngày gửi</dt>
+                  <dd>{request?.date || "Chưa cung cấp"}</dd>
+                </div>
+                <div>
+                  <dt>Giấy đăng ký doanh nghiệp</dt>
+                  <dd className="company-verification-document">
+                    <FileText size={19} />
+                    <span>{request?.evidence || "Chưa cung cấp"}</span>
+                  </dd>
+                </div>
+              </dl>
               <ButtonLink href="/company/jobs">
                 Quản lý tuyển dụng <ArrowRight size={18} />
               </ButtonLink>
@@ -264,15 +296,12 @@ export default function CompanyVerification({
                   </p>
                 </div>
               </div>
+              <VerificationInfoDetails
+                info={request?.businessInfo}
+                legalName={request?.company ?? data.company.name}
+                taxId={request?.tax}
+              />
               <dl className="company-verification-receipt">
-                <div>
-                  <dt>Doanh nghiệp</dt>
-                  <dd>{request?.company ?? data.company.name}</dd>
-                </div>
-                <div>
-                  <dt>Mã số thuế</dt>
-                  <dd>{request?.tax || "Chưa cung cấp"}</dd>
-                </div>
                 <div>
                   <dt>Ngày gửi</dt>
                   <dd>{request?.date || "—"}</dd>
@@ -314,49 +343,75 @@ export default function CompanyVerification({
                   </p>
                 </div>
               )}
-              {!profileComplete && (
-                <div className="company-verification-profile-notice">
-                  <strong>Hoàn thiện thông tin doanh nghiệp</strong>
-                  <p>
-                    Bổ sung tên, lĩnh vực, quy mô, địa chỉ và giới thiệu trước
-                    khi gửi hồ sơ xác minh.
-                  </p>
-                  <ButtonLink href="/company/settings" variant="secondary">
-                    Cập nhật thông tin <ArrowRight size={16} />
-                  </ButtonLink>
-                </div>
-              )}
               <form
                 className="company-verification-form"
                 onSubmit={async (event) => {
                   event.preventDefault();
+                  const infoError = getVerificationInfoError(info);
+                  if (infoError) {
+                    toast(infoError, true);
+                    return;
+                  }
                   if (!evidence) {
                     setFileError("Vui lòng chọn giấy đăng ký doanh nghiệp.");
                     return;
                   }
                   if (
                     await run(
-                      service.submitCompanyVerification(tax.trim(), evidence),
+                      service.submitCompanyVerification(info, evidence),
                       "Đã gửi hồ sơ xác minh. Vui lòng chờ quản trị viên xét duyệt.",
                     )
                   ) {
-                    setTax("");
                     setEvidence("");
                   }
                 }}
               >
-                <Field
-                  label="Mã số thuế"
-                  required
-                  inputMode="numeric"
-                  pattern="[0-9]{10,13}"
-                  maxLength={13}
-                  value={tax}
-                  onChange={(event) => setTax(event.target.value)}
-                  placeholder="Nhập mã số thuế doanh nghiệp"
-                  hint="Gồm 10–13 chữ số."
+                <VerificationInfoFields
+                  value={info}
+                  onChange={setInfo}
                   disabled={busy}
                 />
+                <div className="company-verification-file-field">
+                  <Field
+                    label="Logo doanh nghiệp"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp"
+                    disabled={busy}
+                    hint="Không bắt buộc · JPG, PNG hoặc WebP · tối đa 2 MB. Chỉ lưu tên tệp, chưa tải ảnh lên máy chủ."
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      setLogoError("");
+                      setInfo((current) => ({ ...current, logoFileName: "" }));
+                      if (!file) return;
+                      try {
+                        validateFile(file, "image");
+                        setInfo((current) => ({
+                          ...current,
+                          logoFileName: file.name,
+                        }));
+                      } catch (error) {
+                        const message =
+                          error instanceof Error
+                            ? error.message
+                            : "Logo không hợp lệ.";
+                        setLogoError(message);
+                        event.target.value = "";
+                        toast(message, true);
+                      }
+                    }}
+                  />
+                  {info.logoFileName && (
+                    <p className="company-verification-selected-file">
+                      <CheckCircle2 size={17} />
+                      <span>{info.logoFileName}</span>
+                    </p>
+                  )}
+                  {logoError && (
+                    <p className="company-verification-file-error" role="alert">
+                      {logoError}
+                    </p>
+                  )}
+                </div>
                 <div className="company-verification-file-field">
                   <Field
                     label="Giấy đăng ký doanh nghiệp"
@@ -401,13 +456,10 @@ export default function CompanyVerification({
                   )}
                 </div>
                 <p className="company-verification-note">
-                  Bản demo lưu tên tài liệu; tệp chưa được tải lên máy chủ.
+                  Đã lưu tên tài liệu. Tệp chưa được tải lên máy chủ.
                 </p>
                 <div className="company-verification-form-actions">
-                  <Button
-                    type="submit"
-                    disabled={busy || !evidence || !profileComplete}
-                  >
+                  <Button type="submit" disabled={busy || !evidence}>
                     {busy
                       ? "Đang gửi…"
                       : status === "rejected"

@@ -1,16 +1,79 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { ArrowRight, Building2, CheckCircle2, UserRound } from "lucide-react";
+import {
+  useState,
+  type FormEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  Building2,
+  CircleAlert,
+  Eye,
+  EyeOff,
+  FileText,
+  LockKeyhole,
+  Mail,
+  MapPin,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { Brand } from "@/components/shell";
 import { Button, Field } from "@/components/ui";
-import { AuthCareerScene } from "@/components/auth-career-scene";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
+import { apiMode } from "@/services/backend-api";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { safeReturnTo, signedInDestination, withReturnTo } from "@/lib/access";
-import "./auth-registration.css";
+import "./auth-bluebird.css";
+
+function AuthInput({
+  icon: Icon,
+  trailing,
+  label,
+  type,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  hint?: string;
+  icon: LucideIcon;
+  trailing?: ReactNode;
+}) {
+  const [visible, setVisible] = useState(false);
+  const passwordField = type === "password";
+  const passwordName =
+    label === "Nhập lại mật khẩu" ? "mật khẩu xác nhận" : "mật khẩu";
+  return (
+    <div
+      className={`bluebird-field ${passwordField ? "bluebird-password" : ""}`}
+    >
+      <Field
+        {...props}
+        label={label}
+        aria-label={label}
+        type={passwordField && visible ? "text" : type}
+      />
+      <Icon className="bluebird-field-icon" size={20} aria-hidden="true" />
+      {trailing && <div className="bluebird-forgot">{trailing}</div>}
+      {passwordField && (
+        <button
+          type="button"
+          className="bluebird-password-toggle"
+          aria-label={`${visible ? "Ẩn" : "Hiện"} ${passwordName}`}
+          aria-pressed={visible}
+          disabled={props.disabled}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff size={20} /> : <Eye size={20} />}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function Auth({ mode = "login" }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
@@ -25,20 +88,17 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const [registrationRole, setRegistrationRole] = useState<
     "member" | "company"
   >(params.get("role") === "company" || companyReturnTo ? "company" : "member");
-  const companyRegistration =
-    mode === "register" && registrationRole === "company";
+  const adminLogin = mode === "admin";
+  const loginMode = mode === "login" || adminLogin;
+  const companyAccount = !adminLogin && registrationRole === "company";
+  const companyRegistration = mode === "register" && companyAccount;
+  const entryMode = mode === "login" || mode === "register";
   const registrationReturnTo =
-    mode === "register" && registrationRole === "member" && companyReturnTo
-      ? null
-      : returnTo;
+    !companyAccount && companyReturnTo ? null : returnTo;
   const authHref = (path: "/login" | "/register") => {
     const query = new URLSearchParams();
     if (registrationReturnTo) query.set("next", registrationReturnTo);
-    const employerIntent =
-      mode === "register"
-        ? registrationRole === "company"
-        : params.get("role") === "company" || companyReturnTo;
-    if (employerIntent) query.set("role", "company");
+    if (companyAccount) query.set("role", "company");
     return query.size ? `${path}?${query.toString()}` : path;
   };
   const [email, setEmail] = useState("");
@@ -52,6 +112,10 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const [location, setLocation] = useState(data.profile.location);
   const [headline, setHeadline] = useState(data.profile.headline);
   const titles: Record<string, [string, string]> = {
+    admin: [
+      "Đăng nhập quản trị",
+      "Dành cho quản trị viên được cấp quyền của Aresa.",
+    ],
     login: [
       "Chào mừng bạn trở lại",
       "Tiếp tục kết nối và tìm cơ hội dành cho bạn.",
@@ -61,10 +125,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
       "Xác minh email",
       "Hoàn tất bước xác minh để hồ sơ đáng tin cậy hơn.",
     ],
-    forgot: [
-      "Quên mật khẩu?",
-      "Nhập email để xem trước luồng khôi phục tài khoản.",
-    ],
+    forgot: ["Quên mật khẩu?", "Nhập email để khôi phục tài khoản."],
     reset: ["Đặt lại mật khẩu", "Chọn mật khẩu mới có ít nhất 8 ký tự."],
     onboarding: [
       "Rất vui được gặp bạn",
@@ -73,8 +134,12 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (mode === "login") {
-      if (await run(service.login(email, password))) {
+    if (loginMode) {
+      if (
+        await run(
+          service.login(email, password, adminLogin ? "admin" : undefined),
+        )
+      ) {
         const role = service.read().session?.role;
         router.push(signedInDestination(role ?? "member", returnTo));
       }
@@ -91,17 +156,28 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           }),
           companyRegistration
             ? "Đã tạo tài khoản doanh nghiệp"
-            : "Đã tạo hồ sơ trải nghiệm",
+            : "Đã tạo tài khoản",
         )
       )
         router.push(
           companyRegistration
-            ? "/company/verification"
-            : withReturnTo("/verify-email", registrationReturnTo),
+            ? apiMode
+              ? `/company/settings?name=${encodeURIComponent(companyName.trim())}`
+              : "/company/verification"
+            : apiMode
+              ? signedInDestination(
+                  service.read().session?.role ?? "member",
+                  registrationReturnTo,
+                )
+              : withReturnTo("/verify-email", registrationReturnTo),
         );
     } else if (mode === "verify") {
+      if (apiMode) {
+        toast("Xác minh email chưa có API trong ba service này.", true);
+        return;
+      }
       if (code !== "123456") {
-        toast("Mã dùng thử là 123456.", true);
+        toast("Mã xác minh không hợp lệ.", true);
         return;
       }
       if (
@@ -109,7 +185,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           service.update((d) => {
             d.settings.verified = true;
           }),
-          "Đã xác minh trong bản trải nghiệm",
+          "Đã cập nhật trạng thái xác minh",
         )
       )
         router.push(withReturnTo("/onboarding", returnTo));
@@ -128,183 +204,252 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
       );
   };
   return (
-    <div className="auth-page">
-      <aside className="auth-story">
-        <Brand />
-        <div className="auth-story-content">
-          <span className="eyebrow">KẾT NỐI ĐỂ ĐI XA HƠN</span>
-          <h1 className="space-top">
-            {companyRegistration ? "Đội ngũ phù hợp." : "Cơ hội tốt hơn."}
-            <br />
+    <div className="bluebird-auth">
+      <aside className="bluebird-visual">
+        <img
+          src="/auth/bluebird-auth-visual.jpg"
+          alt=""
+          width={1024}
+          height={1408}
+          fetchPriority="high"
+        />
+        <div className="bluebird-visual-content">
+          <Brand href="/" />
+          <div className="bluebird-story" key={registrationRole}>
+            <h2>
+              {adminLogin
+                ? "Không gian quản trị Aresa."
+                : companyAccount
+                  ? "Nền tảng kết nối cho doanh nghiệp hiện đại."
+                  : "Làm việc thông minh hơn, mỗi ngày."}
+            </h2>
+            <p>
+              {adminLogin
+                ? "Quản lý hệ thống và xét duyệt doanh nghiệp trong một không gian riêng dành cho quản trị viên."
+                : companyAccount
+                  ? "Xây dựng thương hiệu, đăng tin tuyển dụng và tìm những người phù hợp để cùng phát triển."
+                  : "Tìm công việc bạn yêu thích, kết nối với những người cùng chí hướng và phát triển sự nghiệp cùng Aresa."}
+            </p>
+            <div className="bluebird-feature-glass">
+              <div className="bluebird-feature-icons" aria-hidden="true">
+                <span>
+                  <FileText size={18} />
+                </span>
+                <span>
+                  <Users size={18} />
+                </span>
+                <span>
+                  <BriefcaseBusiness size={18} />
+                </span>
+              </div>
+              <div>
+                <strong>
+                  {adminLogin
+                    ? "Quản lý tập trung."
+                    : companyAccount
+                      ? "Đội ngũ tốt. Cơ hội mới."
+                      : "Một hồ sơ. Nhiều cơ hội."}
+                </strong>
+                <span>
+                  {adminLogin
+                    ? "Truy cập theo quyền được cấp"
+                    : companyAccount
+                      ? "Kết nối doanh nghiệp với ứng viên"
+                      : "Kết nối để đi xa hơn"}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="bluebird-visual-footer">
             <span>
-              {companyRegistration ? "Bắt đầu từ Aresa." : "Bắt đầu từ bạn."}
+              <Users size={17} aria-hidden="true" /> Cộng đồng nghề nghiệp
             </span>
-          </h1>
-          <p>
-            {companyRegistration
-              ? "Xây dựng thương hiệu doanh nghiệp, chia sẻ câu chuyện đội ngũ và kết nối với ứng viên phù hợp."
-              : "Một nơi để chia sẻ, gặp gỡ những người cùng chí hướng và tìm công việc bạn yêu thích."}
-          </p>
-          <AuthCareerScene />
+            <span>
+              <BriefcaseBusiness size={17} aria-hidden="true" /> Cơ hội dành cho
+              bạn
+            </span>
+          </div>
         </div>
-        <span className="auth-footer">Aresa © 2026 · Kết nối nghề nghiệp</span>
       </aside>
-      <main className="auth-form-panel">
+      <main className="bluebird-form-panel">
         <div
-          className={`auth-form ${mode === "register" ? "auth-registration-form" : ""}`}
+          className={`auth-form bluebird-form ${mode === "register" ? "bluebird-register" : ""}`}
         >
-          <Brand />
-          <h1>
+          <div className="bluebird-mobile-brand">
+            <Brand href="/" />
+          </div>
+          {entryMode && (
+            <>
+              <fieldset className="bluebird-role-choice" disabled={busy}>
+                <legend className="bluebird-sr-only">Loại tài khoản</legend>
+                {[
+                  {
+                    value: "member" as const,
+                    label: "Cá nhân",
+                    accessibleLabel: "Ứng viên",
+                    Icon: UserRound,
+                  },
+                  {
+                    value: "company" as const,
+                    label: "Doanh nghiệp",
+                    accessibleLabel: "Doanh nghiệp",
+                    Icon: Building2,
+                  },
+                ].map(({ value, label, accessibleLabel, Icon }) => (
+                  <label
+                    key={value}
+                    className={`bluebird-role ${registrationRole === value ? "is-selected" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="registration-role"
+                      value={value}
+                      aria-label={accessibleLabel}
+                      checked={registrationRole === value}
+                      onChange={() => setRegistrationRole(value)}
+                    />
+                    <span className="bluebird-role-icon">
+                      <Icon size={21} aria-hidden="true" />
+                    </span>
+                    <strong>{label}</strong>
+                  </label>
+                ))}
+              </fieldset>
+              <nav
+                className="bluebird-mode-tabs"
+                aria-label="Đăng nhập hoặc đăng ký"
+              >
+                <Link
+                  href={authHref("/login")}
+                  aria-current={mode === "login" ? "page" : undefined}
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  href={authHref("/register")}
+                  aria-current={mode === "register" ? "page" : undefined}
+                >
+                  Đăng ký
+                </Link>
+              </nav>
+            </>
+          )}
+          <h1 className={entryMode ? "bluebird-sr-only" : "bluebird-heading"}>
             {companyRegistration ? "Đăng ký doanh nghiệp" : titles[mode]?.[0]}
           </h1>
-          <p>
-            {companyRegistration
-              ? "Tạo tài khoản để giới thiệu doanh nghiệp và tuyển dụng trên Aresa."
-              : mode === "login" && returnTo
+          {(!entryMode || returnTo) && (
+            <p className="bluebird-intro">
+              {mode === "login" && returnTo
                 ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
                 : titles[mode]?.[1]}
-          </p>
+            </p>
+          )}
           {sent ? (
-            <div className="stack">
-              <CheckCircle2 size={40} className="success-color" />
-              <h2>
-                {mode === "forgot"
-                  ? "Xem trước bước khôi phục"
-                  : "Đã hoàn tất biểu mẫu mẫu"}
-              </h2>
-              <p className="muted">
-                Bản frontend chưa gửi email hay thay đổi mật khẩu thật. Tài
-                khoản trải nghiệm vẫn dùng mật khẩu Aresa123!.
+            <div className="stack bluebird-service-note" role="status">
+              <CircleAlert size={36} aria-hidden="true" />
+              <h2>Dịch vụ mật khẩu chưa sẵn sàng</h2>
+              <p>
+                Chưa kết nối dịch vụ khôi phục mật khẩu. Chưa có email nào được
+                gửi và mật khẩu hiện tại chưa thay đổi.
               </p>
               <Link
                 className="btn btn-primary"
                 href={mode === "forgot" ? "/reset-password" : "/login"}
               >
-                {mode === "forgot" ? "Tiếp tục xem trước" : "Về đăng nhập"}
+                {mode === "forgot" ? "Đặt lại mật khẩu" : "Về đăng nhập"}
                 <ArrowRight size={16} />
               </Link>
             </div>
           ) : (
-            <form onSubmit={submit}>
+            <form onSubmit={submit} className="bluebird-fields">
               {mode === "register" && (
                 <>
-                  <fieldset className="auth-role-choice" disabled={busy}>
-                    <legend>Bạn muốn đăng ký với vai trò nào?</legend>
-                    <div className="auth-role-options">
-                      {[
-                        {
-                          value: "member" as const,
-                          label: "Ứng viên",
-                          description: "Tìm việc và kết nối",
-                          Icon: UserRound,
-                        },
-                        {
-                          value: "company" as const,
-                          label: "Doanh nghiệp",
-                          description: "Tuyển dụng nhân tài",
-                          Icon: Building2,
-                        },
-                      ].map(({ value, label, description, Icon }) => (
-                        <label
-                          key={value}
-                          className={`auth-role-option ${registrationRole === value ? "is-selected" : ""}`}
-                        >
-                          <input
-                            type="radio"
-                            name="registration-role"
-                            value={value}
-                            aria-label={label}
-                            checked={registrationRole === value}
-                            onChange={() => setRegistrationRole(value)}
-                          />
-                          <Icon size={24} aria-hidden="true" />
-                          <strong>{label}</strong>
-                          <span>{description}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
                   {companyRegistration && (
-                    <div className="auth-company-registration-note">
-                      <Building2 size={20} aria-hidden="true" />
-                      <p>
-                        Sau khi đăng ký, hoàn thiện thông tin và gửi hồ sơ xác
-                        minh doanh nghiệp. Các tính năng tuyển dụng sẽ mở khi
-                        được quản trị viên duyệt.
-                      </p>
-                    </div>
-                  )}
-                  {companyRegistration && (
-                    <Field
+                    <AuthInput
+                      icon={Building2}
                       label="Tên doanh nghiệp"
                       autoComplete="organization"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="Nhập tên doanh nghiệp"
+                      placeholder="Công ty của bạn"
                       required
                       maxLength={120}
                       disabled={busy}
                     />
                   )}
-                  <Field
+                  <AuthInput
+                    icon={UserRound}
                     label="Họ và tên"
                     autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    hint={
-                      companyRegistration
-                        ? "Người đại diện hoặc người phụ trách tuyển dụng."
-                        : undefined
-                    }
+                    placeholder="Nguyễn Văn A"
                     required
                     maxLength={80}
                     disabled={busy}
                   />
                 </>
-              )}{" "}
-              {["login", "register", "forgot"].includes(mode) && (
-                <Field
-                  label="Email"
+              )}
+              {(loginMode || ["register", "forgot"].includes(mode)) && (
+                <AuthInput
+                  icon={companyAccount ? Building2 : Mail}
+                  label={companyAccount ? "Email công việc" : "Email"}
                   type="email"
                   autoComplete="email"
-                  placeholder="ban@example.com"
+                  placeholder={
+                    companyAccount ? "ten@congty.vn" : "ban@email.com"
+                  }
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  maxLength={254}
+                  disabled={busy}
                 />
               )}
-              {["login", "register", "reset"].includes(mode) && (
-                <Field
+              {(loginMode || ["register", "reset"].includes(mode)) && (
+                <AuthInput
+                  icon={LockKeyhole}
                   label="Mật khẩu"
                   type="password"
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
+                  autoComplete={loginMode ? "current-password" : "new-password"}
+                  placeholder={
+                    loginMode ? "Nhập mật khẩu" : "Tối thiểu 8 ký tự"
                   }
-                  placeholder="Nhập mật khẩu"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={8}
+                  maxLength={1024}
+                  disabled={busy}
+                  trailing={
+                    mode === "login" ? (
+                      <Link href="/forgot-password">Quên mật khẩu?</Link>
+                    ) : undefined
+                  }
                 />
-              )}{" "}
+              )}
               {["register", "reset"].includes(mode) && (
-                <Field
+                <AuthInput
+                  icon={LockKeyhole}
                   label="Nhập lại mật khẩu"
                   type="password"
                   autoComplete="new-password"
+                  placeholder="Nhập lại mật khẩu"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   required
                   minLength={8}
+                  maxLength={1024}
+                  disabled={busy}
                 />
-              )}{" "}
+              )}
               {mode === "verify" && (
                 <>
-                  <div className="notice-box" style={{ marginBottom: 20 }}>
-                    Chưa kết nối email. Nhập mã trải nghiệm{" "}
-                    <strong>123456</strong>.
+                  <div className="notice-box">
+                    Dịch vụ gửi mã xác minh email chưa được kết nối.
                   </div>
-                  <Field
+                  <AuthInput
+                    icon={Mail}
                     label="Mã xác minh"
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -313,51 +458,63 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                     onChange={(e) => setCode(e.target.value)}
                     maxLength={6}
                     required
+                    disabled={busy}
                   />
                 </>
               )}
               {mode === "onboarding" && (
                 <>
-                  <Field
+                  <AuthInput
+                    icon={BriefcaseBusiness}
                     label="Chức danh hoặc chuyên môn"
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
                     required
+                    disabled={busy}
                   />
-                  <Field
+                  <AuthInput
+                    icon={MapPin}
                     label="Nơi sinh sống"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     required
+                    disabled={busy}
                   />
-                  <div className="notice-box" style={{ marginBottom: 20 }}>
+                  <div className="notice-box">
                     Bạn có thể bổ sung kinh nghiệm và CV bất cứ lúc nào trong hồ
                     sơ.
                   </div>
                 </>
               )}
-              {mode === "login" && (
-                <div className="auth-links">
-                  <span className="muted">Chào bạn, cùng bắt đầu nhé.</span>
-                  <Link href="/forgot-password">Quên mật khẩu?</Link>
-                </div>
+              {companyRegistration && (
+                <p className="bluebird-verification-note">
+                  Hoàn thiện hồ sơ xác minh sau khi đăng ký. Tính năng tuyển
+                  dụng sẽ mở khi doanh nghiệp được duyệt.
+                </p>
               )}
               {mode === "register" && (
-                <label className="checkbox-row" style={{ marginBottom: 22 }}>
+                <label className="bluebird-consent">
                   <input
                     type="checkbox"
                     required
                     checked={accepted}
+                    disabled={busy}
                     onChange={(e) => setAccepted(e.target.checked)}
                   />
-                  Tôi hiểu đây là tài khoản trải nghiệm, dữ liệu chỉ lưu trong
-                  trình duyệt.
+                  <span>
+                    Tôi đồng ý tạo tài khoản và sử dụng thông tin đã cung cấp
+                    cho hồ sơ Aresa.
+                  </span>
                 </label>
               )}
-              <Button type="submit" className="full" disabled={busy}>
+              <Button
+                type="submit"
+                className="full bluebird-submit"
+                disabled={busy}
+              >
                 {busy
                   ? "Đang xử lý…"
-                  : mode === "login"
+                  : loginMode
                     ? "Đăng nhập"
                     : mode === "register"
                       ? companyRegistration
@@ -368,58 +525,41 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                         : mode === "forgot"
                           ? "Tiếp tục"
                           : mode === "reset"
-                            ? "Lưu mật khẩu mẫu"
+                            ? "Lưu mật khẩu"
                             : "Bắt đầu khám phá"}
-                <ArrowRight size={16} />
+                <ArrowRight size={18} aria-hidden="true" />
               </Button>
             </form>
           )}
-          {["login", "register"].includes(mode) && !companyRegistration && (
+          {!apiMode && entryMode && !companyAccount && (
             <GoogleSignIn
               disabled={mode === "register" && !accepted}
               returnTo={registrationReturnTo}
             />
           )}
-          {mode === "login" && (
-            <>
-              <div className="auth-switch">
-                Bạn chưa có tài khoản?{" "}
-                <Link href={authHref("/register")}>Đăng ký</Link>
-              </div>
-              <div className="demo-accounts">
-                <p>KHÁM PHÁ VỚI TÀI KHOẢN MẪU</p>
-                <div>
-                  {[
-                    { email: "member", label: "Thành viên" },
-                    { email: "company", label: "Doanh nghiệp" },
-                    { email: "admin", label: "Quản trị viên" },
-                  ].map((x) => (
-                    <button
-                      key={x.email}
-                      onClick={() => {
-                        setEmail(`${x.email}@aresa.demo`);
-                        setPassword("Aresa123!");
-                      }}
-                    >
-                      {x.label}
-                    </button>
-                  ))}
-                </div>
-                <small>
-                  Mật khẩu mẫu: Aresa123! · Dữ liệu lưu trên trình duyệt
-                </small>
-              </div>
-            </>
-          )}
-          {mode !== "login" && (
-            <div className="auth-switch">
+          <div className="bluebird-switch">
+            {mode === "login" ? (
+              <>
+                {companyAccount
+                  ? "Doanh nghiệp chưa có tài khoản?"
+                  : "Chưa có tài khoản?"}{" "}
+                <Link href={authHref("/register")}>Đăng ký ngay</Link>
+              </>
+            ) : mode === "register" ? (
+              <>
+                Đã có tài khoản?{" "}
+                <Link href={authHref("/login")}>Đăng nhập</Link>
+              </>
+            ) : adminLogin ? (
+              <Link href="/">Về trang giới thiệu</Link>
+            ) : (
               <Link href={authHref("/login")}>Quay lại đăng nhập</Link>
-            </div>
-          )}
-          {["login", "register"].includes(mode) && (
-            <div className="auth-switch">
-              <Link href="/">Khám phá Aresa trước</Link>
-            </div>
+            )}
+          </div>
+          {entryMode && (
+            <Link className="bluebird-explore" href="/">
+              Khám phá Aresa trước <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           )}
         </div>
       </main>

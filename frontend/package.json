@@ -7,7 +7,13 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:web": "playwright test",
+    "test:web:integration": "playwright test --config playwright.integration.config.ts",
+    "test:web:api": "playwright test --config playwright.api.config.ts",
+    "test:web:ui": "playwright test --ui",
+    "test:web:report": "playwright show-report playwright-report/web",
+    "test:web:record": "playwright codegen --channel=chrome http://127.0.0.1:3000"
   },
   "dependencies": {
     "google-auth-library": "^11.1.0",

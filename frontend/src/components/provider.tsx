@@ -13,6 +13,8 @@ import { initialData } from "@/lib/seed";
 import { AuthenticationRequiredError, service } from "@/services/aresa-service";
 import { loginHref } from "@/lib/access";
 import type { DemoData } from "@/types";
+import { apiMode } from "@/services/backend-api";
+import { initializeBackend } from "@/services/backend-service";
 
 type Context = {
   data: DemoData;
@@ -33,6 +35,13 @@ export function Provider({ children }: { children: ReactNode }) {
     error: boolean;
   } | null>(null);
   useEffect(() => {
+    if (apiMode) {
+      let active = true;
+      initializeBackend().then((next) => { if (active) setData(next); })
+        .catch((error) => { if (active) { setData(service.read()); setNotice({ message: error instanceof Error ? error.message : "Không thể khôi phục phiên đăng nhập.", error: true }); } })
+        .finally(() => { if (active) setReady(true); });
+      return () => { active = false; };
+    }
     setData(service.read());
     setReady(true);
     const refresh = () => setData(service.read());

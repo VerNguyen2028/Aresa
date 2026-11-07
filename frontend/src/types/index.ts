@@ -169,11 +169,27 @@ export type Report = {
   status: string;
   resolution?: string;
 };
+export type CompanyVerificationInfo = {
+  legalName: string;
+  taxId: string;
+  registeredAddress: string;
+  province: string;
+  industry: string;
+  contactEmail: string;
+  contactPhone: string;
+  companySize: string;
+  website: string;
+  description: string;
+  logoFileName?: string;
+  logoFileId?: string;
+};
 export type CompanyRequest = {
   id: string;
   company: string;
   companySlug?: string;
   sender: string;
+  senderEmail?: string;
+  businessInfo?: CompanyVerificationInfo;
   kind: "Xác minh" | "Vô hiệu hóa";
   tax: string;
   date: string;

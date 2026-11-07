@@ -14,6 +14,7 @@ import {
 import { Avatar, Badge, Button, ButtonLink, Card } from "@/components/ui";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
+import { apiMode } from "@/services/backend-api";
 import type { Job } from "@/types";
 import { loginHref } from "@/lib/access";
 
@@ -66,8 +67,8 @@ export default function JobDetail({
               ) : (
                 <h1 id="job-detail-title">{job.title}</h1>
               )}
-              {isOwnCompany ? (
-                <Link className="job-detail-company" href="/companies/lumi">
+              {isOwnCompany || (apiMode && job.companySlug) ? (
+                <Link className="job-detail-company" href={apiMode ? `/companies/lumi?companyId=${encodeURIComponent(job.companySlug!)}` : "/companies/lumi"}>
                   {job.company}
                 </Link>
               ) : (
@@ -76,8 +77,8 @@ export default function JobDetail({
               <div className="job-detail-salary">
                 <CircleDollarSign size={24} />
                 <strong>
-                  {job.salary}
-                  {job.salary === "Thỏa thuận" ? "" : " / tháng"}
+                  {job.salary || "Chưa có thông tin lương"}
+                  {!job.salary || job.salary === "Thỏa thuận" ? "" : " / tháng"}
                 </strong>
               </div>
             </div>
@@ -140,7 +141,7 @@ export default function JobDetail({
               <span>
                 Hạn ứng tuyển:{" "}
                 <strong className="key-info key-deadline">
-                  {new Date(job.deadline).toLocaleDateString("vi-VN")}
+                  {job.deadline ? new Date(job.deadline).toLocaleDateString("vi-VN") : "Chưa cung cấp"}
                 </strong>
               </span>
               <Badge tone={job.status === "Đang tuyển" ? "green" : "gray"}>
@@ -165,7 +166,7 @@ export default function JobDetail({
             <div>
               <dt>Cấp bậc:</dt>
               <dd>
-                <span className="tag">{job.level}</span>
+                <span className="tag">{job.level || "Chưa cung cấp"}</span>
               </dd>
             </div>
             <div>

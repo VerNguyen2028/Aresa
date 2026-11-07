@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { test, expect, type Page } from "@playwright/test";
 
 const storageKey = "aresa.frontend.v1";
@@ -30,7 +31,7 @@ test("landing search resumes the jobs page with keyword and location after login
   expect(destination.searchParams.get("q")).toBe("React");
   expect(destination.searchParams.get("location")).toBe("Hà Nội");
   await expectGuestStorageUntouched(page);
-  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await fillTestCredentials(page, "Thành viên");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("searchbox", {
@@ -124,7 +125,7 @@ test("career tools and employer CTAs require login with the requested destinatio
     .click();
   await expect.poll(() => new URL(page.url()).pathname).toBe("/login");
   expect(new URL(page.url()).searchParams.get("next")).toBe("/cv");
-  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await fillTestCredentials(page, "Thành viên");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL(/\/cv$/);
   await expect(page.locator(".app-grid")).toBeVisible();

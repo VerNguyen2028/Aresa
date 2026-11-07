@@ -212,8 +212,13 @@ export function Field({
         {label}
         {props.required && <b className="required"> *</b>}
       </span>
-      <input id={id} {...props} />
-      {hint && <small>{hint}</small>}
+      <input
+        id={id}
+        aria-label={label}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        {...props}
+      />
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
     </label>
   );
 }
@@ -248,7 +253,7 @@ export function TextArea({
         {label}
         {props.required && <b className="required"> *</b>}
       </span>
-      <textarea id={id} rows={4} {...props} />
+      <textarea id={id} aria-label={label} rows={4} {...props} />
     </label>
   );
 }

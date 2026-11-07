@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { expect, test } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
 import { extraNetworkDemoPeople } from "../src/lib/network-demo-people";
@@ -84,7 +85,7 @@ test("new demo people appear after login with photos, searchable roles and indiv
     { key: storageKey, data: legacy },
   );
   await page.reload();
-  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await fillTestCredentials(page, "Thành viên");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),

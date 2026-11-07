@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
 import { initialData } from "../src/lib/seed";
@@ -10,7 +11,7 @@ const photoPath = path.resolve("public/demo/feed/teamwork.jpg");
 
 async function login(page: Page, role: "Doanh nghiệp" | "Thành viên") {
   await page.goto("/login");
-  await page.getByRole("button", { name: role, exact: true }).click();
+  await fillTestCredentials(page, role);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),

@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { expect, test, type Page } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
 
@@ -5,7 +6,7 @@ const storageKey = "aresa.frontend.v1";
 
 async function signIn(page: Page, label = "Thành viên") {
   await page.goto("/login");
-  await page.getByRole("button", { name: label, exact: true }).click();
+  await fillTestCredentials(page, label);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),

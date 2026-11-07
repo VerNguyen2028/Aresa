@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { test, expect, type Page } from "@playwright/test";
 import { screens } from "../src/lib/routes";
 import type { Role } from "../src/types";
@@ -11,7 +12,7 @@ const roles = [
 
 async function signIn(page: Page, label: string, next?: string) {
   await page.goto(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-  await page.getByRole("button", { name: label, exact: true }).click();
+  await fillTestCredentials(page, label);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),

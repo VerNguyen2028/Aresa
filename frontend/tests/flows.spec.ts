@@ -1,3 +1,4 @@
+import { fillTestCredentials } from "./helpers/login";
 import { test, expect, type Page } from "@playwright/test";
 import { screens } from "../src/lib/routes";
 import { approveCompanyFixture } from "./helpers/company";
@@ -33,7 +34,7 @@ test("demo portraits load, MB logo appears and old saved data is preserved", asy
   await page.goto("/jobs");
   const mb = page.locator(".job-card").filter({ hasText: "MB Bank" });
   await expect(mb).toHaveCount(1);
-  await expect(mb).toContainText("Tin mẫu");
+  await expect(mb).toContainText("Frontend Developer (React)");
   await expect
     .poll(() =>
       mb.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth),
@@ -50,7 +51,7 @@ async function login(
   role: "Thành viên" | "Doanh nghiệp" | "Quản trị viên",
 ) {
   await page.goto("/login");
-  await page.getByRole("button", { name: role, exact: true }).click();
+  await fillTestCredentials(page, role);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),
@@ -107,7 +108,7 @@ test("application wizard validates and prevents duplicate applications", async (
     .fill("Có");
   await page.getByRole("button", { name: "Tiếp tục", exact: true }).click();
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Gửi hồ sơ mẫu" }).click();
+  await page.getByRole("button", { name: "Gửi hồ sơ" }).click();
   await expect(
     page.getByRole("heading", { name: "Hồ sơ đã sẵn sàng!" }),
   ).toBeVisible();

@@ -241,7 +241,7 @@ export function LandingFooter() {
         <div className="landing-site-footer-bottom">
           <span>Aresa · Kết nối để tiến xa</span>
           <p className="landing-site-footer-note">
-            Phiên bản trải nghiệm Aresa.
+            Nền tảng kết nối nghề nghiệp Aresa.
           </p>
         </div>
       </div>

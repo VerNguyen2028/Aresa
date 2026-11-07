@@ -27,6 +27,7 @@ import {
 } from "@/components/ui";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
+import { VerificationInfoDetails } from "./verification-info";
 export default function Admin({ mode }: { mode?: string }) {
   const { data, run, busy } = useApp();
   const params = useSearchParams();
@@ -254,8 +255,8 @@ export default function Admin({ mode }: { mode?: string }) {
                 <dd>{request.sender}</dd>
               </div>
               <div>
-                <dt>Mã số thuế</dt>
-                <dd>{request.tax}</dd>
+                <dt>Email người gửi</dt>
+                <dd>{request.senderEmail || "Chưa cung cấp"}</dd>
               </div>
               <div>
                 <dt>Ngày gửi</dt>
@@ -268,13 +269,27 @@ export default function Admin({ mode }: { mode?: string }) {
                 </dd>
               </div>
             </dl>
+            {request.kind === "Xác minh" && (
+              <div className="section-gap">
+                <VerificationInfoDetails
+                  info={request.businessInfo}
+                  legalName={request.company}
+                  taxId={request.tax}
+                />
+              </div>
+            )}
+            <h3 className="section-gap">
+              {request.kind === "Xác minh"
+                ? "Giấy chứng nhận đăng ký doanh nghiệp"
+                : "Tài liệu đính kèm"}
+            </h3>
             <div className="file-row">
               <FileText size={25} />
               <span className="small">{request.evidence}</span>
             </div>
             <p className="small muted space-top">
-              Tài liệu minh họa bằng tên tệp, chưa có nội dung giấy tờ để xác
-              thực.
+              Hiện lưu tên tài liệu. Chưa kết nối dịch vụ lưu trữ để xem nội
+              dung tệp.
             </p>
             {request.reason && (
               <div className="notice-box section-gap">

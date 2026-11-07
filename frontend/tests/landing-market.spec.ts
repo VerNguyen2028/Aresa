@@ -1,51 +1,57 @@
 import { test, expect } from "@playwright/test";
+import { initialData } from "../src/lib/seed";
 
-test("market charts switch groups and support keyboard exploration without guest writes", async ({
+test("market statistics reflect active jobs and show missing history without guest writes", async ({
   page,
 }) => {
   await page.goto("/");
   const market = page.locator("#job-market");
   await expect(
-    market.getByText("Dữ liệu minh hoạ", { exact: true }),
+    market.getByText("Thống kê từ các tin đang hiển thị", { exact: true }),
   ).toBeVisible();
   await expect(market.locator(".market-stat")).toHaveCount(3);
   await expect(market.locator(".market-heading time")).toHaveText(
     /\d{2}\/\d{2}\/\d{4}/,
   );
+  const jobs = initialData.jobs.filter(
+    (job) =>
+      job.status === "Đang tuyển" &&
+      new Date(job.deadline + "T23:59:59") >= new Date(),
+  );
+  for (const [label, count] of [
+    ["Việc làm đang tuyển", jobs.length],
+    [
+      "Công ty đang tuyển",
+      new Set(jobs.map((job) => job.companySlug ?? job.company)).size,
+    ],
+    ["Địa điểm tuyển dụng", new Set(jobs.map((job) => job.location)).size],
+  ] as const) {
+    await expect(
+      market
+        .locator(".market-stat")
+        .filter({ hasText: label })
+        .locator("strong"),
+    ).toHaveText(String(count));
+  }
+  await expect(
+    market.getByText("Chưa có dữ liệu lịch sử theo ngày.", { exact: true }),
+  ).toBeVisible();
+  await expect(market.locator(".market-line-stroke")).toHaveCount(0);
   const filter = market.getByRole("combobox", {
     name: "Thống kê nhu cầu tuyển dụng theo",
   });
-  await expect(market.locator(".market-chart-legend")).toContainText(
-    "Công nghệ thông tin",
-  );
-  await filter.selectOption("location");
-  await expect(market.locator(".market-chart-legend")).toContainText(
-    "TP. Hồ Chí Minh",
-  );
-  await expect(market.locator(".market-chart-legend")).not.toContainText(
-    "Công nghệ thông tin",
-  );
+  await expect(filter).toHaveValue("location");
+  const locationTotal = (
+    await market.locator(".market-chart-legend strong").allTextContents()
+  ).reduce((sum, value) => sum + Number(value), 0);
+  expect(locationTotal).toBe(jobs.length);
   await filter.selectOption("industry");
-  await expect(market.locator(".market-chart-legend")).toContainText(
-    "Công nghệ thông tin",
-  );
-
-  const chart = market.locator(".market-line-chart > svg");
-  const summary = market.locator(".market-trend-summary");
-  const latest = await summary.textContent();
-  await chart.focus();
-  await page.keyboard.press("Home");
-  await expect(summary).not.toHaveText(latest!);
-  const first = await summary.textContent();
-  await page.keyboard.press("ArrowLeft");
-  await expect(summary).toHaveText(first!);
-  await page.keyboard.press("End");
-  await expect(summary).toHaveText(latest!);
-  await page.keyboard.press("ArrowRight");
-  await expect(summary).toHaveText(latest!);
-  expect(
-    await market.locator(".market-line-stroke").getAttribute("d"),
-  ).not.toMatch(/NaN|Infinity/);
+  await expect(
+    market.getByText("Chưa có dữ liệu phân loại ngành nghề.", { exact: true }),
+  ).toBeVisible();
+  await expect(market.locator(".market-chart-legend")).toHaveCount(0);
+  await filter.selectOption("location");
+  await expect(market.locator(".market-chart-legend")).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem("aresa.frontend.v1")),
   ).toBeNull();

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { initialData } from "../src/lib/seed";
 import type { DemoData } from "../src/types";
 import { service } from "../src/services/aresa-service";
+import { fillVerificationInfo, verificationInfo } from "./helpers/verification";
 
 const storageKey = "aresa.frontend.v1";
 const password = "EmployerPassword789!";
@@ -14,7 +15,13 @@ async function savedData(page: Page): Promise<DemoData> {
 }
 
 async function login(page: Page, email: string, secret = "Aresa123!") {
-  await page.goto("/login");
+  const menu = page.getByRole("button", { name: "Mở menu tài khoản" });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+    await expect(menu).toHaveCount(0);
+  }
+  await page.goto(email === "admin@aresa.demo" ? "/admin" : "/login");
   await page.getByRole("textbox", { name: /^Email/ }).fill(email);
   await page.getByLabel(/^Mật khẩu/).fill(secret);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -114,7 +121,10 @@ test("a new employer follows verification and keeps its workspace separate from 
     .poll(async () => (await savedData(page)).company.location)
     .toBe("Hải Châu, Đà Nẵng");
   await page.goto("/company/verification");
-  await page.getByLabel("Mã số thuế").fill("0407654321");
+  await fillVerificationInfo(page, {
+    legalName: companyName,
+    taxId: "0407654321",
+  });
   await page.getByLabel("Giấy đăng ký doanh nghiệp").setInputFiles({
     name: "hai-dang-dang-ky.pdf",
     mimeType: "application/pdf",
@@ -371,14 +381,14 @@ test("admin approval targets the requested company and direct service calls cann
       about: "Đội ngũ xây dựng sản phẩm phần mềm.",
     });
     const submitted = await service.submitCompanyVerification(
-      "0401234567",
+      { ...verificationInfo, legalName: registered.company.name },
       "dang-ky-workspace.pdf",
     );
     const request = submitted.requests.find(
       (item) => item.companySlug === registered.company.slug,
     )!;
     await service.login("company@aresa.demo", "Aresa123!");
-    await service.login("admin@aresa.demo", "Aresa123!");
+    await service.login("admin@aresa.demo", "Aresa123!", "admin");
     await service.moderate(
       "request",
       request.id,

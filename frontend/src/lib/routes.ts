@@ -243,7 +243,7 @@ export const screens: Screen[] = [
   {
     id: 30,
     path: "/company/team",
-    title: "Quản trị viên trang",
+    title: "Tài khoản doanh nghiệp",
     area: "company",
     feature: "company",
     mode: "team",

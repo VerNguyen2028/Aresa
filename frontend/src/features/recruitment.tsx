@@ -150,7 +150,7 @@ export default function Recruitment({ mode }: { mode?: string }) {
                   }),
                   status === "Nháp"
                     ? "Đã lưu bản nháp"
-                    : "Đã đăng tin trong bản trải nghiệm",
+                    : "Đã lưu tin tuyển dụng trên trình duyệt",
                 )
               )
                 router.push("/company/jobs");
@@ -301,7 +301,7 @@ export default function Recruitment({ mode }: { mode?: string }) {
                 <FileText size={26} />
                 <span className="grow small">{candidate.cv}</span>
                 <Button variant="secondary" onClick={() => setShowCV(true)}>
-                  Xem hồ sơ mẫu
+                  Xem thông tin CV
                 </Button>
               </div>
             </Card>
@@ -403,16 +403,16 @@ export default function Recruitment({ mode }: { mode?: string }) {
               </div>
             </Card>
             <div className="notice-box">
-              Điểm phù hợp minh họa: <strong>{candidate.score}/100</strong>.
-              Chưa có đánh giá từ AI.
+              Chưa có kết quả phân tích CV từ dịch vụ đánh giá.
             </div>
           </div>
         </div>
         {showCV && (
-          <Modal title="Thông tin hồ sơ mẫu" onClose={() => setShowCV(false)}>
+          <Modal title="Thông tin CV" onClose={() => setShowCV(false)}>
             <div className="stack">
               <div className="notice-box">
-                Dữ liệu minh họa, chưa tải nội dung từ tệp {candidate.cv}.
+                Thông tin dưới đây được lấy từ hồ sơ ứng tuyển. Nội dung tệp gốc{" "}
+                {candidate.cv} chưa được tải lên máy chủ.
               </div>
               <h2>{candidate.name}</h2>
               <p>{candidate.headline}</p>

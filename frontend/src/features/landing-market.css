@@ -318,6 +318,21 @@
   min-width: 0;
 }
 
+.landing-market .market-chart-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  color: #e3f5ff;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.landing-market .market-chart-empty span {
+  color: #b9d9ef;
+  font-size: 14px;
+}
+
 .landing-market .market-line-chart > svg {
   display: block;
   width: 100%;

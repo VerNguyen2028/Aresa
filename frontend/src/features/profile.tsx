@@ -59,7 +59,7 @@ export default function Profile({ mode }: { mode?: string }) {
               <>
                 <div className="row">
                   <Avatar name={profile.name} size="lg" />
-                  <p className="small muted">Ảnh đại diện mẫu của hồ sơ</p>
+                  <p className="small muted">Ảnh đại diện của bạn</p>
                 </div>
                 <div className="form-grid">
                   <Field
@@ -173,7 +173,6 @@ export function Settings() {
   const { data, run } = useApp();
   const params = useSearchParams();
   const [tab, setTab] = useState(params.get("tab") ?? "Tài khoản");
-  const [reset, setReset] = useState(false);
   const set = (k: string, v: string | boolean) =>
     run(
       service.update((d) => {
@@ -202,17 +201,6 @@ export function Settings() {
             <ButtonLink variant="secondary" href="/reset-password">
               Xem luồng đổi mật khẩu
             </ButtonLink>
-            <div className="divider" />
-            <div>
-              <h3>Dữ liệu trải nghiệm</h3>
-              <p className="small muted space-top">
-                Bài viết, tin nhắn và thao tác mẫu được lưu riêng trong trình
-                duyệt này. Đặt lại để bắt đầu từ dữ liệu ban đầu.
-              </p>
-            </div>
-            <Button variant="danger" onClick={() => setReset(true)}>
-              Đặt lại dữ liệu mẫu
-            </Button>
           </div>
         ) : tab === "Thông báo" ? (
           <>
@@ -277,28 +265,6 @@ export function Settings() {
           </div>
         )}
       </Card>
-      {reset && (
-        <Modal title="Đặt lại dữ liệu mẫu?" onClose={() => setReset(false)}>
-          <p className="muted">
-            Các thay đổi trong bản trải nghiệm sẽ được thay bằng dữ liệu ban
-            đầu.
-          </p>
-          <FormActions>
-            <Button variant="secondary" onClick={() => setReset(false)}>
-              Hủy
-            </Button>
-            <Button
-              variant="danger"
-              onClick={async () => {
-                if (await run(service.reset(), "Đã đặt lại dữ liệu"))
-                  setReset(false);
-              }}
-            >
-              Đặt lại
-            </Button>
-          </FormActions>
-        </Modal>
-      )}
     </div>
   );
 }
@@ -345,8 +311,8 @@ export function CV({ mode }: { mode?: string }) {
             <div className="stack">
               <h2>Nội dung CV</h2>
               <p className="small muted">
-                Mẫu này được tạo từ hồ sơ Aresa, không chỉnh sửa trực tiếp tệp
-                CV đã tải lên.
+                CV này được tạo từ hồ sơ Aresa, không chỉnh sửa trực tiếp tệp CV
+                đã tải lên.
               </p>
               <TextArea
                 label="Tóm tắt chuyên môn"
@@ -420,8 +386,8 @@ export function CV({ mode }: { mode?: string }) {
             />
           </label>
           <p className="small muted">
-            Bản trải nghiệm lưu thông tin CV trên trình duyệt này. Tệp chưa được
-            tải lên.
+            Thông tin CV được lưu trên trình duyệt này. Chưa kết nối dịch vụ lưu
+            tệp trên máy chủ.
           </p>
           {cv ? (
             <>

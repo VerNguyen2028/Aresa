@@ -5,6 +5,7 @@ import {
   VerificationRequiredError,
 } from "../src/services/aresa-service";
 import type { DemoData, Role } from "../src/types";
+import { verificationInfo } from "./helpers/verification";
 
 const storageKey = "aresa.frontend.v1";
 
@@ -278,4 +279,82 @@ test("a failed review save keeps the request pending and a retry stores one deci
       expect(saved.audit[0]).toContain(`${decision} · req1`);
     });
   }
+});
+
+test("verification submission rejects missing or invalid fields without storing a request", async () => {
+  await withDemoStorage(async ({ read, write }) => {
+    const data = read();
+    data.requests = data.requests.filter(
+      (request) =>
+        request.companySlug !== "lumi" && request.company !== data.company.name,
+    );
+    data.company.verified = false;
+    write(data);
+    const before = service.read();
+    const invalid = [
+      { legalName: " " },
+      { registeredAddress: "" },
+      { province: "" },
+      { industry: "" },
+      { contactEmail: "khong-phai-email" },
+      { contactPhone: "abc" },
+      { contactPhone: "123" },
+      { taxId: "123" },
+      { website: "javascript:alert(1)" },
+      { logoFileName: "../logo.png" },
+    ];
+    for (const value of invalid) {
+      await expect(
+        service.submitCompanyVerification(
+          { ...verificationInfo, ...value },
+          "dang-ky.pdf",
+        ),
+      ).rejects.toThrow();
+      expect(read().requests).toEqual(before.requests);
+      expect(read().company.verified).toBe(false);
+    }
+  });
+});
+
+test("verification snapshots do not change with the caller object or current company profile and optional fields may stay empty", async () => {
+  await withDemoStorage(async ({ read, write }) => {
+    const data = read();
+    data.requests = data.requests.filter(
+      (request) =>
+        request.companySlug !== "lumi" && request.company !== data.company.name,
+    );
+    data.company = { ...data.company, verified: false, size: "", about: "" };
+    write(data);
+    const info = {
+      ...verificationInfo,
+      companySize: "",
+      website: "",
+      description: "",
+    };
+    const submitted = await service.submitCompanyVerification(
+      info,
+      "dang-ky.pdf",
+    );
+    const request = submitted.requests.find(
+      (item) => item.companySlug === "lumi",
+    )!;
+    expect(request).toMatchObject({
+      businessInfo: info,
+      senderEmail: "company@aresa.demo",
+    });
+    const snapshot = structuredClone(request.businessInfo);
+    info.registeredAddress = "Địa chỉ đã sửa trên đối tượng gọi";
+    request.businessInfo!.contactPhone = "0123456789";
+    await service.saveCompanyProfile({
+      ...service.read().company,
+      location: "Địa chỉ công ty sau ngày nộp",
+      industry: "Ngành nghề đã cập nhật",
+      size: verificationInfo.companySize,
+      about: verificationInfo.description,
+    });
+    expect(
+      service.read().requests.find((item) => item.id === request.id)
+        ?.businessInfo,
+    ).toEqual(snapshot);
+  });
 });

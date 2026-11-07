@@ -1,8 +1,9 @@
+import { fillTestCredentials } from "./helpers/login";
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Thành viên", exact: true }).click();
+  await fillTestCredentials(page, "Thành viên");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Mở menu tài khoản" }),

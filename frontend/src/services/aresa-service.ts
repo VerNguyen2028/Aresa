@@ -1,8 +1,14 @@
 import { initialData } from "@/lib/seed";
+import { apiMode } from "./backend-api";
+import { createBackendService } from "./backend-service";
 import { extraNetworkDemoPeople } from "@/lib/network-demo-people";
 import { feedDemoPosts, legacyPostMediaRecord } from "@/lib/feed-demo-posts";
 import { canManageCompanyPost, getPostCompanySlug } from "@/lib/post-ownership";
 import { getApplicationDetailsError } from "@/lib/application-details";
+import {
+  getVerificationInfoError,
+  normalizeVerificationInfo,
+} from "@/lib/verification-info";
 import {
   getCompanyVerification,
   isCompanyApproved,
@@ -19,6 +25,7 @@ import {
 import type {
   ApplicationDetails,
   Company,
+  CompanyVerificationInfo,
   DemoData,
   Role,
   Job,
@@ -290,7 +297,7 @@ const digest = async (value: string) =>
     .join("");
 
 /** Frontend-only adapter. Replace these methods with HTTP calls when services are ready. */
-export const service = {
+const localService = {
   read(): DemoData {
     if (typeof window === "undefined") return clone(initialData);
     try {
@@ -311,11 +318,32 @@ export const service = {
             );
             if (demoJob) data.jobs.unshift(clone(demoJob));
           }
+          let refreshedJobCopy = false;
+          const previousMbCopy = {
+            title: "Frontend Developer (React) · Tin mẫu",
+            description:
+              "Tin tuyển dụng minh họa giao diện Aresa, không phải thông báo tuyển dụng chính thức của MB Bank. Nội dung công việc, địa điểm và hình thức làm việc bên dưới chỉ là dữ liệu mẫu.",
+            requirements:
+              "Dữ liệu mẫu: kinh nghiệm React, TypeScript và xây dựng giao diện web dễ sử dụng.",
+            benefits:
+              "Nội dung minh họa cho phần quyền lợi, chưa có thông tin tuyển dụng được xác thực.",
+            criteria: "Dữ liệu mẫu: React, TypeScript, Next.js",
+          };
           for (const job of data.jobs) {
             const seed = initialData.jobs.find((item) => item.id === job.id);
             if (seed) {
               job.postedAt ??= seed.postedAt;
               job.featured ??= seed.featured;
+              if (job.id === "j-mb-demo") {
+                for (const field of Object.keys(
+                  previousMbCopy,
+                ) as (keyof typeof previousMbCopy)[]) {
+                  if (job[field] === previousMbCopy[field]) {
+                    job[field] = seed[field];
+                    refreshedJobCopy = true;
+                  }
+                }
+              }
             }
           }
           const restoredWorkspace = restoreCompanyWorkspace(data);
@@ -329,7 +357,8 @@ export const service = {
             upgradedFeed ||
             repairedIdentity ||
             repairedVerification ||
-            restoredWorkspace
+            restoredWorkspace ||
+            refreshedJobCopy
           )
             return persist(data, () => {});
           return data;
@@ -435,7 +464,7 @@ export const service = {
     } catch {}
     return clone(initialData);
   },
-  async login(email: string, password: string) {
+  async login(email: string, password: string, entry?: "admin") {
     const passwordDigest = await digest(password);
     return persist(this.read(), (data) => {
       const user = data.accounts.find(
@@ -459,6 +488,10 @@ export const service = {
           : user.role === "Quản trị doanh nghiệp"
             ? "company"
             : "member";
+      if (entry === "admin" && role !== "admin")
+        throw new Error("Tài khoản này không có quyền quản trị hệ thống.");
+      if (role === "admin" && entry !== "admin")
+        throw new Error("Vui lòng đăng nhập tài khoản quản trị tại /admin.");
       if (role === "member") data.profile.name = user.name;
       if (role === "company")
         selectCompanyWorkspace(data, getCompanyAccountSlug(user) || "lumi");
@@ -545,7 +578,7 @@ export const service = {
             (a) => a.email.toLowerCase() === email.trim().toLowerCase(),
           )
         )
-          throw new Error("Email này đã có hồ sơ trải nghiệm.");
+          throw new Error("Email này đã có tài khoản.");
         let companySlug: string | undefined;
         if (role === "company") {
           rememberActiveCompany(data);
@@ -704,7 +737,7 @@ export const service = {
     );
   },
   async submitCompanyVerification(
-    tax: string,
+    info: CompanyVerificationInfo,
     evidence: string,
   ): Promise<DemoData> {
     const data = this.read();
@@ -718,21 +751,11 @@ export const service = {
       throw new Error(
         "Hồ sơ xác minh đang chờ xét duyệt. Bạn không cần gửi lại.",
       );
-    if (
-      !data.company.slug?.trim() ||
-      [
-        data.company.name,
-        data.company.industry,
-        data.company.size,
-        data.company.location,
-        data.company.about,
-      ].some((value) => typeof value !== "string" || !value.trim())
-    )
-      throw new Error(
-        "Hãy hoàn thiện thông tin doanh nghiệp trước khi gửi hồ sơ xác minh.",
-      );
-    if (typeof tax !== "string" || !/^\d{10,13}$/.test(tax.trim()))
-      throw new Error("Mã số thuế cần có từ 10 đến 13 chữ số.");
+    if (!data.company.slug?.trim() || !data.company.name?.trim())
+      throw new Error("Không tìm thấy hồ sơ doanh nghiệp để xác minh.");
+    const infoError = getVerificationInfoError(info);
+    if (infoError) throw new Error(infoError);
+    const businessInfo = normalizeVerificationInfo(info);
     if (
       typeof evidence !== "string" ||
       !evidence.trim() ||
@@ -751,8 +774,10 @@ export const service = {
           company: current.company.name,
           companySlug: current.company.slug,
           sender: current.session!.name,
+          senderEmail: current.session!.email,
+          businessInfo: clone(businessInfo),
           kind: "Xác minh",
-          tax: tax.trim(),
+          tax: businessInfo.taxId,
           date: date(),
           status: "Chờ xét duyệt",
           evidence: evidence.trim(),
@@ -1199,6 +1224,11 @@ export const service = {
   },
 };
 let memory: DemoData | null = null;
+
+export type LocalService = typeof localService;
+export const service: LocalService = apiMode
+  ? createBackendService(localService)
+  : localService;
 
 export function validateFile(
   file: File,

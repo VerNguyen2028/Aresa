@@ -36,11 +36,13 @@ import {
   Skeleton,
 } from "./ui";
 import { service } from "@/services/aresa-service";
+import { apiMode } from "@/services/backend-api";
 import {
   canAccessScreen,
   canVisitAsGuest,
   landingHref,
   signedInHome,
+  withReturnTo,
 } from "@/lib/access";
 import type { Screen } from "@/lib/routes";
 import { MemberNavigation } from "./member-navigation";
@@ -132,7 +134,14 @@ export function Shell({
   }, [accountOpen]);
   useEffect(() => {
     if (!ready) return;
-    if (!data.session && !canVisitAsGuest(screen.path))
+    if (!data.session && screen.area === "admin")
+      router.replace(
+        withReturnTo(
+          "/admin",
+          window.location.pathname + window.location.search,
+        ),
+      );
+    else if (!data.session && !canVisitAsGuest(screen.path))
       router.replace(
         landingHref(window.location.pathname + window.location.search),
       );
@@ -149,6 +158,7 @@ export function Shell({
     return <>{children}</>;
   const allowed = !!role && canAccessScreen(role, screen);
   const companyLocked =
+    !apiMode &&
     role === "company" &&
     !isCompanyApproved(data) &&
     companyScreenNeedsApproval(screen);
@@ -178,7 +188,6 @@ export function Shell({
             label: "Thông tin trang",
             icon: Building2,
           },
-          { href: "/company/team", label: "Quản trị viên", icon: Users },
           {
             href: "/company/verification",
             label: "Xác minh trang",
@@ -201,7 +210,8 @@ export function Shell({
   const workspaceName =
     role === "admin" ? "Quản trị hệ thống" : "Không gian doanh nghiệp";
   const logout = async () => {
-    if (await run(service.logout())) router.push("/");
+    if (await run(service.logout()))
+      router.push(role === "admin" ? "/admin" : "/");
   };
   return (
     <>
@@ -217,9 +227,11 @@ export function Shell({
             <div className="workspace-header-label">
               <strong>{workspaceName}</strong>
               <span>
-                {role === "admin" ? "Aresa Admin" : data.company.name}
+                {role === "admin"
+                  ? "Aresa Admin"
+                  : data.company.name || data.session?.name}
               </span>
-              {role === "company" && (
+              {role === "company" && !apiMode && (
                 <CompanyVerificationBadge className="company-header-verification" />
               )}
             </div>
@@ -314,7 +326,7 @@ export function Shell({
                         {role === "admin"
                           ? "Quản trị hệ thống Aresa"
                           : role === "company"
-                            ? `Quản trị ${data.company.name}`
+                            ? `Quản trị ${data.company.name || data.session?.name || "doanh nghiệp"}`
                             : data.profile.headline}
                       </p>
                     </div>
@@ -340,7 +352,6 @@ export function Shell({
                             [
                               "/company/posts",
                               "/company/settings",
-                              "/company/team",
                               "/company/verification",
                             ].includes(item.href),
                           )
@@ -434,19 +445,27 @@ export function Shell({
             <>
               <div className="workspace-identity">
                 <Avatar
-                  name={role === "admin" ? "A" : data.company.name}
+                  name={
+                    role === "admin"
+                      ? "A"
+                      : data.company.name ||
+                        data.session?.name ||
+                        "Doanh nghiệp"
+                  }
                   square
                 />
                 <div>
                   <strong>
-                    {role === "admin" ? "Aresa Admin" : data.company.name}
+                    {role === "admin"
+                      ? "Aresa Admin"
+                      : data.company.name || data.session?.name}
                   </strong>
                   <span>
                     {role === "admin"
                       ? "Quản trị hệ thống"
                       : "Không gian doanh nghiệp"}
                   </span>
-                  {role === "company" && (
+                  {role === "company" && !apiMode && (
                     <CompanyVerificationBadge className="company-sidebar-verification" />
                   )}
                 </div>
@@ -531,11 +550,11 @@ export function Shell({
           )}
           <div className="sidebar-foot">
             <span>Aresa © 2026</span>
-            <span className="preview-label">Bản trải nghiệm</span>
           </div>
         </aside>
         <main id="main-content" className="main-content">
-          {role === "company" &&
+          {!apiMode &&
+            role === "company" &&
             allowed &&
             !companyLocked &&
             !isCompanyApproved(data) &&
@@ -566,7 +585,7 @@ export function Shell({
                   Về khu vực của bạn
                 </ButtonLink>
                 <ButtonLink href="/login" variant="secondary">
-                  Chọn tài khoản trải nghiệm
+                  Đăng nhập bằng tài khoản khác
                 </ButtonLink>
               </div>
             </div>
@@ -612,11 +631,11 @@ export function Shell({
               </>
             )}
             <details>
-              <summary>Dữ liệu của bản trải nghiệm</summary>
+              <summary>Trạng thái kết nối dịch vụ</summary>
               <p>
-                Các thay đổi được lưu trên trình duyệt này. Bạn có thể đặt lại
-                dữ liệu trong Cài đặt. Email, tin nhắn và hồ sơ chưa được gửi ra
-                bên ngoài.
+                {apiMode
+                  ? "Trang web dùng kết nối ORG, REC và tìm kiếm. Dịch vụ tài khoản cần được cấu hình để đăng nhập. Gửi email, tin nhắn và tải tệp chưa có trong ba service này."
+                  : "Thông tin hiện được lưu trên trình duyệt này. Chưa kết nối dịch vụ gửi email, đồng bộ tin nhắn và nhận hồ sơ trên máy chủ."}
               </p>
             </details>
             <Button onClick={() => setHelp(false)}>Đã hiểu</Button>

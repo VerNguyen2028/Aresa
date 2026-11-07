@@ -40,10 +40,6 @@ export default function Company({ mode }: { mode?: string }) {
   const router = useRouter();
   const [company, setCompany] = useState({ ...data.company });
   const [tab, setTab] = useState("Giới thiệu");
-  const [invite, setInvite] = useState(false);
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState("Biên tập viên");
-  const [remove, setRemove] = useState<string | null>(null);
   const [test, setTest] = useState(false);
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState("");
@@ -294,142 +290,22 @@ export default function Company({ mode }: { mode?: string }) {
   if (mode === "team")
     return (
       <>
-        <PageHeading
-          title="Quản trị viên trang"
-          description="Phân công người cùng quản lý trang doanh nghiệp."
-          action={
-            <Button onClick={() => setInvite(true)}>
-              <Plus size={16} />
-              Mời quản trị viên
-            </Button>
-          }
-        />
-        <Card className="no-padding">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Thành viên</th>
-                  <th>Vai trò</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.company.admins.map((a) => (
-                  <tr key={a.id}>
-                    <td>
-                      <div className="row">
-                        <Avatar name={a.name} size="sm" />
-                        <div>
-                          <strong>{a.name}</strong>
-                          <small>{a.email}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{a.role}</td>
-                    <td>
-                      <Status value={a.status} />
-                    </td>
-                    <td>
-                      {a.role === "Quản trị viên chính" ? (
-                        <span className="muted">Chủ sở hữu</span>
-                      ) : (
-                        <Button variant="ghost" onClick={() => setRemove(a.id)}>
-                          Gỡ quyền
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <PageHeading title="Tài khoản doanh nghiệp" />
+        <Card>
+          <dl className="info-list">
+            <div>
+              <dt>Chủ tài khoản</dt>
+              <dd>{data.session?.name || "Chưa cung cấp"}</dd>
+            </div>
+            <div>
+              <dt>Email đăng nhập</dt>
+              <dd>{data.session?.email || "Chưa cung cấp"}</dd>
+            </div>
+          </dl>
+          <p className="muted section-gap">
+            Doanh nghiệp sử dụng duy nhất tài khoản đã tạo khi đăng ký.
+          </p>
         </Card>
-        {invite && (
-          <Modal title="Mời quản trị viên" onClose={() => setInvite(false)}>
-            <form
-              className="stack"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (
-                  data.company.admins.some(
-                    (a) => a.email.toLowerCase() === email.toLowerCase(),
-                  )
-                ) {
-                  toast("Email này đã có trong danh sách.", true);
-                  return;
-                }
-                if (
-                  await run(
-                    service.update((d) => {
-                      d.company.admins.push({
-                        id: crypto.randomUUID(),
-                        name: email.split("@")[0],
-                        email,
-                        role,
-                        status: "Chờ chấp nhận",
-                      });
-                    }),
-                    "Đã lưu lời mời mẫu. Chưa gửi email.",
-                  )
-                ) {
-                  setInvite(false);
-                  setEmail("");
-                }
-              }}
-            >
-              <Field
-                label="Email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <Select
-                label="Vai trò"
-                options={["Biên tập viên", "Nhà tuyển dụng"]}
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              />
-              <p className="small muted">
-                Biên tập viên quản lý nội dung trang. Nhà tuyển dụng quản lý tin
-                đăng và ứng viên.
-              </p>
-              <Button type="submit">Lưu lời mời</Button>
-            </form>
-          </Modal>
-        )}
-        {remove && (
-          <Modal title="Gỡ quyền quản trị?" onClose={() => setRemove(null)}>
-            <p className="muted">
-              Thành viên này sẽ được xóa khỏi danh sách quản trị trang.
-            </p>
-            <FormActions>
-              <Button variant="secondary" onClick={() => setRemove(null)}>
-                Hủy
-              </Button>
-              <Button
-                variant="danger"
-                onClick={async () => {
-                  if (
-                    await run(
-                      service.update((d) => {
-                        d.company.admins = d.company.admins.filter(
-                          (a) => a.id !== remove,
-                        );
-                      }),
-                      "Đã gỡ quyền",
-                    )
-                  )
-                    setRemove(null);
-                }}
-              >
-                Gỡ quyền
-              </Button>
-            </FormActions>
-          </Modal>
-        )}
       </>
     );
   return (
@@ -439,7 +315,7 @@ export default function Company({ mode }: { mode?: string }) {
         description="Thiết lập cách hỗ trợ ứng viên khi bạn chưa thể trả lời."
         action={
           <Button variant="secondary" onClick={() => setTest(true)}>
-            Xem hội thoại mẫu
+            Kiểm tra kết nối trợ lý
           </Button>
         }
       />
@@ -510,10 +386,10 @@ export default function Company({ mode }: { mode?: string }) {
         </div>
       </Card>
       {test && (
-        <Modal title="Hội thoại minh họa" onClose={() => setTest(false)}>
+        <Modal title="Kết nối trợ lý" onClose={() => setTest(false)}>
           <div className="stack">
             <div className="notice-box">
-              Đây là câu trả lời cố định để xem bố cục, chưa kết nối AI.
+              Dịch vụ trợ lý chưa được kết nối. Câu hỏi chưa được gửi để xử lý.
             </div>
             <Field
               label="Câu hỏi của ứng viên"
@@ -526,11 +402,11 @@ export default function Company({ mode }: { mode?: string }) {
               disabled={!question.trim()}
               onClick={() =>
                 setReply(
-                  "Cảm ơn bạn đã quan tâm! Mình đã ghi nhận câu hỏi. Bộ phận tuyển dụng sẽ trao đổi thêm về chính sách làm việc của Lumi. (Nội dung minh họa)",
+                  "Chưa thể xử lý câu hỏi vì dịch vụ trợ lý chưa được kết nối. Vui lòng thử lại sau.",
                 )
               }
             >
-              Xem câu trả lời mẫu
+              Kiểm tra kết nối
             </Button>
           </div>
         </Modal>
