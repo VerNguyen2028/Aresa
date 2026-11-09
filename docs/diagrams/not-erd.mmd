@@ -1,0 +1,27 @@
+%% ERD NOT-service — Notification (notdb, port 8083)
+%% Doi chieu 4 entity: Notification, DeliveryAttempt, ChannelPreference, ProcessedEvent.
+%% Ten bang = @Table(name=...). Xem bang mermaid.live hoac file not-erd.drawio.
+flowchart TB
+  TITLE["SERVICE NOT"]
+  NOTIFICATIONS["NOTIFICATIONS<br/>PK id<br/>event_id (UK dedupe)<br/>recipient_id (IAM ref)<br/>channel (EMAIL|INAPP)<br/>template_version (32, default v1)<br/>type (64) / resource_id (deep-link, no grant)<br/>title (500)<br/>status (QUEUED|PROVIDER_ACCEPTED|FAILED|READ)<br/>created_at / read_at<br/>UNIQUE(event_id, recipient_id, channel, template_version)"]
+
+  subgraph ROW[" "]
+    direction LR
+    DELIVERY_ATTEMPTS["DELIVERY_ATTEMPTS<br/>PK id<br/>FK notification_id<br/>provider_message_id (255)<br/>status (QUEUED|PROVIDER_ACCEPTED|FAILED|UNKNOWN)<br/>attempt_no (max 5 -> DLQ)<br/>next_attempt_at (backoff 30s*n)<br/>lastError (1024) / created_at"]
+    CHANNEL_PREFERENCES["CHANNEL_PREFERENCES<br/>PK id<br/>FK account_id (IAM ref)<br/>group_name (64 NOT NULL)<br/>enabled (default true, security forced)<br/>version (CAS)<br/>UNIQUE(account_id, group_name)"]
+    PROCESSED_EVENTS["PROCESSED_EVENTS<br/>PK event_id (dedupe at-least-once)<br/>event_type (128)<br/>processed_at"]
+    DELIVERY_ATTEMPTS ~~~ CHANNEL_PREFERENCES
+    CHANNEL_PREFERENCES ~~~ PROCESSED_EVENTS
+  end
+
+  TITLE --> NOTIFICATIONS
+  NOTIFICATIONS -. "1 : 0..N" .-> DELIVERY_ATTEMPTS
+  linkStyle 0,1 stroke:transparent,fill:none;
+  linkStyle 2 stroke:transparent,fill:none;
+  linkStyle 3 stroke:#000,stroke-width:1px,stroke-dasharray:8 5;
+  classDef entity fill:#E8EEF7,stroke:#6C8EBF,stroke-width:1.5px,color:#000,rx:15px,ry:15px,font-family:Arial,font-size:12px;
+  classDef title fill:transparent,stroke:transparent,color:#FFD35F,font-size:42px,font-family:Arial,font-weight:400;
+  classDef rowStyle fill:transparent,stroke:transparent;
+  class TITLE title;
+  class NOTIFICATIONS,DELIVERY_ATTEMPTS,CHANNEL_PREFERENCES,PROCESSED_EVENTS entity;
+  class ROW rowStyle;

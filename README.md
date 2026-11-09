@@ -8,7 +8,7 @@ Tài liệu kiến trúc: arc42 v1.1 · Đặc tả chức năng: Service Functi
 | Thành viên | Service phụ trách | Thư mục |
 |---|---|---|
 | Vũ | IAM, AI, SEARCH | `services/iam-service`, `services/ai-service`, `services/search-service` |
-| Cường | PRO, MSG, NOT | `services/pro-service`, `services/msg-service`, `services/not-service` |
+| Cường | PRO, MSG, NOT | `pro-service`, `msg-service`, `not-service` |
 | Vinh | ORG, REC | `services/org-service`, `services/rec-service` |
 | Hiếu | GOV, MED | `services/gov-service`, `services/med-service` |
 | Thạnh | FE, NET | `services/fe-service`, `services/net-service` |
@@ -43,9 +43,9 @@ Tài liệu kiến trúc: arc42 v1.1 · Đặc tả chức năng: Service Functi
 2. Trong mỗi thư mục service, copy file mẫu `.env.example` thành `.env`:
 
    ```bash
-   cp services/pro-service/.env.example services/pro-service/.env
-   cp services/msg-service/.env.example services/msg-service/.env
-   cp services/not-service/.env.example services/not-service/.env
+   cp pro-service/.env.example pro-service/.env
+   cp msg-service/.env.example msg-service/.env
+   cp not-service/.env.example not-service/.env
    ```
 
 3. Mở từng file `.env` và điền mật khẩu PostgreSQL của máy bạn:
@@ -65,23 +65,23 @@ Thư viện `spring-dotenv` tự đọc file `.env` theo **thư mục làm việ
 Mở 3 tab terminal riêng:
 
 ```bash
-cd services/pro-service
+cd pro-service
 mvn spring-boot:run
 ```
 
 ```bash
-cd services/msg-service
+cd msg-service
 mvn spring-boot:run
 ```
 
 ```bash
-cd services/not-service
+cd not-service
 mvn spring-boot:run
 ```
 
 ### Cách 2: IDE (IntelliJ / VS Code)
 
-Mở project vào IDE, ở Run/Debug Configurations của từng service chỉnh **Working directory** trỏ thẳng vào thư mục service đó (ví dụ `.../services/pro-service`), rồi Run các class `ProServiceApplication`, `MsgServiceApplication`, `NotServiceApplication`.
+Mở project vào IDE, ở Run/Debug Configurations của từng service chỉnh **Working directory** trỏ thẳng vào thư mục service đó (ví dụ `.../pro-service`), rồi Run các class `ProServiceApplication`, `MsgServiceApplication`, `NotServiceApplication`.
 
 ### Swagger UI
 

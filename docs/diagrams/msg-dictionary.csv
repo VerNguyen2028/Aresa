@@ -1,0 +1,39 @@
+entity,column,sql_type,nullable,default,pk_uk_fk,check,owner_external,index,note
+conversations,id,UUID,NOT NULL,gen,PK,,,PK,SFS MSG-01 JA11 DIRECT 1-1 hoac SUPPORT cty
+conversations,type,VARCHAR(16),NOT NULL,DIRECT,,"DIRECT|SUPPORT",MSG,,MVP tai dung DM dung 2 participant BR-MSG-01
+conversations,mode,VARCHAR(16),NULL,HUMAN,,"BOT|HANDOFF_PENDING|HUMAN|CLOSED (SUPPORT moi handoff)",MSG,,CLOSED chan gui 403
+conversations,mode_version,BIGINT,NULL,0,,CAS expectedVersion mismatch -> 409,MSG,,tang truoc summary/NOT output bot cu bi tu choi
+conversations,company_id,UUID,NULL,,,ORG ref (logic) support-company scope,MSG,idx(company_id),
+conversations,application_id,UUID,NULL,,,REC ref (logic) context tuyen dung JA11,MSG,,
+conversations,version,BIGINT,NULL,,optimistic @Version,,MSG,,
+conversations,createdAt,TIMESTAMPTZ,NULL,now(),,,MSG,,
+participants,id,UUID,NOT NULL,gen,PK,,,,"PK MSG-05/06 mailbox rieng tung nguoi"
+participants,conversation_id,UUID,NOT NULL,,FK logic + UK(conv user),,MSG,idx(conversation_id),
+participants,account_id,UUID,NOT NULL,,FK IAM ref + UK,,MSG,idx(account_id),
+participants,role,VARCHAR(16),NULL,MEMBER,,,MSG,,
+participants,archived,BOOLEAN,NULL,false,,,per-user khong anh huong nguoi khac,MSG,,
+participants,muted,BOOLEAN,NULL,false,,,mute khong chan nhan tin chi giam NOT,MSG,,
+participants,unread_reminder,BOOLEAN,NULL,false,,,reminder ca nhan khong rut receipt,MSG,,
+participants,last_read_seq,BIGINT,NULL,0,,chi tien khong lui,MSG,,
+messages,id,UUID,NOT NULL,gen,PK,,,PK,MSG-02 sequence don dieu
+messages,conversation_id,UUID,NOT NULL,,FK logic + UK(conv sender client),,MSG,idx(conv sequence),
+messages,sender_id,UUID,NOT NULL,,FK IAM ref + UK,,MSG,,
+messages,client_message_id,UUID,NOT NULL,,UK part idempotent retry tra tin cu,MSG,,gui lai cung key khong trung
+messages,sequence,BIGINT,NOT NULL,,,"monotonic per conv hien count+1 race-prone TODO seq/lock",MSG,order by sequence,
+messages,body,VARCHAR(4000),NULL,,,"len<=4000",MSG PII,,recalled -> null giu tombstone + seq
+messages,attachment_refs,VARCHAR(2048),NULL,,,MED reserve TODO,MSG,,recalled -> null
+messages,edited,BOOLEAN,NULL,false,,,chi tac gia window 15m TODO,MSG,,
+messages,recalled,BOOLEAN,NULL,false,,,search/history khong hoi sinh,MSG,,
+messages,mode_version,BIGINT,NULL,,,snapshot conv version loai bot cu,MSG,,
+messages,createdAt,TIMESTAMPTZ,NULL,now(),,,MSG,,
+message_requests,id,UUID,NOT NULL,gen,PK,,,PK,MSG-07/09 stranger request intro 500
+message_requests,from_id,UUID,NOT NULL,,,IAM ref self-chat 400 + NET block TODO,MSG,idx(from to status),
+message_requests,to_id,UUID,NOT NULL,,,IAM ref,MSG,,
+message_requests,intro,VARCHAR(500),NULL,,,"len<=500",MSG,,
+message_requests,status,VARCHAR(16),NULL,PENDING,"PENDING|ACCEPTED|REJECTED|WITHDRAWN non-PENDING -> 409",MSG,,pending cu tra lai ID chua mo quyen gui
+message_requests,createdAt,TIMESTAMPTZ,NULL,now(),,,MSG,,
+handoff_assignments,id,UUID,NOT NULL,gen,PK,,,PK,SFS AI12 claim CAS 2 admin 1 thang
+handoff_assignments,conversation_id,UUID,NOT NULL,,FK logic,,MSG,idx(conv claimedAt desc),
+handoff_assignments,assignee_id,UUID,NULL,,,ORG admin-company check TODO,MSG,,
+handoff_assignments,status,VARCHAR(16),NULL,PENDING,"PENDING|ACTIVE|RETURNED",MSG,,
+handoff_assignments,claimedAt,TIMESTAMPTZ,NULL,now(),,,MSG,,

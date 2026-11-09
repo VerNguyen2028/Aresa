@@ -4,8 +4,8 @@
 - **Ngày:** 14/09/2026
 - **Căn cứ:** arc42 v1.1 (mục 5) + Service Functional Specification v1.0
 - **Stack chung:** Java 21, Spring Boot 3.3.13, PostgreSQL (mỗi service 1 database riêng), `ddl-auto: update` (Hibernate tự sinh bảng, không dùng Flyway ở giai đoạn MVP)
-- **Chuẩn chung 3 service:** `ApiResponse{code, message, data, correlationId}`, `GlobalExceptionHandler` (VALIDATION_ERROR 400, UNAUTHENTICATED 401, FORBIDDEN/RESOURCE_UNAVAILABLE 403/404, STATE_CONFLICT/DUPLICATE 409, DEPENDENCY_UNAVAILABLE 503, OPERATION_PENDING 202), `spring-boot-starter-validation`, springdoc (`/swagger-ui.html`), principal lấy từ header `X-User-Id` (Gateway xác minh, service kiểm quyền tiếp)
-- **Quy ước ownership:** không ghi DB chéo service, không FK xuyên service; `userId/companyId` ở service khác chỉ là tham chiếu logic (UUID)
+- **Chuẩn chung 3 service:** `ApiResponse{code, message, data, correlationId}`, `GlobalExceptionHandler` (VALIDATION_ERROR 400, UNAUTHENTICATED 401, FORBIDDEN/RESOURCE_UNAVAILABLE 403/404, STATE_CONFLICT/DUPLICATE 409, DEPENDENCY_UNAVAILABLE 503, OPERATION_PENDING 202), `spring-boot-starter-validation`, springdoc (`/swagger-ui.html`), principal lấy từ header `X-Account-Id` (Gateway xác minh, service kiểm quyền tiếp)
+- **Quy ước ownership:** không ghi DB chéo service, không FK xuyên service; `accountId/companyId` ở service khác chỉ là tham chiếu logic (UUID)
 
 ---
 
@@ -17,16 +17,16 @@ Nguồn: arc42 §5.1.2 · SFS §5 (UC-PRO-01→15, UC-AI05, UC-ORG03). Spring MV
 
 | Bảng | Entity | Ý nghĩa nghiệp vụ | Khóa / ràng buộc chính |
 |---|---|---|---|
-| `profiles` | `Profile` | Hồ sơ nghề nghiệp, mỗi `user_id` một dòng | PK `user_id` (UUID); `display_name` ≤100 bắt buộc; `headline` ≤220; `avatar_file_id`, `cover_file_id` là reference sang MED; `active`; `@Version` chống ghi đè; `updatedAt` tự chạm |
-| `experiences` | `Experience` | Kinh nghiệm làm việc | PK `id`; `user_id` + `title` bắt buộc; `company_text` hoặc `organization_id` (tối đa 1 trang/mục); `is_current=true` thì bỏ `end_date`; `description` ≤2000 |
-| `education` | `Education` | Học vấn | PK `id`; unique `(user_id, school_text, degree)`; `description` ≤3000; `start_year ≤ end_year` |
-| `skills` | `Skill` | Kỹ năng, tối đa 50/hồ sơ | PK `id`; unique `(user_id, name_norm)` (tên chuẩn hóa lowercase chống trùng); `sort_order` (kéo-thả); `endorse_count` |
+| `profiles` | `Profile` | Hồ sơ nghề nghiệp, mỗi `account_id` một dòng | PK `account_id` (UUID); `display_name` ≤100 bắt buộc; `headline` ≤220; `avatar_file_id`, `cover_file_id` là reference sang MED; `active`; `@Version` chống ghi đè; `updatedAt` tự chạm |
+| `experiences` | `Experience` | Kinh nghiệm làm việc | PK `id`; `account_id` + `title` bắt buộc; `company_text` hoặc `organization_id` (tối đa 1 trang/mục); `is_current=true` thì bỏ `end_date`; `description` ≤2000 |
+| `education` | `Education` | Học vấn | PK `id`; unique `(account_id, school_text, degree)`; `description` ≤3000; `start_year ≤ end_year` |
+| `skills` | `Skill` | Kỹ năng, tối đa 50/hồ sơ | PK `id`; unique `(account_id, name_norm)` (tên chuẩn hóa lowercase chống trùng); `sort_order` (kéo-thả); `endorse_count` |
 | `certificates` | `Certificate` | Chứng chỉ | PK `id`; `name` ≤200 bắt buộc; `issuer`, `issue_date`, `expiry_date`/`no_expiry`, `credential_id`, `verify_url` (URL sai chỉ warning, vẫn cho lưu) |
 | `featured` | `FeaturedReference` | Mục nổi bật đầu hồ sơ, tối đa 10, lưu reference không copy nội dung | PK `id`; `type` = POST\|LINK\|FILE; `post_id`/`url`/`file_id` tùy loại; `sort_order` |
-| `field_visibility` | `FieldVisibility` | Quyền hiển thị từng trường | PK `id`; unique `(user_id, field_name)`; `level` = PUBLIC\|CONNECTIONS\|SELF; `visibility_version` tăng mỗi lần đổi |
-| `job_seeking_preferences` | `JobSeekingPreference` | Trạng thái tìm việc; lương chỉ nội bộ recruiter | PK `user_id`; `enabled`, `desired_role`, `expected_salary`, `location`, `work_mode`, `available_from`, `audience` = RECRUITERS\|PUBLIC\|HIDDEN (mặc định RECRUITERS) |
-| `primary_cv_references` | `PrimaryCvReference` | **CV chính duy nhất** — PRO chỉ giữ reference, byte file do MED giữ | PK `user_id`; `file_id` + `file_version` bắt buộc; `status` (READY); `@Version` (swap nguyên tử); đổi primary không đổi CV trong đơn cũ của REC |
-| `profile_change_preferences` | `ProfileChangePreference` | Bật/tắt activity hồ sơ ra mạng lưới | PK `user_id`; `notify_enabled` mặc định BẬT |
+| `field_visibility` | `FieldVisibility` | Quyền hiển thị từng trường | PK `id`; unique `(account_id, field_name)`; `level` = PUBLIC\|CONNECTIONS\|SELF; `visibility_version` tăng mỗi lần đổi |
+| `job_seeking_preferences` | `JobSeekingPreference` | Trạng thái tìm việc; lương chỉ nội bộ recruiter | PK `account_id`; `enabled`, `desired_role`, `expected_salary`, `location`, `work_mode`, `available_from`, `audience` = RECRUITERS\|PUBLIC\|HIDDEN (mặc định RECRUITERS) |
+| `primary_cv_references` | `PrimaryCvReference` | **CV chính duy nhất** — PRO chỉ giữ reference, byte file do MED giữ | PK `account_id`; `file_id` + `file_version` bắt buộc; `status` (READY); `@Version` (swap nguyên tử); đổi primary không đổi CV trong đơn cũ của REC |
+| `profile_change_preferences` | `ProfileChangePreference` | Bật/tắt activity hồ sơ ra mạng lưới | PK `account_id`; `notify_enabled` mặc định BẬT |
 
 ### 1.2. API — 4 controller, 22 endpoint
 
@@ -36,7 +36,7 @@ Prefix chung `/api/v1`. Mô tả nghiệp vụ copy từ JavaDoc/`@Operation` tr
 
 | Method + Path | Xử lý nghiệp vụ gì | SFS |
 |---|---|---|
-| `GET /profiles/{userId}` | Xem hồ sơ: tải profile + lọc `contactEmail`/`headline`/`location` theo visibility và quan hệ kết nối (BR-PRO-01); hồ sơ ẩn/suspended trả không khả dụng | PRO-01 |
+| `GET /profiles/{accountId}` | Xem hồ sơ: tải profile + lọc `contactEmail`/`headline`/`location` theo visibility và quan hệ kết nối (BR-PRO-01); hồ sơ ẩn/suspended trả không khả dụng | PRO-01 |
 | `PATCH /me/profile` | Sửa hồ sơ của chính mình: kiểm `expectedVersion`, đổi contact email bắt buộc có OTP proof của IAM, không đụng email đăng nhập | PRO-02 |
 | `PUT /me/profile/visibility` | Đổi quyền từng trường: ghi nguyên tử map field→level, chặn ẩn hoàn toàn tên/avatar (BR-PRO-13), áp dụng ngay cho request mới | PRO-11 |
 | `GET /me/profile/preview?audience=` | Xem trước hồ sơ như người lạ/kết nối thấy: dùng chung policy engine, trả `preview=true`, không cấp quyền sửa | PRO-12 |
@@ -94,7 +94,7 @@ Nguồn: arc42 §5.1.7 + §5.6 · SFS §10 (UC-MSG-01→11, UC-AI11/12, UC-JA11)
 | Bảng | Entity | Ý nghĩa nghiệp vụ | Khóa / ràng buộc chính |
 |---|---|---|---|
 | `conversations` | `Conversation` | Hội thoại DIRECT 1-1 hoặc SUPPORT theo công ty; SUPPORT mang mode BOT\|HANDOFF_PENDING\|HUMAN\|CLOSED + `mode_version` chống bot chen lời sau handoff | PK `id`; `type` (DIRECT/SUPPORT); `mode` + `mode_version`; `company_id`, `application_id` (context tuyển dụng); `@Version` |
-| `participants` | `Participant` | Thành viên hội thoại + tùy chọn hộp thư **riêng từng người** | PK `id`; unique `(conversation_id, user_id)`; `role`; `archived`, `muted`, `unread_reminder` (reminder cá nhân, không rút receipt đã gửi), `last_read_seq` đơn điệu |
+| `participants` | `Participant` | Thành viên hội thoại + tùy chọn hộp thư **riêng từng người** | PK `id`; unique `(conversation_id, account_id)`; `role`; `archived`, `muted`, `unread_reminder` (reminder cá nhân, không rút receipt đã gửi), `last_read_seq` đơn điệu |
 | `messages` | `Message` | Tin nhắn, `sequence` đơn điệu trong conversation | PK `id`; unique `(conversation_id, sender_id, client_message_id)` (gửi lại cùng key không trùng); `body` ≤4000; `attachment_refs`; `edited`, `recalled` (recall giữ tombstone + sequence, xóa body/file); `mode_version` (loại kết quả bot cũ) |
 | `message_requests` | `MessageRequest` | Yêu cầu nhắn tin khi chưa được nhắn trực tiếp | PK `id`; `from_id`, `to_id`, `intro` ≤500; `status` = PENDING\|ACCEPTED\|REJECTED\|WITHDRAWN |
 | `handoff_assignments` | `HandoffAssignment` | Phân công hỗ trợ người thật (claim compare-and-set, hai admin chỉ một thắng) | PK `id`; `conversation_id`, `assignee_id`; `status` = PENDING\|ACTIVE\|RETURNED; `claimedAt` |
@@ -138,7 +138,7 @@ Nguồn: arc42 §5.1.10 · SFS §13 (NOT-X01/X02/X03; chưa có UC gốc trong S
 |---|---|---|---|
 | `notifications` | `Notification` | Inbox thông báo (EMAIL/INAPP), **không copy CV/ghi chú nội bộ** | PK `id`; unique `(event_id, recipient_id, channel, template_version)` (event trùng chỉ một inbox); `type`, `resource_id`, `title` ≤500; `status` = QUEUED\|PROVIDER_ACCEPTED\|FAILED\|READ; `readAt` |
 | `delivery_attempts` | `DeliveryAttempt` | Từng lần thử gửi qua provider + callback đối soát (timeout provider không chứng minh chưa gửi) | PK `id`; `notification_id`; `provider_message_id`; `status` = QUEUED\|PROVIDER_ACCEPTED\|FAILED\|UNKNOWN; `attempt_no`; `next_attempt_at` (backoff); `lastError` |
-| `channel_preferences` | `ChannelPreference` | Cấu hình kênh theo nhóm của từng user; nhóm `security` bắt buộc, không cho tắt | PK `id`; unique `(user_id, group_name)`; `enabled`; `@Version` |
+| `channel_preferences` | `ChannelPreference` | Cấu hình kênh theo nhóm của từng user; nhóm `security` bắt buộc, không cho tắt | PK `id`; unique `(account_id, group_name)`; `enabled`; `@Version` |
 | `processed_events` | `ProcessedEvent` | Event đã xử lý để dedupe at-least-once (nhận lại không tạo inbox thứ hai) | PK `event_id`; `event_type`; `processedAt` |
 
 ### 3.2. API — 2 controller (7 endpoint) + 2 consumer
@@ -167,5 +167,5 @@ Nguồn: arc42 §5.1.10 · SFS §13 (NOT-X01/X02/X03; chưa có UC gốc trong S
 ## Phụ lục
 
 - **Swagger:** PRO `http://localhost:8081/swagger-ui.html` · MSG `http://localhost:8082/swagger-ui.html` · NOT `http://localhost:8083/swagger-ui.html`
-- **Chạy local:** mỗi service `cd services/<tên-service>` → `mvn spring-boot:run`; `.env` chứa `POSTGRES_PASSWORD` đặt cùng thư mục service (đã gitignore, xem `.env.example`); DB `prodb/msgdb/notdb` tạo trống, Hibernate tự sinh bảng
+- **Chạy local:** mỗi service `cd <tên-service>` → `mvn spring-boot:run`; `.env` chứa `POSTGRES_PASSWORD` đặt cùng thư mục service (đã gitignore, xem `.env.example`); DB `prodb/msgdb/notdb` tạo trống, Hibernate tự sinh bảng
 - **Chưa làm trong MVP (ghi nhận, không tự bịa):** `PRO-X01` endorsement; kiểm quyền live sang IAM/ORG/NET, MED file READY, AI draft/result (đang stub fail-closed `TODO` chờ team khác có code); outbox/inbox full, gRPC facts (§5.7), Flyway; các ngưỡng hiệu năng/retention NFR-E (chờ PO chốt OI)

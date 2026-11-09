@@ -1,0 +1,48 @@
+﻿%% C4 Level 4 (Code) â€” NOT-service / Notification
+%% Chi giu 4 tang loi: Controller -> Service -> Repository -> Entity.
+flowchart TB
+  subgraph L1["Controller"]
+    NotificationController["<b>NotificationController</b><br/>+inbox() List<br/>+read() Notification<br/>+listPreferences() List<br/>+preference() ChannelPreference<br/>+retry() DeliveryAttempt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    InternalNotificationController["<b>InternalNotificationController</b><br/>+security() Notification<br/>+ingest() Notification<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L2["Service"]
+    NotificationService["<b>NotificationService</b><br/>+ingest()<br/>+inbox()<br/>+markRead()<br/>+listPreferences()<br/>+updatePreference()<br/>+retry()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L3["Repository"]
+    NotificationRepository["<b>NotificationRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    DeliveryAttemptRepository["<b>DeliveryAttemptRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ChannelPreferenceRepository["<b>ChannelPreferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ProcessedEventRepository["<b>ProcessedEventRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L4["Entity"]
+    Notification["<b>Notification</b><br/>id / eventId / recipientId<br/>channel / templateVersion<br/>type / resourceId / title<br/>status / createdAt / readAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    DeliveryAttempt["<b>DeliveryAttempt</b><br/>id / notificationId<br/>providerMessageId / status<br/>attemptNo / nextAttemptAt<br/>lastError / createdAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ChannelPreference["<b>ChannelPreference</b><br/>id / accountId<br/>groupName / enabled<br/>version<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ProcessedEvent["<b>ProcessedEvent</b><br/>eventId / eventType<br/>processedAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  NotificationController -.-> NotificationService
+  InternalNotificationController -.-> NotificationService
+
+  NotificationService -.-> NotificationRepository
+  NotificationService -.-> DeliveryAttemptRepository
+  NotificationService -.-> ChannelPreferenceRepository
+  NotificationService -.-> ProcessedEventRepository
+
+  NotificationRepository -.-> Notification
+  DeliveryAttemptRepository -.-> DeliveryAttempt
+  ChannelPreferenceRepository -.-> ChannelPreference
+  ProcessedEventRepository -.-> ProcessedEvent
+
+  linkStyle default stroke:#37474F,stroke-width:1.2px,stroke-dasharray:6 4;
+  classDef ctrl fill:#EDE7F6,stroke:#7E57C2,stroke-width:1.5px,color:#000;
+  classDef svc fill:#E3F2FD,stroke:#42A5F5,stroke-width:1.5px,color:#000;
+  classDef repo fill:#FFF8E1,stroke:#FFB300,stroke-width:1.5px,color:#000;
+  classDef ent fill:#E8F5E9,stroke:#66BB6A,stroke-width:1.5px,color:#000;
+  class NotificationController,InternalNotificationController ctrl;
+  class NotificationService svc;
+  class NotificationRepository,DeliveryAttemptRepository,ChannelPreferenceRepository,ProcessedEventRepository repo;
+  class Notification,DeliveryAttempt,ChannelPreference,ProcessedEvent ent;
