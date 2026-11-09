@@ -14,7 +14,7 @@ public class AccountInformationChange {
 
     }
 
-    @GetMapping("/identity-operations/{operationId")
+    @GetMapping("/identity-operations/{operationId}")
     public void getIdentityOperation() {}
 
     @GetMapping("/account-closure/{operationId}")

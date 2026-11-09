@@ -13,10 +13,10 @@ public interface IdentityProvider {
         }
     }
 
-    URI authorizationUri(String redirectUri, String state, String nonce, String codeChallenge, String providerAlias, boolean reauth);
-    Tokens exchange(String code, String verifier, String redirectUri, String expectedNonce);
-    Tokens refresh(String refreshToken);
-    String createUser(String email, String password, String displayName, String operatedId);
+      URI authorizationUri(String redirectUri, String state, String codeChallenge, String providerAlias, boolean reauth);
+//    Tokens exchange(String code, String verifier, String redirectUri, String expectedNonce);
+//    Tokens refresh(String refreshToken);
+//    String createUser(String email, String password, String displayName, String operatedId);
 //    void setPassword(String subject, String password);
 //    void updateEmail(String subject, String email);
 //    void setEmailVerified(String subject, String email, boolean verified);

@@ -16,7 +16,7 @@ public record IdentityOperation(
         view.put("createdAt", createdAt.toString());
         view.put("completedAt", completedAt != null ? completedAt.toString() : null);
 
-        if(errorCode != null) {
+        if (errorCode != null) {
             view.put("errorCode", errorCode);
         }
         return view;
