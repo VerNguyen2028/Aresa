@@ -124,7 +124,7 @@ function MenuRow({
 }
 
 export function ProfileScreen() {
-  const { profile, people, updateProfile, showToast } = useDemo();
+  const { profile, people, updateProfile, showToast, signOut } = useDemo();
   const connected = people.filter((person) => person.connected).length;
   const following = people.filter((person) => person.following).length;
   const [edit, setEdit] = useState(false);
@@ -144,9 +144,9 @@ export function ProfileScreen() {
         title="Hồ sơ"
         right={
           <IconButton
-            name="settings-outline"
-            label="Đăng nhập tài khoản"
-            onPress={() => router.push("/auth")}
+            name="log-out-outline"
+            label="Đăng xuất"
+            onPress={signOut}
           />
         }
       />
@@ -611,16 +611,20 @@ export function AuthScreen() {
       showToast("Hãy nhập họ và tên của bạn.");
       return;
     }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       showToast("Email chưa đúng định dạng.");
       return;
     }
+    if (!password.trim() || password.length < 8) {
+      showToast("Hãy nhập mật khẩu có ít nhất 8 ký tự.");
+      return;
+    }
     enterCandidate(name.trim() || undefined);
-    router.replace("/(tabs)/profile");
+    router.replace("/(tabs)");
   };
   return (
     <Screen contentStyle={s.authPage}>
-      <Header back right={<Chip label="Bản xem trước" small />} />
+      <Header right={<Chip label="Bản xem trước" small />} />
       <View style={s.authBrand}>
         <View style={s.brandMark}>
           <Text style={s.brandMarkText}>a.</Text>
@@ -712,7 +716,7 @@ export function AuthScreen() {
         </Pressable>
       )}
       <Button
-        label="Xem giao diện ứng viên"
+        label={register ? "Tạo tài khoản" : "Đăng nhập"}
         icon="arrow-forward"
         onPress={continuePreview}
       />

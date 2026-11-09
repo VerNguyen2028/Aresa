@@ -65,6 +65,7 @@ function render() {
 }
 
 let state = render();
+assert.equal(state.isSignedIn, false, "Fresh launches must require sign-in");
 const original = state.threads.find((thread) => thread.personId === "u3");
 assert.equal(original.id, "t1");
 state.markThreadRead("u3");
@@ -120,6 +121,12 @@ assert.equal(state.posts[0].author, "Ứng viên kiểm thử");
 assert.equal(state.posts[0].company, false);
 state.enterCandidate("   ");
 assert.equal(render().profile.name, "Ứng viên kiểm thử");
+assert.equal(render().isSignedIn, true);
+render().signOut();
+state = render();
+assert.equal(state.isSignedIn, false);
+assert.equal(state.profile.name, seed.demoProfile.name);
+assert.equal(state.posts, seed.demoPosts, "Sign-out must clear local activity");
 console.log(
   "PASS: read state, conversation identity and candidate-only mobile state",
 );

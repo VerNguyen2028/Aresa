@@ -38,7 +38,9 @@ Web preview chạy riêng tại **http://localhost:8081**, không dùng cổng 3
 
 ## Phạm vi bản giao diện
 
-App khởi động ở tài khoản ứng viên mẫu Đồng Vinh để xem ngay giao diện. Màn hình tài khoản chỉ có đăng nhập/đăng ký ứng viên; không có chuyển vai trò hoặc công cụ doanh nghiệp/quản trị. Ứng viên vẫn đọc được bài viết công ty và tin tuyển dụng. Đây là **bản xem thử giao diện**: không xác thực tài khoản thật, không gửi tin nhắn hay hồ sơ, không có API hoặc database. Các thay đổi được giữ trong React state và trở về mẫu khi khởi động lại phiên ứng dụng.
+App khởi động ở màn hình đăng nhập/đăng ký ứng viên. Phải nhập email hợp lệ và mật khẩu tối thiểu 8 ký tự; đăng ký cần thêm họ tên. Sau khi gửi biểu mẫu hợp lệ, app mở Bảng tin. Các tab, chi tiết việc làm, hồ sơ, trò chuyện và thông báo đều được chặn khi chưa có phiên. Nút Đăng xuất trong Hồ sơ kết thúc phiên, xóa hoạt động cục bộ và đưa về đăng nhập. Mở lại ứng dụng hoặc tải lại trang web sẽ yêu cầu đăng nhập lại.
+
+Màn hình tài khoản chỉ dành cho ứng viên; không có chuyển vai trò hoặc công cụ doanh nghiệp/quản trị. Đây vẫn là **bản xem thử giao diện**: phiên chỉ nằm trong React state, chưa kiểm tra mật khẩu hay tạo tài khoản qua IAM/API thật. Các thay đổi trở về mẫu khi kết thúc phiên.
 
 Ảnh dùng bản cục bộ từ bộ demo của frontend. Người trong ảnh chỉ minh họa, không xác nhận danh tính của các nhân vật demo. Nguồn ảnh và giấy phép ở `assets/SOURCES.md`. Các công ty, mức lương và vị trí là dữ liệu minh họa.
 

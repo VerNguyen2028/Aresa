@@ -26,6 +26,8 @@ import { colors, fontFamily } from "../theme";
 import type { Person } from "../types";
 
 function useDemoState() {
+  // shortcut: local preview session; replace with IAM validation when its API is connected.
+  const [isSignedIn, setSignedIn] = useState(false);
   const [profile, setProfile] = useState(demoProfile);
   const [posts, setPosts] = useState(demoPosts);
   const [people, setPeople] = useState(demoPeople);
@@ -59,6 +61,7 @@ function useDemoState() {
   }, [notice]);
 
   return {
+    isSignedIn,
     profile,
     posts,
     people,
@@ -132,6 +135,18 @@ function useDemoState() {
     },
     enterCandidate: (name?: string) => {
       if (name?.trim()) setProfile((p) => ({ ...p, name: name.trim() }));
+      setSignedIn(true);
+    },
+    signOut: () => {
+      setSignedIn(false);
+      setProfile(demoProfile);
+      setPosts(demoPosts);
+      setPeople(demoPeople);
+      setJobs(demoJobs);
+      setThreads(demoThreads);
+      setNotices(demoNotices);
+      setAppliedJobs([]);
+      setNotice(null);
     },
     sendMessage: (id: string, text: string) => {
       if (!text.trim()) return;

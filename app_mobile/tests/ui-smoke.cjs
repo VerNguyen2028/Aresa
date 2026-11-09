@@ -94,6 +94,28 @@ async function checkFrame(page, name, width) {
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(baseURL, { waitUntil: "networkidle" });
+      await expect(page).toHaveURL(/\/auth$/);
+      await expect(page.getByRole("tab", { name: /Bảng tin/ })).toHaveCount(0);
+      await checkFrame(page, "initial-auth", width);
+      for (const route of ["/profile", "/jobs/j1", "/conversation/t1", "/compose"]) {
+        await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
+        await expect(page).toHaveURL(/\/auth$/);
+        await expect(page.getByRole("tab")).toHaveCount(0);
+      }
+      const loginButton = page.getByRole("button", { name: "Đăng nhập", exact: true }).last();
+      await loginButton.click();
+      await expect(page).toHaveURL(/\/auth$/);
+      await page.getByRole("textbox", { name: "Email", exact: true }).fill("invalid-email");
+      await loginButton.click();
+      await expect(page).toHaveURL(/\/auth$/);
+      await page.getByRole("textbox", { name: "Email", exact: true }).fill("candidate@example.test");
+      await loginButton.click();
+      await expect(page).toHaveURL(/\/auth$/);
+      await page.getByRole("textbox", { name: "Mật khẩu", exact: true }).fill("short");
+      await loginButton.click();
+      await expect(page).toHaveURL(/\/auth$/);
+      await page.getByRole("textbox", { name: "Mật khẩu", exact: true }).fill("Aresa123!");
+      await page.getByRole("button", { name: "Đăng nhập", exact: true }).last().click();
       await expect(
         page.getByRole("heading", { name: "Aresa", exact: true }),
       ).toBeVisible();
@@ -209,6 +231,11 @@ async function checkFrame(page, name, width) {
       ).toBeVisible();
       await checkFrame(page, "profile-editor", width);
       await page.getByRole("button", { name: "Đóng", exact: true }).click();
+      await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+      await expect(page).toHaveURL(/\/auth$/);
+      await expect(page.getByRole("tab")).toHaveCount(0);
+      await page.goBack();
+      await expect(page.getByRole("tab")).toHaveCount(0);
 
       for (const route of [
         "/company",
@@ -231,9 +258,9 @@ async function checkFrame(page, name, width) {
         ).toHaveCount(0);
         await expect(
           page.getByRole("button", {
-            name: "Xem giao diện ứng viên",
+            name: "Đăng nhập",
             exact: true,
-          }),
+          }).last(),
         ).toBeVisible();
       }
 
@@ -258,9 +285,9 @@ async function checkFrame(page, name, width) {
         .getByRole("textbox", { name: "Mật khẩu", exact: true })
         .fill("Aresa123!");
       await page
-        .getByRole("button", { name: "Xem giao diện ứng viên", exact: true })
+        .getByRole("button", { name: "Đăng nhập", exact: true }).last()
         .click();
-      await expect(page).toHaveURL(/\/profile$/);
+      await page.getByRole("tab", { name: /Cá nhân/ }).click();
       await expect(
         page.getByRole("heading", { name: "Hồ sơ", exact: true }),
       ).toBeVisible();
@@ -276,6 +303,8 @@ async function checkFrame(page, name, width) {
         }),
       ).toHaveCount(0);
       await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+      await page.getByRole("button", { name: "Tạo tài khoản", exact: true }).click();
+      await expect(page).toHaveURL(/\/auth\?role=admin$/);
       await expect(
         page.getByRole("textbox", { name: "Tên doanh nghiệp", exact: true }),
       ).toHaveCount(0);
@@ -290,9 +319,9 @@ async function checkFrame(page, name, width) {
         .fill("Aresa123!");
       await checkFrame(page, "candidate-register", width);
       await page
-        .getByRole("button", { name: "Xem giao diện ứng viên", exact: true })
+        .getByRole("button", { name: "Tạo tài khoản", exact: true })
         .click();
-      await expect(page).toHaveURL(/\/profile$/);
+      await page.getByRole("tab", { name: /Cá nhân/ }).click();
       await expect(
         page.getByRole("heading", { name: "Hồ sơ", exact: true }),
       ).toBeVisible();
