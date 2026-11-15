@@ -58,7 +58,7 @@ iam:
   keycloak-admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:}
   token-audience: ${KEYCLOAK_TOKEN_AUDIENCE:aresa-iam}
   cookie-key: ${IAM_COOKIE_KEY:}
-  cookie-secret: ${IAM_COOKIE_SECURE:true}
+  cookie-secure: ${IAM_COOKIE_SECURE:true}
   allow-insecure-http: ${IAM_ALLOW_INSECURE_HTTP:false}
   trusted-origins: ${IAM_TRUSTED_ORIGINS:https://app.example.invalid}
   redirect-uris: ${IAM_REDIRECT_URIS:https://app.example.invalid/auth/callback}
@@ -67,6 +67,26 @@ iam:
   keycloak-request-timeout: 5s
   oidc-transaction-ttl: 5m
   session-ttl: 8h
+  # --- Google login through Keycloak (BFF) ---
+  # Backend callback registered as "Valid redirect URI" of the Keycloak client, e.g. https://api.<domain>/api/v1/auth/google/callback
+  oidc-callback-uri: ${IAM_OIDC_CALLBACK_URI:}
+  # Alias of the Google Identity Provider in the Keycloak realm (sent as kc_idp_hint). Empty = show Keycloak login page.
+  google-idp-alias: ${KEYCLOAK_GOOGLE_IDP_ALIAS:google}
+  keycloak-id-token-algorithm: ${KEYCLOAK_ID_TOKEN_ALG:RS256}
+  # Where the browser lands after login; failures go to frontend-error-url (defaults to frontend-url) with ?auth_error=CODE
+  frontend-url: ${IAM_FRONTEND_URL:}
+  frontend-error-url: ${IAM_FRONTEND_ERROR_URL:}
+  default-role: ${IAM_DEFAULT_ROLE:USER}
+  oidc-transaction-cleanup-enabled: ${IAM_OIDC_TX_CLEANUP_ENABLED:true}
+  auth-cookie:
+    name: ${IAM_AUTH_COOKIE_NAME:ARESA_AUTH}
+    same-site: ${IAM_AUTH_COOKIE_SAME_SITE:Lax}
+    domain: ${IAM_AUTH_COOKIE_DOMAIN:}
+  app-jwt:
+    # Base64 HMAC key, >= 32 random bytes (e.g. `openssl rand -base64 48`). Store in Azure Key Vault.
+    signing-key: ${IAM_JWT_SIGNING_KEY:}
+    issuer: ${IAM_JWT_ISSUER:aresa-iam}
+    audience: ${IAM_JWT_AUDIENCE:aresa}
   reauth-proof-ttl: 5m
   reauth-max-age: 5m
   requests-per-minute: ${IAM_REQUESTS_PER_MINUTE:60}

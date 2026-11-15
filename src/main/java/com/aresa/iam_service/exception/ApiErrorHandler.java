@@ -1,3 +1,48 @@
+package com.aresa.iam_service.exception;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Maps exceptions to a uniform, non-sensitive JSON body. Internal details, tokens and secrets are never included.
+ */
+@RestControllerAdvice
+public class ApiErrorHandler {
+
+    public static Map<String, Object> body(IamException error, String correlation) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", error.code());
+        body.put("message", error.getMessage());
+        body.put("correlationId", correlation);
+        body.put("retryable", error.retryable());
+        return body;
+    }
+
+    @ExceptionHandler(IamException.class)
+    public ResponseEntity<Map<String, Object>> iam(IamException e, HttpServletRequest request) {
+        return ResponseEntity.status(e.status()).body(body(e, correlationId(request)));
+    }
+
+    @ExceptionHandler({MethodArgumentNotValidException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<Map<String, Object>> invalid(Exception e, HttpServletRequest request) {
+        return iam(IamException.badRequest("IAM_VALIDATION_FAILED", "Request validation failed."), request);
+    }
+
+    private static String correlationId(HttpServletRequest request) {
+        String supplied = request.getHeader("X-Request-Id");
+        return supplied != null && supplied.matches("[A-Za-z0-9_.:-]{1,128}") ? supplied : UUID.randomUUID().toString();
+    }
+}
+
+// Original draft (depends on RequestContext/AuditService which do not exist yet):
 //package com.aresa.iam_service.exception;
 //
 //import org.springframework.web.bind.MethodArgumentNotValidException;

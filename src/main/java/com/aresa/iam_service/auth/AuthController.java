@@ -22,6 +22,13 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.http.HttpStatus;
+import com.aresa.iam_service.service.AuthCookies;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Map;
 
 
@@ -31,8 +38,11 @@ import java.util.Map;
 public class AuthController {
     private final AuthService auth;
 
-    public AuthController(AuthService auth) {
+    private final AuthCookies cookies;
+
+    public AuthController(AuthService auth, AuthCookies cookies) {
         this.auth = auth;
+        this.cookies = cookies;
 //        this.reauth = reauth;
 //        this.access = access;
     }
@@ -43,10 +53,66 @@ public class AuthController {
 //                                       @Size(max = 128) String providerAlias) {
 //    }
 
-    public record AuthorizationRequest(@NotBlank @Pattern(regexp = "LOGIN|REGISTER") String intent,
-                                       @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]") String codeVerifier,
-                                       @NotBlank @Size(max=2048) String redirectUri,
-                                       @Size(max = 128) String providerAlias) {}
+    // ------------------------------------------------------------------ Google login via Keycloak (BFF)
+
+    /**
+     * Phase A. Must be opened by top-level browser navigation (not fetch/XHR): responds 302 to Keycloak and sets the
+     * HttpOnly login-transaction binding cookie.
+     */
+    @GetMapping("/auth/google")
+    public ResponseEntity<Void> google() {
+        AuthService.LoginStart start = auth.startGoogleLogin();
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(start.location())
+                .header(HttpHeaders.SET_COOKIE, start.transactionCookie().toString())
+                .cacheControl(CacheControl.noStore())
+                .build();
+    }
+
+    /**
+     * Phases C-E. Keycloak redirect_uri. Always answers 302 to the frontend: on success with the ARESA_AUTH cookie,
+     * on failure with {@code ?auth_error=CODE}. No token ever appears in the URL or body.
+     */
+    @GetMapping("/auth/google/callback")
+    public ResponseEntity<Void> googleCallback(@RequestParam(name = "code", required = false) String code,
+                                               @RequestParam(name = "state", required = false) String state,
+                                               @RequestParam(name = "error", required = false) String error,
+                                               @RequestParam(name = "iss", required = false) String issuer,
+                                               HttpServletRequest request) {
+        AuthService.CallbackResult result = auth.completeCallback(new AuthService.CallbackRequest(
+                code, state, error, issuer,
+                cookies.read(request, cookies.transactionCookieName()).orElse(null),
+                request.getRemoteAddr(),
+                request.getHeader(HttpHeaders.USER_AGENT)));
+
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.FOUND)
+                .location(result.location())
+                .cacheControl(CacheControl.noStore())
+                .header("Referrer-Policy", "no-referrer"); // do not leak code/state to the frontend via Referer
+        result.cookies().forEach(c -> response.header(HttpHeaders.SET_COOKIE, c.toString()));
+        return response.build();
+    }
+
+    /** Requires the CSRF header (X-XSRF-TOKEN). Revokes the server-side session and clears the cookie. */
+    @PostMapping("/auth/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        ResponseEntity.HeadersBuilder<?> response = ResponseEntity.noContent();
+        auth.logout(cookies.read(request, cookies.authCookieName()))
+                .forEach(c -> response.header(HttpHeaders.SET_COOKIE, c.toString()));
+        return response.build();
+    }
+
+    /** Current authenticated session as seen by the backend (the frontend cannot read the HttpOnly JWT). */
+    @GetMapping("/auth/session")
+    public Map<String, Object> session(@AuthenticationPrincipal Jwt jwt) {
+        return auth.currentSession(jwt);
+    }
+
+    /** CSRF token for SPAs (works cross-origin with credentials); send it back as the given header on mutations. */
+    @GetMapping("/auth/csrf")
+    public Map<String, String> csrf(CsrfToken token) {
+        return Map.of("headerName", token.getHeaderName(), "token", token.getToken());
+    }
 
     public record LoginRequest(@NotBlank @Size(max = 8192) String authorizationCode,
                                @NotBlank @Pattern(regexp = "[A-Za-z0-9._~-]{43,128}") String codeVerifier,
@@ -86,10 +152,8 @@ public class AuthController {
 //        return auth.authorize(body.intent(), body.codeChallenge(), body.redirectUri(), body.providerAlias(), request, response);
 //    }
 
-    @PostMapping("/auth/authorization")
-    public Map<String, Object> authorization(@Valid @RequestBody AuthorizationRequest body, HttpServletRequest request, HttpServletResponse response) {
-        return auth.authorize(body.intent(), body.codeVerifier(), body.redirectUri(), body.providerAlias(), request, response);
-    }
+    // POST /auth/authorization (client-supplied PKCE verifier) was replaced by GET /auth/google: the verifier,
+    // state and nonce are now generated and stored server-side only.
 }
 
 //    @PostMapping("/auth/login")
