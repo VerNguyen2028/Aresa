@@ -5,7 +5,7 @@ CREATE TABLE iam.security_audit_event (
     event_type VARCHAR(200) NOT NULL ,
     outcome VARCHAR(16) NOT NULL CHECK(outcome IN ('SUCCESS', 'FAILURE', 'UNKNOWN')),
     ip_address inet ,
-    occurred_at timestampz NOT NULL ,
+    occurred_at timestamptz NOT NULL ,
 
     CONSTRAINT fk_security_audit_event_user_entity
         FOREIGN KEY (account_id)

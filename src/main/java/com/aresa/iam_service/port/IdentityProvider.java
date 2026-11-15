@@ -13,8 +13,18 @@ public interface IdentityProvider {
         }
     }
 
-      URI authorizationUri(String redirectUri, String state, String codeChallenge, String providerAlias, boolean reauth);
-//    Tokens exchange(String code, String verifier, String redirectUri, String expectedNonce);
+    /**
+     * Builds the Keycloak authorization endpoint URL. Never contains client credentials.
+     */
+    URI authorizationUri(String redirectUri, String state, String nonce, String codeChallenge, String providerAlias, boolean reauth);
+
+    /**
+     * Server-to-server authorization code exchange at the Keycloak token endpoint.
+     * The returned ID token has been verified (JWKS signature, iss, aud, azp, exp, iat, nonce).
+     *
+     * @param expectedNonceHash SHA-256 (hex) of the nonce sent in the authorization request
+     */
+    Tokens exchange(String code, String verifier, String redirectUri, String expectedNonceHash);
 //    Tokens refresh(String refreshToken);
 //    String createUser(String email, String password, String displayName, String operatedId);
 //    void setPassword(String subject, String password);

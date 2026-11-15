@@ -1,12 +1,31 @@
 package com.aresa.iam_service.keycloak;
 
 import com.aresa.iam_service.exception.IamException;
+import com.aresa.iam_service.service.CryptoSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
 import com.aresa.iam_service.port.IdentityProvider;
 import com.aresa.iam_service.configuration.IamProperties;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
 import java.net.URI;
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
@@ -14,35 +33,180 @@ import java.util.stream.Collectors;
 
 @Component
 public class KeycloakIdentityProvider implements IdentityProvider {
-    public final IamProperties props;
+    private static final Logger log = LoggerFactory.getLogger(KeycloakIdentityProvider.class);
+    private static final int MAX_TOKEN_RESPONSE_BYTES = 1_048_576;
+
+    private final IamProperties props;
+    private final RestClient http;
+    private final JwtDecoder idTokenDecoder;
 
     public KeycloakIdentityProvider(IamProperties props) {
         this.props = props;
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(props.duration("keycloak-connect-timeout", Duration.ofSeconds(3)))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(client);
+        factory.setReadTimeout(props.duration("keycloak-request-timeout", Duration.ofSeconds(5)));
+        this.http = RestClient.builder().requestFactory(factory).build();
+        this.idTokenDecoder = KeycloakConfiguration.idTokenDecoder(props, (ClientHttpRequestFactory) factory);
     }
 
     @Override
-    public URI authorizationUri(String redirect, String state, String codeChallenge, String provider, boolean reauth) {
+    public URI authorizationUri(String redirect, String state, String nonce, String codeChallenge, String provider, boolean reauth) {
+        // Only public parameters: the client secret is used exclusively in the back-channel token request.
         Map<String, String> values = new LinkedHashMap<>();
-        values.put("client-id", props.get("keycloak-client-id", "aresa-iam-id"));
-        values.put("client-secret", props.get("keycloak-client-secret", "aresa-iam-secret"));
+        values.put("client_id", clientId());
         values.put("response_type", "code");
-        values.put("scope", "openid email profile");
-        values.put("access_type", "offline");
-        values.put("prompt", "consent");
+        values.put("scope", "openid profile email");
         values.put("redirect_uri", redirect);
+        values.put("state", state);
+        values.put("nonce", nonce);
         values.put("code_challenge", codeChallenge);
         values.put("code_challenge_method", "S256");
 
         if(provider != null && !provider.isBlank()) {
-            values.put("kc_idp_hint", provider);
+            values.put("kc_idp_hint", provider); // Skip the Keycloak chooser and go straight to the Google broker.
         }
         if(reauth) {
             values.put("prompt", "login");
             values.put("max_age", "0"); // In regardless they logged in.
         }
 
-        return checked(issuer(props) + "/protoco/openid-connect/auth?" + form(values)); // Endpoint of Keycloak
+        return checked(issuer(props) + "/protocol/openid-connect/auth?" + form(values)); // Endpoint of Keycloak
+    }
 
+    @Override
+    public Tokens exchange(String code, String verifier, String redirectUri, String expectedNonceHash) {
+        validateBase(props);
+        String secret = props.get("keycloak-client-secret", "");
+        if (secret == null || secret.isBlank()) {
+            throw IamException.unavailable("IAM_IDP_CONFIGURATION", "Identity provider client credentials are not configured.");
+        }
+
+        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+        body.add("grant_type", "authorization_code");
+        body.add("client_id", clientId());
+        body.add("client_secret", secret);
+        body.add("code", code);
+        body.add("redirect_uri", redirectUri);
+        body.add("code_verifier", verifier); // PKCE - Proof Key for Code Exchange
+
+        Map<String, Object> response = postTokenRequest(body);
+        return tokens(response, expectedNonceHash);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> postTokenRequest(MultiValueMap<String, String> body) {
+        try {
+            return http.post()
+                    .uri(checked(tokenUrl()))
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .exchange((request, response) -> {
+                        HttpStatusCode status = response.getStatusCode();
+                        long length = response.getHeaders().getContentLength();
+                        if (length > MAX_TOKEN_RESPONSE_BYTES) {
+                            throw invalidResponse();
+                        }
+                        Map<String, Object> parsed;
+                        try {
+                            parsed = response.bodyTo(Map.class);
+                        } catch (RestClientException e) {
+                            parsed = null;
+                        }
+                        if (status.is2xxSuccessful()) {
+                            if (parsed == null) {
+                                throw invalidResponse();
+                            }
+                            return parsed;
+                        }
+                        throw tokenEndpointError(status.value(), parsed);
+                    });
+        } catch (IamException e) {
+            throw e;
+        } catch (ResourceAccessException e) {
+            if (e.getCause() instanceof HttpTimeoutException) {
+                throw new IamException(504, "IAM_IDP_TIMEOUT", "Identity provider did not respond in time.", true);
+            }
+            throw IamException.unavailable("IAM_IDP_UNAVAILABLE", "Identity provider is unavailable.");
+        } catch (RestClientException e) {
+            throw IamException.unavailable("IAM_IDP_UNAVAILABLE", "Identity provider is unavailable.");
+        }
+    }
+
+    private IamException tokenEndpointError(int status, Map<String, Object> body) {
+        String error = body == null ? null : safe(body.get("error"));
+        String description = body == null ? null : safe(body.get("error_description"));
+        // Only the OAuth error code/description are logged - never the code, verifier, secret or tokens.
+        log.warn("Keycloak token endpoint rejected the code exchange: status={}, error={}, description={}",
+                status, error, description);
+
+        if ("invalid_grant".equals(error)) {
+            if (description != null && description.toUpperCase().contains("PKCE")) {
+                return new IamException(400, "IAM_IDP_PKCE_FAILED", "PKCE verification failed.", false);
+            }
+            return new IamException(400, "IAM_IDP_CODE_INVALID", "Authorization code is invalid or expired.", false);
+        }
+        if ("invalid_client".equals(error) || "unauthorized_client".equals(error)) {
+            return IamException.unavailable("IAM_IDP_CONFIGURATION", "Identity provider rejected the client credentials.");
+        }
+        if (status >= 500) {
+            return IamException.unavailable("IAM_IDP_UNAVAILABLE", "Identity provider is unavailable.");
+        }
+        return new IamException(502, "IAM_IDP_INVALID_RESPONSE", "Identity provider rejected the token request.", false);
+    }
+
+    private Tokens tokens(Map<String, Object> value, String expectedNonceHash) {
+        if (!"Bearer".equalsIgnoreCase(required(value, "token_type"))) {
+            throw invalidResponse();
+        }
+        String access = required(value, "access_token");
+        String idToken = required(value, "id_token");
+        long expiresIn = positiveSeconds(value, "expires_in");
+
+        Jwt id;
+        try {
+            id = idTokenDecoder.decode(idToken);
+        } catch (JwtException e) {
+            log.warn("Keycloak ID token rejected: {}", e.getMessage());
+            throw idTokenInvalid();
+        }
+
+        String nonce = id.getClaimAsString("nonce");
+        if (expectedNonceHash == null || nonce == null
+                || !CryptoSupport.constantEquals(expectedNonceHash, CryptoSupport.sha256(nonce))) {
+            log.warn("Keycloak ID token rejected: nonce mismatch");
+            throw idTokenInvalid();
+        }
+
+        Identity identity = new Identity(
+                id.getClaimAsString("iss"),
+                id.getSubject(),
+                id.getClaimAsString("email"),
+                Boolean.TRUE.equals(id.getClaimAsBoolean("email_verified")),
+                displayName(id),
+                id.getClaimAsString("sid"),
+                id.getClaimAsInstant("auth_time"));
+
+        return new Tokens(access, optional(value, "refresh_token"), idToken, expiresIn, identity);
+    }
+
+    private static String displayName(Jwt id) {
+        String name = id.getClaimAsString("name");
+        if (name == null || name.isBlank()) {
+            name = id.getClaimAsString("preferred_username");
+        }
+        return name == null ? null : (name.length() > 255 ? name.substring(0, 255) : name);
+    }
+
+    private String clientId() {
+        return props.get("keycloak-client-id", "aresa-iam");
+    }
+
+    private String tokenUrl() {
+        return issuer(props) + "/protocol/openid-connect/token";
     }
 
     private static String form(Map<String, String> values) {
@@ -58,13 +222,13 @@ public class KeycloakIdentityProvider implements IdentityProvider {
 
         URI parsed = URI.create(uri);
         if(parsed.getUserInfo() != null || parsed.getHost() == null || parsed.getFragment() != null) {
-            throw IamException.unavailable("IAM_IDP_CONFIGURATION. ", "Invalid identity provider URL.");
+            throw IamException.unavailable("IAM_IDP_CONFIGURATION", "Invalid identity provider URL.");
         }
         return parsed;
     }
 
     public static String issuer(IamProperties props) {
-        return props.get("keycloak-base-url", "http://locahost:8081").replaceAll("/+$", "") + "/realms/" + segment(props.get("keycloak-realm", "aresa"));
+        return props.get("keycloak-base-url", "http://localhost:8081").replaceAll("/+$", "") + "/realms/" + segment(props.get("keycloak-realm", "aresa"));
     }
 
     static void validateBase(IamProperties props) {
@@ -78,8 +242,52 @@ public class KeycloakIdentityProvider implements IdentityProvider {
                 throw new IllegalArgumentException();
             }
         } catch (IllegalArgumentException e) {
-            throw IamException.unavailable("IAM_IDP_CONFIGURATION. ", "Identity provider require a valid https base url.");
+            throw IamException.unavailable("IAM_IDP_CONFIGURATION", "Identity provider require a valid https base url.");
         }
+    }
+
+    private static IamException invalidResponse() {
+        return new IamException(502, "IAM_IDP_INVALID_RESPONSE", "Identity provider returned an invalid response.", false);
+    }
+
+    private static IamException idTokenInvalid() {
+        return new IamException(401, "IAM_ID_TOKEN_INVALID", "Identity token is invalid.", false);
+    }
+
+    private static String optional(Map<String, Object> m, String key) {
+        Object v = m.get(key);
+        if(v == null) {
+            return null;
+        }
+        if(!(v instanceof String s) || s.isBlank()) {
+            throw invalidResponse();
+        }
+        return s;
+    }
+
+    private static String required(Map<String, Object> m, String key) {
+        String s = optional(m, key);
+        if(s == null) {
+            throw invalidResponse();
+        }
+        return s;
+    }
+
+    private static long positiveSeconds(Map<String, Object> value, String field) {
+        Object raw = value.get(field);
+        if(!(raw instanceof Number n) || n.longValue() < 1) {
+            throw invalidResponse();
+        }
+        return n.longValue();
+    }
+
+    /** Restricts provider-supplied strings to a short, log-safe charset. */
+    private static String safe(Object value) {
+        if (!(value instanceof String s)) {
+            return null;
+        }
+        String cleaned = s.replaceAll("[^A-Za-z0-9 _.:-]", "");
+        return cleaned.length() > 120 ? cleaned.substring(0, 120) : cleaned;
     }
 }
 

@@ -15,10 +15,10 @@ CREATE TABLE iam.identity_operations (
     )) ,
 
     attempt_count int NOT NULL DEFAULT 0 ,
-    next_retry_at timestampz NOT NULL ,
-    created_at timestampz NOT NULL ,
-    completed_at timestampz ,
-    updated_at timestampz NOT NULL ,
+    next_retry_at timestamptz NOT NULL ,
+    created_at timestamptz NOT NULL ,
+    completed_at timestamptz ,
+    updated_at timestamptz NOT NULL ,
 
     CONSTRAINT fk_identity_operations_user_entity
         FOREIGN KEY (account_id)
