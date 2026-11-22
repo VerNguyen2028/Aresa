@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["semantic: requires a real downloaded embedding model", "scale: builds a 10000-document ANN index"]

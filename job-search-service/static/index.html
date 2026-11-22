@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e11d36">
+  <meta name="description" content="Khám phá công việc phù hợp cùng Aresa. Bản demo tìm kiếm việc làm với dữ liệu minh họa.">
+  <title>Aresa · Tìm việc</title>
+  <style>
+    :root{color-scheme:light;--red:#e11d36;--red-dark:#bd142a;--ink:#20242c;--muted:#69717e;--line:#e7e9ed;--soft:#f6f7f9;--pink:#fff1f3}
+    *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.55}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button,input,a{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:3px solid #e11d3655;outline-offset:4px}input:focus{outline:none}a{color:inherit}svg{display:block;flex-shrink:0}button{transition:background .15s,border-color .15s,transform .15s}[hidden]{display:none!important}.shell{width:min(1120px,calc(100% - 64px));margin:auto}.site-header{height:86px;border-bottom:1px solid var(--line)}.header-row{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:inline-flex;align-items:center;gap:10px;font-size:27px;font-weight:800;letter-spacing:-1.4px;text-decoration:none}.brand-mark{width:33px;height:33px;display:grid;place-items:center;color:white;background:var(--red);border-radius:10px;letter-spacing:-2px;font-size:24px;line-height:1;padding-right:2px}.header-right{display:flex;align-items:center;gap:28px}.header-label{font-size:14px;font-weight:600}.demo-badge{display:inline-flex;align-items:center;gap:7px;background:var(--pink);color:var(--red-dark);font-size:11px;font-weight:750;padding:6px 10px;border:1px solid #fbd5dc;border-radius:7px;letter-spacing:.5px}.demo-badge:before{content:"";width:6px;height:6px;background:var(--red);border-radius:50%}.hero{padding:62px 0 35px;position:relative}.eyebrow{margin:0 0 13px;color:var(--red);font-size:11px;font-weight:750;letter-spacing:1.7px}.hero-top{display:flex;justify-content:space-between;gap:30px;align-items:center}h1{font-size:clamp(34px,4.2vw,52px);line-height:1.16;letter-spacing:-1.9px;margin:0;font-weight:760}h1 span{color:var(--red)}.intro{margin:17px 0 0;color:var(--muted);font-size:16px}.hero-note{max-width:205px;border-left:2px solid #f5c2ca;padding:4px 0 4px 18px;color:var(--muted);font-size:13px}.hero-note strong{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.search-form{margin-top:32px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:10px;background:#fff;padding:10px;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #1a23360b;position:relative;z-index:5}.field{display:flex;align-items:center;position:relative;min-width:0;gap:12px;border-radius:7px;padding:0 13px;background:var(--soft);border:1px solid transparent}.field:focus-within{border-color:#ef9ba7;background:#fff;box-shadow:0 0 0 3px #e11d3609}.field svg{width:20px;height:20px;color:#7b818d}.field input{width:100%;min-width:0;height:52px;padding:0;border:0;color:var(--ink);background:transparent;font-size:14px}.field input::placeholder{color:#7c8390;opacity:1}.clear-query{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);width:26px;height:30px;padding:0;flex-shrink:0}.search-button{border:0;border-radius:7px;background:var(--red);color:#fff;font-weight:650;padding:0 25px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px}.search-button:hover{background:var(--red-dark)}.search-button svg{width:18px;height:18px}.search-suggestions{position:absolute;top:calc(100% + 13px);left:-1px;right:-1px;min-width:min(380px,calc(100vw - 56px));background:#fff;border:1px solid var(--line);box-shadow:0 14px 35px #20242c18;border-radius:12px;overflow:hidden}.suggestion-caption{font-size:10px;font-weight:750;letter-spacing:1.1px;color:var(--muted);padding:13px 16px 7px}.suggestion-list{list-style:none;margin:0;padding:0 6px 6px;max-height:340px;overflow:auto}.suggestion-option{padding:10px;border-radius:7px;cursor:pointer;display:flex;gap:11px;align-items:center}.suggestion-option[aria-selected="true"]{background:var(--pink)}.suggestion-symbol{background:var(--soft);color:#818896;display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border-radius:7px;font-size:17px}.suggestion-text{min-width:0}.suggestion-title{display:block;font-size:14px;font-weight:650;overflow-wrap:anywhere}.suggestion-detail{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.suggestion-status{margin:0;padding:9px 16px 17px;color:var(--muted);font-size:13px}.search-tips{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:17px 2px 0;font-size:12px;color:var(--muted)}.topic{background:white;border:1px solid var(--line);border-radius:20px;padding:4px 12px;color:#555d69;font-size:12px}.topic:hover{border-color:#f3a9b4;background:var(--pink);color:var(--red-dark)}.results-area{padding:30px 0 55px;background:var(--soft);border-top:1px solid var(--line);min-height:410px}.results-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}h2{font-size:23px;letter-spacing:-.65px;line-height:1.3;margin:0 0 5px}.results-status{font-size:13px;color:var(--muted);margin:0;min-height:21px}.reset{border:0;padding:5px 0;color:var(--red-dark);background:none;font-size:13px;font-weight:650;white-space:nowrap}.job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.job-card{padding:23px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;display:flex;flex-direction:column}.job-card-top{display:flex;align-items:flex-start;gap:13px;margin-bottom:16px}.company-mark{height:43px;width:43px;flex-shrink:0;display:grid;place-items:center;border:1px solid #f0dbe0;border-radius:10px;background:#fff6f7;color:var(--red-dark);font-size:17px;font-weight:750;text-transform:uppercase}.job-heading{min-width:0}.job-title{margin:0 0 4px;font-size:17px;line-height:1.4;letter-spacing:-.2px;overflow-wrap:anywhere}.company-name{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.salary{margin:0 0 12px;font-size:14px;color:var(--red-dark);font-weight:650}.job-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}.meta-tag{padding:4px 8px;border-radius:5px;background:var(--soft);font-size:11px;color:#59616e}.description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 16px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.skills{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px;margin-top:auto;border-top:1px solid #f0f1f3}.skill{font-size:11px;color:#6a7180;max-width:100%;overflow-wrap:anywhere}.skill+.skill:before{content:"·";margin-right:6px;color:#adb2bb}.empty-state{grid-column:1/-1;min-height:220px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;background:white;border:1px solid var(--line);border-radius:12px}.state-symbol{display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:var(--pink);color:var(--red);font-size:23px;margin-bottom:13px}.state-title{font-size:17px;font-weight:650;margin:0 0 6px}.state-detail{max-width:420px;color:var(--muted);font-size:13px;margin:0}.retry{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:7px 15px;color:var(--ink);font-weight:600;font-size:13px}.spinner{width:24px;height:24px;border:2px solid #f7c6ce;border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:16px}@keyframes spin{to{transform:rotate(360deg)}}.pagination{display:flex;align-items:center;justify-content:center;gap:17px;margin-top:25px}.page-button{background:white;border:1px solid var(--line);border-radius:7px;padding:8px 15px;font-size:13px;color:var(--ink)}.page-button:hover:enabled{border-color:#ef9ba7;color:var(--red-dark)}.page-button:disabled{opacity:.4}.page-label{font-size:12px;color:var(--muted)}.demo-note{display:flex;align-items:flex-start;gap:10px;margin:24px 0 0;font-size:12px;color:var(--muted);line-height:1.65}.note-icon{width:17px;height:17px;flex-shrink:0;border:1px solid #aab0ba;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;line-height:1;margin-top:1px}.site-footer{padding:23px 0;color:var(--muted);font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:15px}.footer-brand{font-weight:700;color:#454c58;letter-spacing:-.3px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:760px){.shell{width:calc(100% - 36px)}.site-header{height:72px}.header-right{gap:15px}.header-label{display:none}.brand{font-size:25px}.hero{padding:38px 0 28px}.hero-note{display:none}h1{font-size:39px;letter-spacing:-1.5px}.intro{font-size:14px;max-width:360px}.search-form{grid-template-columns:1fr;margin-top:25px;padding:8px;gap:8px;border-radius:12px}.field input{height:49px}.search-button{min-height:49px}.search-suggestions{top:calc(100% + 6px);min-width:0;left:-1px;right:-1px}.search-tips{font-size:11px;gap:7px}.topic{font-size:11px;padding:4px 10px}.results-area{padding-top:25px}.results-heading{margin-bottom:17px}h2{font-size:21px}.job-grid{grid-template-columns:1fr;gap:12px}.job-card{padding:20px}.job-title{font-size:16px}.footer-row{flex-direction:column;gap:3px}.demo-note{font-size:11px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.spinner{animation-duration:1.8s}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="brand" href="/" aria-label="Aresa, trang chủ"><span class="brand-mark" aria-hidden="true">A</span>Aresa</a>
+      <div class="header-right"><span class="header-label">Khám phá việc làm</span><span class="demo-badge">DEMO TÌM KIẾM</span></div>
+    </div>
+  </header>
+  <main>
+    <section class="hero shell" aria-labelledby="page-title">
+      <p class="eyebrow">MỘT BƯỚC TIẾN MỚI</p>
+      <div class="hero-top">
+        <div><h1 id="page-title">Công việc phù hợp.<br><span>Khởi đầu mới.</span></h1><p class="intro">Tìm cơ hội tiếp theo bằng chức danh, kỹ năng hoặc công ty.</p></div>
+        <div class="hero-note"><strong>Bắt đầu từ điều bạn giỏi.</strong>Một từ khóa nhỏ, mở ra những hướng đi mới.</div>
+      </div>
+      <form id="search-form" class="search-form" role="search" autocomplete="off">
+        <div class="field" id="query-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          <label class="visually-hidden" for="query">Chức danh, kỹ năng hoặc công ty</label>
+          <input id="query" name="q" type="text" maxlength="120" placeholder="Chức danh, kỹ năng hoặc công ty" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestion-list" aria-describedby="search-help" spellcheck="false">
+          <button id="clear-query" class="clear-query" type="button" aria-label="Xóa từ khóa" hidden>×</button>
+          <div id="suggestion-panel" class="search-suggestions" hidden>
+            <div class="suggestion-caption" aria-hidden="true">GỢI Ý TÌM KIẾM</div>
+            <ul id="suggestion-list" class="suggestion-list" role="listbox" aria-label="Gợi ý công việc"></ul>
+            <p id="suggestion-status" class="suggestion-status" role="status" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          <label class="visually-hidden" for="location">Địa điểm (không bắt buộc)</label>
+          <input id="location" name="location" type="text" maxlength="80" placeholder="Địa điểm (không bắt buộc)">
+        </div>
+        <button class="search-button" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>Tìm việc ngay</button>
+      </form>
+      <div class="search-tips"><span id="search-help">Thử tìm:</span><button class="topic" type="button" data-query="Java">Java</button><button class="topic" type="button" data-query="React">React</button><button class="topic" type="button" data-query="Designer">Designer</button></div>
+    </section>
+    <section class="results-area" aria-labelledby="results-title">
+      <div class="shell">
+        <div class="results-heading"><div><h2 id="results-title">Cơ hội dành cho bạn</h2><p id="results-status" class="results-status" role="status" aria-live="polite">Đang tải công việc…</p></div><button id="reset-search" class="reset" type="button" hidden>Xóa bộ lọc</button></div>
+        <div id="job-grid" class="job-grid" aria-busy="true"></div>
+        <nav id="pagination" class="pagination" aria-label="Phân trang kết quả" hidden><button id="previous-page" class="page-button" type="button">← Trang trước</button><span id="page-label" class="page-label"></span><button id="next-page" class="page-button" type="button">Trang sau →</button></nav>
+        <p class="demo-note"><span class="note-icon" aria-hidden="true">i</span><span>Đây là bản demo với dữ liệu mẫu. Các công việc và thông tin tuyển dụng chỉ dùng để minh họa.</span></p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-row"><span class="footer-brand">Aresa · Cùng bạn tiến xa hơn</span><span>Bản demo trải nghiệm tìm việc</span></div></footer>
+  <script>
+    'use strict';
+    const queryInput = document.getElementById('query');
+    const locationInput = document.getElementById('location');
+    const queryField = document.getElementById('query-field');
+    const suggestionPanel = document.getElementById('suggestion-panel');
+    const suggestionList = document.getElementById('suggestion-list');
+    const suggestionStatus = document.getElementById('suggestion-status');
+    const clearQuery = document.getElementById('clear-query');
+    const resultStatus = document.getElementById('results-status');
+    const jobGrid = document.getElementById('job-grid');
+    const resetSearch = document.getElementById('reset-search');
+    const pagination = document.getElementById('pagination');
+    const previousPage = document.getElementById('previous-page');
+    const nextPage = document.getElementById('next-page');
+    const pageLabel = document.getElementById('page-label');
+    let suggestions = [], activeIndex = -1, suggestionSequence = 0, suggestionController, suggestionTimer;
+    let resultSequence = 0, resultController, currentPage = 0, pageCount = 0;
+    let currentSearch = { q: '', location: '' }, composing = false;
+    let pageCursors = [null];
+
+    function element(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value != null) node.textContent = String(value);
+      return node;
+    }
+
+    function closeSuggestions() {
+      clearTimeout(suggestionTimer);
+      if (suggestionController) suggestionController.abort();
+      suggestionSequence++;
+      suggestions = [];
+      activeIndex = -1;
+      suggestionList.replaceChildren();
+      suggestionPanel.hidden = true;
+      suggestionStatus.hidden = true;
+      queryInput.setAttribute('aria-expanded', 'false');
+      queryInput.removeAttribute('aria-activedescendant');
+    }
+
+    function showSuggestionStatus(message) {
+      suggestionStatus.textContent = message;
+      suggestionStatus.hidden = false;
+      suggestionPanel.hidden = false;
+      queryInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function setActiveSuggestion(index, scroll = true) {
+      activeIndex = index;
+      Array.from(suggestionList.children).forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+      const option = suggestionList.children[index];
+      if (option) {
+        queryInput.setAttribute('aria-activedescendant', option.id);
+        if (scroll) option.scrollIntoView({ block: 'nearest' });
+      } else queryInput.removeAttribute('aria-activedescendant');
+    }
+
+    function selectSuggestion(index) {
+      const suggestion = suggestions[index];
+      if (!suggestion) return;
+      queryInput.value = String(suggestion.title || '').slice(0, 120);
+      clearQuery.hidden = !queryInput.value;
+      closeSuggestions();
+      queryInput.focus();
+      submitSearch();
+    }
+
+    async function fetchSuggestions(q, sequence) {
+      if (sequence !== suggestionSequence) return;
+      suggestionController = new AbortController();
+      showSuggestionStatus('Đang tìm gợi ý…');
+      try {
+        const response = await fetch('/api/v1/jobs/suggestions?' + new URLSearchParams({ q, limit: '6' }), { signal: suggestionController.signal });
+        if (!response.ok) throw new Error('suggestions');
+        const data = await response.json();
+        if (sequence !== suggestionSequence || queryInput.value.trim() !== q) return;
+        suggestions = Array.isArray(data.suggestions) ? data.suggestions.slice(0, 6) : [];
+        suggestionList.replaceChildren();
+        if (!suggestions.length) {
+          showSuggestionStatus('Chưa có gợi ý. Nhấn Enter để tìm công việc.');
+          return;
+        }
+        suggestionStatus.hidden = true;
+        suggestions.forEach((suggestion, index) => {
+          const option = element('li', 'suggestion-option');
+          option.id = 'suggestion-' + sequence + '-' + index;
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          const symbol = element('span', 'suggestion-symbol', '↗');
+          symbol.setAttribute('aria-hidden', 'true');
+          const text = element('span', 'suggestion-text');
+          text.append(element('span', 'suggestion-title', suggestion.title), element('span', 'suggestion-detail', [suggestion.company, suggestion.location].filter(Boolean).join(' · ')));
+          option.append(symbol, text);
+          option.addEventListener('mousedown', event => event.preventDefault());
+          option.addEventListener('click', () => selectSuggestion(index));
+          option.addEventListener('mousemove', () => setActiveSuggestion(index, false));
+          suggestionList.append(option);
+        });
+      } catch (error) {
+        if (error.name !== 'AbortError' && sequence === suggestionSequence) showSuggestionStatus('Chưa thể tải gợi ý. Bạn vẫn có thể nhấn Enter để tìm.');
+      }
+    }
+
+    function scheduleSuggestions() {
+      closeSuggestions();
+      clearQuery.hidden = !queryInput.value;
+      const q = queryInput.value.trim().slice(0, 120);
+      if (!q || composing) return;
+      const sequence = suggestionSequence;
+      suggestionTimer = setTimeout(() => fetchSuggestions(q, sequence), 120);
+    }
+
+    function showState(title, detail, loading = false, retry = false) {
+      const state = element('div', 'empty-state');
+      const symbol = element('span', loading ? 'spinner' : 'state-symbol', loading ? null : '⌕');
+      symbol.setAttribute('aria-hidden', 'true');
+      state.append(symbol, element('p', 'state-title', title));
+      if (detail) state.append(element('p', 'state-detail', detail));
+      if (retry) {
+        const button = element('button', 'retry', 'Thử lại');
+        button.type = 'button';
+        button.addEventListener('click', () => loadJobs(currentPage));
+        state.append(button);
+      }
+      jobGrid.replaceChildren(state);
+    }
+
+    function renderJob(job) {
+      const card = element('article', 'job-card');
+      const top = element('div', 'job-card-top');
+      const company = String(job.company || 'Doanh nghiệp');
+      const mark = element('span', 'company-mark', company.trim().slice(0, 2));
+      mark.setAttribute('aria-hidden', 'true');
+      const heading = element('div', 'job-heading');
+      heading.append(element('h3', 'job-title', job.title || 'Vị trí tuyển dụng'), element('p', 'company-name', company));
+      top.append(mark, heading);
+      card.append(top, element('p', 'salary', job.salary || 'Lương thỏa thuận'));
+      const meta = element('div', 'job-meta');
+      [job.location, job.mode, job.level].filter(Boolean).forEach(value => meta.append(element('span', 'meta-tag', value)));
+      card.append(meta);
+      if (job.description) card.append(element('p', 'description', job.description));
+      if (Array.isArray(job.skills) && job.skills.length) {
+        const skills = element('div', 'skills');
+        job.skills.forEach(skill => skills.append(element('span', 'skill', skill)));
+        card.append(skills);
+      }
+      return card;
+    }
+
+    async function loadJobs(page = 0) {
+      if (resultController) resultController.abort();
+      resultController = new AbortController();
+      const sequence = ++resultSequence;
+      currentPage = page;
+      pagination.hidden = true;
+      jobGrid.setAttribute('aria-busy', 'true');
+      resultStatus.textContent = 'Đang tìm công việc phù hợp…';
+      resetSearch.hidden = !currentSearch.q && !currentSearch.location;
+      showState('Đang tìm cơ hội mới…', '', true);
+      try {
+        const params = new URLSearchParams({ ...currentSearch, mode: '', page: String(page), size: '10' });
+        if (pageCursors[page]) params.set('cursor', pageCursors[page]);
+        const response = await fetch('/api/v1/jobs?' + params, { signal: resultController.signal });
+        if (!response.ok) throw new Error('jobs');
+        const data = await response.json();
+        if (sequence !== resultSequence) return;
+        const items = Array.isArray(data.items) ? data.items : [];
+        const total = Number.isFinite(data.total) ? data.total : items.length;
+        pageCount = Number.isFinite(data.totalPages) ? data.totalPages : 0;
+        pageCursors[page + 1] = data.nextCursor || null;
+        const context = [currentSearch.q ? '“' + currentSearch.q + '”' : '', currentSearch.location].filter(Boolean).join(' · ');
+        resultStatus.textContent = total.toLocaleString('vi-VN') + ' công việc' + (context ? ' · ' + context : ' · Khám phá công việc trong dữ liệu mẫu');
+        if (items.length) jobGrid.replaceChildren(...items.map(renderJob));
+        else showState('Chưa tìm thấy công việc phù hợp', 'Thử một từ khóa khác hoặc bỏ bớt địa điểm để có thêm kết quả.');
+        pagination.hidden = pageCount <= 1;
+        previousPage.disabled = page <= 0;
+        nextPage.disabled = page + 1 >= pageCount;
+        pageLabel.textContent = 'Trang ' + (page + 1) + ' / ' + pageCount;
+      } catch (error) {
+        if (error.name !== 'AbortError' && sequence === resultSequence) {
+          resultStatus.textContent = 'Chưa thể tải kết quả tìm kiếm.';
+          showState('Kết nối đang gián đoạn', 'Vui lòng thử lại để tiếp tục khám phá công việc.', false, true);
+        }
+      } finally {
+        if (sequence === resultSequence) jobGrid.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    function submitSearch() {
+      closeSuggestions();
+      currentSearch = { q: queryInput.value.trim().slice(0, 120), location: locationInput.value.trim().slice(0, 80) };
+      pageCursors = [null];
+      loadJobs(0);
+    }
+
+    queryInput.addEventListener('input', scheduleSuggestions);
+    queryInput.addEventListener('focus', () => { if (suggestionPanel.hidden) scheduleSuggestions(); });
+    queryInput.addEventListener('compositionstart', () => { composing = true; closeSuggestions(); });
+    queryInput.addEventListener('compositionend', () => { composing = false; scheduleSuggestions(); });
+    queryInput.addEventListener('keydown', event => {
+      if (composing || event.isComposing) return;
+      if (event.key === 'Escape' || event.key === 'Tab') {
+        closeSuggestions();
+        if (event.key === 'Escape') event.preventDefault();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!suggestions.length) { if (suggestionPanel.hidden) scheduleSuggestions(); return; }
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        setActiveSuggestion(activeIndex < 0 ? (direction > 0 ? 0 : suggestions.length - 1) : (activeIndex + direction + suggestions.length) % suggestions.length);
+      } else if (event.key === 'Enter' && activeIndex >= 0 && !suggestionPanel.hidden) {
+        event.preventDefault();
+        selectSuggestion(activeIndex);
+      }
+    });
+    document.addEventListener('pointerdown', event => { if (!queryField.contains(event.target)) closeSuggestions(); });
+    queryField.addEventListener('focusout', () => { setTimeout(() => { if (!queryField.contains(document.activeElement)) closeSuggestions(); }, 0); });
+    document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); submitSearch(); });
+    clearQuery.addEventListener('click', () => { queryInput.value = ''; closeSuggestions(); clearQuery.hidden = true; queryInput.focus(); submitSearch(); });
+    resetSearch.addEventListener('click', () => { queryInput.value = ''; locationInput.value = ''; clearQuery.hidden = true; submitSearch(); });
+    document.querySelectorAll('[data-query]').forEach(button => button.addEventListener('click', () => { queryInput.value = button.dataset.query; clearQuery.hidden = false; submitSearch(); }));
+    previousPage.addEventListener('click', () => { if (currentPage > 0) loadJobs(currentPage - 1); });
+    nextPage.addEventListener('click', () => { if (currentPage + 1 < pageCount) loadJobs(currentPage + 1); });
+    loadJobs();
+  </script>
+</body>
+</html>

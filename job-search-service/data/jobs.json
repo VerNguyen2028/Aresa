@@ -1,0 +1,82 @@
+[
+  {
+    "job": {"id":"j1","title":"Frontend Developer","company":"Lumi Technology","location":"Đà Nẵng","salary":"18–28 triệu","mode":"Hybrid","level":"Middle","skills":["React","TypeScript","Next.js"],"description":"Cùng đội ngũ sản phẩm xây dựng giao diện web bằng React và Next.js. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình viên frontend", "lập trình giao diện", "react js"],
+    "published": true
+  },
+  {
+    "job": {"id":"j2","title":"UI/UX Designer","company":"Mono Studio","location":"TP. Hồ Chí Minh","salary":"20–30 triệu","mode":"Remote","level":"Middle","skills":["Figma","UI/UX","Design System"],"description":"Nghiên cứu trải nghiệm, thiết kế và bàn giao giao diện sản phẩm số. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["thiết kế giao diện", "thiết kế sản phẩm", "designer", "ux ui"],
+    "published": true
+  },
+  {
+    "job": {"id":"j3","title":"Fullstack Developer","company":"Nova Digital","location":"Hà Nội","salary":"25–40 triệu","mode":"Hybrid","level":"Senior","skills":["Next.js","Node.js","PostgreSQL"],"description":"Phát triển giao diện và API cho nền tảng cộng tác doanh nghiệp. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình viên fullstack", "full stack", "lập trình web"],
+    "published": true
+  },
+  {
+    "job": {"id":"j4","title":"Backend Developer","company":"Lumi Technology","location":"Đà Nẵng","salary":"22–35 triệu","mode":"Onsite","level":"Middle","skills":["Java","Spring Boot","PostgreSQL"],"description":"Xây dựng các dịch vụ backend, REST API và truy vấn cơ sở dữ liệu. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình viên backend", "lập trình java", "java developer", "springboot"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-mb-demo","title":"Frontend Developer (React) · Tin mẫu","company":"MB Bank","location":"Hà Nội","salary":"Thỏa thuận","mode":"Hybrid","level":"Middle","skills":["React","TypeScript","Next.js"],"description":"Tin mẫu để minh họa tìm kiếm trên Aresa; không phải thông báo tuyển dụng chính thức của MB Bank.","demo":true},
+    "keywords": ["lập trình viên frontend", "ngân hàng", "react developer"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-mobile","title":"React Native Developer","company":"Nova Digital","location":"Đà Nẵng","salary":"20–32 triệu","mode":"Hybrid","level":"Middle","skills":["React Native","TypeScript","Expo"],"description":"Phát triển ứng dụng di động Android và iOS với React Native. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình di động", "mobile developer", "android", "ios"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-qa","title":"Software Tester","company":"Lumi Technology","location":"Đà Nẵng","salary":"12–20 triệu","mode":"Onsite","level":"Junior","skills":["Manual Testing","API Testing","SQL"],"description":"Xây dựng kịch bản kiểm thử, ghi nhận lỗi và kiểm tra chất lượng sản phẩm. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["kiểm thử phần mềm", "nhân viên kiểm thử", "qa", "qc", "tester"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-devops","title":"DevOps Engineer","company":"CloudNest Demo","location":"Hà Nội","salary":"28–45 triệu","mode":"Remote","level":"Senior","skills":["Docker","Kubernetes","AWS"],"description":"Tự động hóa triển khai, giám sát và vận hành hệ thống. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["kỹ sư hệ thống", "điện toán đám mây", "ci cd", "cloud"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-data","title":"Data Analyst","company":"Insight Demo","location":"TP. Hồ Chí Minh","salary":"18–30 triệu","mode":"Hybrid","level":"Middle","skills":["SQL","Python","Power BI"],"description":"Phân tích dữ liệu và xây dựng báo cáo hỗ trợ quyết định sản phẩm. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["phân tích dữ liệu", "chuyên viên dữ liệu", "báo cáo"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-pm","title":"Product Manager","company":"Mono Studio","location":"TP. Hồ Chí Minh","salary":"30–45 triệu","mode":"Hybrid","level":"Senior","skills":["Product Strategy","Agile","User Research"],"description":"Xác định bài toán người dùng và phối hợp phát triển sản phẩm. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["quản lý sản phẩm", "quản trị sản phẩm", "product owner"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-java","title":"Lập trình viên Java","company":"Nova Digital","location":"Hà Nội","salary":"20–35 triệu","mode":"Hybrid","level":"Middle","skills":["Java","Spring Boot","MySQL"],"description":"Phát triển dịch vụ Java và tích hợp dữ liệu cho ứng dụng doanh nghiệp. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["java developer", "lập trình backend", "springboot"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-dotnet","title":".NET Developer","company":"Nova Digital","location":"Hà Nội","salary":"20–32 triệu","mode":"Remote","level":"Middle","skills":["C#","ASP.NET Core","SQL Server"],"description":"Xây dựng API và ứng dụng doanh nghiệp bằng .NET. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình dotnet", "dot net", "c sharp"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-cpp","title":"C++ Developer","company":"Lumi Technology","location":"Đà Nẵng","salary":"22–38 triệu","mode":"Onsite","level":"Middle","skills":["C++","Qt","Linux"],"description":"Phát triển ứng dụng C++ và cải thiện hiệu năng xử lý. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình c plus plus", "c plus plus", "cpp"],
+    "published": true
+  },
+  {
+    "job": {"id":"j-demo-ios","title":"iOS Developer","company":"Mono Studio","location":"TP. Hồ Chí Minh","salary":"22–36 triệu","mode":"Remote","level":"Middle","skills":["Swift","SwiftUI","iOS"],"description":"Xây dựng và kiểm thử trải nghiệm ứng dụng trên iPhone. Đây là công việc demo của Aresa.","demo":true},
+    "keywords": ["lập trình ios", "lập trình iphone", "ứng dụng di động"],
+    "published": true
+  },
+  {
+    "job": {"id":"j5","title":"Product Design Intern","company":"Lumi Technology","location":"Đà Nẵng","salary":"5–8 triệu","mode":"Onsite","level":"Intern","skills":["Figma","UI/UX"],"description":"Tin nháp demo, không được công khai qua API tìm kiếm.","demo":true},
+    "keywords": ["thiết kế", "thực tập"],
+    "published": false
+  },
+  {
+    "job": {"id":"j-closed","title":"Archived Frontend Developer","company":"Lumi Technology","location":"Đà Nẵng","salary":"Thỏa thuận","mode":"Onsite","level":"Middle","skills":["React"],"description":"Tin đã đóng demo, không được công khai qua API tìm kiếm.","demo":true},
+    "keywords": ["frontend"],
+    "published": false
+  }
+]
