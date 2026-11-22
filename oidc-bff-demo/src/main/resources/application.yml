@@ -1,0 +1,77 @@
+server:
+  port: ${SERVER_PORT:8081}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        name: APP_SESSION
+        http-only: true
+        secure: ${COOKIE_SECURE:false}
+        same-site: lax
+        path: /
+
+spring:
+  application:
+    name: oidc-bff-demo
+  datasource:
+    url: ${APP_DB_URL:jdbc:postgresql://localhost:5432/app_db}
+    username: ${APP_DB_USERNAME:bff_app}
+    password: ${APP_DB_PASSWORD:bff_app}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
+  session:
+    timeout: ${SESSION_TIMEOUT:30m}
+    redis:
+      namespace: oidc-bff:session
+      configure-action: ${REDIS_CONFIGURE_ACTION:none}
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: ${KEYCLOAK_CLIENT_ID:demo-bff-app}
+            client-secret: ${KEYCLOAK_CLIENT_SECRET:demo-bff-secret-local}
+            authorization-grant-type: authorization_code
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/demo}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  bff:
+    keycloak:
+      idp-hint: ${KEYCLOAK_IDP_HINT:google}
+    auth-tx:
+      cookie-name: OIDC_AUTH_TX
+      ttl: ${AUTH_TX_TTL:5m}
+      redis-key-prefix: "oidc:auth-tx:"
+    cookie:
+      secure: ${COOKIE_SECURE:false}
+      same-site: Lax
+    downstream:
+      api-base-url: ${DOWNSTREAM_API_URL:}
