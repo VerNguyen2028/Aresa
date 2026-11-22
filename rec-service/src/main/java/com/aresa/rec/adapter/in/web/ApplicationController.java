@@ -1,0 +1,60 @@
+package com.aresa.rec.adapter.in.web;
+
+import com.aresa.rec.dto.*;
+import com.aresa.rec.application.port.in.RecruitmentUseCases;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.util.UUID;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1")
+public class ApplicationController {
+    private final RecruitmentUseCases service;
+    public ApplicationController(RecruitmentUseCases service) { this.service = service; }
+
+    @PostMapping("/jobs/{jobId}/applications")
+    public ApplicationResponse apply(@PathVariable UUID jobId, @RequestHeader("Idempotency-Key") String key,
+            @Valid @RequestBody ApplyRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return service.apply(jobId, key, request, JwtActor.from(jwt));
+    }
+
+    @GetMapping("/jobs/{jobId}/applications")
+    public PageResponse<ApplicationResponse> forJob(@PathVariable UUID jobId, @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+        return service.jobApplications(jobId, JwtActor.from(jwt), page, size);
+    }
+
+    @GetMapping("/applications/mine")
+    public PageResponse<ApplicationResponse> mine(@AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+        return service.myApplications(JwtActor.from(jwt), page, size);
+    }
+
+    @GetMapping("/applications/{id}")
+    public ApplicationResponse detail(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return service.application(id, JwtActor.from(jwt));
+    }
+
+    @PostMapping("/applications/{id}/withdraw")
+    public ApplicationResponse withdraw(@PathVariable UUID id, @Valid @RequestBody WithdrawRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.withdraw(id, request, JwtActor.from(jwt));
+    }
+
+    @PatchMapping("/applications/{id}/shortlist")
+    public ApplicationResponse shortlist(@PathVariable UUID id, @Valid @RequestBody ShortlistRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.shortlist(id, request, JwtActor.from(jwt));
+    }
+
+    @PatchMapping("/applications/{id}/status")
+    public ApplicationResponse status(@PathVariable UUID id, @Valid @RequestBody ApplicationStatusRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.applicationStatus(id, request, JwtActor.from(jwt));
+    }
+}

@@ -1,0 +1,26 @@
+package com.aresa.rec.application.port.in;
+
+import com.aresa.rec.dto.*;
+import com.aresa.rec.security.Actor;
+import java.util.UUID;
+
+public interface RecruitmentUseCases {
+    PageResponse<JobResponse> publishedJobs(int page, int size);
+    JobResponse publishedJob(UUID id);
+    PageResponse<JobResponse> companyJobs(UUID companyId, Actor actor, int page, int size);
+    void closeExpiredJobs();
+    JobResponse createJob(UUID companyId, JobContentRequest request, Actor actor);
+    JobResponse updateDraft(UUID id, JobContentRequest request, Actor actor);
+    JobResponse publish(UUID id, VersionRequest request, Actor actor);
+    JobResponse close(UUID id, VersionRequest request, Actor actor);
+    JobResponse renew(UUID id, JobDeadlineRequest request, Actor actor);
+    JobResponse repost(UUID id, JobDeadlineRequest request, Actor actor);
+    void deleteJob(UUID id, VersionRequest request, Actor actor);
+    ApplicationResponse apply(UUID jobId, String key, ApplyRequest request, Actor actor);
+    PageResponse<ApplicationResponse> myApplications(Actor actor, int page, int size);
+    ApplicationResponse application(UUID id, Actor actor);
+    PageResponse<ApplicationResponse> jobApplications(UUID jobId, Actor actor, int page, int size);
+    ApplicationResponse withdraw(UUID id, WithdrawRequest request, Actor actor);
+    ApplicationResponse shortlist(UUID id, ShortlistRequest request, Actor actor);
+    ApplicationResponse applicationStatus(UUID id, ApplicationStatusRequest request, Actor actor);
+}
