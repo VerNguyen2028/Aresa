@@ -1,80 +1,117 @@
-﻿%% C4 Level 4 (Code) â€” PRO-service / Member Profile
-%% Chi giu 4 tang loi: Controller -> Service -> Repository -> Entity.
+%% PRO · C4 Level 4 (Code) / Hồ sơ nghề nghiệp / Hexagonal Architecture
 flowchart TB
-  subgraph L1["Controller"]
-    ProfileController["<b>ProfileController</b><br/>+view()<br/>+update()<br/>+visibility()<br/>+preview()<br/>+changePreference()<br/>+jobSeeking()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    CatalogController["<b>CatalogController</b><br/>+listExp() +createExp()<br/>+updateExp() +deleteExp()<br/>+listSkills() +addSkill() +removeSkill()<br/>+listEdu() +addEdu()<br/>+listCerts() +addCert()<br/>+listFeatured() +addFeatured() +removeFeatured()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    CvController["<b>CvController</b><br/>+get() +swap() +delete()<br/>+fromDraft()<br/>+members()<br/>+visibleBatch() +grant()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    AvatarController["<b>AvatarController</b><br/>+avatar()<br/>+cover()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  subgraph G_entry["Adapter đầu vào · adapter.inbound"]
+    direction LR
+    AvatarController["<b>AvatarController</b><br/>REST Controller<br/>+avatar()<br/>+cover()"]
+    ProfileController["<b>ProfileController</b><br/>REST Controller<br/>+view()<br/>+update()<br/>…"]
+    CvController["<b>CvController</b><br/>REST Controller<br/>+get()<br/>+swap()<br/>…"]
+    CatalogController["<b>CatalogController</b><br/>REST Controller<br/>+listExp()<br/>+createExp()<br/>…"]
   end
-
-  subgraph L2["Service"]
-    ProfileService["<b>ProfileService</b><br/>+viewProfile()<br/>+preview()<br/>+updateOwnProfile()<br/>+updateVisibility()<br/>+updateChangePreference()<br/>+updateJobSeeking()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    ExperienceService["<b>ExperienceService</b><br/>+list()<br/>+create()<br/>+update()<br/>+delete()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    CatalogService["<b>CatalogService</b><br/>+listSkills() +addSkill()<br/>+removeSkill()<br/>+listEducation() +addEducation()<br/>+listCertificates() +addCertificate()<br/>+listFeatured() +addFeatured()<br/>+removeFeatured()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    CvService["<b>CvService</b><br/>+get()<br/>+swap()<br/>+delete()<br/>+saveFromDraft()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  subgraph Core["Lõi nghiệp vụ"]
+    subgraph G_in["Port đầu vào · core.port.in"]
+      direction LR
+      ProfileUseCase["<b>ProfileUseCase</b><br/>interface<br/>+viewProfile()<br/>+preview()<br/>+updateOwnProfile()<br/>+updateVisibility()<br/>…"]
+      ExperienceUseCase["<b>ExperienceUseCase</b><br/>interface<br/>+list()<br/>+create()<br/>+update()<br/>+delete()<br/>…"]
+      CvUseCase["<b>CvUseCase</b><br/>interface<br/>+get()<br/>+swap()<br/>+delete()<br/>+saveFromDraft()"]
+      CatalogUseCase["<b>CatalogUseCase</b><br/>interface<br/>+listSkills()<br/>+addSkill()<br/>+removeSkill()<br/>+listEducation()<br/>…"]
+    end
+    subgraph G_app["Nghiệp vụ ứng dụng · core.application"]
+      direction LR
+      ProfileService["<b>ProfileService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+      ExperienceService["<b>ExperienceService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+      CvService["<b>CvService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+      CatalogService["<b>CatalogService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+    end
+    subgraph G_out["Port đầu ra · core.port.out"]
+      direction LR
+      ProfileStore["<b>ProfileStore</b><br/>interface<br/>+save()<br/>+findById()"]
+      FieldVisibilityStore["<b>FieldVisibilityStore</b><br/>interface<br/>+save()<br/>+findByAccountId()<br/>+findByAccountIdAndFieldName()"]
+      JobSeekingPreferenceStore["<b>JobSeekingPreferenceStore</b><br/>interface<br/>+save()<br/>+findById()"]
+      ProfileChangePreferenceStore["<b>ProfileChangePreferenceStore</b><br/>interface<br/>+save()<br/>+findById()"]
+      ExperienceStore["<b>ExperienceStore</b><br/>interface<br/>+save()<br/>+findById()<br/>+delete()<br/>+findByAccountIdOrderByStartDateDesc()<br/>…"]
+      PrimaryCvReferenceStore["<b>PrimaryCvReferenceStore</b><br/>interface<br/>+save()<br/>+findById()<br/>+delete()"]
+      SkillStore["<b>SkillStore</b><br/>interface<br/>+save()<br/>+findById()<br/>+delete()<br/>+findByAccountIdOrderBySortOrderAsc()<br/>…"]
+      EducationStore["<b>EducationStore</b><br/>interface<br/>+save()<br/>+findByAccountId()"]
+      CertificateStore["<b>CertificateStore</b><br/>interface<br/>+save()<br/>+findByAccountId()"]
+      FeaturedStore["<b>FeaturedStore</b><br/>interface<br/>+save()<br/>+findById()<br/>+delete()<br/>+findByAccountIdOrderBySortOrderAsc()<br/>…"]
+    end
+    subgraph G_model["Mô hình nghiệp vụ · core.model"]
+      direction LR
+      Profile["<b>Profile</b><br/>class<br/>-accountId: UUID<br/>-displayName: String<br/>-headline: String"]
+      FieldVisibility["<b>FieldVisibility</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-fieldName: String"]
+      JobSeekingPreference["<b>JobSeekingPreference</b><br/>class<br/>-accountId: UUID<br/>-enabled: boolean<br/>-desiredRole: String"]
+      ProfileChangePreference["<b>ProfileChangePreference</b><br/>class<br/>-accountId: UUID<br/>-notifyEnabled: boolean"]
+      Experience["<b>Experience</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-title: String"]
+      PrimaryCvReference["<b>PrimaryCvReference</b><br/>class<br/>-accountId: UUID<br/>-fileId: UUID<br/>-fileVersion: String"]
+      Skill["<b>Skill</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-name: String"]
+      Education["<b>Education</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-schoolText: String"]
+      Certificate["<b>Certificate</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-name: String"]
+      FeaturedReference["<b>FeaturedReference</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-type: String"]
+    end
   end
-
-  subgraph L3["Repository"]
-    ProfileRepository["<b>ProfileRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    ExperienceRepository["<b>ExperienceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    SkillRepository["<b>SkillRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    EducationRepository["<b>EducationRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    CertificateRepository["<b>CertificateRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    FeaturedRepository["<b>FeaturedRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    FieldVisibilityRepository["<b>FieldVisibilityRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    JobSeekingPreferenceRepository["<b>JobSeekingPreferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    PrimaryCvReferenceRepository["<b>PrimaryCvReferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    ProfileChangePreferenceRepository["<b>ProfileChangePreferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  subgraph G_repo["Adapter lưu trữ · adapter.outbound.persistence"]
+    direction LR
+    ProfileRepository["<b>ProfileRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    FieldVisibilityRepository["<b>FieldVisibilityRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    JobSeekingPreferenceRepository["<b>JobSeekingPreferenceRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    ProfileChangePreferenceRepository["<b>ProfileChangePreferenceRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    ExperienceRepository["<b>ExperienceRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    PrimaryCvReferenceRepository["<b>PrimaryCvReferenceRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    SkillRepository["<b>SkillRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    EducationRepository["<b>EducationRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    CertificateRepository["<b>CertificateRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    FeaturedRepository["<b>FeaturedRepository</b><br/>Spring Data JPA<br/>«interface»"]
   end
-
-  subgraph L4["Entity"]
-    Profile["<b>Profile</b><br/>accountId / displayName<br/>headline / location<br/>contactEmail (PII)<br/>avatarFileId / coverFileId<br/>active / version / updatedAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    Experience["<b>Experience</b><br/>id / accountId<br/>title / companyText<br/>organizationId<br/>startDate / endDate<br/>current / description<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    Skill["<b>Skill</b><br/>id / accountId<br/>name / nameNorm<br/>sortOrder / endorseCount<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    Education["<b>Education</b><br/>id / accountId<br/>schoolText / organizationId<br/>degree / major<br/>startYear / endYear<br/>description<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    Certificate["<b>Certificate</b><br/>id / accountId<br/>name / issuer<br/>issueDate / expiryDate<br/>noExpiry / credentialId<br/>verifyUrl<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    FeaturedReference["<b>FeaturedReference</b><br/>id / accountId<br/>type / postId<br/>url / fileId / sortOrder<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    FieldVisibility["<b>FieldVisibility</b><br/>id / accountId<br/>fieldName / level<br/>visibilityVersion<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    JobSeekingPreference["<b>JobSeekingPreference</b><br/>accountId / enabled<br/>desiredRole / expectedSalary<br/>location / workMode<br/>availableFrom / audience<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    PrimaryCvReference["<b>PrimaryCvReference</b><br/>accountId / fileId<br/>fileVersion / status<br/>version / updatedAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-    ProfileChangePreference["<b>ProfileChangePreference</b><br/>accountId<br/>notifyEnabled<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-  end
-
-  ProfileController -.-> ProfileService
-  CatalogController -.-> ExperienceService
-  CatalogController -.-> CatalogService
-  CvController -.-> CvService
-  AvatarController -.-> ProfileService
-
-  ProfileService -.-> ProfileRepository
-  ProfileService -.-> FieldVisibilityRepository
-  ProfileService -.-> JobSeekingPreferenceRepository
-  ProfileService -.-> ProfileChangePreferenceRepository
-  ExperienceService -.-> ExperienceRepository
-  CatalogService -.-> SkillRepository
-  CatalogService -.-> EducationRepository
-  CatalogService -.-> CertificateRepository
-  CatalogService -.-> FeaturedRepository
-  CvService -.-> PrimaryCvReferenceRepository
-
-  ProfileRepository -.-> Profile
-  ExperienceRepository -.-> Experience
-  SkillRepository -.-> Skill
-  EducationRepository -.-> Education
-  CertificateRepository -.-> Certificate
-  FeaturedRepository -.-> FeaturedReference
-  FieldVisibilityRepository -.-> FieldVisibility
-  JobSeekingPreferenceRepository -.-> JobSeekingPreference
-  PrimaryCvReferenceRepository -.-> PrimaryCvReference
-  ProfileChangePreferenceRepository -.-> ProfileChangePreference
-
-  linkStyle default stroke:#37474F,stroke-width:1.2px,stroke-dasharray:6 4;
-  classDef ctrl fill:#EDE7F6,stroke:#7E57C2,stroke-width:1.5px,color:#000;
-  classDef svc fill:#E3F2FD,stroke:#42A5F5,stroke-width:1.5px,color:#000;
-  classDef repo fill:#FFF8E1,stroke:#FFB300,stroke-width:1.5px,color:#000;
-  classDef ent fill:#E8F5E9,stroke:#66BB6A,stroke-width:1.5px,color:#000;
-  class ProfileController,CatalogController,CvController,AvatarController ctrl;
-  class ProfileService,ExperienceService,CatalogService,CvService svc;
-  class ProfileRepository,ExperienceRepository,SkillRepository,EducationRepository,CertificateRepository,FeaturedRepository,FieldVisibilityRepository,JobSeekingPreferenceRepository,PrimaryCvReferenceRepository,ProfileChangePreferenceRepository repo;
-  class Profile,Experience,Skill,Education,Certificate,FeaturedReference,FieldVisibility,JobSeekingPreference,PrimaryCvReference,ProfileChangePreference ent;
+  CatalogService -.->|Hiện thực interface| CatalogUseCase
+  CatalogService -.->|Gọi hoặc sử dụng| SkillStore
+  CatalogService -.->|Gọi hoặc sử dụng| EducationStore
+  CatalogService -.->|Gọi hoặc sử dụng| CertificateStore
+  CatalogService -.->|Gọi hoặc sử dụng| FeaturedStore
+  CvService -.->|Hiện thực interface| CvUseCase
+  CvService -.->|Gọi hoặc sử dụng| PrimaryCvReferenceStore
+  ExperienceService -.->|Hiện thực interface| ExperienceUseCase
+  ExperienceService -.->|Gọi hoặc sử dụng| ExperienceStore
+  ProfileService -.->|Hiện thực interface| ProfileUseCase
+  ProfileService -.->|Gọi hoặc sử dụng| ProfileStore
+  ProfileService -.->|Gọi hoặc sử dụng| FieldVisibilityStore
+  ProfileService -.->|Gọi hoặc sử dụng| JobSeekingPreferenceStore
+  ProfileService -.->|Gọi hoặc sử dụng| ProfileChangePreferenceStore
+  AvatarController -.->|Gọi hoặc sử dụng| ProfileUseCase
+  ProfileController -.->|Gọi hoặc sử dụng| ProfileUseCase
+  CvController -.->|Gọi hoặc sử dụng| CvUseCase
+  CvController -.->|Gọi hoặc sử dụng| ExperienceUseCase
+  CatalogController -.->|Gọi hoặc sử dụng| ExperienceUseCase
+  CatalogController -.->|Gọi hoặc sử dụng| CatalogUseCase
+  ProfileRepository -->|Kế thừa interface| ProfileStore
+  ProfileStore -.->|Dùng kiểu model| Profile
+  FieldVisibilityRepository -->|Kế thừa interface| FieldVisibilityStore
+  FieldVisibilityStore -.->|Dùng kiểu model| FieldVisibility
+  JobSeekingPreferenceRepository -->|Kế thừa interface| JobSeekingPreferenceStore
+  JobSeekingPreferenceStore -.->|Dùng kiểu model| JobSeekingPreference
+  ProfileChangePreferenceRepository -->|Kế thừa interface| ProfileChangePreferenceStore
+  ProfileChangePreferenceStore -.->|Dùng kiểu model| ProfileChangePreference
+  ExperienceRepository -->|Kế thừa interface| ExperienceStore
+  ExperienceStore -.->|Dùng kiểu model| Experience
+  PrimaryCvReferenceRepository -->|Kế thừa interface| PrimaryCvReferenceStore
+  PrimaryCvReferenceStore -.->|Dùng kiểu model| PrimaryCvReference
+  SkillRepository -->|Kế thừa interface| SkillStore
+  SkillStore -.->|Dùng kiểu model| Skill
+  EducationRepository -->|Kế thừa interface| EducationStore
+  EducationStore -.->|Dùng kiểu model| Education
+  CertificateRepository -->|Kế thừa interface| CertificateStore
+  CertificateStore -.->|Dùng kiểu model| Certificate
+  FeaturedRepository -->|Kế thừa interface| FeaturedStore
+  FeaturedStore -.->|Dùng kiểu model| FeaturedReference
+  style Core fill:#F6FAFF,stroke:#93AFCD
+  classDef entryStyle fill:#F4EEFC,stroke:#6D43A3,color:#132338
+  class AvatarController,ProfileController,CvController,CatalogController entryStyle
+  classDef inStyle fill:#E9F2FF,stroke:#2663AC,color:#132338
+  class CatalogUseCase,CvUseCase,ExperienceUseCase,ProfileUseCase inStyle
+  classDef appStyle fill:#E9F2FF,stroke:#2663AC,color:#132338
+  class CatalogService,CvService,ExperienceService,ProfileService appStyle
+  classDef outStyle fill:#E6F6F3,stroke:#147C71,color:#132338
+  class ProfileStore,FieldVisibilityStore,JobSeekingPreferenceStore,ProfileChangePreferenceStore,ExperienceStore,PrimaryCvReferenceStore,SkillStore,EducationStore,CertificateStore,FeaturedStore outStyle
+  classDef modelStyle fill:#EFF6E5,stroke:#527529,color:#132338
+  class Profile,FieldVisibility,JobSeekingPreference,ProfileChangePreference,Experience,PrimaryCvReference,Skill,Education,Certificate,FeaturedReference modelStyle
+  classDef repoStyle fill:#FFF2E1,stroke:#96602C,color:#132338
+  class ProfileRepository,FieldVisibilityRepository,JobSeekingPreferenceRepository,ProfileChangePreferenceRepository,ExperienceRepository,PrimaryCvReferenceRepository,SkillRepository,EducationRepository,CertificateRepository,FeaturedRepository repoStyle

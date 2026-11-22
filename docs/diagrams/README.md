@@ -32,24 +32,20 @@ Quy uoc net nhu anh REC: net dut = FK ngoai PK con (vd PROFILES -> EXPERIENCES),
 - `*-erd.svg` duoc xuat tu chinh layout draw.io, khop voi file `.drawio`.
 - Noi dung bang/cot giu nguyen 100% tu 3 file `*-erd.mmd`.
 
-## 4b. C4 Level 4 — Code (class diagram tung service)
-Các file `*-class` ở mục này mô tả phiên bản phân lớp trước khi chuyển sang Hexagonal Architecture. Cấu trúc mã hiện tại của PRO, MSG và NOT được mô tả trong [README dự án](../../README.md#kiến-trúc-bên-trong-pro-msg-và-not).
+## 4b. C4 Level 4 — Code
 
-C4 L4 mo ta class ben trong moi service, chi giu 4 tang loi: **Controller -> Service -> Repository -> Entity** (da bo DTO / Common / Config / Consumer).
+Ba sơ đồ mô tả các lớp và interface của PRO, MSG và NOT sau khi chuyển sang [Hexagonal Architecture](../../README.md#kiến-trúc-bên-trong-pro-msg-và-not). Các nhóm trong sơ đồ tương ứng với `adapter.inbound`, `core.port.in`, `core.application`, `core.port.out`, `core.model` và `adapter.outbound.persistence`. Mỗi ô liệt kê các phương thức hoặc thuộc tính tiêu biểu.
 
-| Service | File Mermaid | diagrams.net (layout sach) | SVG | Noi dung chinh |
+| Service | Mermaid | diagrams.net | SVG | Phạm vi |
 |---|---|---|---|---|
-| PRO | `pro-class.mmd` | `pro-class.drawio` | `pro-class.svg` | 4 controller, 4 service, 10 repository, 10 entity |
-| MSG | `msg-class.mmd` | `msg-class.drawio` | `msg-class.svg` | 2 controller (Mono/Flux), 2 service, 5 repository, 5 entity |
-| NOT | `not-class.mmd` | `not-class.drawio` | `not-class.svg` | 2 controller, 1 service, 4 repository, 4 entity |
+| PRO | [Mermaid](pro-class.mmd) | [draw.io](pro-class.drawio) | [SVG](pro-class.svg) | 4 adapter đầu vào, 4 use case, 10 port lưu trữ |
+| MSG | [Mermaid](msg-class.mmd) | [draw.io](msg-class.drawio) | [SVG](msg-class.svg) | 2 REST controller và 1 WebSocket stub, 2 use case, 5 port lưu trữ |
+| NOT | [Mermaid](not-class.mmd) | [draw.io](not-class.drawio) | [SVG](not-class.svg) | 2 REST controller và 1 RabbitMQ consumer, 1 use case, 4 port lưu trữ |
 
-- Mo `*-class.drawio` de xem/chinh layout: o da duoc noi rong co dinh, chu khong tran, cac tang cach nhau 190px.
-- Moi tang duoc bao trong mot khung rounded dashed mau rieng (Controller tim, Service xanh duong, Repository vang, Entity xanh la), nhan tang nam goc tren trai.
-- Trong moi o: ten class can giua, cac dong thuoc tinh/method can trai de doc nhu code.
-- Moi quan he la mot duong dut thang rieng biet (khong gop thanh truc chung): diem xuat/diem vao lech nhau nen nhin ro tung ket noi.
-- `*-class.svg` duoc xuat tu chinh layout draw.io nen khop 100% voi file `.drawio`.
-- `*-class.mmd` la nguon Mermaid gon de doc/doi chieu; khi paste vao draw.io thi draw.io se tu re-layout nen co the bi chat hon.
-- Quy uoc: net dut `-.->` = phu thuoc (controller goi service, service goi repository, repository quan ly entity).
+- Adapter đầu vào gọi interface ở `core.port.in`. Service hiện thực interface đó và gọi các interface lưu trữ ở `core.port.out`.
+- Spring Data JPA tạo proxy cho các repository kế thừa port lưu trữ. Port sử dụng model trong `core.model`; mỗi service định nghĩa mapping PostgreSQL trong `META-INF/orm.xml`.
+- WebSocket của MSG hiện là stub và chưa gọi một use case. Consumer RabbitMQ của NOT gọi chung `NotificationUseCase` với các REST controller.
+- Mở file `.drawio` để chỉnh bố cục hoặc dùng SVG để chèn báo cáo. Mermaid giữ cùng các lớp và quan hệ, với bố cục tự động.
 
 ## 5. Bat bien chinh (map voi code)
 - PRO: `UNIQUE(account,name_norm)` cap 50 skill; `featured` cap 10; `UNIQUE(account,school,degree)`; `UNIQUE(account,field)`; 1 CV chinh `PK(account_id)` swap CAS `@Version`; `display/avatar` khong cho SELF; doi email can OTP.
