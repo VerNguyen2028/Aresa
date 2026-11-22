@@ -161,6 +161,20 @@ export const recApi = {
       `/jobs/${id(jobId)}/close`,
       json("POST", { version }),
     ),
+  renewJob: (jobId: string, version: number, applicationDeadline: string) =>
+    apiRequest<RecJob>(
+      "rec",
+      `/jobs/${id(jobId)}/renew`,
+      json("POST", { version, applicationDeadline }),
+    ),
+  repostJob: (jobId: string, version: number, applicationDeadline: string) =>
+    apiRequest<RecJob>(
+      "rec",
+      `/jobs/${id(jobId)}/repost`,
+      json("POST", { version, applicationDeadline }),
+    ),
+  deleteJob: (jobId: string, version: number) =>
+    apiRequest<void>("rec", `/jobs/${id(jobId)}`, json("DELETE", { version })),
   apply: (jobId: string, payload: ApplyPayload, key: string) =>
     apiRequest<RecApplication>("rec", `/jobs/${id(jobId)}/applications`, {
       ...json("POST", payload),

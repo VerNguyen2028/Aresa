@@ -15,6 +15,7 @@ import { loginHref } from "@/lib/access";
 import type { DemoData } from "@/types";
 import { apiMode } from "@/services/backend-api";
 import { initializeBackend } from "@/services/backend-service";
+import { useDeadlineClock } from "./use-deadline-clock";
 
 type Context = {
   data: DemoData;
@@ -29,6 +30,16 @@ export function Provider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [data, setData] = useState(initialData);
   const [ready, setReady] = useState(false);
+  const deadlineNow = useDeadlineClock(
+    apiMode
+      ? []
+      : data.jobs
+          .filter((job) => ["Đang tuyển", "Tạm dừng"].includes(job.status))
+          .map((job) => job.deadline),
+  );
+  useEffect(() => {
+    if (!apiMode) setData(service.read());
+  }, [deadlineNow]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{
     message: string;
@@ -37,10 +48,28 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (apiMode) {
       let active = true;
-      initializeBackend().then((next) => { if (active) setData(next); })
-        .catch((error) => { if (active) { setData(service.read()); setNotice({ message: error instanceof Error ? error.message : "Không thể khôi phục phiên đăng nhập.", error: true }); } })
-        .finally(() => { if (active) setReady(true); });
-      return () => { active = false; };
+      initializeBackend()
+        .then((next) => {
+          if (active) setData(next);
+        })
+        .catch((error) => {
+          if (active) {
+            setData(service.read());
+            setNotice({
+              message:
+                error instanceof Error
+                  ? error.message
+                  : "Không thể khôi phục phiên đăng nhập.",
+              error: true,
+            });
+          }
+        })
+        .finally(() => {
+          if (active) setReady(true);
+        });
+      return () => {
+        active = false;
+      };
     }
     setData(service.read());
     setReady(true);

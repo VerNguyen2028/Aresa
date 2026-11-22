@@ -17,6 +17,9 @@ import { service } from "@/services/aresa-service";
 import { apiMode } from "@/services/backend-api";
 import type { Job } from "@/types";
 import { loginHref } from "@/lib/access";
+import { deadlineExpired } from "@/lib/job-deadline";
+import { useDeadlineClock } from "@/components/use-deadline-clock";
+import { candidateOwnsApplication } from "@/lib/application-ownership";
 
 const lines = (text: string) =>
   text
@@ -32,10 +35,16 @@ export default function JobDetail({
   embedded?: boolean;
 }) {
   const { data, run, requireAuth } = useApp();
+  const now = useDeadlineClock([job.deadline]);
+  const accepting =
+    job.status === "Đang tuyển" && !deadlineExpired(job.deadline, now);
   const saved = !!data.session && job.saved;
   const applied =
     !!data.session &&
-    data.applications.some((item) => item.mine && item.jobId === job.id);
+    data.applications.some(
+      (item) =>
+        candidateOwnsApplication(data.session, item) && item.jobId === job.id,
+    );
   const benefits = lines(job.benefits);
   const reasons = benefits.slice(0, 3);
   const requirements = lines(job.requirements);
@@ -68,7 +77,14 @@ export default function JobDetail({
                 <h1 id="job-detail-title">{job.title}</h1>
               )}
               {isOwnCompany || (apiMode && job.companySlug) ? (
-                <Link className="job-detail-company" href={apiMode ? `/companies/lumi?companyId=${encodeURIComponent(job.companySlug!)}` : "/companies/lumi"}>
+                <Link
+                  className="job-detail-company"
+                  href={
+                    apiMode
+                      ? `/companies/lumi?companyId=${encodeURIComponent(job.companySlug!)}`
+                      : "/companies/lumi"
+                  }
+                >
                   {job.company}
                 </Link>
               ) : (
@@ -89,7 +105,7 @@ export default function JobDetail({
               <ButtonLink href="/applications" variant="secondary">
                 <Check size={20} /> Đã ứng tuyển
               </ButtonLink>
-            ) : job.status === "Đang tuyển" ? (
+            ) : accepting ? (
               <ButtonLink
                 href={
                   data.session
@@ -141,11 +157,16 @@ export default function JobDetail({
               <span>
                 Hạn ứng tuyển:{" "}
                 <strong className="key-info key-deadline">
-                  {job.deadline ? new Date(job.deadline).toLocaleDateString("vi-VN") : "Chưa cung cấp"}
+                  {job.deadline
+                    ? new Date(job.deadline).toLocaleDateString("vi-VN")
+                    : "Chưa cung cấp"}
                 </strong>
               </span>
-              <Badge tone={job.status === "Đang tuyển" ? "green" : "gray"}>
-                {job.status}
+              <Badge tone={accepting ? "green" : "gray"}>
+                {deadlineExpired(job.deadline, now) &&
+                job.status === "Đang tuyển"
+                  ? "Đã đóng"
+                  : job.status}
               </Badge>
             </div>
           </div>

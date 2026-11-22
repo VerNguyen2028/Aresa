@@ -139,7 +139,12 @@ export function createBackendService(local: LocalService): LocalService {
     apply: unavailable,
     sendMessage: unavailable,
     upsertJob: unavailable,
+    renewJob: unavailable,
+    repostJob: unavailable,
+    deleteJob: unavailable,
     updateApplication: unavailable,
+    sendInterviewInvitation: unavailable,
+    notificationAction: unavailable,
     moderate: unavailable,
   };
 }

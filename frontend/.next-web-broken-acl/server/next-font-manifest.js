@@ -1,0 +1,1 @@
+self.__NEXT_FONT_MANIFEST="{\n  \"app\": {\n    \"[project]/src/app/[[...slug]]/page\": [\n      \"static/media/InterVariable-s.p.2c0y96ae70xfx.woff2\"\n    ],\n    \"[project]/src/app/_not-found/page\": [\n      \"static/media/InterVariable-s.p.2c0y96ae70xfx.woff2\"\n    ]\n  },\n  \"appUsingSizeAdjust\": true,\n  \"pages\": {},\n  \"pagesUsingSizeAdjust\": false\n}"

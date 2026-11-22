@@ -1,0 +1,3 @@
+module.exports=[23953,a=>{"use strict";var b=a.i(87924);a.s(["default",0,function({reset:a}){return(0,b.jsxs)("main",{className:"standalone-empty",children:[(0,b.jsx)("h1",{children:"Chưa thể hiển thị nội dung"}),(0,b.jsx)("p",{children:"Có lỗi khi tải trang. Dữ liệu đã lưu của bạn vẫn được giữ lại."}),(0,b.jsx)("button",{className:"btn btn-primary",onClick:a,children:"Thử lại"})]})}])}];
+
+//# sourceMappingURL=src_app_error_tsx_0ac07bj._.js.map

@@ -1,0 +1,35 @@
+[
+  {
+    "route": "/[[...slug]]",
+    "firstLoadUncompressedJsBytes": 600787,
+    "firstLoadChunkPaths": [
+      ".next-web\\static\\chunks\\3fntmmi971322.js",
+      ".next-web\\static\\chunks\\0e7mr8c6-do0o.js",
+      ".next-web\\static\\chunks\\34w6ymq3vc8-e.js",
+      ".next-web\\static\\chunks\\22i43cg4l4-dq.js",
+      ".next-web\\static\\chunks\\0hobtw1jpmb2p.js",
+      ".next-web\\static\\chunks\\3x__02194r9qw.js",
+      ".next-web\\static\\chunks\\0tt2x2f6a-rg3.js",
+      ".next-web\\static\\chunks\\0jvhpaew_uadu.js",
+      ".next-web\\static\\chunks\\2mmpezlrfmbu5.js",
+      ".next-web\\static\\chunks\\2qyr2zzqw7k6q.js",
+      ".next-web\\static\\chunks\\2e_lrwr-bf1eq.js",
+      ".next-web\\static\\chunks\\turbopack-1iki-nq3f2t8e.js"
+    ]
+  },
+  {
+    "route": "/_not-found",
+    "firstLoadUncompressedJsBytes": 536974,
+    "firstLoadChunkPaths": [
+      ".next-web\\static\\chunks\\3fntmmi971322.js",
+      ".next-web\\static\\chunks\\0e7mr8c6-do0o.js",
+      ".next-web\\static\\chunks\\34w6ymq3vc8-e.js",
+      ".next-web\\static\\chunks\\22i43cg4l4-dq.js",
+      ".next-web\\static\\chunks\\0jvhpaew_uadu.js",
+      ".next-web\\static\\chunks\\2mmpezlrfmbu5.js",
+      ".next-web\\static\\chunks\\2qyr2zzqw7k6q.js",
+      ".next-web\\static\\chunks\\2e_lrwr-bf1eq.js",
+      ".next-web\\static\\chunks\\turbopack-1iki-nq3f2t8e.js"
+    ]
+  }
+]

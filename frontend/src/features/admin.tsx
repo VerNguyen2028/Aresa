@@ -4,29 +4,40 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowRight,
-  ShieldCheck,
-  Users,
-  Flag,
+  ArrowUpRight,
+  Briefcase,
   Building2,
+  Flag,
   FileText,
+  History,
+  Sparkles,
+  UserRound,
+  Users,
 } from "lucide-react";
 import {
   Avatar,
   Badge,
   Button,
-  ButtonLink,
   Card,
   Empty,
   FormActions,
   Modal,
   PageHeading,
-  SearchInput,
-  Status,
-  Tabs,
   TextArea,
 } from "@/components/ui";
 import { useApp } from "@/components/provider";
+import {
+  AdminFilters,
+  AdminIdentity,
+  AdminStatus,
+  adminStatusCounts,
+} from "@/components/admin-display";
 import { service } from "@/services/aresa-service";
+import type { Account } from "@/types";
+import {
+  getCompanyAccountSlug,
+  getCompanyProfile,
+} from "@/lib/company-workspaces";
 import { VerificationInfoDetails } from "./verification-info";
 export default function Admin({ mode }: { mode?: string }) {
   const { data, run, busy } = useApp();
@@ -35,19 +46,43 @@ export default function Admin({ mode }: { mode?: string }) {
   const [tab, setTab] = useState("Tất cả");
   const [reason, setReason] = useState("");
   const [decision, setDecision] = useState<string | null>(null);
+  const [accountType, setAccountType] = useState(
+    params.get("type") === "company" ? "Quản trị doanh nghiệp" : "Thành viên",
+  );
+  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
   const id = params.get("id");
   const account = data.accounts.find((a) => a.id === (id ?? "acc1"));
   const report = data.reports.find((r) => r.id === (id ?? "r1"));
   const request = data.requests.find((r) => r.id === (id ?? "req1"));
+  const accountDecision = mode === "account" || mode === "accounts";
+  const targetAccount = mode === "accounts" ? selectedAccount : account;
+  const decisionLabel = accountDecision
+    ? decision === "Đang hoạt động"
+      ? "Mở khóa tài khoản"
+      : decision === "Đã xóa"
+        ? "Xóa tài khoản"
+        : "Khóa tài khoản"
+    : decision;
+  const manageAccount = (target: Account, next: string) => {
+    setSelectedAccount(target);
+    setReason("");
+    setDecision(next);
+  };
   const decisionModal = decision && (
     <Modal title="Xác nhận xử lý" onClose={() => setDecision(null)}>
       <div className="stack">
         <p>
-          Thao tác: <strong>{decision}</strong>
+          Thao tác: <strong>{decisionLabel}</strong>
         </p>
+        {accountDecision && targetAccount && (
+          <p>
+            <strong>{targetAccount.name}</strong> · {targetAccount.email}
+          </p>
+        )}
         <p className="muted small">
-          Quyết định và lý do sẽ được ghi vào lịch sử quản trị của bản trải
-          nghiệm.
+          {accountDecision && decision === "Đã xóa"
+            ? "Tài khoản sẽ bị xóa khỏi danh sách và không thể đăng nhập lại. Lịch sử ứng tuyển và tuyển dụng được giữ lại."
+            : "Quyết định và lý do sẽ được ghi vào lịch sử quản trị."}
         </p>
         <TextArea
           label="Lý do xử lý"
@@ -63,18 +98,16 @@ export default function Admin({ mode }: { mode?: string }) {
           <Button
             disabled={busy || !reason.trim()}
             onClick={async () => {
-              const kind =
-                mode === "account"
-                  ? "account"
-                  : mode === "report"
-                    ? "report"
-                    : "request";
-              const target =
-                mode === "account"
-                  ? account
-                  : mode === "report"
-                    ? report
-                    : request;
+              const kind = accountDecision
+                ? "account"
+                : mode === "report"
+                  ? "report"
+                  : "request";
+              const target = accountDecision
+                ? targetAccount
+                : mode === "report"
+                  ? report
+                  : request;
               if (
                 target &&
                 (await run(
@@ -94,10 +127,18 @@ export default function Admin({ mode }: { mode?: string }) {
     </Modal>
   );
   if (mode === "account") {
-    if (!account) return <Empty title="Không tìm thấy tài khoản" />;
+    if (!account || account.status === "Đã xóa")
+      return <Empty title="Không tìm thấy tài khoản" />;
     return (
       <>
-        <PageHeading title="Chi tiết tài khoản" back="/admin/accounts" />
+        <PageHeading
+          title="Chi tiết tài khoản"
+          back={
+            account.role === "Quản trị doanh nghiệp"
+              ? "/admin/accounts?type=company"
+              : "/admin/accounts"
+          }
+        />
         <div className="detail-layout">
           <Card>
             <div className="row">
@@ -119,7 +160,7 @@ export default function Admin({ mode }: { mode?: string }) {
               <div>
                 <dt>Trạng thái</dt>
                 <dd>
-                  <Status value={account.status} />
+                  <AdminStatus value={account.status} />
                 </dd>
               </div>
             </dl>
@@ -138,9 +179,10 @@ export default function Admin({ mode }: { mode?: string }) {
             <Button
               className="full space-top"
               variant={account.status === "Đã khóa" ? "secondary" : "danger"}
-              disabled={account.email === data.session?.email}
+              disabled={busy || account.role === "Quản trị hệ thống"}
               onClick={() =>
-                setDecision(
+                manageAccount(
+                  account,
                   account.status === "Đã khóa" ? "Đang hoạt động" : "Đã khóa",
                 )
               }
@@ -148,6 +190,14 @@ export default function Admin({ mode }: { mode?: string }) {
               {account.status === "Đã khóa"
                 ? "Mở khóa tài khoản"
                 : "Khóa tài khoản"}
+            </Button>
+            <Button
+              className="full space-top"
+              variant="danger"
+              disabled={busy || account.role === "Quản trị hệ thống"}
+              onClick={() => manageAccount(account, "Đã xóa")}
+            >
+              Xóa tài khoản
             </Button>
             {account.email === data.session?.email && (
               <p className="small muted space-top">
@@ -174,7 +224,7 @@ export default function Admin({ mode }: { mode?: string }) {
             <Card>
               <div className="between">
                 <Badge tone="amber">{report.type}</Badge>
-                <Status value={report.status} />
+                <AdminStatus value={report.status} />
               </div>
               <h2 className="space-top">{report.target}</h2>
               <p className="small muted space-top">
@@ -265,7 +315,7 @@ export default function Admin({ mode }: { mode?: string }) {
               <div>
                 <dt>Trạng thái</dt>
                 <dd>
-                  <Status value={request.status} />
+                  <AdminStatus value={request.status} />
                 </dd>
               </div>
             </dl>
@@ -329,7 +379,9 @@ export default function Admin({ mode }: { mode?: string }) {
     );
   }
   if (mode === "accounts") {
-    const items = data.accounts.filter(
+    const accounts = data.accounts.filter((a) => a.status !== "Đã xóa");
+    const groupAccounts = accounts.filter((a) => a.role === accountType);
+    const items = groupAccounts.filter(
       (a) =>
         `${a.name} ${a.email}`.toLowerCase().includes(search.toLowerCase()) &&
         (tab === "Tất cả" || a.status === tab),
@@ -338,48 +390,130 @@ export default function Admin({ mode }: { mode?: string }) {
       <>
         <PageHeading
           title="Quản lý tài khoản"
-          description="Tra cứu người dùng và trạng thái truy cập."
+          description="Quản lý riêng tài khoản ứng viên và tài khoản doanh nghiệp."
         />
-        <Tabs
-          items={["Tất cả", "Đang hoạt động", "Đã khóa"]}
+        <div
+          className="admin-account-types"
+          role="tablist"
+          aria-label="Loại tài khoản"
+        >
+          {[
+            {
+              label: "Tài khoản ứng viên",
+              value: "Thành viên",
+              Icon: UserRound,
+            },
+            {
+              label: "Tài khoản doanh nghiệp",
+              value: "Quản trị doanh nghiệp",
+              Icon: Briefcase,
+            },
+          ].map(({ label, value, Icon }) => (
+            <button
+              type="button"
+              role="tab"
+              key={value}
+              aria-selected={accountType === value}
+              onClick={() => {
+                setAccountType(value);
+                setTab("Tất cả");
+                setSearch("");
+              }}
+            >
+              <span className="admin-type-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span>
+                <strong>{label}</strong>
+                <small aria-hidden="true">
+                  {accounts.filter((a) => a.role === value).length} tài khoản
+                </small>
+              </span>
+            </button>
+          ))}
+        </div>
+        <h2 className="admin-list-heading">
+          {accountType === "Thành viên"
+            ? "Quản lý tài khoản ứng viên"
+            : "Quản lý tài khoản doanh nghiệp"}
+        </h2>
+        <AdminFilters
+          statuses={["Tất cả", "Đang hoạt động", "Đã khóa"]}
+          counts={adminStatusCounts(groupAccounts)}
           value={tab}
           onChange={setTab}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Tên hoặc email tài khoản"
         />
-        <div className="filter-bar">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Tên hoặc email tài khoản"
-          />
-        </div>
-        <Card className="no-padding">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Tài khoản</th>
-                  <th>Vai trò</th>
-                  <th>Trạng thái</th>
-                  <th>Ngày tham gia</th>
-                  <th />
+        <Card className="no-padding admin-table">
+          <div
+            className="table-scroll"
+            role="region"
+            aria-label="Danh sách tài khoản"
+            tabIndex={0}
+          >
+            <table
+              className="data-table account-management-table admin-responsive-table"
+              role="table"
+            >
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Tài khoản</th>
+                  {accountType === "Quản trị doanh nghiệp" && (
+                    <th role="columnheader">Doanh nghiệp</th>
+                  )}
+                  <th role="columnheader">Trạng thái</th>
+                  <th role="columnheader">Ngày tham gia</th>
+                  <th role="columnheader">Thao tác</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {items.map((a) => (
-                  <tr key={a.id}>
-                    <td>
-                      <strong>{a.name}</strong>
-                      <small>{a.email}</small>
+                  <tr key={a.id} role="row">
+                    <td role="cell" className="admin-account-name">
+                      <AdminIdentity name={a.name} detail={a.email} />
                     </td>
-                    <td>{a.role}</td>
-                    <td>
-                      <Status value={a.status} />
+                    {accountType === "Quản trị doanh nghiệp" && (
+                      <td role="cell" className="admin-account-company">
+                        {getCompanyProfile(data, getCompanyAccountSlug(a) ?? "")
+                          ?.name ?? "Chưa có trang doanh nghiệp"}
+                      </td>
+                    )}
+                    <td role="cell" className="admin-account-status">
+                      <AdminStatus value={a.status} />
                     </td>
-                    <td>{a.joined}</td>
-                    <td>
-                      <Link href={`/admin/accounts/detail?id=${a.id}`}>
-                        Chi tiết
-                      </Link>
+                    <td role="cell" className="admin-account-date">
+                      <span>Tham gia </span>
+                      {a.joined}
+                    </td>
+                    <td role="cell" className="admin-account-actions">
+                      <div className="row">
+                        <Link href={`/admin/accounts/detail?id=${a.id}`}>
+                          Chi tiết
+                        </Link>
+                        <Button
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() =>
+                            manageAccount(
+                              a,
+                              a.status === "Đã khóa"
+                                ? "Đang hoạt động"
+                                : "Đã khóa",
+                            )
+                          }
+                        >
+                          {a.status === "Đã khóa" ? "Mở khóa" : "Khóa"}
+                        </Button>
+                        <Button
+                          variant="danger"
+                          disabled={busy}
+                          onClick={() => manageAccount(a, "Đã xóa")}
+                        >
+                          Xóa
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -389,6 +523,7 @@ export default function Admin({ mode }: { mode?: string }) {
           {!items.length && <Empty title="Không có tài khoản phù hợp" />}
           <div className="table-caption">{items.length} tài khoản</div>
         </Card>
+        {decisionModal}
       </>
     );
   }
@@ -406,45 +541,56 @@ export default function Admin({ mode }: { mode?: string }) {
           title="Báo cáo vi phạm"
           description="Xem xét nội dung được cộng đồng và hệ thống báo cáo."
         />
-        <Tabs
-          items={["Tất cả", "Chờ xử lý", "Đã gỡ", "Đã bỏ qua"]}
+        <AdminFilters
+          statuses={["Tất cả", "Chờ xử lý", "Đã gỡ", "Đã bỏ qua"]}
+          counts={adminStatusCounts(data.reports)}
           value={tab}
           onChange={setTab}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Tìm báo cáo"
         />
-        <div className="filter-bar">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Tìm báo cáo"
-          />
-        </div>
-        <Card className="no-padding">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Nội dung</th>
-                  <th>Nguồn</th>
-                  <th>Trạng thái</th>
-                  <th />
+        <Card className="no-padding admin-table">
+          <div
+            className="table-scroll"
+            role="region"
+            aria-label="Danh sách báo cáo vi phạm"
+            tabIndex={0}
+          >
+            <table className="data-table admin-responsive-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Nội dung</th>
+                  <th role="columnheader">Nguồn</th>
+                  <th role="columnheader">Trạng thái</th>
+                  <th role="columnheader">Thao tác</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {items.map((r) => (
-                  <tr key={r.id}>
-                    <td>
+                  <tr key={r.id} role="row">
+                    <td role="cell" className="admin-account-name">
                       <strong>{r.target}</strong>
                       <small>
                         {r.type} · {r.date}
                       </small>
                     </td>
-                    <td>{r.source}</td>
-                    <td>
-                      <Status value={r.status} />
+                    <td role="cell" className="admin-account-company">
+                      <span className="admin-meta-chip">
+                        {r.source.startsWith("AI") ? (
+                          <Sparkles size={14} aria-hidden="true" />
+                        ) : (
+                          <UserRound size={14} aria-hidden="true" />
+                        )}
+                        {r.source}
+                      </span>
                     </td>
-                    <td>
+                    <td role="cell" className="admin-account-status">
+                      <AdminStatus value={r.status} />
+                    </td>
+                    <td role="cell" className="admin-account-actions">
                       <Link href={`/admin/reports/detail?id=${r.id}`}>
-                        Xem xét
+                        Xem xét <ArrowRight size={15} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -453,6 +599,7 @@ export default function Admin({ mode }: { mode?: string }) {
             </table>
           </div>
           {!items.length && <Empty title="Không có báo cáo trong mục này" />}
+          <div className="table-caption">{items.length} báo cáo</div>
         </Card>
       </>
     );
@@ -469,45 +616,50 @@ export default function Admin({ mode }: { mode?: string }) {
           title="Yêu cầu doanh nghiệp"
           description="Xác minh và quản lý hoạt động các trang doanh nghiệp."
         />
-        <Tabs
-          items={["Tất cả", "Chờ xét duyệt", "Đã phê duyệt", "Đã từ chối"]}
+        <AdminFilters
+          statuses={["Tất cả", "Chờ xét duyệt", "Đã phê duyệt", "Đã từ chối"]}
+          counts={adminStatusCounts(data.requests)}
           value={tab}
           onChange={setTab}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Tìm tên doanh nghiệp"
         />
-        <div className="filter-bar">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Tìm tên doanh nghiệp"
-          />
-        </div>
-        <Card className="no-padding">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Doanh nghiệp</th>
-                  <th>Loại yêu cầu</th>
-                  <th>Ngày gửi</th>
-                  <th>Trạng thái</th>
-                  <th />
+        <Card className="no-padding admin-table">
+          <div
+            className="table-scroll"
+            role="region"
+            aria-label="Danh sách yêu cầu doanh nghiệp"
+            tabIndex={0}
+          >
+            <table className="data-table admin-responsive-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Doanh nghiệp</th>
+                  <th role="columnheader">Loại yêu cầu</th>
+                  <th role="columnheader">Ngày gửi</th>
+                  <th role="columnheader">Trạng thái</th>
+                  <th role="columnheader">Thao tác</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {items.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      <strong>{r.company}</strong>
-                      <small>{r.sender}</small>
+                  <tr key={r.id} role="row">
+                    <td role="cell" className="admin-account-name">
+                      <AdminIdentity name={r.company} detail={r.sender} />
                     </td>
-                    <td>{r.kind}</td>
-                    <td>{r.date}</td>
-                    <td>
-                      <Status value={r.status} />
+                    <td role="cell" className="admin-account-company">
+                      <span className="admin-meta-chip">{r.kind}</span>
                     </td>
-                    <td>
+                    <td role="cell" className="admin-account-date">
+                      {r.date}
+                    </td>
+                    <td role="cell" className="admin-account-status">
+                      <AdminStatus value={r.status} />
+                    </td>
+                    <td role="cell" className="admin-account-actions">
                       <Link href={`/admin/requests/detail?id=${r.id}`}>
-                        Xét duyệt
+                        Xét duyệt <ArrowRight size={15} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -516,120 +668,140 @@ export default function Admin({ mode }: { mode?: string }) {
             </table>
           </div>
           {!items.length && <Empty title="Không có yêu cầu trong mục này" />}
+          <div className="table-caption">{items.length} yêu cầu</div>
         </Card>
       </>
     );
   }
+  const pendingReports = data.reports.filter((r) => r.status === "Chờ xử lý");
+  const pendingRequests = data.requests.filter(
+    (r) => r.status === "Chờ xét duyệt",
+  );
   return (
     <>
       <PageHeading
         title="Tổng quan hệ thống"
-        description="Tập trung vào các nội dung cần xử lý hôm nay."
+        description="Theo dõi tài khoản, báo cáo vi phạm và yêu cầu từ doanh nghiệp."
       />
-      <div className="stats-grid">
-        <Card className="stat-card">
-          <span>Tài khoản hoạt động</span>
-          <strong>
-            {data.accounts.filter((a) => a.status === "Đang hoạt động").length}
-          </strong>
-        </Card>
-        <Card className="stat-card">
-          <span>Báo cáo chờ xử lý</span>
-          <strong>
-            {data.reports.filter((r) => r.status === "Chờ xử lý").length}
-          </strong>
-        </Card>
-        <Card className="stat-card">
-          <span>Yêu cầu chờ xét duyệt</span>
-          <strong>
-            {data.requests.filter((r) => r.status === "Chờ xét duyệt").length}
-          </strong>
-        </Card>
-      </div>
-      <div className="two-columns">
-        <Card>
-          <div className="between">
-            <h2>Cần xem xét</h2>
-            <Flag size={19} className="muted" />
+      <dl className="admin-metrics">
+        {[
+          {
+            title: "Tài khoản hoạt động",
+            count: data.accounts.filter((a) => a.status === "Đang hoạt động")
+              .length,
+            Icon: Users,
+          },
+          {
+            title: "Báo cáo chờ xử lý",
+            count: pendingReports.length,
+            Icon: Flag,
+          },
+          {
+            title: "Yêu cầu chờ xét duyệt",
+            count: pendingRequests.length,
+            Icon: Building2,
+          },
+        ].map(({ title, count, Icon }) => (
+          <div key={title}>
+            <dt>
+              {title}
+              <span className="admin-metric-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+            </dt>
+            <dd>{count}</dd>
           </div>
-          <div className="stack-sm section-gap">
-            {data.reports
-              .filter((r) => r.status === "Chờ xử lý")
-              .slice(0, 3)
-              .map((r) => (
-                <Link
-                  key={r.id}
-                  href={`/admin/reports/detail?id=${r.id}`}
-                  className="file-row"
-                >
-                  <div className="grow">
-                    <strong className="small">{r.target}</strong>
-                    <p className="small muted">{r.reason}</p>
-                  </div>
-                  <ArrowRight size={16} className="blue" />
-                </Link>
-              ))}
-            {!data.reports.some((r) => r.status === "Chờ xử lý") && (
-              <p className="muted small">Không có báo cáo đang chờ.</p>
-            )}
+        ))}
+      </dl>
+      <div className="admin-queues">
+        <Card className="admin-queue">
+          <div className="admin-queue-heading">
+            <h2>
+              <Building2 size={17} aria-hidden="true" /> Yêu cầu doanh nghiệp
+            </h2>
+            <Link
+              href="/admin/requests"
+              className="admin-queue-all"
+              aria-label="Xem tất cả yêu cầu"
+            >
+              Xem tất cả <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </div>
-          <ButtonLink
-            href="/admin/reports"
-            variant="ghost"
-            className="space-top"
-          >
-            Tất cả báo cáo
-            <ArrowRight size={15} />
-          </ButtonLink>
-        </Card>
-        <Card>
-          <div className="between">
-            <h2>Yêu cầu doanh nghiệp</h2>
-            <Building2 size={20} className="muted" />
-          </div>
-          <div className="stack-sm section-gap">
-            {data.requests
-              .filter((r) => r.status === "Chờ xét duyệt")
-              .slice(0, 3)
-              .map((r) => (
+          <ul className="admin-queue-list">
+            {pendingRequests.slice(0, 3).map((r) => (
+              <li key={r.id}>
                 <Link
                   href={`/admin/requests/detail?id=${r.id}`}
-                  key={r.id}
-                  className="file-row"
+                  className="admin-queue-row"
                 >
-                  <Avatar name={r.company} square size="sm" />
-                  <div className="grow">
-                    <strong className="small">{r.company}</strong>
-                    <p className="small muted">
+                  <Avatar name={r.company} square />
+                  <div className="admin-queue-label">
+                    <strong>{r.company}</strong>
+                    <p>
                       {r.kind} · {r.date}
                     </p>
                   </div>
-                  <ArrowRight size={16} className="blue" />
+                  <AdminStatus value="Chờ duyệt" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-              ))}
-            {!data.requests.some((r) => r.status === "Chờ xét duyệt") && (
-              <p className="small muted">Các yêu cầu đã được xử lý.</p>
+              </li>
+            ))}
+            {!pendingRequests.length && (
+              <li className="admin-queue-empty">Không có yêu cầu đang chờ.</li>
             )}
+          </ul>
+        </Card>
+        <Card className="admin-queue">
+          <div className="admin-queue-heading">
+            <h2>
+              <Flag size={17} aria-hidden="true" /> Báo cáo cần xem xét
+            </h2>
+            <Link
+              href="/admin/reports"
+              className="admin-queue-all"
+              aria-label="Xem tất cả báo cáo"
+            >
+              Xem tất cả <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </div>
-          <ButtonLink
-            href="/admin/requests"
-            variant="ghost"
-            className="space-top"
-          >
-            Tất cả yêu cầu
-            <ArrowRight size={15} />
-          </ButtonLink>
+          <ul className="admin-queue-list">
+            {pendingReports.slice(0, 3).map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/admin/reports/detail?id=${r.id}`}
+                  className="admin-queue-row"
+                >
+                  <span className="admin-flag-icon" aria-hidden="true">
+                    <Flag size={16} />
+                  </span>
+                  <div className="admin-queue-label">
+                    <strong>{r.target}</strong>
+                    <p>{r.reason}</p>
+                  </div>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+            {!pendingReports.length && (
+              <li className="admin-queue-empty">Không có báo cáo đang chờ.</li>
+            )}
+          </ul>
         </Card>
       </div>
-      <Card className="section-gap">
-        <h2>Lịch sử quản trị</h2>
-        <div className="space-top">
-          {data.audit.slice(0, 8).map((a, i) => (
-            <div className="audit-row" key={i}>
-              {a}
-            </div>
-          ))}
+      <Card className="admin-audit">
+        <div className="admin-queue-heading">
+          <h2>
+            <History size={17} aria-hidden="true" /> Lịch sử quản trị
+          </h2>
         </div>
+        <ol className="admin-audit-list">
+          {!data.audit.length && (
+            <li className="admin-queue-empty">Chưa có thao tác quản trị.</li>
+          )}
+          {data.audit.slice(0, 8).map((a, i) => (
+            <li key={i}>{a}</li>
+          ))}
+        </ol>
       </Card>
     </>
   );

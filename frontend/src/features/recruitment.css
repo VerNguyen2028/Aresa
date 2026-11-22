@@ -1,0 +1,46 @@
+@media (max-width: 640px) {
+  .recruitment-job-list .data-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .recruitment-job-list .data-table thead {
+    display: none;
+  }
+
+  .recruitment-job-list .data-table tbody {
+    display: block;
+  }
+
+  .recruitment-job-list .data-table tr {
+    display: grid;
+    gap: 14px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .recruitment-job-list .data-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .recruitment-job-list .data-table td:first-child,
+  .recruitment-job-list .data-table td:last-child {
+    display: block;
+  }
+
+  .recruitment-job-list td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+  }
+
+  .recruitment-job-list td:last-child::before {
+    display: block;
+    margin-bottom: 10px;
+  }
+}

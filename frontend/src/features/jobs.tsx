@@ -37,6 +37,8 @@ import { service, validateFile } from "@/services/aresa-service";
 import type { Job, Application, ApplicationDetails } from "@/types";
 import { companyOwnsJob } from "@/lib/company-workspaces";
 import { getApplicationDetailsError } from "@/lib/application-details";
+import { candidateOwnsApplication } from "@/lib/application-ownership";
+import { deadlineExpired } from "@/lib/job-deadline";
 import JobDetail from "./job-detail";
 import CvMatchPanel from "./cv-match-panel";
 import ApplicationInfoFields, {
@@ -179,7 +181,9 @@ export function JobCard({
           <small>
             Nhận hồ sơ đến{" "}
             <strong className="key-info key-deadline">
-              {job.deadline ? new Date(job.deadline).toLocaleDateString("vi-VN") : "Chưa cung cấp"}
+              {job.deadline
+                ? new Date(job.deadline).toLocaleDateString("vi-VN")
+                : "Chưa cung cấp"}
             </strong>
           </small>
           <div className="row gap-sm job-card-actions">
@@ -229,6 +233,7 @@ export default function Jobs({ mode }: { mode?: string }) {
   const job = data.jobs.find(
     (j) =>
       j.id === (params.get("id") ?? "j1") &&
+      j.status !== "Đã xóa" &&
       (!["Nháp", "Chờ duyệt"].includes(j.status) ||
         (data.session?.role === "company" && companyOwnsJob(data.company, j))),
   );
@@ -449,7 +454,18 @@ export function Applications({ mode }: { mode?: string }) {
           </ButtonLink>
         </Card>
       );
-    if (data.applications.some((a) => a.mine && a.jobId === job.id))
+    if (job.status !== "Đang tuyển" || deadlineExpired(job.deadline))
+      return (
+        <Empty
+          title="Tin đã đóng hoặc hết hạn nhận hồ sơ"
+          action={<ButtonLink href="/jobs">Tìm công việc khác</ButtonLink>}
+        />
+      );
+    if (
+      data.applications.some(
+        (a) => candidateOwnsApplication(data.session, a) && a.jobId === job.id,
+      )
+    )
       return (
         <Empty
           title="Bạn đã ứng tuyển công việc này"
@@ -656,7 +672,9 @@ export function Applications({ mode }: { mode?: string }) {
     );
   }
   const list = data.applications.filter(
-    (a) => a.mine && (tab === "Tất cả" || a.stage === tab),
+    (a) =>
+      candidateOwnsApplication(data.session, a) &&
+      (tab === "Tất cả" || a.stage === tab),
   );
   return (
     <>
@@ -711,7 +729,7 @@ export function Applications({ mode }: { mode?: string }) {
           </Card>
         )}
       </div>
-      {selected && (
+      {selected && candidateOwnsApplication(data.session, selected) && (
         <Modal title="Tiến trình ứng tuyển" onClose={() => setSelected(null)}>
           <div className="stack">
             <div>

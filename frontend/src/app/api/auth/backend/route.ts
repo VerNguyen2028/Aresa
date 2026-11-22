@@ -13,6 +13,41 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Identity = { id: string; name: string; email: string; roles: string[] };
+type OidcSession = {
+  accountId: string;
+  displayName?: string | null;
+  email?: string | null;
+  roles?: unknown;
+};
+const oidcMode = process.env.IAM_AUTH_MODE === "oidc";
+
+function normalizedRole(value: string) {
+  switch (value.toUpperCase()) {
+    case "ADMIN":
+      return "admin";
+    case "COMPANY":
+    case "EMPLOYER":
+      return "company";
+    case "USER":
+    case "MEMBER":
+      return "member";
+    default:
+      return null;
+  }
+}
+
+function oidcIdentity(value: unknown): Identity {
+  const session = value as OidcSession;
+  const roles = Array.isArray(session?.roles)
+    ? session.roles
+        .filter((role): role is string => typeof role === "string")
+        .map(normalizedRole)
+        .filter((role) => role !== null)
+    : [];
+  const email = session?.email?.trim() || "";
+  const name = session?.displayName?.trim() || email.split("@")[0] || "Aresa";
+  return identity({ id: session?.accountId, name, email, roles });
+}
 function identity(value: unknown): Identity {
   const user = value as Identity;
   if (
@@ -57,11 +92,23 @@ async function currentUser(token: string) {
   if (!response.ok) return response;
   return identity(JSON.parse(await readLimitedText(response, 32768)));
 }
+async function currentOidcUser(token: string) {
+  const response = await iam("/session", {
+    headers: {
+      Cookie: `${accessCookie}=${token}`,
+      Accept: "application/json",
+    },
+  });
+  if (!response.ok) return response;
+  return oidcIdentity(JSON.parse(await readLimitedText(response, 32768)));
+}
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(accessCookie)?.value;
   if (!token) return NextResponse.json({ user: null }, { headers: noStore });
   try {
-    const user = await currentUser(token);
+    const user = oidcMode
+      ? await currentOidcUser(token)
+      : await currentUser(token);
     if (user instanceof Response) {
       if ([401, 403].includes(user.status)) {
         const result = NextResponse.json({ user: null }, { headers: noStore });
@@ -79,6 +126,11 @@ export async function GET(request: NextRequest) {
   }
 }
 async function authenticate(request: NextRequest, register: boolean) {
+  if (oidcMode)
+    return apiProblem(
+      405,
+      "IAM hiện dùng đăng nhập Google qua Keycloak; hãy chọn nút đăng nhập IAM.",
+    );
   if (
     !validWriteOrigin(request) ||
     !request.headers.get("content-type")?.startsWith("application/json")
@@ -188,6 +240,40 @@ export const PUT = (request: NextRequest) => authenticate(request, true);
 export async function DELETE(request: NextRequest) {
   if (!validWriteOrigin(request))
     return apiProblem(403, "Yêu cầu đăng xuất không hợp lệ.");
+  const token = request.cookies.get(accessCookie)?.value;
+  if (oidcMode && token) {
+    try {
+      const csrf = await iam("/csrf", {
+        headers: {
+          Cookie: `${accessCookie}=${token}`,
+          Accept: "application/json",
+        },
+      });
+      if (csrf.ok) {
+        const value = JSON.parse(await readLimitedText(csrf, 32768)) as {
+          headerName?: string;
+          token?: string;
+        };
+        if (
+          value.headerName === "X-XSRF-TOKEN" &&
+          typeof value.token === "string" &&
+          value.token.length <= 512
+        ) {
+          await iam("/logout", {
+            method: "POST",
+            headers: {
+              Cookie: `${accessCookie}=${token}; XSRF-TOKEN=${value.token}`,
+              "X-XSRF-TOKEN": value.token,
+              Accept: "application/json",
+            },
+          });
+        }
+      }
+    } catch {
+      // The browser cookie is still cleared so a temporarily unavailable IAM
+      // cannot trap the user in a broken local session.
+    }
+  }
   const out = NextResponse.json({ user: null }, { headers: noStore });
   out.cookies.set(accessCookie, "", {
     httpOnly: true,

@@ -1,0 +1,29 @@
+.interview-invitation-details {
+  overflow-wrap: anywhere;
+}
+
+.interview-invitation-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.interview-invitation-summary > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.interview-invitation-summary dt {
+  color: #3d3d3d;
+}
+
+.interview-invitation-summary dd {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .interview-invitation-summary > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

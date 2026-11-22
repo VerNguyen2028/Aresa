@@ -37,6 +37,7 @@ import {
 } from "./ui";
 import { service } from "@/services/aresa-service";
 import { apiMode } from "@/services/backend-api";
+import { noticeBelongsToSession } from "@/lib/interview-invitation";
 import {
   canAccessScreen,
   canVisitAsGuest,
@@ -56,6 +57,7 @@ import {
   CompanyVerificationGate,
 } from "@/features/company-verification";
 import "./workspace-shell.css";
+import "./admin-workspace.css";
 
 const memberNav = [
   { href: "/feed", label: "Bảng tin", icon: Home },
@@ -82,7 +84,7 @@ export function Brand({ href }: { href?: string } = {}) {
               : "Aresa — về bảng tin"
       }
     >
-      <span className="brand-mark">
+      <span className="brand-mark" aria-hidden="true">
         a<span />
       </span>
       <span>
@@ -199,7 +201,8 @@ export function Shell({
             icon: Sparkles,
           },
         ];
-  const isWork = role === "company" || role === "admin";
+  const isAdmin = role === "admin";
+  const isWork = role === "company" || isAdmin;
   const isWideMemberScreen =
     !isWork &&
     allowed &&
@@ -219,18 +222,16 @@ export function Shell({
         Chuyển đến nội dung chính
       </a>
       <header
-        className={`topbar ${isWork ? "workspace-topbar" : "member-topbar"}`}
+        className={`topbar ${isWork ? "workspace-topbar" : "member-topbar"}${isAdmin ? " admin-topbar" : ""}`}
       >
         <div className="topbar-inner">
           <Brand />
           {isWork ? (
             <div className="workspace-header-label">
               <strong>{workspaceName}</strong>
-              <span>
-                {role === "admin"
-                  ? "Aresa Admin"
-                  : data.company.name || data.session?.name}
-              </span>
+              {!isAdmin && (
+                <span>{data.company.name || data.session?.name}</span>
+              )}
               {role === "company" && !apiMode && (
                 <CompanyVerificationBadge className="company-header-verification" />
               )}
@@ -252,7 +253,7 @@ export function Shell({
               />
             </form>
           )}
-          {isWork ? (
+          {isAdmin ? null : isWork ? (
             <nav className="top-nav" aria-label="Điều hướng chính">
               {primaryNav.map(({ href, label, icon: Icon }) => (
                 <Link
@@ -290,7 +291,10 @@ export function Shell({
                       <Icon size={21} strokeWidth={2.5} aria-hidden="true" />
                     )}
                     {href === "/notifications" &&
-                      data.notifications.some((n) => !n.read) && <i />}
+                      data.notifications.some(
+                        (n) =>
+                          !n.read && noticeBelongsToSession(n, data.session),
+                      ) && <i />}
                   </span>
                   <span>{label}</span>
                 </Link>
@@ -300,7 +304,9 @@ export function Shell({
             <MemberNavigation
               items={memberNav}
               pathname={path}
-              hasUnreadNotifications={data.notifications.some((n) => !n.read)}
+              hasUnreadNotifications={data.notifications.some(
+                (n) => !n.read && noticeBelongsToSession(n, data.session),
+              )}
             />
           )}
           {data.session ? (
@@ -314,6 +320,7 @@ export function Shell({
                 onClick={() => setAccountOpen(!accountOpen)}
               >
                 <Avatar name={data.session.name} size="sm" />
+                {isAdmin && <span className="admin-account-label">Admin</span>}
                 <ChevronDown size={15} />
               </button>
               {accountOpen && (
@@ -434,7 +441,7 @@ export function Shell({
         </div>
       </header>
       <div
-        className={`app-grid ${isWork ? "workspace-grid" : ""} ${screen.path === "/feed" ? "feed-grid" : ""} ${screen.feature === "jobs" ? "jobs-grid" : ""} ${!isWork && allowed && screen.feature === "network" ? "network-grid" : ""} ${isWideMemberScreen ? "member-wide-grid" : ""}`}
+        className={`app-grid ${isWork ? "workspace-grid" : ""} ${isAdmin ? "admin-workspace" : ""} ${screen.path === "/feed" ? "feed-grid" : ""} ${screen.feature === "jobs" ? "jobs-grid" : ""} ${!isWork && allowed && screen.feature === "network" ? "network-grid" : ""} ${isWideMemberScreen ? "member-wide-grid" : ""}`}
       >
         <aside
           id="area-navigation"
@@ -443,49 +450,52 @@ export function Shell({
         >
           {isWork ? (
             <>
-              <div className="workspace-identity">
-                <Avatar
-                  name={
-                    role === "admin"
-                      ? "A"
-                      : data.company.name ||
-                        data.session?.name ||
-                        "Doanh nghiệp"
-                  }
-                  square
-                />
-                <div>
-                  <strong>
-                    {role === "admin"
-                      ? "Aresa Admin"
-                      : data.company.name || data.session?.name}
-                  </strong>
-                  <span>
-                    {role === "admin"
-                      ? "Quản trị hệ thống"
-                      : "Không gian doanh nghiệp"}
-                  </span>
-                  {role === "company" && !apiMode && (
-                    <CompanyVerificationBadge className="company-sidebar-verification" />
-                  )}
-                </div>
-              </div>
-              <nav className="side-nav">
-                {businessNav.map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={
-                      path === href ||
-                      (href !== "/admin" && path.startsWith(href + "/"))
-                        ? "active"
-                        : ""
+              {!isAdmin && (
+                <div className="workspace-identity">
+                  <Avatar
+                    name={
+                      data.company.name || data.session?.name || "Doanh nghiệp"
                     }
-                  >
-                    <Icon size={19} />
-                    {label}
-                  </Link>
-                ))}
+                    square
+                  />
+                  <div>
+                    <strong>{data.company.name || data.session?.name}</strong>
+                    <span>Không gian doanh nghiệp</span>
+                    {!apiMode && (
+                      <CompanyVerificationBadge className="company-sidebar-verification" />
+                    )}
+                  </div>
+                </div>
+              )}
+              {isAdmin && <p className="admin-nav-label">Điều hướng</p>}
+              <nav
+                className="side-nav"
+                aria-label={
+                  isAdmin ? "Điều hướng quản trị" : "Điều hướng doanh nghiệp"
+                }
+              >
+                {businessNav.map(({ href, label, icon: Icon }) => {
+                  const active =
+                    path === href ||
+                    (href !== "/admin" && path.startsWith(href + "/"));
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      className={active ? "active" : ""}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {isAdmin ? (
+                        <span className="admin-nav-icon" aria-hidden="true">
+                          <Icon size={16} />
+                        </span>
+                      ) : (
+                        <Icon size={18} aria-hidden="true" />
+                      )}
+                      {label}
+                    </Link>
+                  );
+                })}
               </nav>
             </>
           ) : (

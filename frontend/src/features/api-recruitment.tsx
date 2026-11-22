@@ -28,6 +28,18 @@ import {
   type RecJob,
 } from "@/services/rec-api";
 import { ApplicationAnswers } from "./api-applications";
+import {
+  JobLifecycleDialog,
+  jobActionLabels,
+  type JobLifecycleAction,
+} from "@/components/job-lifecycle-dialog";
+import { useDeadlineClock } from "@/components/use-deadline-clock";
+import {
+  deadlineDate,
+  deadlineExpired,
+  deadlineISO,
+  recruitmentDate,
+} from "@/lib/job-deadline";
 
 const failure = (error: unknown) =>
   error instanceof Error
@@ -203,13 +215,6 @@ function CompanyPicker({
   );
 }
 
-function localTime(value: string | null) {
-  if (!value) return "";
-  const date = new Date(value);
-  const pad = (number: number) => String(number).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 function RecruitmentJobs({ editor }: { editor: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -222,18 +227,40 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
   const [deadline, setDeadline] = useState("");
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState<RecJob | null>(null);
+  const [lifecycle, setLifecycle] = useState<{
+    job: RecJob;
+    action: JobLifecycleAction;
+  } | null>(null);
+  const now = useDeadlineClock(
+    state.result?.items.map((job) => job.applicationDeadline) ?? [],
+  );
+  const closed = (job: RecJob) =>
+    job.status === "CLOSED" ||
+    (job.status === "PUBLISHED" &&
+      deadlineExpired(job.applicationDeadline, now));
   useEffect(() => {
     if (!editor || !existing) return;
     setContent(existing);
     setSkills(existing.skills.join(", "));
     setQuestions(existing.screeningQuestions.map(screeningQuestion).join("\n"));
-    setDeadline(localTime(existing.applicationDeadline));
+    setDeadline(deadlineDate(existing.applicationDeadline));
   }, [editor, existing]);
   const change = (key: keyof JobContent, value: string) =>
     setContent((current) => ({ ...current, [key]: value }));
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || !state.company?.canRecruit) return;
+    let applicationDeadline: string;
+    try {
+      applicationDeadline = deadlineISO(deadline);
+    } catch (cause) {
+      state.setError(failure(cause));
+      return;
+    }
+    if (!content.title.trim()) {
+      state.setError("Vui lòng nhập tiêu đề công việc.");
+      return;
+    }
     const screeningQuestions =
       existing &&
       questions ===
@@ -266,7 +293,7 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
       employmentType: content.employmentType,
       workMode: content.workMode,
       skills: parsedSkills,
-      applicationDeadline: deadline ? new Date(deadline).toISOString() : null,
+      applicationDeadline,
       reapplyPolicy: content.reapplyPolicy,
       screeningQuestions,
       ...(existing ? { version: existing.version } : {}),
@@ -410,7 +437,10 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
                 />
                 <Field
                   label="Hạn ứng tuyển"
-                  type="datetime-local"
+                  type="date"
+                  required
+                  min={recruitmentDate()}
+                  hint="Ngày kết thúc tuyển. Tin tự đóng sau 23:59 ngày đã chọn (giờ Việt Nam)."
                   value={deadline}
                   onChange={(event) => setDeadline(event.target.value)}
                 />
@@ -455,13 +485,15 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
               <Card key={job.jobId}>
                 <h2>{job.title}</h2>
                 <p>
-                  <Badge>{jobLabels[job.status]}</Badge> ·{" "}
-                  {job.location || "Chưa cung cấp địa điểm"}
+                  <Badge>
+                    {closed(job) ? "Đã đóng" : jobLabels[job.status]}
+                  </Badge>{" "}
+                  · {job.location || "Chưa cung cấp địa điểm"}
                 </p>
                 <p>{job.description}</p>
                 <p>
                   {job.applicationDeadline
-                    ? `Hạn ứng tuyển: ${new Date(job.applicationDeadline).toLocaleString("vi-VN")}`
+                    ? `Ngày kết thúc tuyển: ${new Date(job.applicationDeadline).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}`
                     : "Chưa đặt hạn ứng tuyển"}
                 </p>
                 <FormActions>
@@ -481,7 +513,18 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
                       </Button>
                     </>
                   )}
-                  {job.status !== "CLOSED" && (
+                  {closed(job) &&
+                    (["renew", "repost", "delete"] as const).map((action) => (
+                      <Button
+                        key={action}
+                        variant={action === "delete" ? "danger" : "secondary"}
+                        disabled={busy}
+                        onClick={() => setLifecycle({ job, action })}
+                      >
+                        {jobActionLabels[action]}
+                      </Button>
+                    ))}
+                  {!closed(job) && (
                     <Button
                       variant="danger"
                       disabled={busy}
@@ -556,6 +599,39 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
           </FormActions>
           {state.error && <p role="alert">{state.error}</p>}
         </Modal>
+      )}
+      {lifecycle && (
+        <JobLifecycleDialog
+          action={lifecycle.action}
+          title={lifecycle.job.title}
+          deadline={lifecycle.job.applicationDeadline}
+          onClose={() => setLifecycle(null)}
+          onConfirm={async (date) => {
+            const { action } = lifecycle;
+            const job =
+              state.result?.items.find(
+                (item) => item.jobId === lifecycle.job.jobId,
+              ) ?? lifecycle.job;
+            try {
+              if (action === "delete")
+                await recApi.deleteJob(job.jobId, job.version);
+              else if (action === "renew")
+                await recApi.renewJob(
+                  job.jobId,
+                  job.version,
+                  deadlineISO(date),
+                );
+              else
+                await recApi.repostJob(
+                  job.jobId,
+                  job.version,
+                  deadlineISO(date),
+                );
+            } finally {
+              state.reload();
+            }
+          }}
+        />
       )}
     </>
   );

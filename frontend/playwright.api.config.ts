@@ -24,6 +24,7 @@ export default defineConfig({
       REC_API_URL: "http://127.0.0.1:9134/rec",
       JOB_SEARCH_API_URL: "http://127.0.0.1:9134/search",
       IAM_API_URL: "http://127.0.0.1:9134/iam",
+      IAM_AUTH_MODE: "password",
     },
   },
 });

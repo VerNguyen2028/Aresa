@@ -25,6 +25,8 @@ import {
   type RecJob,
 } from "@/services/rec-api";
 import ApplicationInfoFields from "./application-info-fields";
+import { deadlineExpired } from "@/lib/job-deadline";
+import { useDeadlineClock } from "@/components/use-deadline-clock";
 
 const message = (error: unknown) =>
   error instanceof Error
@@ -133,6 +135,10 @@ function ApplyForm() {
   const jobId = params.get("id") ?? "";
   const { data } = useApp();
   const [job, setJob] = useState<RecJob | null>(null);
+  const now = useDeadlineClock([job?.applicationDeadline]);
+  const accepting =
+    job?.status === "PUBLISHED" &&
+    !deadlineExpired(job.applicationDeadline, now);
   const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -183,6 +189,13 @@ function ApplyForm() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!job || submitting.current) return;
+    if (
+      job.status !== "PUBLISHED" ||
+      deadlineExpired(job.applicationDeadline)
+    ) {
+      setError("Tin đã đóng hoặc hết hạn nhận hồ sơ.");
+      return;
+    }
     const details = { ...information, consent };
     const invalid = getApplicationDetailsError(details);
     if (invalid) {
@@ -248,6 +261,11 @@ function ApplyForm() {
             Thử lại
           </Button>
         </Card>
+      ) : !accepting ? (
+        <Empty
+          title="Tin đã đóng hoặc hết hạn nhận hồ sơ"
+          action={<ButtonLink href="/jobs">Tìm việc làm khác</ButtonLink>}
+        />
       ) : (
         <Card>
           <form onSubmit={submit}>

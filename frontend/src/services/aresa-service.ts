@@ -1,10 +1,17 @@
 import { initialData } from "@/lib/seed";
+import { candidateOwnsApplication } from "@/lib/application-ownership";
+import { addLocalDemoAccounts } from "@/lib/local-demo-accounts";
 import { apiMode } from "./backend-api";
 import { createBackendService } from "./backend-service";
 import { extraNetworkDemoPeople } from "@/lib/network-demo-people";
 import { feedDemoPosts, legacyPostMediaRecord } from "@/lib/feed-demo-posts";
 import { canManageCompanyPost, getPostCompanySlug } from "@/lib/post-ownership";
 import { getApplicationDetailsError } from "@/lib/application-details";
+import { deadlineExpired, deadlineISO, deadlineTime } from "@/lib/job-deadline";
+import {
+  getInterviewInvitationError,
+  noticeBelongsToSession,
+} from "@/lib/interview-invitation";
 import {
   getVerificationInfoError,
   normalizeVerificationInfo,
@@ -31,12 +38,38 @@ import type {
   Job,
   Profile,
   Post,
+  InterviewInvitationInput,
 } from "@/types";
 
 const KEY = "aresa.frontend.v1";
 const clone = <T>(value: T): T => structuredClone(value);
 const uid = () => crypto.randomUUID();
 const date = () => new Date().toLocaleDateString("vi-VN");
+function closeExpiredJobs(data: DemoData): boolean {
+  let changed = false;
+  for (const job of data.jobs) {
+    if (
+      ["Đang tuyển", "Tạm dừng"].includes(job.status) &&
+      deadlineExpired(job.deadline)
+    ) {
+      job.status = "Đã đóng";
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function closedOwnedJob(data: DemoData, id: string): Job {
+  requireApprovedCompany(data);
+  const job = data.jobs.find(
+    (item) => item.id === id && companyOwnsJob(data.company, item),
+  );
+  if (!job || job.status === "Đã xóa")
+    throw new Error("Không tìm thấy tin tuyển dụng của doanh nghiệp.");
+  if (job.status !== "Đã đóng")
+    throw new Error("Chỉ thao tác này với tin đã đóng hoặc hết hạn.");
+  return job;
+}
 export class AuthenticationRequiredError extends Error {
   constructor() {
     super("Đăng nhập để tiếp tục thao tác này.");
@@ -170,6 +203,22 @@ function synchronizeCompanyVerification(data: DemoData): boolean {
   return changed;
 }
 
+function revokeInactiveSession(data: DemoData): boolean {
+  const account = data.accounts.find(
+    (item) =>
+      item.email.trim().toLowerCase() ===
+      data.session?.email.trim().toLowerCase(),
+  );
+  if (
+    !data.session ||
+    !account ||
+    !["Đã khóa", "Đã xóa"].includes(account.status)
+  )
+    return false;
+  data.session = null;
+  return true;
+}
+
 // A member's editable profile is the display identity throughout the demo.
 // Older saved data updated the session name but left the account name stale.
 function synchronizeMemberIdentity(data: DemoData): boolean {
@@ -272,6 +321,8 @@ function persist(
 ): DemoData {
   ensureCompanyWorkspaces(data);
   change(data);
+  revokeInactiveSession(data);
+  closeExpiredJobs(data);
   addMissingNetworkDemoPeople(data);
   upgradeDemoFeed(data);
   synchronizeMemberIdentity(data);
@@ -346,6 +397,9 @@ const localService = {
               }
             }
           }
+          const addedDemoAccounts = addLocalDemoAccounts(data);
+          const revokedSession = revokeInactiveSession(data);
+          const expiredJobs = closeExpiredJobs(data);
           const restoredWorkspace = restoreCompanyWorkspace(data);
           const addedPeople = addMissingNetworkDemoPeople(data);
           const upgradedFeed = upgradeDemoFeed(data);
@@ -353,6 +407,9 @@ const localService = {
           const repairedIdentity = synchronizeMemberIdentity(data);
           const repairedVerification = synchronizeCompanyVerification(data);
           if (
+            addedDemoAccounts ||
+            revokedSession ||
+            expiredJobs ||
             addedPeople ||
             upgradedFeed ||
             repairedIdentity ||
@@ -367,7 +424,10 @@ const localService = {
     } catch {
       /* Unavailable browser storage: use an in-memory preview. */
     }
-    return clone(memory ?? initialData);
+    const data = clone(memory ?? initialData);
+    revokeInactiveSession(data);
+    closeExpiredJobs(data);
+    return data;
   },
   async update(
     change: (data: DemoData) => void,
@@ -482,6 +542,7 @@ const localService = {
         );
       if (user.status === "Đã khóa")
         throw new Error("Tài khoản này đang bị khóa.");
+      if (user.status === "Đã xóa") throw new Error("Tài khoản này đã bị xóa.");
       const role: Role =
         user.role === "Quản trị hệ thống"
           ? "admin"
@@ -524,6 +585,8 @@ const localService = {
       );
       if (account?.status === "Đã khóa")
         throw new Error("Tài khoản này đang bị khóa.");
+      if (account?.status === "Đã xóa")
+        throw new Error("Tài khoản này đã bị xóa.");
       if (
         data.accounts.some(
           (item) =>
@@ -1000,13 +1063,15 @@ const localService = {
   ) {
     return this.update((data) => {
       const job = data.jobs.find((j) => j.id === jobId);
-      if (
-        !job ||
-        job.status !== "Đang tuyển" ||
-        new Date(job.deadline + "T23:59:59") < new Date()
-      )
+      if (data.session?.role !== "member")
+        throw new Error("Chỉ tài khoản ứng viên được ứng tuyển.");
+      if (!job || job.status !== "Đang tuyển" || deadlineExpired(job.deadline))
         throw new Error("Tin này đã dừng nhận hồ sơ.");
-      if (data.applications.some((a) => a.jobId === jobId && a.mine))
+      if (
+        data.applications.some(
+          (a) => a.jobId === jobId && candidateOwnsApplication(data.session, a),
+        )
+      )
         throw new Error("Bạn đã ứng tuyển công việc này.");
       if (!cv || job.questions.some((_, i) => !answers[i]?.trim()))
         throw new Error("Hãy bổ sung CV và trả lời đủ câu hỏi.");
@@ -1052,6 +1117,7 @@ const localService = {
       data.notifications.unshift({
         id: uid(),
         title: "Đã lưu hồ sơ ứng tuyển",
+        recipientEmail: data.session.email.trim().toLowerCase(),
         content: `${job.title} tại ${job.company}`,
         time: "Vừa xong",
         read: false,
@@ -1090,16 +1156,24 @@ const localService = {
     return this.update((data) => {
       if (data.session?.role !== "company")
         throw new Error("Bạn cần quyền quản trị doanh nghiệp.");
+      if (!job.title.trim())
+        throw new Error("Vui lòng nhập chức danh tuyển dụng.");
+      deadlineISO(job.deadline);
       const index = data.jobs.findIndex((j) => j.id === job.id);
       if (index >= 0 && !companyOwnsJob(data.company, data.jobs[index]))
         throw new Error(
           "Bạn không có quyền chỉnh sửa tin tuyển dụng của doanh nghiệp khác.",
+        );
+      if (index >= 0 && ["Đã đóng", "Đã xóa"].includes(data.jobs[index].status))
+        throw new Error(
+          "Tin đã đóng. Hãy dùng Gia hạn thời gian hoặc Đăng tuyển lại.",
         );
       const postedAt =
         (index >= 0 ? data.jobs[index].postedAt : undefined) ??
         (job.status === "Đang tuyển" ? new Date().toISOString() : undefined);
       const ownedJob = {
         ...job,
+        title: job.title.trim(),
         company: data.company.name,
         companySlug: data.company.slug,
         postedAt,
@@ -1107,6 +1181,34 @@ const localService = {
       };
       if (index >= 0) data.jobs[index] = ownedJob;
       else data.jobs.unshift({ ...ownedJob, id: uid() });
+    });
+  },
+  renewJob(id: string, deadline: string) {
+    return this.update((data) => {
+      const job = closedOwnedJob(data, id);
+      if (Date.parse(deadlineISO(deadline)) <= deadlineTime(job.deadline))
+        throw new Error("Hạn mới phải sau hạn tuyển dụng cũ.");
+      job.deadline = deadline;
+      job.status = "Đang tuyển";
+    });
+  },
+  repostJob(id: string, deadline: string) {
+    return this.update((data) => {
+      const job = closedOwnedJob(data, id);
+      deadlineISO(deadline);
+      data.jobs.unshift({
+        ...clone(job),
+        id: uid(),
+        deadline,
+        status: "Đang tuyển",
+        saved: false,
+        postedAt: new Date().toISOString(),
+      });
+    });
+  },
+  deleteJob(id: string) {
+    return this.update((data) => {
+      closedOwnedJob(data, id).status = "Đã xóa";
     });
   },
   updateApplication(
@@ -1130,6 +1232,102 @@ const localService = {
       if (note?.trim()) item.notes.push(note.trim());
     });
   },
+  sendInterviewInvitation(
+    applicationId: string,
+    input: InterviewInvitationInput,
+  ) {
+    return this.update(
+      (data) => {
+        requireApprovedCompany(data);
+        const application = data.applications.find(
+          (item) => item.id === applicationId,
+        );
+        if (
+          !application ||
+          !companyOwnsApplication(data.company, application, data.jobs)
+        )
+          throw new Error(
+            "Không tìm thấy hồ sơ ứng viên thuộc doanh nghiệp của bạn.",
+          );
+        if (!["Mới", "Đang xem xét", "Phỏng vấn"].includes(application.stage))
+          throw new Error(
+            "Hồ sơ đã có kết quả cuối cùng hoặc đã rút, không thể gửi thư mời phỏng vấn.",
+          );
+        const recipientEmail = application.email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail))
+          throw new Error("Hồ sơ chưa có địa chỉ email ứng viên hợp lệ.");
+        const invalid = getInterviewInvitationError(input);
+        if (invalid) throw new Error(invalid);
+        const invitation = {
+          subject: input.subject.trim(),
+          startsAt: new Date(input.startsAt).toISOString(),
+          format: input.format,
+          location: input.format === "onsite" ? input.location.trim() : "",
+          meetingUrl: input.format === "online" ? input.meetingUrl.trim() : "",
+          contact: input.contact.trim(),
+          message: input.message.trim(),
+          attachment: {
+            name: input.attachment.name.trim(),
+            mimeType: input.attachment.mimeType,
+            size: input.attachment.size,
+            dataUrl: input.attachment.dataUrl,
+          },
+          applicationId: application.id,
+          jobId: application.jobId,
+          jobTitle: application.jobTitle,
+          company: data.company.name,
+          candidateName: application.name,
+          sentAt: new Date().toISOString(),
+        };
+        if (application.stage !== "Phỏng vấn") {
+          application.stage = "Phỏng vấn";
+          application.history.push(`${date()} · Phỏng vấn`);
+        }
+        const notificationId = uid();
+        data.notifications.unshift({
+          id: notificationId,
+          title: invitation.subject,
+          content: `${invitation.company} mời bạn phỏng vấn vị trí ${invitation.jobTitle}.`,
+          time: "Vừa xong",
+          read: false,
+          href: `/notifications?invitation=${notificationId}`,
+          type: "job",
+          recipientEmail,
+          interviewInvitation: invitation,
+        });
+        application.history.push(
+          `${date()} · Đã gửi thư mời phỏng vấn tới ${recipientEmail}`,
+        );
+      },
+      {
+        requirePersistence: true,
+        persistenceError:
+          "Chưa thể lưu thư mời phỏng vấn. Hãy kiểm tra dung lượng lưu trữ của trình duyệt rồi thử lại.",
+      },
+    );
+  },
+  notificationAction(id: string, action: "read" | "remove" | "read-all") {
+    return this.update((data) => {
+      const belongs = (notice: DemoData["notifications"][number]) =>
+        noticeBelongsToSession(notice, data.session);
+      if (action === "read-all") {
+        data.notifications.filter(belongs).forEach((notice) => {
+          notice.read = true;
+        });
+        return;
+      }
+      const notice = data.notifications.find(
+        (item) => item.id === id && belongs(item),
+      );
+      if (!notice)
+        throw new Error("Không tìm thấy thông báo của tài khoản này.");
+      if (action === "read") notice.read = true;
+      else
+        data.notifications = data.notifications.filter(
+          (item) => item.id !== notice.id,
+        );
+    });
+  },
   moderate(
     kind: "account" | "report" | "request",
     id: string,
@@ -1147,12 +1345,19 @@ const localService = {
           throw new Error("Vui lòng nhập lý do xử lý.");
         if (kind === "account") {
           const item = data.accounts.find((a) => a.id === id);
-          if (item) {
-            if (item.email === data.session.email)
-              throw new Error("Không thể khóa tài khoản đang sử dụng.");
-            item.status = decision;
-            item.reason = reason;
-          }
+          if (!item || item.status === "Đã xóa")
+            throw new Error("Không tìm thấy tài khoản cần xử lý.");
+          if (
+            item.role === "Quản trị hệ thống" ||
+            item.email.toLowerCase() === data.session.email.toLowerCase()
+          )
+            throw new Error("Không thể xử lý tài khoản quản trị hệ thống.");
+          if (!["Đã khóa", "Đang hoạt động", "Đã xóa"].includes(decision))
+            throw new Error("Thao tác tài khoản không hợp lệ.");
+          if (!reason.trim()) throw new Error("Vui lòng nhập lý do xử lý.");
+          // Keep a tombstone so seed migrations cannot recreate deleted accounts.
+          item.status = decision;
+          item.reason = reason.trim();
         }
         if (kind === "report") {
           const item = data.reports.find((a) => a.id === id);
@@ -1213,11 +1418,13 @@ const localService = {
           `${date()} · ${decision} · ${id}${reason ? ` · ${reason}` : ""}`,
         );
       },
-      kind === "request"
+      kind === "request" || kind === "account"
         ? {
             requirePersistence: true,
             persistenceError:
-              "Chưa thể lưu kết quả xét duyệt. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại.",
+              kind === "account"
+                ? "Chưa thể lưu thay đổi tài khoản. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại."
+                : "Chưa thể lưu kết quả xét duyệt. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt rồi thử lại.",
           }
         : undefined,
     );

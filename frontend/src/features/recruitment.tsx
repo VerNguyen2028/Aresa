@@ -35,6 +35,14 @@ import {
   companyOwnsJob,
 } from "@/lib/company-workspaces";
 import { ApplicationInfoSummary } from "./application-info-fields";
+import {
+  JobLifecycleDialog,
+  jobActionLabels,
+  type JobLifecycleAction,
+} from "@/components/job-lifecycle-dialog";
+import { deadlineISO, recruitmentDate } from "@/lib/job-deadline";
+import "./recruitment.css";
+import InterviewInvitationForm from "./interview-invitation-form";
 const stages = ["Mới", "Đang xem xét", "Phỏng vấn", "Đã tuyển", "Từ chối"];
 export default function Recruitment({ mode }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
@@ -66,7 +74,7 @@ export default function Recruitment({ mode }: { mode?: string }) {
       description: "",
       requirements: "",
       benefits: "",
-      deadline: "2026-12-31",
+      deadline: "",
       status: "Nháp",
       saved: false,
       match: 0,
@@ -85,18 +93,22 @@ export default function Recruitment({ mode }: { mode?: string }) {
   const [filterJob, setFilterJob] = useState(params.get("job") ?? "all");
   const [note, setNote] = useState("");
   const [showCV, setShowCV] = useState(false);
+  const [showInterview, setShowInterview] = useState(false);
+  const [lifecycle, setLifecycle] = useState<{
+    job: Job;
+    action: JobLifecycleAction;
+  } | null>(null);
   const candidate = data.applications.find(
     (a) =>
       a.id === (params.get("id") ?? "a2") &&
       companyOwnsApplication(data.company, a, data.jobs),
   );
   const [stage, setStage] = useState(candidate?.stage ?? "Mới");
-  const [assignee, setAssignee] = useState(
-    candidate?.assignee ?? "Chưa phân công",
-  );
   const set = (key: string, value: string) =>
     setJob((j) => ({ ...j, [key]: value }));
-  const owned = data.jobs.filter((j) => companyOwnsJob(data.company, j));
+  const owned = data.jobs.filter(
+    (j) => companyOwnsJob(data.company, j) && j.status !== "Đã xóa",
+  );
   const companyApplications = data.applications.filter((a) =>
     companyOwnsApplication(data.company, a, data.jobs),
   );
@@ -113,6 +125,18 @@ export default function Recruitment({ mode }: { mode?: string }) {
         action={<ButtonLink href="/company/jobs">Về tin tuyển dụng</ButtonLink>}
       />
     );
+  if (
+    mode === "editor" &&
+    existing &&
+    ["Đã đóng", "Đã xóa"].includes(existing.status)
+  )
+    return (
+      <Empty
+        title="Tin đã đóng tuyển dụng"
+        description="Về danh sách để gia hạn thời gian hoặc đăng tuyển lại."
+        action={<ButtonLink href="/company/jobs">Về tin tuyển dụng</ButtonLink>}
+      />
+    );
   if (mode === "editor")
     return (
       <div className="form-width">
@@ -126,8 +150,10 @@ export default function Recruitment({ mode }: { mode?: string }) {
             className="stack"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (new Date(job.deadline + "T23:59:59") < new Date()) {
-                toast("Hạn nhận hồ sơ phải từ hôm nay trở đi.", true);
+              try {
+                deadlineISO(job.deadline);
+              } catch {
+                toast("Ngày kết thúc tuyển phải từ hôm nay trở đi.", true);
                 return;
               }
               const submitter = (e.nativeEvent as SubmitEvent)
@@ -219,6 +245,8 @@ export default function Recruitment({ mode }: { mode?: string }) {
               label="Hạn nhận hồ sơ"
               type="date"
               required
+              min={recruitmentDate()}
+              hint="Ngày kết thúc tuyển. Tin tự đóng sau 23:59 ngày đã chọn (giờ Việt Nam)."
               value={job.deadline}
               onChange={(e) => set("deadline", e.target.value)}
             />
@@ -373,19 +401,24 @@ export default function Recruitment({ mode }: { mode?: string }) {
                   value={stage}
                   onChange={(e) => setStage(e.target.value)}
                 />
-                <Select
-                  label="Người phụ trách"
-                  options={[
-                    "Chưa phân công",
-                    ...data.company.admins.map((a) => a.name),
-                  ]}
-                  value={assignee}
-                  onChange={(e) => setAssignee(e.target.value)}
-                />
+                {stage === "Phỏng vấn" &&
+                  !["Đã tuyển", "Từ chối"].includes(candidate.stage) && (
+                    <Button
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() => setShowInterview(true)}
+                    >
+                      Gửi thông báo cho ứng viên
+                    </Button>
+                  )}
                 <Button
                   onClick={() =>
                     run(
-                      service.updateApplication(candidate.id, stage, assignee),
+                      service.updateApplication(
+                        candidate.id,
+                        stage,
+                        candidate.assignee,
+                      ),
                       "Đã cập nhật hồ sơ",
                     )
                   }
@@ -433,6 +466,16 @@ export default function Recruitment({ mode }: { mode?: string }) {
               </Button>
             </div>
           </Modal>
+        )}
+        {showInterview && (
+          <InterviewInvitationForm
+            application={candidate}
+            onClose={() => setShowInterview(false)}
+            onSent={() => {
+              setStage("Phỏng vấn");
+              setShowInterview(false);
+            }}
+          />
         )}
       </>
     );
@@ -545,7 +588,6 @@ export default function Recruitment({ mode }: { mode?: string }) {
                     <th>Ứng viên</th>
                     <th>Vị trí</th>
                     <th>Trạng thái</th>
-                    <th>Người phụ trách</th>
                     <th />
                   </tr>
                 </thead>
@@ -565,7 +607,6 @@ export default function Recruitment({ mode }: { mode?: string }) {
                       <td>
                         <Status value={a.stage} />
                       </td>
-                      <td>{a.assignee}</td>
                       <td>
                         <Link href={`/company/candidates/detail?id=${a.id}`}>
                           Xem hồ sơ
@@ -628,7 +669,7 @@ export default function Recruitment({ mode }: { mode?: string }) {
           placeholder="Tìm tin tuyển dụng"
         />
       </div>
-      <Card className="no-padding">
+      <Card className="no-padding recruitment-job-list">
         <div className="table-scroll">
           <table className="data-table">
             <thead>
@@ -636,6 +677,7 @@ export default function Recruitment({ mode }: { mode?: string }) {
                 <th>Tin tuyển dụng</th>
                 <th>Hồ sơ</th>
                 <th>Trạng thái</th>
+                <th>Ngày kết thúc tuyển</th>
                 <th>Thao tác</th>
               </tr>
             </thead>
@@ -650,7 +692,7 @@ export default function Recruitment({ mode }: { mode?: string }) {
                       {j.location} · {j.mode}
                     </small>
                   </td>
-                  <td>
+                  <td data-label="Hồ sơ">
                     <Link href={`/company/candidates?job=${j.id}`}>
                       {
                         companyApplications.filter((a) => a.jobId === j.id)
@@ -659,32 +701,58 @@ export default function Recruitment({ mode }: { mode?: string }) {
                       ứng viên
                     </Link>
                   </td>
-                  <td>
+                  <td data-label="Trạng thái">
                     <Status value={j.status} />
                   </td>
-                  <td>
-                    <div className="row gap-sm">
-                      <Link href={`/company/jobs/new?id=${j.id}`}>
-                        Chỉnh sửa
-                      </Link>
-                      {j.status !== "Nháp" && (
-                        <Button
-                          variant="ghost"
-                          onClick={() =>
-                            run(
-                              service.upsertJob({
-                                ...j,
-                                status:
-                                  j.status === "Đang tuyển"
-                                    ? "Tạm dừng"
-                                    : "Đang tuyển",
-                              }),
-                              "Đã cập nhật trạng thái",
-                            )
-                          }
-                        >
-                          {j.status === "Đang tuyển" ? "Tạm dừng" : "Mở tuyển"}
-                        </Button>
+                  <td data-label="Ngày kết thúc tuyển">
+                    {j.deadline
+                      ? new Date(j.deadline).toLocaleDateString("vi-VN")
+                      : "Chưa đặt hạn"}
+                  </td>
+                  <td data-label="Thao tác">
+                    <div className="row gap-sm wrap">
+                      {j.status === "Đã đóng" ? (
+                        (["renew", "repost", "delete"] as const).map(
+                          (action) => (
+                            <Button
+                              key={action}
+                              variant={
+                                action === "delete" ? "danger" : "secondary"
+                              }
+                              disabled={busy}
+                              onClick={() => setLifecycle({ job: j, action })}
+                            >
+                              {jobActionLabels[action]}
+                            </Button>
+                          ),
+                        )
+                      ) : (
+                        <>
+                          <Link href={`/company/jobs/new?id=${j.id}`}>
+                            Chỉnh sửa
+                          </Link>
+                          {j.status !== "Nháp" && (
+                            <Button
+                              variant="ghost"
+                              onClick={() =>
+                                run(
+                                  service.upsertJob({
+                                    ...j,
+                                    status:
+                                      j.status === "Đang tuyển"
+                                        ? "Tạm dừng"
+                                        : "Đang tuyển",
+                                  }),
+                                  "Đã cập nhật trạng thái",
+                                )
+                              }
+                            >
+                              {j.status === "Đang tuyển"
+                                ? "Tạm dừng"
+                                : "Mở tuyển"}
+                            </Button>
+                          )}
+                        </>
                       )}
                     </div>
                   </td>
@@ -703,6 +771,28 @@ export default function Recruitment({ mode }: { mode?: string }) {
         )}
         <div className="table-caption">{jobs.length} tin tuyển dụng</div>
       </Card>
+      {lifecycle && (
+        <JobLifecycleDialog
+          action={lifecycle.action}
+          title={lifecycle.job.title}
+          deadline={lifecycle.job.deadline}
+          onClose={() => setLifecycle(null)}
+          onConfirm={(deadline) =>
+            run(
+              lifecycle.action === "renew"
+                ? service.renewJob(lifecycle.job.id, deadline)
+                : lifecycle.action === "repost"
+                  ? service.repostJob(lifecycle.job.id, deadline)
+                  : service.deleteJob(lifecycle.job.id),
+              lifecycle.action === "delete"
+                ? "Đã xóa bài đăng tuyển"
+                : lifecycle.action === "renew"
+                  ? "Đã gia hạn và mở tuyển lại"
+                  : "Đã tạo đợt tuyển mới",
+            )
+          }
+        />
+      )}
     </>
   );
 }

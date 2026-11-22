@@ -131,7 +131,7 @@ test("REC API recruiter creates, edits, publishes and closes using server versio
   await expect(
     page.getByLabel("Kỹ năng", { exact: true }),
   ).toHaveAccessibleDescription("Phân cách các kỹ năng bằng dấu phẩy.");
-  await page.getByLabel("Hạn ứng tuyển").fill("2027-12-31T17:00");
+  await page.getByLabel("Hạn ứng tuyển").fill("2027-12-31");
   await page.getByLabel("Câu hỏi sàng lọc").fill("Khi nào bạn có thể bắt đầu?");
   await page.getByRole("button", { name: "Lưu tin nháp", exact: true }).click();
   await expect(page).toHaveURL(/\/company\/jobs\?companyId=/);
@@ -157,6 +157,135 @@ test("REC API recruiter creates, edits, publishes and closes using server versio
   });
   expect(writes[0].body).not.toHaveProperty("createdByUserId");
   expect(writes[0].body).not.toHaveProperty("status");
+});
+
+test("REC API expired jobs can renew, repost and delete with version conflict recovery", async ({
+  page,
+}) => {
+  await mockIdentity(page, "company");
+  let jobs = [
+    {
+      ...initialJob(),
+      applicationDeadline: "2020-01-01T00:00:00Z",
+      version: 2,
+    },
+  ];
+  let conflict = true;
+  const writes: {
+    path: string;
+    method: string;
+    body: Record<string, unknown>;
+  }[] = [];
+  await page.route("**/api/services/rec/**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "GET")
+      return route.fulfill({ json: pageOf(jobs) });
+    const body = request.postDataJSON();
+    writes.push({ path, method: request.method(), body });
+    if (path.endsWith("/renew") && conflict) {
+      conflict = false;
+      jobs[0].version++;
+      return route.fulfill({
+        status: 409,
+        json: {
+          detail: "Dữ liệu đã thay đổi. Hãy tải lại phiên bản mới nhất.",
+        },
+      });
+    }
+    expect(body.version).toBe(jobs[0].version);
+    if (request.method() === "DELETE") {
+      jobs = jobs.slice(1);
+      return route.fulfill({ status: 204 });
+    }
+    const saved = {
+      ...jobs[0],
+      applicationDeadline: body.applicationDeadline,
+      status: "PUBLISHED",
+      version: jobs[0].version + 1,
+    };
+    if (path.endsWith("/renew")) jobs[0] = saved;
+    else
+      jobs.push({
+        ...saved,
+        jobId: "55555555-5555-4555-8555-555555555555",
+        version: 0,
+      });
+    return route.fulfill({ json: path.endsWith("/renew") ? jobs[0] : jobs[1] });
+  });
+  await page.goto(`/company/jobs?companyId=${companyId}`);
+  await expect(page.getByText("Đã đóng", { exact: true })).toBeVisible();
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect(page.getByRole("button", { name: "Xóa bài đăng tuyển", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: `.taste-skill/jobs-lifecycle/api-${width}-management.png`, fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page
+    .getByRole("button", { name: "Gia hạn thời gian", exact: true })
+    .click();
+  await page.getByLabel("Ngày kết thúc tuyển mới").fill("2027-12-31");
+  const confirm = page.getByRole("button", {
+    name: "Xác nhận gia hạn",
+    exact: true,
+  });
+  await confirm.click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "Dữ liệu đã thay đổi",
+  );
+  await expect.poll(() => jobs[0].version).toBe(3);
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await confirm.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Đang tuyển", { exact: true })).toBeVisible();
+  expect(writes[1].body).toEqual({
+    applicationDeadline: "2027-12-31T16:59:59.999Z",
+    version: 3,
+  });
+  jobs[0].status = "CLOSED";
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Đăng tuyển lại", exact: true })
+    .click();
+  await page.getByLabel("Ngày kết thúc tuyển mới").fill("2028-01-31");
+  await page.getByRole("button", { name: "Xác nhận đăng tuyển lại" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Java Developer", exact: true }),
+  ).toHaveCount(2);
+  await page
+    .getByRole("button", { name: "Xóa bài đăng tuyển", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Xác nhận xóa tin" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Java Developer", exact: true }),
+  ).toHaveCount(1);
+  expect(writes.at(-1)).toMatchObject({
+    method: "DELETE",
+    path: `/api/services/rec/jobs/${jobId}`,
+    body: { version: 4 },
+  });
+});
+
+test("REC API expired application pages cannot submit a new application", async ({
+  page,
+}) => {
+  await mockIdentity(page, "member");
+  await page.route("**/api/services/rec/**", (route) => {
+    expect(route.request().method()).toBe("GET");
+    return route.fulfill({
+      json: { ...initialJob(), applicationDeadline: "2020-01-01T00:00:00Z" },
+    });
+  });
+  await page.goto(`/jobs/apply?id=${jobId}`);
+  await expect(
+    page.getByRole("heading", { name: "Tin đã đóng hoặc hết hạn nhận hồ sơ" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Gửi hồ sơ ứng tuyển", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("REC API candidate retries the same submission key and withdraws the submitted application", async ({

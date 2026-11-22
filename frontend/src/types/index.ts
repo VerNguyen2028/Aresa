@@ -56,7 +56,8 @@ export type Job = {
   requirements: string;
   benefits: string;
   deadline: string;
-  status: "Đang tuyển" | "Nháp" | "Chờ duyệt" | "Tạm dừng" | "Đã đóng";
+  status:
+    "Đang tuyển" | "Nháp" | "Chờ duyệt" | "Tạm dừng" | "Đã đóng" | "Đã xóa";
   saved: boolean;
   match: number;
   questions: string[];
@@ -126,6 +127,29 @@ export type Conversation = {
   handoff: boolean;
   messages: Message[];
 };
+export type InterviewInvitationInput = {
+  subject: string;
+  startsAt: string;
+  format: "onsite" | "online";
+  location: string;
+  meetingUrl: string;
+  contact: string;
+  message: string;
+  attachment: {
+    name: string;
+    mimeType: string;
+    size: number;
+    dataUrl: string;
+  };
+};
+export type InterviewInvitation = InterviewInvitationInput & {
+  applicationId: string;
+  jobId: string;
+  jobTitle: string;
+  company: string;
+  candidateName: string;
+  sentAt: string;
+};
 export type Notice = {
   id: string;
   title: string;
@@ -134,6 +158,8 @@ export type Notice = {
   read: boolean;
   href: string;
   type: "job" | "network" | "message" | "system";
+  recipientEmail?: string;
+  interviewInvitation?: InterviewInvitation;
 };
 export type Company = {
   name: string;

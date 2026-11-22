@@ -1,0 +1,24 @@
+1:"$Sreact.fragment"
+2:I[22016,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js","/_next/static/chunks/22i43cg4l4-dq.js"],""]
+3:I[97367,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+8:I[97367,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js"],"ViewportBoundary"]
+9:I[97367,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js"],"MetadataBoundary"]
+b:I[39756,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js"],"default"]
+c:I[37457,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js"],"default"]
+f:I[67028,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js"],"Provider"]
+10:I[58298,["/_next/static/chunks/3fntmmi971322.js","/_next/static/chunks/0e7mr8c6-do0o.js","/_next/static/chunks/34w6ymq3vc8-e.js"],"default"]
+:HL["/_next/static/chunks/2ajpf8z2pi_24.css","style"]
+7:X
+e:X
+e:C
+0:{"buildId":"RYeTbih4iDJmqcZvqbkCL","data":[{"rsc":["$","$1","c",{"children":[["$","main",null,{"className":"standalone-empty","children":[["$","strong",null,{"className":"brand","children":"aresa."}],["$","h1",null,{"children":"Không tìm thấy trang"}],["$","p",null,{"children":"Đường dẫn này không còn tồn tại. Hãy trở lại bảng tin để tiếp tục."}],["$","$L2",null,{"href":"/feed","className":"btn btn-primary","children":"Về bảng tin"}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/22i43cg4l4-dq.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":"$@6","staleTime":"$7","varyParams":null},{"rsc":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L8",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","div",null,{"hidden":true,"children":["$","$L9",null,{"children":["$","$4",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Aresa — Kết nối để tiến xa"}],["$","meta","1",{"name":"description","content":"Mạng xã hội nghề nghiệp và tuyển dụng. Kết nối, chia sẻ và tìm cơ hội tiếp theo của bạn."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}]]}]}]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"isPartial":"$@a","staleTime":"$7","varyParams":null},{"rsc":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"isPartial":"$@d","staleTime":"$7","varyParams":"$e"},{"rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2ajpf8z2pi_24.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/3fntmmi971322.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/0e7mr8c6-do0o.js","async":true}]],["$","html",null,{"lang":"vi","className":"inter_f25834e-module__-QLlVq__variable","children":["$","body",null,{"children":["$","$Lf",null,{"children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$10","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/34w6ymq3vc8-e.js","async":true}]],"template":["$","$Lc",null,{}],"notFound":[["$","main",null,{"className":"standalone-empty","children":[["$","strong",null,{"className":"brand","children":"aresa."}],["$","h1",null,{"children":"Không tìm thấy trang"}],["$","p",null,{"children":"Đường dẫn này không còn tồn tại. Hãy trở lại bảng tin để tiếp tục."}],["$","$L2",null,{"href":"/feed","className":"btn btn-primary","children":"Về bảng tin"}]]}],[]]}]}]}]}]]}],"isPartial":"$@11","staleTime":"$7","varyParams":null}],"isUpgradeableISRFallback":false,"a":"$@12","rootVaryParams":null,"needsRuntimeRequest":"$@13"}
+5:null
+7:300
+13:true
+7:C
+12:0
+a:"$undefined"
+d:"$undefined"
+11:"$undefined"
+6:"$undefined"

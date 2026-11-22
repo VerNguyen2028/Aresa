@@ -2560,6 +2560,23 @@ small,
 .data-table td a {
   color: var(--blue);
 }
+.account-management-table {
+  white-space: normal;
+  min-width: 720px;
+}
+.account-management-table td:first-child {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+.account-management-table .row {
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 210px;
+}
+.account-management-table .btn {
+  padding: 8px 12px;
+  min-height: 40px;
+}
 .table-caption {
   padding: 17px 20px;
   border-top: 1px solid var(--border);

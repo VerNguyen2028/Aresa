@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { AdminIdentity, AdminStatus } from "@/components/admin-display";
 import { useApp } from "@/components/provider";
 import {
   Avatar,
@@ -1064,7 +1066,7 @@ function OrganizationQueue() {
     ),
   );
   return (
-    <div className="stack">
+    <div className="admin-verifications stack">
       <PageHeading
         title="Yêu cầu xác minh doanh nghiệp"
         description="Kiểm tra hồ sơ và quyết định quyền tuyển dụng của doanh nghiệp."
@@ -1086,37 +1088,57 @@ function OrganizationQueue() {
       <ResourceStatus {...state} />
       {!state.loading && !state.error && (
         <>
-          <Card>
+          <Card className="admin-table no-padding">
             {state.value?.items.length ? (
-              <div className="stack">
-                {state.value.items.map((request) => (
-                  <div className="between wrap" key={request.companyId}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <h2>
-                        {typeof request.businessInfo.legalName === "string" &&
-                        request.businessInfo.legalName.trim()
-                          ? request.businessInfo.legalName
-                          : "Yêu cầu xác minh"}
-                      </h2>
-                      <p
-                        className="muted small"
-                        style={{ overflowWrap: "anywhere" }}
-                      >
-                        {request.companyId}
-                      </p>
-                      <p className="muted small">
-                        {displayDate(request.submittedAt)} ·{" "}
-                        {verificationStatuses[request.status]}
-                      </p>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      onClick={() => setSelected(request.companyId)}
-                    >
-                      Xem hồ sơ
-                    </Button>
-                  </div>
-                ))}
+              <div
+                className="table-scroll"
+                role="region"
+                aria-label="Danh sách hồ sơ xác minh"
+                tabIndex={0}
+              >
+                <table className="data-table admin-responsive-table" role="table">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader">Doanh nghiệp</th>
+                      <th role="columnheader">Ngày gửi</th>
+                      <th role="columnheader">Trạng thái</th>
+                      <th role="columnheader">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    {state.value.items.map((request) => (
+                      <tr key={request.companyId} role="row">
+                        <td role="cell" className="admin-account-name">
+                          <AdminIdentity
+                            name={
+                              typeof request.businessInfo.legalName === "string" &&
+                              request.businessInfo.legalName.trim()
+                                ? request.businessInfo.legalName
+                                : "Yêu cầu xác minh"
+                            }
+                            detail={request.companyId}
+                          />
+                        </td>
+                        <td role="cell" className="admin-account-date">
+                          {displayDate(request.submittedAt)}
+                        </td>
+                        <td role="cell" className="admin-account-status">
+                          <AdminStatus
+                            value={verificationStatuses[request.status]}
+                          />
+                        </td>
+                        <td role="cell" className="admin-account-actions">
+                          <Button
+                            variant="ghost"
+                            onClick={() => setSelected(request.companyId)}
+                          >
+                            Xem hồ sơ <ArrowRight size={15} aria-hidden="true" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             ) : (
               <Empty

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/auth/backend": {},
+    "/api/auth/google": {},
+    "/api/services/[service]/[...path]": {}
+  }
+}

@@ -60,6 +60,12 @@ Mỗi doanh nghiệp dùng tài khoản chủ sở hữu tạo lúc đăng ký; 
 
 Để tìm kiếm dùng cùng UUID công việc với REC, đặt `CATALOG_SOURCE=rec-api` trong Job Search và cấu hình `REC_API_URL`, `ORG_API_URL`. Sau khi có dữ liệu, chạy lệnh dựng lại chỉ mục theo [README Job Search](../job-search-service/README.md), rồi khởi động lại dịch vụ. Đồng bộ hiện là snapshot thủ công; chưa cập nhật theo thời gian thực. Không đọc trực tiếp database của ORG/REC.
 
+Quản lý tin tuyển dụng: chọn ngày kết thúc tuyển (hết ngày theo giờ Việt Nam). Tin hết hạn tự đóng và dừng nhận hồ sơ. Gia hạn mở lại tin cũ, giữ lịch sử ứng viên; đăng tuyển lại tạo một đợt mới; xóa tin đã đóng gỡ khỏi danh sách và vẫn giữ hồ sơ đã nộp. Cả chế độ API và giao diện cục bộ có cùng các thao tác này. Chạy bộ kiểm thử riêng bằng `npx playwright test --config playwright.jobs.config.ts`; kiểm thử hợp đồng API nằm trong `tests/api-rec.spec.ts`.
+
+Thư mời phỏng vấn ở chế độ local: trong hồ sơ ứng viên của doanh nghiệp đã xác minh, chọn Phỏng vấn rồi bấm Gửi thông báo cho ứng viên. Biểu mẫu nhận tệp PDF/DOCX tối đa 5 MB, lịch phỏng vấn, hình thức, địa điểm/liên kết họp, liên hệ và lời nhắn. Gửi thành công đồng thời lưu trạng thái, lịch sử và thông báo theo email trong hồ sơ ứng tuyển. Ứng viên đăng nhập đúng email trong cùng dữ liệu trình duyệt sẽ mở và tải được tệp thư mời thực tế. Ô Người phụ trách đã được bỏ khỏi phần tiến trình tuyển dụng.
+
+Tệp và thông báo hiện lưu trong localStorage, chưa gửi email hay chuyển qua NOT/MEDIA/API; dung lượng tệp khả dụng còn phụ thuộc quota trình duyệt. Nếu không lưu được tệp, hệ thống báo lỗi và không ghi trạng thái/thông báo dở. Kiểm thử luồng này: `npx playwright test --config playwright.interview.config.ts` (máy chủ kiểm thử riêng ở cổng 3005).
+
 SOC/bảng tin, tin nhắn, hồ sơ cá nhân, lưu việc và phân tích CV chưa có API trong ba service này. Trong chế độ API, các thao tác đó báo chưa hỗ trợ, không ghi dữ liệu giả. `app_mobile` chưa nối API trong đợt này.
 
 Kiểm tra lớp HTTP và các màn hình API bằng `npm run test:web:api`: dùng Next.js cổng 3001, chỉ mục build riêng và backend giả lập cục bộ. Đây là kiểm tra hợp đồng và xử lý lỗi; không thay thế kiểm thử với PostgreSQL/IAM chạy thật.

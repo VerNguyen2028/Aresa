@@ -376,7 +376,7 @@ export default function Company({ mode }: { mode?: string }) {
             </Button>
           </div>
           <TextArea
-            label="Khi nào chuyển cho người phụ trách?"
+            label="Khi nào chuyển cho đội ngũ tuyển dụng?"
             value={company.handoffRule}
             onChange={(e) => set("handoffRule", e.target.value)}
           />

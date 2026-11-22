@@ -1,5 +1,6 @@
 import type { DemoData } from "@/types";
 import { extraNetworkDemoPeople } from "@/lib/network-demo-people";
+import { addLocalDemoAccounts } from "@/lib/local-demo-accounts";
 import { feedDemoPosts, legacyPostMediaRecord } from "@/lib/feed-demo-posts";
 
 export const initialData: DemoData = {
@@ -658,3 +659,5 @@ export const initialData: DemoData = {
     "20/09 · Khóa tài khoản Văn Thành vì spam",
   ],
 };
+
+addLocalDemoAccounts(initialData);

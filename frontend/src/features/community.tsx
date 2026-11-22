@@ -8,6 +8,7 @@ import {
   Bell,
   Briefcase,
   Check,
+  Download,
   MoreHorizontal,
   Send,
   Users,
@@ -22,14 +23,20 @@ import {
   Card,
   Empty,
   IconButton,
+  Modal,
   PageHeading,
   SearchInput,
   Tabs,
 } from "@/components/ui";
 import { service } from "@/services/aresa-service";
 import { companyOwnsConversation } from "@/lib/company-workspaces";
+import {
+  getInterviewAttachmentError,
+  noticeBelongsToSession,
+} from "@/lib/interview-invitation";
 import { CandidateProfile } from "./candidate-profile";
 import "./network.css";
+import "./interview-notifications.css";
 
 function useMessagePerson() {
   const { data, run, requireAuth } = useApp();
@@ -555,7 +562,7 @@ export function Messages({ mode }: { mode?: string }) {
               )}
               {business && thread.handoff && (
                 <div className="notice-box" style={{ margin: 14 }}>
-                  Ứng viên đang chờ người phụ trách.
+                  Ứng viên đang chờ đội ngũ tuyển dụng hỗ trợ.
                   <Button
                     variant="ghost"
                     onClick={() =>
@@ -671,10 +678,33 @@ export function Messages({ mode }: { mode?: string }) {
 }
 export function Notifications() {
   const { data, run } = useApp();
+  const router = useRouter();
+  const params = useSearchParams();
   const [tab, setTab] = useState("Tất cả");
-  const notices = data.notifications.filter(
-    (n) => tab !== "Chưa đọc" || !n.read,
+  const ownedNotices = data.notifications.filter((notice) =>
+    noticeBelongsToSession(notice, data.session),
   );
+  const notices = ownedNotices.filter((n) => tab !== "Chưa đọc" || !n.read);
+  const invitationId = params.get("invitation");
+  const selected = ownedNotices.find(
+    (notice) => notice.id === invitationId && notice.interviewInvitation,
+  );
+  const invitation = selected?.interviewInvitation;
+  const attachment = invitation?.attachment;
+  const attachmentError = invitation
+    ? getInterviewAttachmentError(attachment)
+    : undefined;
+  const safeMeetingUrl =
+    invitation?.format === "online" &&
+    /^https:\/\//i.test(invitation.meetingUrl)
+      ? invitation.meetingUrl
+      : undefined;
+  useEffect(() => {
+    if (selected && !selected.read)
+      void run(service.notificationAction(selected.id, "read"));
+  }, [selected?.id, selected?.read, run]);
+  const closeInvitation = () =>
+    router.replace("/notifications", { scroll: false });
   return (
     <>
       <PageHeading
@@ -685,9 +715,7 @@ export function Notifications() {
             variant="secondary"
             onClick={() =>
               run(
-                service.update((d) => {
-                  d.notifications.forEach((n) => (n.read = true));
-                }),
+                service.notificationAction("", "read-all"),
                 "Đã đánh dấu tất cả là đã đọc",
               )
             }
@@ -710,14 +738,10 @@ export function Notifications() {
             <Link
               className="grow"
               href={n.href}
-              onClick={() =>
-                run(
-                  service.update((d) => {
-                    const item = d.notifications.find((x) => x.id === n.id);
-                    if (item) item.read = true;
-                  }),
-                )
-              }
+              onClick={() => {
+                if (!n.interviewInvitation)
+                  void run(service.notificationAction(n.id, "read"));
+              }}
             >
               <h3>{n.title}</h3>
               <p>{n.content}</p>
@@ -726,15 +750,7 @@ export function Notifications() {
             {!n.read && <span className="unread-dot" />}
             <IconButton
               label="Xóa thông báo"
-              onClick={() =>
-                run(
-                  service.update((d) => {
-                    d.notifications = d.notifications.filter(
-                      (x) => x.id !== n.id,
-                    );
-                  }),
-                )
-              }
+              onClick={() => run(service.notificationAction(n.id, "remove"))}
             >
               <span>×</span>
             </IconButton>
@@ -747,6 +763,104 @@ export function Notifications() {
           />
         )}
       </Card>
+      {invitationId && !invitation && (
+        <p role="status">
+          Không tìm thấy thư mời phỏng vấn dành cho tài khoản này.
+        </p>
+      )}
+      {invitation && (
+        <Modal title="Thư mời phỏng vấn" onClose={closeInvitation}>
+          <div className="stack interview-invitation-details">
+            <h3>{invitation.subject}</h3>
+            <dl className="interview-invitation-summary">
+              <div>
+                <dt>Doanh nghiệp</dt>
+                <dd>{invitation.company}</dd>
+              </div>
+              <div>
+                <dt>Vị trí ứng tuyển</dt>
+                <dd>{invitation.jobTitle}</dd>
+              </div>
+              <div>
+                <dt>Ứng viên</dt>
+                <dd>{invitation.candidateName}</dd>
+              </div>
+              <div>
+                <dt>Thời gian</dt>
+                <dd>
+                  {new Date(invitation.startsAt).toLocaleString("vi-VN", {
+                    timeZone: "Asia/Ho_Chi_Minh",
+                    dateStyle: "full",
+                    timeStyle: "short",
+                  })}{" "}
+                  (giờ Việt Nam)
+                </dd>
+              </div>
+              <div>
+                <dt>Hình thức</dt>
+                <dd>
+                  {invitation.format === "online" ? "Trực tuyến" : "Trực tiếp"}
+                </dd>
+              </div>
+              {invitation.format === "online" ? (
+                <div>
+                  <dt>Liên kết phỏng vấn</dt>
+                  <dd>
+                    {safeMeetingUrl ? (
+                      <a
+                        href={safeMeetingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {safeMeetingUrl}
+                      </a>
+                    ) : (
+                      "Liên kết không hợp lệ. Vui lòng liên hệ doanh nghiệp."
+                    )}
+                  </dd>
+                </div>
+              ) : (
+                <div>
+                  <dt>Địa điểm</dt>
+                  <dd>{invitation.location}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Liên hệ</dt>
+                <dd>{invitation.contact}</dd>
+              </div>
+            </dl>
+            <section>
+              <h3>Nội dung thư mời</h3>
+              <p className="pre-line space-top">{invitation.message}</p>
+            </section>
+            <section className="stack">
+              <h3>Tệp thư mời</h3>
+              {attachment && (
+                <p>
+                  {attachment.name} · {Math.ceil(attachment.size / 1024)} KB
+                </p>
+              )}
+              {attachmentError ? (
+                <p role="status">{attachmentError}</p>
+              ) : (
+                attachment && (
+                  <a
+                    className="btn btn-secondary"
+                    href={attachment.dataUrl}
+                    download={attachment.name}
+                  >
+                    <Download size={17} /> Tải thư mời phỏng vấn
+                  </a>
+                )
+              )}
+            </section>
+            <Button variant="secondary" onClick={closeInvitation}>
+              Đóng thư mời
+            </Button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

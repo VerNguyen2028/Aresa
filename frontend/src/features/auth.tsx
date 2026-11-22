@@ -93,6 +93,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const companyAccount = !adminLogin && registrationRole === "company";
   const companyRegistration = mode === "register" && companyAccount;
   const entryMode = mode === "login" || mode === "register";
+  const oidcEntry = apiMode && (entryMode || adminLogin);
   const registrationReturnTo =
     !companyAccount && companyReturnTo ? null : returnTo;
   const authHref = (path: "/login" | "/register") => {
@@ -278,7 +279,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           <div className="bluebird-mobile-brand">
             <Brand href="/" />
           </div>
-          {entryMode && (
+          {entryMode && !oidcEntry && (
             <>
               <fieldset className="bluebird-role-choice" disabled={busy}>
                 <legend className="bluebird-sr-only">Loại tài khoản</legend>
@@ -334,17 +335,36 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               </nav>
             </>
           )}
-          <h1 className={entryMode ? "bluebird-sr-only" : "bluebird-heading"}>
+          <h1
+            className={
+              entryMode && !oidcEntry ? "bluebird-sr-only" : "bluebird-heading"
+            }
+          >
             {companyRegistration ? "Đăng ký doanh nghiệp" : titles[mode]?.[0]}
           </h1>
-          {(!entryMode || returnTo) && (
+          {(!entryMode || returnTo || oidcEntry) && (
             <p className="bluebird-intro">
-              {mode === "login" && returnTo
-                ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
-                : titles[mode]?.[1]}
+              {oidcEntry
+                ? "Aresa sử dụng IAM và Keycloak để bảo vệ tài khoản. Bạn sẽ đăng nhập bằng Google rồi quay lại ứng dụng."
+                : mode === "login" && returnTo
+                  ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
+                  : titles[mode]?.[1]}
             </p>
           )}
-          {sent ? (
+          {oidcEntry ? (
+            <div className="stack bluebird-service-note">
+              <LockKeyhole size={36} aria-hidden="true" />
+              <h2>Đăng nhập qua IAM</h2>
+              <p>
+                Tài khoản mới sẽ được tạo tự động sau lần đăng nhập Google đầu
+                tiên. Quyền doanh nghiệp hoặc quản trị do hệ thống IAM cấp.
+              </p>
+              <a className="btn btn-primary full" href="/api/auth/iam/google">
+                Tiếp tục với Google qua IAM
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          ) : sent ? (
             <div className="stack bluebird-service-note" role="status">
               <CircleAlert size={36} aria-hidden="true" />
               <h2>Dịch vụ mật khẩu chưa sẵn sàng</h2>
@@ -537,25 +557,27 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               returnTo={registrationReturnTo}
             />
           )}
-          <div className="bluebird-switch">
-            {mode === "login" ? (
-              <>
-                {companyAccount
-                  ? "Doanh nghiệp chưa có tài khoản?"
-                  : "Chưa có tài khoản?"}{" "}
-                <Link href={authHref("/register")}>Đăng ký ngay</Link>
-              </>
-            ) : mode === "register" ? (
-              <>
-                Đã có tài khoản?{" "}
-                <Link href={authHref("/login")}>Đăng nhập</Link>
-              </>
-            ) : adminLogin ? (
-              <Link href="/">Về trang giới thiệu</Link>
-            ) : (
-              <Link href={authHref("/login")}>Quay lại đăng nhập</Link>
-            )}
-          </div>
+          {!oidcEntry && (
+            <div className="bluebird-switch">
+              {mode === "login" ? (
+                <>
+                  {companyAccount
+                    ? "Doanh nghiệp chưa có tài khoản?"
+                    : "Chưa có tài khoản?"}{" "}
+                  <Link href={authHref("/register")}>Đăng ký ngay</Link>
+                </>
+              ) : mode === "register" ? (
+                <>
+                  Đã có tài khoản?{" "}
+                  <Link href={authHref("/login")}>Đăng nhập</Link>
+                </>
+              ) : adminLogin ? (
+                <Link href="/">Về trang giới thiệu</Link>
+              ) : (
+                <Link href={authHref("/login")}>Quay lại đăng nhập</Link>
+              )}
+            </div>
+          )}
           {entryMode && (
             <Link className="bluebird-explore" href="/">
               Khám phá Aresa trước <ArrowRight size={15} aria-hidden="true" />

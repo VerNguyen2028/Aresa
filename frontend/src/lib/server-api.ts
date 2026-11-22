@@ -1,7 +1,10 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 
-export const accessCookie = "aresa_api_access";
+export const accessCookie =
+  process.env.IAM_AUTH_MODE === "oidc"
+    ? process.env.IAM_AUTH_COOKIE_NAME?.trim() || "ARESA_AUTH"
+    : "aresa_api_access";
 export const noStore = { "Cache-Control": "no-store" };
 
 export class BodyLimitError extends Error {}

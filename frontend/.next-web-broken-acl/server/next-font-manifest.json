@@ -1,0 +1,13 @@
+{
+  "app": {
+    "[project]/src/app/[[...slug]]/page": [
+      "static/media/InterVariable-s.p.2c0y96ae70xfx.woff2"
+    ],
+    "[project]/src/app/_not-found/page": [
+      "static/media/InterVariable-s.p.2c0y96ae70xfx.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}
