@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm" version="3.1">
+    <entity class="com.aresa.core.model.Conversation" access="FIELD">
+        <table name="conversations" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="type">
+                <column length="16" nullable="false" />
+            </basic>
+            <basic name="mode">
+                <column length="16" />
+            </basic>
+            <basic name="modeVersion">
+                <column name="mode_version" />
+            </basic>
+            <basic name="companyId">
+                <column name="company_id" />
+            </basic>
+            <basic name="applicationId">
+                <column name="application_id" />
+            </basic>
+            <version name="version" />
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.HandoffAssignment" access="FIELD">
+        <table name="handoff_assignments" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="conversationId">
+                <column name="conversation_id" nullable="false" />
+            </basic>
+            <basic name="assigneeId">
+                <column name="assignee_id" />
+            </basic>
+            <basic name="status">
+                <column length="16" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Message" access="FIELD">
+        <table name="messages">
+            <unique-constraint>
+                <column-name>conversation_id</column-name>
+                <column-name>sender_id</column-name>
+                <column-name>client_message_id</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="conversationId">
+                <column name="conversation_id" nullable="false" />
+            </basic>
+            <basic name="senderId">
+                <column name="sender_id" nullable="false" />
+            </basic>
+            <basic name="clientMessageId">
+                <column name="client_message_id" nullable="false" />
+            </basic>
+            <basic name="sequence">
+                <column nullable="false" />
+            </basic>
+            <basic name="body">
+                <column length="4000" />
+            </basic>
+            <basic name="attachmentRefs">
+                <column name="attachment_refs" length="2048" />
+            </basic>
+            <basic name="modeVersion">
+                <column name="mode_version" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.MessageRequest" access="FIELD">
+        <table name="message_requests" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="fromId">
+                <column name="from_id" nullable="false" />
+            </basic>
+            <basic name="toId">
+                <column name="to_id" nullable="false" />
+            </basic>
+            <basic name="intro">
+                <column length="500" />
+            </basic>
+            <basic name="status">
+                <column length="16" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Participant" access="FIELD">
+        <table name="participants">
+            <unique-constraint>
+                <column-name>conversation_id</column-name>
+                <column-name>account_id</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="conversationId">
+                <column name="conversation_id" nullable="false" />
+            </basic>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="role">
+                <column length="16" />
+            </basic>
+            <basic name="unreadReminder">
+                <column name="unread_reminder" />
+            </basic>
+            <basic name="lastReadSeq">
+                <column name="last_read_seq" />
+            </basic>
+        </attributes>
+    </entity>
+</entity-mappings>

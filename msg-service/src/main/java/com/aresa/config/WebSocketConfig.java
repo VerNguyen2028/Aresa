@@ -9,6 +9,8 @@ import org.springframework.web.reactive.handler.SimpleUrlHandlerMapping;
 import org.springframework.web.reactive.socket.WebSocketHandler;
 import org.springframework.web.reactive.socket.server.support.WebSocketHandlerAdapter;
 
+import com.aresa.adapter.inbound.websocket.MessagingSocketHandler;
+
 import lombok.RequiredArgsConstructor;
 
 /**

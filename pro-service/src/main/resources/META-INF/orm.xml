@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm" version="3.1">
+    <entity class="com.aresa.core.model.Certificate" access="FIELD">
+        <table name="certificates" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="name">
+                <column length="200" nullable="false" />
+            </basic>
+            <basic name="issuer">
+                <column length="255" />
+            </basic>
+            <basic name="issueDate">
+                <column name="issue_date" />
+            </basic>
+            <basic name="expiryDate">
+                <column name="expiry_date" />
+            </basic>
+            <basic name="noExpiry">
+                <column name="no_expiry" />
+            </basic>
+            <basic name="credentialId">
+                <column name="credential_id" length="255" />
+            </basic>
+            <basic name="verifyUrl">
+                <column name="verify_url" length="1024" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Education" access="FIELD">
+        <table name="education">
+            <unique-constraint>
+                <column-name>account_id</column-name>
+                <column-name>school_text</column-name>
+                <column-name>degree</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="schoolText">
+                <column name="school_text" length="255" />
+            </basic>
+            <basic name="organizationId">
+                <column name="organization_id" />
+            </basic>
+            <basic name="degree">
+                <column length="255" />
+            </basic>
+            <basic name="major">
+                <column length="255" />
+            </basic>
+            <basic name="startYear">
+                <column name="start_year" />
+            </basic>
+            <basic name="endYear">
+                <column name="end_year" />
+            </basic>
+            <basic name="description">
+                <column length="3000" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Experience" access="FIELD">
+        <table name="experiences" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="title">
+                <column nullable="false" length="255" />
+            </basic>
+            <basic name="companyText">
+                <column name="company_text" length="255" />
+            </basic>
+            <basic name="organizationId">
+                <column name="organization_id" />
+            </basic>
+            <basic name="startDate">
+                <column name="start_date" />
+            </basic>
+            <basic name="endDate">
+                <column name="end_date" />
+            </basic>
+            <basic name="current">
+                <column name="is_current" />
+            </basic>
+            <basic name="description">
+                <column length="2000" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.FeaturedReference" access="FIELD">
+        <table name="featured" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="type">
+                <column length="16" nullable="false" />
+            </basic>
+            <basic name="postId">
+                <column name="post_id" />
+            </basic>
+            <basic name="url">
+                <column length="2048" />
+            </basic>
+            <basic name="fileId">
+                <column name="file_id" />
+            </basic>
+            <basic name="sortOrder">
+                <column name="sort_order" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.FieldVisibility" access="FIELD">
+        <table name="field_visibility">
+            <unique-constraint>
+                <column-name>account_id</column-name>
+                <column-name>field_name</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="fieldName">
+                <column name="field_name" length="64" nullable="false" />
+            </basic>
+            <basic name="level">
+                <column length="16" nullable="false" />
+            </basic>
+            <basic name="visibilityVersion">
+                <column name="visibility_version" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.JobSeekingPreference" access="FIELD">
+        <table name="job_seeking_preferences" />
+        <attributes>
+            <id name="accountId">
+                <column name="account_id" nullable="false" updatable="false" />
+            </id>
+            <basic name="desiredRole">
+                <column name="desired_role" length="255" />
+            </basic>
+            <basic name="expectedSalary">
+                <column name="expected_salary" length="64" />
+            </basic>
+            <basic name="location">
+                <column length="255" />
+            </basic>
+            <basic name="workMode">
+                <column name="work_mode" length="32" />
+            </basic>
+            <basic name="availableFrom">
+                <column name="available_from" />
+            </basic>
+            <basic name="audience">
+                <column length="16" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.PrimaryCvReference" access="FIELD">
+        <table name="primary_cv_references" />
+        <attributes>
+            <id name="accountId">
+                <column name="account_id" nullable="false" updatable="false" />
+            </id>
+            <basic name="fileId">
+                <column name="file_id" nullable="false" />
+            </basic>
+            <basic name="fileVersion">
+                <column name="file_version" nullable="false" />
+            </basic>
+            <basic name="status">
+                <column length="16" />
+            </basic>
+            <version name="version" />
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Profile" access="FIELD">
+        <table name="profiles" />
+        <pre-persist method-name="touch" />
+        <pre-update method-name="touch" />
+        <attributes>
+            <id name="accountId">
+                <column name="account_id" nullable="false" updatable="false" />
+            </id>
+            <basic name="displayName">
+                <column name="display_name" length="100" nullable="false" />
+            </basic>
+            <basic name="headline">
+                <column name="headline" length="220" />
+            </basic>
+            <basic name="location">
+                <column name="location" length="255" />
+            </basic>
+            <basic name="contactEmail">
+                <column name="contact_email" length="255" />
+            </basic>
+            <basic name="avatarFileId">
+                <column name="avatar_file_id" />
+            </basic>
+            <basic name="coverFileId">
+                <column name="cover_file_id" />
+            </basic>
+            <basic name="active">
+                <column name="active" nullable="false" />
+            </basic>
+            <version name="version" />
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.ProfileChangePreference" access="FIELD">
+        <table name="profile_change_preferences" />
+        <attributes>
+            <id name="accountId">
+                <column name="account_id" nullable="false" updatable="false" />
+            </id>
+            <basic name="notifyEnabled">
+                <column name="notify_enabled" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Skill" access="FIELD">
+        <table name="skills">
+            <unique-constraint>
+                <column-name>account_id</column-name>
+                <column-name>name_norm</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="name">
+                <column length="255" nullable="false" />
+            </basic>
+            <basic name="nameNorm">
+                <column name="name_norm" length="255" nullable="false" />
+            </basic>
+            <basic name="sortOrder">
+                <column name="sort_order" />
+            </basic>
+            <basic name="endorseCount">
+                <column name="endorse_count" />
+            </basic>
+        </attributes>
+    </entity>
+</entity-mappings>

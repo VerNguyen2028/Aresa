@@ -15,6 +15,19 @@ Tài liệu kiến trúc: arc42 v1.1 · Đặc tả chức năng: Service Functi
 
 > Phần của Cường phát triển trên nhánh `cuong`. Các thành viên khác làm trên nhánh riêng của mình.
 
+## Kiến trúc bên trong PRO, MSG và NOT
+
+Aresa dùng kiến trúc microservices ở cấp hệ thống. PRO, MSG và NOT áp dụng
+Hexagonal Architecture (Ports and Adapters) bên trong từng service:
+
+- `adapter.inbound` tiếp nhận HTTP, sự kiện RabbitMQ ở NOT và kết nối WebSocket ở MSG.
+  Các entry point có nghiệp vụ gọi qua interface trong `core.port.in`.
+- `core.application` hiện thực các use case và giữ ranh giới giao dịch Spring.
+  Các use case truy cập dữ liệu qua interface do `core.port.out` định nghĩa.
+- `adapter.outbound.persistence` dùng Spring Data JPA để hiện thực các port lưu trữ.
+  Mapping PostgreSQL nằm ở `src/main/resources/META-INF/orm.xml`. Các model
+  trong `core.model` dùng được độc lập với JPA.
+
 ## Điều kiện tiên quyết (chung)
 
 - JDK 21, Maven 3.9+, PostgreSQL đang chạy.

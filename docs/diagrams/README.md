@@ -33,6 +33,8 @@ Quy uoc net nhu anh REC: net dut = FK ngoai PK con (vd PROFILES -> EXPERIENCES),
 - Noi dung bang/cot giu nguyen 100% tu 3 file `*-erd.mmd`.
 
 ## 4b. C4 Level 4 — Code (class diagram tung service)
+Các file `*-class` ở mục này mô tả phiên bản phân lớp trước khi chuyển sang Hexagonal Architecture. Cấu trúc mã hiện tại của PRO, MSG và NOT được mô tả trong [README dự án](../../README.md#kiến-trúc-bên-trong-pro-msg-và-not).
+
 C4 L4 mo ta class ben trong moi service, chi giu 4 tang loi: **Controller -> Service -> Repository -> Entity** (da bo DTO / Common / Config / Consumer).
 
 | Service | File Mermaid | diagrams.net (layout sach) | SVG | Noi dung chinh |
