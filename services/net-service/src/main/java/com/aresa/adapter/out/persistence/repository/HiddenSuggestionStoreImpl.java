@@ -1,16 +1,25 @@
 package com.aresa.adapter.out.persistence.repository;
 
+import com.aresa.adapter.out.persistence.entity.HiddenConnectionSuggestion;
 import com.aresa.application.port.out.HiddenSuggestionStore;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class HiddenSuggestionStoreImpl implements HiddenSuggestionStore {
+    private final HiddenConnectionSuggestionRepository repository;
     private final JdbcTemplate jdbc;
 
-    public HiddenSuggestionStoreImpl(JdbcTemplate jdbc) {
+    public HiddenSuggestionStoreImpl(HiddenConnectionSuggestionRepository repository, JdbcTemplate jdbc) {
+        this.repository = repository;
         this.jdbc = jdbc;
+    }
+
+    @Override
+    public List<HiddenConnectionSuggestion> findByUserId(String userId) {
+        return repository.findByUserId(userId);
     }
 
     @Override

@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.aresa.adapter.out.persistence.entity.HiddenConnectionSuggestion;
 
 public interface HiddenConnectionSuggestionRepository
-        extends JpaRepository<HiddenConnectionSuggestion, String>, HiddenSuggestionStore {
+        extends JpaRepository<HiddenConnectionSuggestion, String> {
 
     List<HiddenConnectionSuggestion> findByUserId(String userId);
 }
