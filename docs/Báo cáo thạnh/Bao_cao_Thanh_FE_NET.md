@@ -8,14 +8,14 @@
 - **Cấu hình database tại môi trường lab:** `ddl-auto: update`; có SQL bổ sung index thủ công. Chưa dùng Flyway tự động hoặc cấu hình triển khai production.
 - **Principal tạm thời:** lấy từ `X-User-Id`. Header này **chưa được xác thực** khi chạy hai service độc lập; cần IAM/Gateway bảo vệ trước khi đưa ra môi trường thật.
 - **Quy ước dữ liệu:** FE sở hữu `fedb`, NET sở hữu `netdb`. Các `userId`, `postId` dùng giữa service là tham chiếu logic, không tạo khóa ngoại xuyên database.
-- **Kiến trúc hiện tại:** FE và NET đã chuyển sang Hexagonal Architecture (Ports and Adapters) ở 23/11/2026.
-- **Lưu ý về response:** FE hiện dùng `ApiResponse{code,message,data,correlationId}`; NET hiện dùng `ApiResponse{success,data,error}`. Hai định dạng **chưa đồng nhất** theo quy ước API toàn hệ thống, dù phần dữ liệu `data` có thể được phía FE đọc. Cần chốt và đồng bộ contract trước kiểm thử tích hợp.
+- **Kiến trúc hiện tại:** FE và NET đã được tổ chức lại theo hướng Hexagonal Architecture ở 23/11/2026. Đây chưa phải phân tách thuần: một số application package còn phụ thuộc framework hoặc adapter; chi tiết ở mục kiến trúc bên dưới.
+- **Response envelope:** FE và NET dùng cùng cấu trúc `ApiResponse{code,message,data,correlationId}`. Cần giữ cấu trúc này đồng bộ khi thay đổi contract.
 
 ---
 
-## Kiến trúc Hexagonal của FE và NET
+## Tổ chức theo hướng Hexagonal Architecture của FE và NET
 
-Aresa dùng kiến trúc microservices ở cấp hệ thống. Bên trong FE và NET, luồng xử lý được tách theo ranh giới:
+Aresa dùng kiến trúc microservices ở cấp hệ thống. Bên trong FE và NET, package đã được sắp xếp theo các thành phần Ports and Adapters:
 
 ```text
 Inbound adapter → Input port → Application service → Output port → Outbound adapter
@@ -24,10 +24,10 @@ Inbound adapter → Input port → Application service → Output port → Outbo
 
 ### Các package chính
 
-- `domain`: model, enum và exception/domain rule độc lập với adapter;
+- `domain`: model, enum và exception; tuy nhiên domain model của FE như `Post`, `Comment`, `Reaction` vẫn mang annotation JPA nên chưa độc lập hoàn toàn với persistence;
 - `application/port/in`: interface use case phía vào;
 - `application/port/out`: interface truy cập persistence, HTTP, messaging và persistence context;
-- `application/service`: hiện thực use case và ranh giới transaction;
+- `application/service`: hiện thực use case; một số service NET vẫn dùng Spring `@Transactional`, còn `ConnectionService` và port tương ứng dùng Spring `Page`/`Pageable`;
 - `adapter/in/web`: REST controller và DTO request/response;
 - `adapter/in/messaging`: RabbitMQ consumer của FE;
 - `adapter/out/persistence`: JPA repository, entity và implementation của output port;
@@ -35,7 +35,7 @@ Inbound adapter → Input port → Application service → Output port → Outbo
 - `adapter/out/messaging`: RabbitMQ relay/outbox publisher;
 - `adapter/config`: Spring wiring, RabbitMQ và cấu hình infrastructure.
 
-Cấu trúc mới giúp application service không phụ thuộc trực tiếp vào REST controller, JPA repository hoặc RabbitMQ implementation. Khi thay đổi database hoặc HTTP client, thay đổi chủ yếu nằm ở outbound adapter và không làm thay đổi contract use case.
+Việc sắp xếp package tạo ranh giới dễ nhận biết giữa use case và adapter, nhưng hướng phụ thuộc chưa hoàn toàn tuân thủ Hexagonal Architecture. Cụ thể, 18 file trong `application` của NET hiện import trực tiếp kiểu từ `adapter` (bao gồm persistence entity và DTO web); cần chuyển các kiểu dùng chung vào domain/application hoặc mapping tại adapter để loại bỏ phụ thuộc ngược. FE hiện không có import `com.aresa.adapter.*` từ package `application`, nhưng các entity trong `domain` vẫn phụ thuộc JPA. Do đó báo cáo mô tả đây là quá trình chuyển đổi theo hướng Hexagonal, chưa khẳng định domain/application đã độc lập hoàn toàn khỏi framework/infrastructure.
 
 ---
 
@@ -56,7 +56,7 @@ Nguồn: arc42 phần FE; SFS UC-FE-01–13, UC-FE-15 và các quy tắc liên q
 | `repost_references` | `RepostReference` | Liên kết bài đăng lại với bài nguồn | PK `id`; unique `repost_post_id`; `source_post_id`; phải kiểm tra quyền trên wrapper **và** nguồn |
 | `outbox_events` | `OutboxEvent` | Sự kiện nghiệp vụ chờ gửi đi sau commit | PK `id`; `routing_key`, JSON `envelope`, `occurred_at`, `lease_until`, `sent_at`, `attempts` |
 
-**Luồng lưu trữ Hexagonal:** `REST/Messaging Adapter → Input Port → Application Service → Output Port → JPA/HTTP/RabbitMQ Adapter → fedb/netdb/broker`. `PostAccessService` là application service kiểm tra quyền dùng lại ở API đọc nội dung và tương tác; `NetworkClientService` hiện là HTTP outbound adapter gọi NET với timeout đã cấu hình. `OutboxWriter` là persistence adapter ghi sự kiện trong cùng transaction FE.
+**Luồng xử lý theo các package hiện tại:** `REST/Messaging Adapter → Input Port → Application Service → Output Port → JPA/HTTP/RabbitMQ Adapter → fedb/netdb/broker`. Đây là mô hình tổ chức mong muốn; ranh giới chưa sạch hoàn toàn do các phụ thuộc framework/adapter được ghi nhận tại phần kiến trúc ở đầu báo cáo. `PostAccessService` là application service kiểm tra quyền dùng lại ở API đọc nội dung và tương tác; `NetworkClientService` hiện là HTTP outbound adapter gọi NET với timeout đã cấu hình. `OutboxWriter` ghi sự kiện trong cùng transaction FE.
 
 **Điểm ràng buộc hiện tại:** `@Version` kiểm soát cập nhật bài viết/bình luận; reaction, lưu và ẩn dùng UNIQUE tổ hợp; `post_audiences.post_id` và `repost_references.repost_post_id` là UNIQUE một cột. Các ID nối giữa những bảng FE là tham chiếu logic (String), mã JPA hiện tại không khai báo quan hệ ORM hoặc FK SQL. Tệp `src/main/resources/manual-migration-fe.sql` tạo index hỗ trợ relay outbox; **chưa** được chạy tự động như Flyway migration.
 
@@ -200,7 +200,7 @@ ERD chỉnh sửa nằm tại `docs/Báo cáo thạnh/ERD_FE_NET_sua.drawio` (m�
 
 | Hạng mục | Trạng thái tại bản cập nhật 23/11/2026 | Mã nguồn liên quan |
 |---|---|---|
-| Kiến trúc FE/NET | Đã chuyển sang Hexagonal Architecture bằng package `domain`, `application/port`, `application/service`, `adapter/in` và `adapter/out` | Hai service trong `services/fe-service` và `services/net-service` |
+| Kiến trúc FE/NET | Đã sắp xếp theo hướng Hexagonal; còn phụ thuộc Spring trong application, JPA trong FE domain và phụ thuộc application→adapter ở NET | Hai service trong `services/fe-service` và `services/net-service` |
 | FE — đọc relationship theo lô | Có REST client gửi tối đa 100 ID, kiểm `success`, số lượng, target và bản ghi trùng; lỗi NET làm fail-closed | `NetworkClientService`, `NetworkClientServiceTest` |
 | FE — phân trang feed | Đã chỉnh nhánh trang đủ `size` nhưng còn bài chưa quét; 100 bài/batch, tối đa 500 bài/quét | `FeedService`, `FeedServiceTest` |
 | FE — kiểm quyền repost | Kiểm quyền của wrapper và bài nguồn, dùng facts nạp sẵn và fallback đơn khi thiếu target | `PostAccessService`, `PostAccessServiceTest` |
@@ -247,8 +247,8 @@ Các lệnh `mvn test` của FE và NET kết thúc thành công. Các bước i
 
 1. `X-User-Id` chưa có IAM/Gateway xác thực và ràng buộc danh tính; hai service chỉ an toàn trong môi trường demo nội bộ có kiểm soát.
 2. `PublishingGuard` đang giữ cơ chế fail-closed khi chưa kết nối IAM/GOV/MED. Cờ `DEMO_BYPASS_EXTERNAL_CHECKS=true` chỉ dành cho môi trường bài lab biệt lập.
-3. `ApiResponse` FE `{code,message,data,correlationId}` và NET `{success,data,error}` chưa đồng nhất; cần chốt contract và correlation ID trước khi công bố API chính thức.
-4. `OUTBOX_PUBLISHER_ENABLED=false` theo cấu hình mặc định; bật relay cần broker/exchange/consumer và test idempotency end-to-end.
+3. Ranh giới Hexagonal chưa thuần: NET application còn import các kiểu adapter và dùng Spring transaction/pagination; FE domain model vẫn mang JPA annotation. Cần tách domain model khỏi persistence entity, chuyển framework-specific pagination/transaction ra adapter hoặc application boundary phù hợp, và đưa DTO web khỏi application.
+4. `OUTBOX_PUBLISHER_ENABLED` mặc định `false` ở cả hai service; `CONSUMER_ENABLED` mặc định `false` ở FE. Relay/consumer đã có implementation nhưng không chạy nếu không bật cấu hình và cung cấp broker phù hợp.
 5. Dữ liệu NET cũ có thể thiếu canonical pair hoặc có lời mời PENDING trùng; phải sao lưu, kiểm tra/khử trùng rồi mới chạy `manual-migration-net.sql`. Với production cần migration được duyệt, rollback và `ddl-auto=validate`.
 6. REST batch facts đã triển khai nhưng gRPC batch, bulk SQL, kiểm soát quota, xác thực đối tượng từ IAM và hợp đồng NOT vẫn còn là công việc tiếp theo.
 

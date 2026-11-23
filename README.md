@@ -17,15 +17,17 @@ Tài liệu kiến trúc: arc42 v1.1 · Đặc tả chức năng: Service Functi
 
 ## Kiến trúc bên trong FE và NET
 
-Aresa dùng kiến trúc microservices ở cấp hệ thống. Hai service FE và NET do Thạnh phụ trách áp dụng Hexagonal Architecture (Ports and Adapters) bên trong từng service:
+Aresa dùng kiến trúc microservices ở cấp hệ thống. FE và NET được sắp xếp package theo hướng Hexagonal Architecture (Ports and Adapters), nhưng hiện chưa tách hoàn toàn domain/application khỏi framework và adapter:
 
-- `domain` chứa model, enum và rule nghiệp vụ độc lập với framework.
+- `domain` chứa model, enum và rule nghiệp vụ; một số model FE (`Post`, `Comment`, `Reaction`...) vẫn có annotation JPA.
 - `application/port/in` khai báo các use case mà adapter đầu vào có thể gọi.
 - `application/port/out` khai báo các port lưu trữ, messaging và dịch vụ bên ngoài.
-- `application/service` hiện thực use case, điều phối nghiệp vụ và ranh giới transaction.
+- `application/service` hiện thực use case; NET còn dùng Spring `@Transactional`, Spring `Page`/`Pageable` và có các phụ thuộc trực tiếp từ application sang adapter.
 - `adapter/in/web` tiếp nhận HTTP từ REST API; `adapter/in/messaging` tiếp nhận sự kiện RabbitMQ.
 - `adapter/out/persistence` hiện thực JPA repository; `adapter/out/messaging` và `adapter/out/http` kết nối RabbitMQ, NET hoặc dịch vụ bên ngoài.
 - Spring configuration và mapping JPA được đặt ở các package `adapter/config`, `adapter/out/persistence` hoặc các package adapter tương ứng.
+
+Đây là trạng thái chuyển đổi theo hướng Hexagonal; các phụ thuộc ngược và framework-specific types nêu trên là phần việc còn lại để đạt ranh giới thuần.
 
 ## Điều kiện tiên quyết (chung)
 
