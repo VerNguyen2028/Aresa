@@ -2,7 +2,6 @@ package com.aresa.adapter.in.web;
 
 import org.springframework.web.bind.annotation.*;
 
-import com.aresa.adapter.in.web.ApiResponse;
 import com.aresa.domain.Idempotency;
 import com.aresa.adapter.in.web.dto.FollowStateResponse;
 import com.aresa.domain.TargetType;

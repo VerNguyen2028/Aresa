@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
 
-import com.aresa.adapter.in.web.ApiResponse;
 import com.aresa.application.port.in.NetworkQueryUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;

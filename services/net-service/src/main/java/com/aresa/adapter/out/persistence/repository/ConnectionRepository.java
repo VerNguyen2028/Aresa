@@ -3,6 +3,7 @@ package com.aresa.adapter.out.persistence.repository;
 import com.aresa.application.port.out.ConnectionStore;
 
 import java.util.List;
+import java.util.Objects;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -34,7 +35,19 @@ public interface ConnectionRepository
             @Param("userId") String userId
     );
 
-    @Override default java.util.Optional<Connection> findConnectionById(String id) { return findById(id); }
-    @Override default Connection saveConnection(Connection connection) { return saveAndFlush(connection); }
-    @Override default void deleteConnection(Connection connection) { delete(connection); }
-    @Override default void flushConnections() { flush(); }}
+    @Override default java.util.Optional<Connection> findConnectionById(String id) {
+        return findById(Objects.requireNonNull(id));
+    }
+
+    @Override default Connection saveConnection(Connection connection) {
+        return saveAndFlush(Objects.requireNonNull(connection));
+    }
+
+    @Override default void deleteConnection(Connection connection) {
+        delete(Objects.requireNonNull(connection));
+    }
+
+    @Override default void flushConnections() {
+        flush();
+    }
+}

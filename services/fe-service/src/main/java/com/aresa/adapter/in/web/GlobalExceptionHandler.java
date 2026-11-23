@@ -8,7 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -35,7 +37,7 @@ public class GlobalExceptionHandler {
         return UUID.randomUUID().toString();
     }
 
-    private ResponseEntity<ApiResponse<?>> build(HttpStatus status, String code, String message) {
+    private ResponseEntity<ApiResponse<?>> build(@NonNull HttpStatusCode status, String code, String message) {
         return ResponseEntity.status(status).body(ApiResponse.builder()
                 .code(code).message(message).correlationId(correlationId()).build());
     }

@@ -72,12 +72,12 @@ public class SuggestionService implements SuggestionUseCase {
                 String candidate = other(c, friend);
                 if (!candidate.equals(userId) && !mine.contains(candidate)
                         && !hiddenIds.contains(candidate)) {
-                    mutualCount.merge(candidate, 1, Integer::sum);
+                    mutualCount.put(candidate, mutualCount.getOrDefault(candidate, 0) + 1);
                 }
             }
         }
         List<String> ranked = new ArrayList<>(mutualCount.keySet());
-        ranked.sort(Comparator.<String>comparingInt(mutualCount::get).reversed()
+        ranked.sort(Comparator.<String>comparingInt(candidate -> mutualCount.getOrDefault(candidate, 0)).reversed()
                 .thenComparing(Comparator.naturalOrder()));
         List<SuggestionResponse> result = new ArrayList<>();
         for (String candidate : ranked) {

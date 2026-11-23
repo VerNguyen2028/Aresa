@@ -1,14 +1,41 @@
 # Báo cáo Database + API — FE, NET
 
 - **Người thực hiện:** Nguyễn Văn Thạnh
-- **Ngày cập nhật:** 29/09/2026
+- **Ngày cập nhật:** 23/11/2026
 - **Căn cứ:** arc42 *Kiến trúc Mạng xã hội nghề nghiệp* (phần FE/NET, luồng tích hợp); *Service Functional Specification* (UC-FE-01–17, UC-NET-01–13); *Cross Service Contract Specification Aresa* (CT-FE, CT-NET và event E09/E10); *Tài liệu đặc tả yêu cầu phần mềm* (quy tắc BR-FE, BR-NET).
 
 - **Stack chung:** Java 21, Spring Boot 3.3.13, Maven, Spring Data JPA/Hibernate, PostgreSQL (mỗi service sở hữu database riêng), Spring Validation, springdoc OpenAPI (`/swagger-ui.html`), RabbitMQ relay dạng tùy chọn.
 - **Cấu hình database tại môi trường lab:** `ddl-auto: update`; có SQL bổ sung index thủ công. Chưa dùng Flyway tự động hoặc cấu hình triển khai production.
 - **Principal tạm thời:** lấy từ `X-User-Id`. Header này **chưa được xác thực** khi chạy hai service độc lập; cần IAM/Gateway bảo vệ trước khi đưa ra môi trường thật.
 - **Quy ước dữ liệu:** FE sở hữu `fedb`, NET sở hữu `netdb`. Các `userId`, `postId` dùng giữa service là tham chiếu logic, không tạo khóa ngoại xuyên database.
+- **Kiến trúc hiện tại:** FE và NET đã chuyển sang Hexagonal Architecture (Ports and Adapters) ở 23/11/2026.
 - **Lưu ý về response:** FE hiện dùng `ApiResponse{code,message,data,correlationId}`; NET hiện dùng `ApiResponse{success,data,error}`. Hai định dạng **chưa đồng nhất** theo quy ước API toàn hệ thống, dù phần dữ liệu `data` có thể được phía FE đọc. Cần chốt và đồng bộ contract trước kiểm thử tích hợp.
+
+---
+
+## Kiến trúc Hexagonal của FE và NET
+
+Aresa dùng kiến trúc microservices ở cấp hệ thống. Bên trong FE và NET, luồng xử lý được tách theo ranh giới:
+
+```text
+Inbound adapter → Input port → Application service → Output port → Outbound adapter
+     HTTP/RabbitMQ       Use case       Domain logic      Store/Client     JPA/HTTP/RabbitMQ
+```
+
+### Các package chính
+
+- `domain`: model, enum và exception/domain rule độc lập với adapter;
+- `application/port/in`: interface use case phía vào;
+- `application/port/out`: interface truy cập persistence, HTTP, messaging và persistence context;
+- `application/service`: hiện thực use case và ranh giới transaction;
+- `adapter/in/web`: REST controller và DTO request/response;
+- `adapter/in/messaging`: RabbitMQ consumer của FE;
+- `adapter/out/persistence`: JPA repository, entity và implementation của output port;
+- `adapter/out/http`: HTTP client FE→NET;
+- `adapter/out/messaging`: RabbitMQ relay/outbox publisher;
+- `adapter/config`: Spring wiring, RabbitMQ và cấu hình infrastructure.
+
+Cấu trúc mới giúp application service không phụ thuộc trực tiếp vào REST controller, JPA repository hoặc RabbitMQ implementation. Khi thay đổi database hoặc HTTP client, thay đổi chủ yếu nằm ở outbound adapter và không làm thay đổi contract use case.
 
 ---
 
@@ -29,13 +56,13 @@ Nguồn: arc42 phần FE; SFS UC-FE-01–13, UC-FE-15 và các quy tắc liên q
 | `repost_references` | `RepostReference` | Liên kết bài đăng lại với bài nguồn | PK `id`; unique `repost_post_id`; `source_post_id`; phải kiểm tra quyền trên wrapper **và** nguồn |
 | `outbox_events` | `OutboxEvent` | Sự kiện nghiệp vụ chờ gửi đi sau commit | PK `id`; `routing_key`, JSON `envelope`, `occurred_at`, `lease_until`, `sent_at`, `attempts` |
 
-**Luồng lưu trữ:** `Controller → Service → Repository → fedb`. `PostAccessService` là tầng kiểm tra quyền dùng lại ở API đọc nội dung và thao tác tương tác; `NetworkClientService` gọi NET với timeout kết nối/đọc cấu hình được. `OutboxWriter` ghi sự kiện trong cùng giao dịch FE.
+**Luồng lưu trữ Hexagonal:** `REST/Messaging Adapter → Input Port → Application Service → Output Port → JPA/HTTP/RabbitMQ Adapter → fedb/netdb/broker`. `PostAccessService` là application service kiểm tra quyền dùng lại ở API đọc nội dung và tương tác; `NetworkClientService` hiện là HTTP outbound adapter gọi NET với timeout đã cấu hình. `OutboxWriter` là persistence adapter ghi sự kiện trong cùng transaction FE.
 
 **Điểm ràng buộc hiện tại:** `@Version` kiểm soát cập nhật bài viết/bình luận; reaction, lưu và ẩn dùng UNIQUE tổ hợp; `post_audiences.post_id` và `repost_references.repost_post_id` là UNIQUE một cột. Các ID nối giữa những bảng FE là tham chiếu logic (String), mã JPA hiện tại không khai báo quan hệ ORM hoặc FK SQL. Tệp `src/main/resources/manual-migration-fe.sql` tạo index hỗ trợ relay outbox; **chưa** được chạy tự động như Flyway migration.
 
 ### 1.2. API — 3 controller, 17 endpoint
 
-Prefix chung `/api/v1`; các route dưới đây là những endpoint **thực sự khai báo trong bản FE/NET đã sửa ngày 29/09/2026**. Tham chiếu SFS chỉ chỉ ra nghiệp vụ liên quan, không có nghĩa tất cả điều kiện chấp nhận đã được tích hợp.
+Prefix chung `/api/v1`; các route dưới đây là những endpoint thực sự khai báo trong mã nguồn FE/NET tại bản cập nhật 23/11/2026. Tham chiếu SFS chỉ chỉ ra nghiệp vụ liên quan, không có nghĩa tất cả điều kiện chấp nhận đã được tích hợp.
 
 **PostController — tạo, đọc, sửa, xóa và đăng lại:**
 
@@ -171,8 +198,9 @@ ERD chỉnh sửa nằm tại `docs/Báo cáo thạnh/ERD_FE_NET_sua.drawio` (m�
 
 ## 4. Thay đổi mã nguồn và đối chiếu kiểm thử
 
-| Hạng mục | Trạng thái trong bản đã sửa 29/09/2026 | Mã nguồn liên quan |
+| Hạng mục | Trạng thái tại bản cập nhật 23/11/2026 | Mã nguồn liên quan |
 |---|---|---|
+| Kiến trúc FE/NET | Đã chuyển sang Hexagonal Architecture bằng package `domain`, `application/port`, `application/service`, `adapter/in` và `adapter/out` | Hai service trong `services/fe-service` và `services/net-service` |
 | FE — đọc relationship theo lô | Có REST client gửi tối đa 100 ID, kiểm `success`, số lượng, target và bản ghi trùng; lỗi NET làm fail-closed | `NetworkClientService`, `NetworkClientServiceTest` |
 | FE — phân trang feed | Đã chỉnh nhánh trang đủ `size` nhưng còn bài chưa quét; 100 bài/batch, tối đa 500 bài/quét | `FeedService`, `FeedServiceTest` |
 | FE — kiểm quyền repost | Kiểm quyền của wrapper và bài nguồn, dùng facts nạp sẵn và fallback đơn khi thiếu target | `PostAccessService`, `PostAccessServiceTest` |
@@ -206,7 +234,14 @@ curl -X POST http://localhost:8080/api/v1/network/relationships/batch ^
   -d "{\"targetIds\":[\"user-2\",\"user-3\"]}"
 ```
 
-**Lưu ý:** đây là lệnh kiểm tra API với ID minh họa, không phải kết quả chạy thật. Trong môi trường chỉnh sửa hiện tại, đã kiểm tra cú pháp Java/biên dịch một số DTO độc lập khi sửa FE/NET, **chưa** chạy đầy đủ Maven unit test, tích hợp PostgreSQL, broker RabbitMQ hoặc kiểm thử hợp đồng liên service. Không diễn đạt các bước trên thành “đã test thành công” nếu chưa có log thực nghiệm.
+**Kết quả Maven test đã chạy sau chuyển Hexagonal Architecture:**
+
+| Service | Test | Failure | Error | Skipped | Kết quả |
+|---|---:|---:|---:|---:|---|
+| `net-service` | 28 | 0 | 0 | 1 | Pass |
+| `fe-service` | 29 | 0 | 0 | 1 | Pass |
+
+Các lệnh `mvn test` của FE và NET kết thúc thành công. Các bước integration bằng PostgreSQL thực tế, RabbitMQ và browser/UI chưa được ghi là đã chạy nếu chưa có kết quả end-to-end tương ứng.
 
 ### 4.2. Rủi ro và phần việc còn thiếu
 
@@ -224,4 +259,4 @@ curl -X POST http://localhost:8080/api/v1/network/relationships/batch ^
 - **Mã nguồn:** `services/fe-service` và `services/net-service` trong bản sửa dựa trên `Aresa-thanh(6).zip` ngày 29/09/2026; bản gốc lưu tại file ZIP nguồn.
 - **ERD:** `docs/Báo cáo thạnh/ERD_FE_NET_sua.drawio`; hai ảnh `ERD_FE_xem_truoc.png` và `ERD_NET_xem_truoc.png` chỉ để xem, ưu tiên file Draw.io khi cập nhật hình và tên cột.
 - **Các tài liệu đặc tả:** `docs/Documents/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep.md`; `Service_Functional_Specification.md`; `Cross_Service_Contract_Specification_Aresa.md`; `TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM (1).md`.
-- **Lịch sử:** báo cáo ngày 15/09/2026 phản ánh skeleton; báo cáo ngày 22/09/2026 phản ánh FE/NET chuyển sang DB thật và nghiệp vụ hiện có. Bản hiện tại ghi nhận các thay đổi FE/NET và ERD ngày 29/09/2026, không thay thế báo cáo lịch sử.
+- **Lịch sử:** báo cáo ngày 15/09/2026 phản ánh skeleton; báo cáo ngày 22/09/2026 phản ánh FE/NET chuyển sang DB thật và nghiệp vụ hiện có. Bản cập nhật ngày 23/11/2026 bổ sung kiến trúc Hexagonal và kết quả Maven test của FE/NET; không thay thế các báo cáo lịch sử.

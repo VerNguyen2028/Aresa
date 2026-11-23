@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
-import com.aresa.adapter.in.web.ApiResponse;
 import com.aresa.adapter.in.web.dto.ConnectionPageResponse;
 import com.aresa.adapter.in.web.dto.HiddenSuggestionRequest;
 import com.aresa.adapter.in.web.dto.InvitationPageResponse;

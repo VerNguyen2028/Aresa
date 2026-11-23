@@ -8,6 +8,7 @@ import com.aresa.domain.InvitationDirection;
 import com.aresa.application.port.out.*;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,7 +30,6 @@ class InvitationServiceTest {
     @InjectMocks InvitationService service;
 
     // Mockito.any() trả về null khi khai báo matcher, không phải giá trị gọi repository thực tế.
-    @SuppressWarnings("null")
     @Test void acceptWritesOneConnectionAndOneFact() {
         var inv = new ConnectionInvitation();
         inv.setId("inv1"); inv.setSenderId("u1"); inv.setReceiverId("u2");
@@ -37,7 +37,7 @@ class InvitationServiceTest {
         when(invitations.findInvitationById("inv1")).thenReturn(Optional.of(inv));
         when(pairLock.bumpVersion("u1", "u2")).thenReturn(2L);
         when(connections.saveConnection(any(Connection.class))).thenAnswer(i -> {
-            Connection value=i.getArgument(0);
+            Connection value = Objects.requireNonNull(i.getArgument(0));
             value.setId("connection1"); return value;
         });
         when(invitations.saveInvitation(inv)).thenReturn(inv);
@@ -127,7 +127,9 @@ class InvitationServiceTest {
                 .thenReturn(List.of(recvPending, recvWithdrawn, recvRejected));
         var page = service.list("me", null, null, null, null, null, 10);
         assertEquals(List.of("a", "c", "d"),
-                page.items().stream().map(com.aresa.adapter.in.web.dto.InvitationResponse::id).toList());
+                page.items().stream()
+                        .map(response -> Objects.requireNonNull(response).id())
+                        .toList());
         assertNull(page.nextCursor());
     }
 
@@ -140,11 +142,15 @@ class InvitationServiceTest {
                 .thenReturn(List.of(i1, i2, i3));
         var first = service.list("me", InvitationDirection.SENT, null, null, null, null, 2);
         assertEquals(List.of("a", "b"),
-                first.items().stream().map(com.aresa.adapter.in.web.dto.InvitationResponse::id).toList());
+                first.items().stream()
+                        .map(response -> Objects.requireNonNull(response).id())
+                        .toList());
         assertNotNull(first.nextCursor());
         var second = service.list("me", InvitationDirection.SENT, null, null, null, first.nextCursor(), 2);
         assertEquals(List.of("c"),
-                second.items().stream().map(com.aresa.adapter.in.web.dto.InvitationResponse::id).toList());
+                second.items().stream()
+                        .map(response -> Objects.requireNonNull(response).id())
+                        .toList());
         assertNull(second.nextCursor());
     }
 }

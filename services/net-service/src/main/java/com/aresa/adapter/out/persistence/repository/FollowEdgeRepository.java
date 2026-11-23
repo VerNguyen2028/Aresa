@@ -2,6 +2,7 @@ package com.aresa.adapter.out.persistence.repository;
 
 import com.aresa.application.port.out.FollowStore;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,6 +28,15 @@ public interface FollowEdgeRepository
             String targetId
     );
 
-    @Override default FollowEdge saveFollowEdge(FollowEdge edge) { return saveAndFlush(edge); }
-    @Override default void deleteFollowEdge(FollowEdge edge) { delete(edge); }
-    @Override default void flushFollowEdges() { flush(); }}
+    @Override default FollowEdge saveFollowEdge(FollowEdge edge) {
+        return saveAndFlush(Objects.requireNonNull(edge));
+    }
+
+    @Override default void deleteFollowEdge(FollowEdge edge) {
+        delete(Objects.requireNonNull(edge));
+    }
+
+    @Override default void flushFollowEdges() {
+        flush();
+    }
+}

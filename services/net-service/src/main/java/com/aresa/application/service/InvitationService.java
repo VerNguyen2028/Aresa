@@ -209,8 +209,10 @@ public class InvitationService implements InvitationUseCase {
                 .filter(i -> status == null || i.getStatus() == status)
                 .filter(i -> from == null || !i.getCreatedAt().isBefore(from))
                 .filter(i -> to == null || !i.getCreatedAt().isAfter(to))
-                .sorted(Comparator.comparing(ConnectionInvitation::getCreatedAt)
-                        .thenComparing(ConnectionInvitation::getId).reversed())
+                .sorted(Comparator.comparing(
+                                (ConnectionInvitation invitation) ->
+                                        Objects.requireNonNull(invitation).getCreatedAt())
+                        .thenComparing(invitation -> Objects.requireNonNull(invitation).getId()).reversed())
                 .filter(i -> decoded == null || decoded.isAfter(i.getCreatedAt(), i.getId()))
                 .limit((long) size + 1)
                 .toList();

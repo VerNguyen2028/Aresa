@@ -57,8 +57,9 @@ public class ConnectionService implements ConnectionUseCase {
         }
         Cursor decoded = Cursor.decode(cursor);
         List<Connection> filtered = connectionRepository.findAllByUser(userId).stream()
-                .sorted(Comparator.comparing(Connection::getCreatedAt)
-                        .thenComparing(Connection::getId).reversed())
+                .sorted(Comparator.comparing(
+                                (Connection connection) -> Objects.requireNonNull(connection).getCreatedAt())
+                        .thenComparing(connection -> Objects.requireNonNull(connection).getId()).reversed())
                 .filter(c -> decoded == null || decoded.isAfter(c.getCreatedAt(), c.getId()))
                 .limit((long) size + 1)
                 .toList();

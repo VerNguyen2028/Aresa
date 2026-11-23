@@ -207,15 +207,18 @@ public class EngagementService implements com.aresa.application.port.in.Engageme
         }
         Cursor decoded = Cursor.decode(cursor);
         List<SavedPost> window = savedPostStore.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .sorted(java.util.Comparator.comparing(SavedPost::getCreatedAt)
-                        .thenComparing(SavedPost::getId).reversed())
+                .sorted(java.util.Comparator.comparing(
+                                (SavedPost saved) -> Objects.requireNonNull(saved).getCreatedAt())
+                        .thenComparing(saved -> Objects.requireNonNull(saved).getId()).reversed())
                 .filter(sp -> decoded == null || decoded.isAfter(sp.getCreatedAt(), sp.getId()))
                 .limit((long) size + 1)
                 .toList();
         boolean more = window.size() > size;
         List<SavedPost> page = more ? window.subList(0, size) : window;
 
-        List<String> postIds = page.stream().map(SavedPost::getPostId).toList();
+        List<String> postIds = page.stream()
+                .map(saved -> Objects.requireNonNull(saved).getPostId())
+                .toList();
         Map<String, Post> loaded = new java.util.HashMap<>();
         postRepository.findAllById(postIds).forEach(p -> loaded.put(p.getId(), p));
         Set<String> authors = new LinkedHashSet<>();
