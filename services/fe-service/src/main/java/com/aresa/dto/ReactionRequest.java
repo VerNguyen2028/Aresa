@@ -1,6 +1,6 @@
 package com.aresa.dto;
 
-import com.aresa.entity.ReactionType;
+import com.aresa.domain.ReactionType;
 
 import jakarta.validation.constraints.NotNull;
 

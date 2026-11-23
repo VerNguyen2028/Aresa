@@ -1,6 +1,6 @@
 package com.aresa.dto;
 
-import com.aresa.entity.AudienceType;
+import com.aresa.domain.AudienceType;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

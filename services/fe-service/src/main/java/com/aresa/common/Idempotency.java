@@ -5,7 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-import com.aresa.exception.BadRequestException;
+import com.aresa.domain.exception.BadRequestException;
 
 /** Chuẩn hóa idempotency key và băm payload đã chuẩn hóa (SHA-256) theo Contract mục 2. */
 public final class Idempotency {

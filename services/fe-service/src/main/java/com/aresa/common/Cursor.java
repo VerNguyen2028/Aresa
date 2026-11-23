@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Base64;
 
-import com.aresa.exception.BadRequestException;
+import com.aresa.domain.exception.BadRequestException;
 
 /** Cursor keyset (createdAt, id) Base64 URL-safe, cùng định dạng với cursor của bảng tin. */
 public record Cursor(LocalDateTime at, String id) {

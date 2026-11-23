@@ -1,9 +1,9 @@
 package com.aresa.dto;
 
 import java.time.LocalDateTime;
-import com.aresa.entity.AudienceType;
-import com.aresa.entity.Post;
-import com.aresa.entity.PostState;
+import com.aresa.domain.AudienceType;
+import com.aresa.domain.Post;
+import com.aresa.domain.PostState;
 
 public record PostResponse(
         String id, String authorId, String body, PostState state,
