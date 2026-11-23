@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
 class FollowServiceTest {
     @Mock FollowStore follows;
     @Mock BlockStore blocks;
-    @Mock InvitationPairLockService pairLock;
+    @Mock InvitationPairLockPort pairLock;
     @InjectMocks FollowService service;
 
     @Test void repeatedPutReturnsExistingWithoutExtraWriteOrVersion() {

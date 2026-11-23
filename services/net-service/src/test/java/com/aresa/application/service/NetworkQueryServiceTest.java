@@ -18,7 +18,7 @@ class NetworkQueryServiceTest {
     @Mock ConnectionStore connections;
     @Mock FollowStore follows;
     @Mock BlockStore blocks;
-    @Mock InvitationPairLockService pairLock;
+    @Mock InvitationPairLockPort pairLock;
     @InjectMocks NetworkQueryService network;
 
     private Connection pair(String low, String high) {

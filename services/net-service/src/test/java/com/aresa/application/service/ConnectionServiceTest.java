@@ -3,6 +3,8 @@ package com.aresa.application.service;
 import com.aresa.adapter.out.persistence.entity.Connection;
 import com.aresa.application.exception.ForbiddenException;
 import com.aresa.application.port.out.ConnectionStore;
+import com.aresa.application.port.out.PersistenceContextPort;
+import com.aresa.application.port.out.InvitationPairLockPort;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +19,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ConnectionServiceTest {
     @Mock ConnectionStore connections;
-    @Mock InvitationPairLockService pairLock;
+    @Mock InvitationPairLockPort pairLock;
     @InjectMocks ConnectionService service;
 
     private Connection connection(String id, String low, String high, LocalDateTime at) {

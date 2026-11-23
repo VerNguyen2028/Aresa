@@ -41,6 +41,10 @@ public class InvitationService implements InvitationUseCase {
     /** UC-NET-07 bước 4: giới hạn lời mời PENDING đã gửi; 0 = chưa bật (SRS chưa chốt con số). */
     private int maxPendingSent;
 
+    public void setMaxPendingSent(int maxPendingSent) {
+        this.maxPendingSent = maxPendingSent;
+    }
+
     @Transactional
     public InvitationResponse create(String senderId, CreateInvitationRequest request) {
         Objects.requireNonNull(request, "request");
@@ -145,7 +149,7 @@ public class InvitationService implements InvitationUseCase {
         if (!actor.equals(allowed)) throw new ForbiddenException("Không có quyền thao tác lời mời");
         // Initial read only discovers pair; all state checks happen after pair row lock.
         pairLock.lock(row.getSenderId(), row.getReceiverId());
-        persistenceContext.refresh(row)
+        persistenceContext.refresh(row);
         if (!actor.equals(recipient ? row.getReceiverId() : row.getSenderId()))
             throw new ForbiddenException("Không có quyền thao tác lời mời");
         return row;

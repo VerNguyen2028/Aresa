@@ -4,17 +4,14 @@ import com.aresa.adapter.out.persistence.entity.*;
 import com.aresa.domain.InvitationStatus;
 import com.aresa.domain.InvitationDirection;
 import com.aresa.application.port.out.*;
-import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -24,9 +21,9 @@ class InvitationServiceTest {
     @Mock InvitationStore invitations;
     @Mock ConnectionStore connections;
     @Mock BlockStore blocks;
-    @Mock InvitationPairLockService pairLock;
+    @Mock InvitationPairLockPort pairLock;
     @Mock OutboxWriter outbox;
-    @Mock EntityManager entityManager;
+    @Mock com.aresa.application.port.out.PersistenceContextPort persistenceContext;
     @InjectMocks InvitationService service;
 
     // Mockito.any() trả về null khi khai báo matcher, không phải giá trị gọi repository thực tế.
@@ -42,7 +39,7 @@ class InvitationServiceTest {
             value.setId("connection1"); return value;
         });
         when(invitations.saveInvitation(inv)).thenReturn(inv);
-        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager", Objects.requireNonNull(entityManager));
+        
         assertEquals(InvitationStatus.ACCEPTED, service.accept("u2", "inv1", 0).status());
         verify(pairLock).lock("u1","u2");
         verify(connections,times(1)).saveConnection(any(Connection.class));
@@ -70,8 +67,7 @@ class InvitationServiceTest {
         var inv = invitation("inv1", "u1", "u2", InvitationStatus.ACCEPTED, LocalDateTime.now());
         inv.setVersion(1L);
         when(invitations.findInvitationById("inv1")).thenReturn(Optional.of(inv));
-        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager",
-                Objects.requireNonNull(entityManager));
+
         // expectedVersion cũ (0) vì client chưa nhận được ACK: vẫn phải trả kết quả cũ.
         assertEquals(InvitationStatus.ACCEPTED, service.accept("u2", "inv1", 0).status());
         verify(connections, never()).saveConnection(any(Connection.class));
@@ -82,8 +78,7 @@ class InvitationServiceTest {
         var inv = invitation("inv1", "u1", "u2", InvitationStatus.ACCEPTED, LocalDateTime.now());
         inv.setVersion(1L);
         when(invitations.findInvitationById("inv1")).thenReturn(Optional.of(inv));
-        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager",
-                Objects.requireNonNull(entityManager));
+
         assertEquals(InvitationStatus.ACCEPTED, service.withdraw("u1", "inv1", 0).status());
         verify(connections, never()).deleteConnection(any(Connection.class));
         verifyNoInteractions(outbox);
@@ -93,8 +88,7 @@ class InvitationServiceTest {
         var inv = invitation("inv1", "u1", "u2", InvitationStatus.WITHDRAWN, LocalDateTime.now());
         inv.setVersion(1L);
         when(invitations.findInvitationById("inv1")).thenReturn(Optional.of(inv));
-        ReflectionTestUtils.setField(Objects.requireNonNull(service), "entityManager",
-                Objects.requireNonNull(entityManager));
+
         assertThrows(com.aresa.application.exception.ConflictException.class,
                 () -> service.accept("u2", "inv1", 1));
         verify(connections, never()).saveConnection(any(Connection.class));

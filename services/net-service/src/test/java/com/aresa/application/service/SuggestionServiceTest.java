@@ -13,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -25,7 +24,7 @@ class SuggestionServiceTest {
     @Mock BlockStore blocks;
     @Mock InvitationStore invitations;
     @Mock HiddenSuggestionStore hidden;
-    @Mock JdbcTemplate jdbc;
+
     @InjectMocks SuggestionService service;
 
     private Connection pair(String a, String b) {
@@ -57,7 +56,7 @@ class SuggestionServiceTest {
 
     @Test void hideRejectsSelf() {
         assertThrows(BadRequestException.class, () -> service.hide("me", "me", null));
-        verifyNoInteractions(jdbc);
+        verifyNoInteractions(hidden);
     }
 
     @Test void invalidLimitIsBadRequest() {

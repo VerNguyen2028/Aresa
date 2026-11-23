@@ -5,4 +5,5 @@ import java.util.List;
 
 public interface HiddenSuggestionStore {
     List<HiddenConnectionSuggestion> findByUserId(String userId);
+    void hideOrUpdate(String userId, String targetUserId, String feedback);
 }
