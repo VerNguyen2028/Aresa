@@ -1,7 +1,5 @@
 package com.aresa.adapter.out.persistence.repository;
 
-import com.aresa.application.port.out.HiddenSuggestionStore;
-
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;

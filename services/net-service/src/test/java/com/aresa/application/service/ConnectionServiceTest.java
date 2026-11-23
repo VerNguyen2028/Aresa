@@ -20,6 +20,7 @@ import static org.mockito.Mockito.*;
 class ConnectionServiceTest {
     @Mock ConnectionStore connections;
     @Mock InvitationPairLockPort pairLock;
+    @Mock PersistenceContextPort persistenceContext;
     @InjectMocks ConnectionService service;
 
     private Connection connection(String id, String low, String high, LocalDateTime at) {
