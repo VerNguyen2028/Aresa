@@ -1,5 +1,7 @@
 package com.aresa.application.service;
 
+import com.aresa.application.port.out.InvitationPairLockPort;
+
 import com.aresa.adapter.out.persistence.entity.*;
 import com.aresa.domain.InvitationStatus;
 import com.aresa.domain.InvitationDirection;
@@ -95,7 +97,7 @@ class InvitationServiceTest {
     }
 
     @Test void quotaIsCheckedAfterBlockPendingAndConnection() {
-        ReflectionTestUtils.setField(Objects.requireNonNull(service), "maxPendingSent", 2);
+        service.setMaxPendingSent(2);
         when(invitations.countBySenderIdAndStatus("u1", InvitationStatus.PENDING)).thenReturn(2L);
         var req = new com.aresa.adapter.in.web.dto.CreateInvitationRequest("u2", null);
         assertThrows(com.aresa.application.exception.QuotaExceededException.class,
@@ -104,7 +106,7 @@ class InvitationServiceTest {
     }
 
     @Test void blockWinsOverQuota() {
-        ReflectionTestUtils.setField(Objects.requireNonNull(service), "maxPendingSent", 1);
+        service.setMaxPendingSent(1);
         when(blocks.existsByBlockerIdAndBlockedUserId("u1", "u2")).thenReturn(true);
         var req = new com.aresa.adapter.in.web.dto.CreateInvitationRequest("u2", null);
         assertThrows(com.aresa.application.exception.ForbiddenException.class, () -> service.create("u1", req));
