@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aresa.domain.Idempotency;
-import com.aresa.adapter.out.persistence.entity.IdempotencyRecord;
+import com.aresa.domain.IdempotencyRecord;
 import com.aresa.application.exception.IdempotencyConflictException;
 import com.aresa.application.port.out.IdempotencyStore;
 import com.fasterxml.jackson.databind.ObjectMapper;

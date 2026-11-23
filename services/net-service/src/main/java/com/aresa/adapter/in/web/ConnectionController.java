@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import com.aresa.domain.Idempotency;
 import com.aresa.adapter.in.web.dto.CreateInvitationRequest;
 import com.aresa.adapter.in.web.dto.InvitationResponse;
-import com.aresa.adapter.out.persistence.entity.Connection;
+import com.aresa.application.model.CreateInvitationCommand;
+import com.aresa.application.model.InvitationView;
+import com.aresa.domain.Connection;
 import com.aresa.application.port.in.ConnectionUseCase;
 import com.aresa.application.port.in.IdempotencyUseCase;
 import com.aresa.application.port.in.InvitationUseCase;
@@ -52,13 +54,15 @@ public class ConnectionController {
             CreateInvitationRequest request) {
 
         // Retry cùng key + cùng payload trả lại lời mời cũ; khác payload → 409 IDEMPOTENCY_CONFLICT.
-        InvitationResponse response =
+        InvitationView result =
                 idempotencyService.execute(
                         userId, "invitation.create", request.targetId(), idempotencyKey,
                         Idempotency.hash(request.targetId(), request.message()),
-                        InvitationResponse.class,
-                        () -> invitationService.create(userId, request)
+                        InvitationView.class,
+                        () -> invitationService.create(userId,
+                                new CreateInvitationCommand(request.targetId(), request.message()))
                 );
+        InvitationResponse response = invitationResponse(result);
 
         if (response.senderId().equals(request.targetId())) {
             return ResponseEntity.ok(ApiResponse.ok(response));
@@ -80,7 +84,7 @@ public class ConnectionController {
             String id, @RequestParam long expectedVersion) {
 
         return ApiResponse.ok(
-                invitationService.accept(userId, id, expectedVersion)
+                invitationResponse(invitationService.accept(userId, id, expectedVersion))
         );
     }
 
@@ -98,7 +102,7 @@ public class ConnectionController {
             String id, @RequestParam long expectedVersion) {
 
         return ApiResponse.ok(
-                invitationService.reject(userId, id, expectedVersion)
+                invitationResponse(invitationService.reject(userId, id, expectedVersion))
         );
     }
 
@@ -116,7 +120,7 @@ public class ConnectionController {
             String id, @RequestParam long expectedVersion) {
 
         return ApiResponse.ok(
-                invitationService.withdraw(userId, id, expectedVersion)
+                invitationResponse(invitationService.withdraw(userId, id, expectedVersion))
         );
     }
 
@@ -127,7 +131,7 @@ public class ConnectionController {
             String userId) {
 
         return ApiResponse.ok(
-                invitationService.received(userId)
+                invitationService.received(userId).stream().map(ConnectionController::invitationResponse).toList()
         );
     }
 
@@ -138,7 +142,7 @@ public class ConnectionController {
             String userId) {
 
         return ApiResponse.ok(
-                invitationService.sent(userId)
+                invitationService.sent(userId).stream().map(ConnectionController::invitationResponse).toList()
         );
     }
 
@@ -177,5 +181,10 @@ public class ConnectionController {
         );
 
         return ResponseEntity.noContent().build();
+    }
+
+    private static InvitationResponse invitationResponse(InvitationView invitation) {
+        return new InvitationResponse(invitation.id(), invitation.senderId(), invitation.receiverId(),
+                invitation.message(), invitation.status(), invitation.version(), invitation.createdAt());
     }
 }

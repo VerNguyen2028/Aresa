@@ -1,7 +1,7 @@
 package com.aresa.application.service;
 
-import com.aresa.adapter.out.persistence.entity.Connection;
-import com.aresa.adapter.out.persistence.entity.HiddenConnectionSuggestion;
+import com.aresa.domain.Connection;
+import com.aresa.domain.HiddenConnectionSuggestion;
 import com.aresa.domain.InvitationStatus;
 import com.aresa.application.exception.BadRequestException;
 import com.aresa.application.port.out.*;

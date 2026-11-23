@@ -2,7 +2,7 @@ package com.aresa.application.service;
 
 import com.aresa.application.port.out.InvitationPairLockPort;
 
-import com.aresa.adapter.out.persistence.entity.FollowEdge;
+import com.aresa.domain.FollowEdge;
 import com.aresa.domain.TargetType;
 import com.aresa.application.exception.BadRequestException;
 import com.aresa.application.port.out.BlockStore;

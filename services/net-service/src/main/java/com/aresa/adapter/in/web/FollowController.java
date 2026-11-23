@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.aresa.domain.Idempotency;
 import com.aresa.adapter.in.web.dto.FollowStateResponse;
+import com.aresa.application.model.FollowState;
 import com.aresa.domain.TargetType;
 import com.aresa.application.port.in.FollowUseCase;
 import com.aresa.application.port.in.IdempotencyUseCase;
@@ -41,13 +42,14 @@ public class FollowController {
             @RequestHeader(value = "Idempotency-Key", required = false)
             String idempotencyKey) {
 
-        return ApiResponse.ok(idempotencyService.execute(
+        FollowState state = idempotencyService.execute(
                 userId, "follow.set", type + ":" + targetId, idempotencyKey,
-                Idempotency.hash("follow", type, targetId), FollowStateResponse.class,
+                Idempotency.hash("follow", type, targetId), FollowState.class,
                 () -> {
                     followService.follow(userId, type, targetId);
                     return followService.state(userId, type, targetId);
-                }));
+                });
+        return ApiResponse.ok(followStateResponse(state));
     }
 
     /** DELETE lặp lại vẫn thành công; trả following=false (UC-FE-14, UC-NET-09). */
@@ -66,12 +68,18 @@ public class FollowController {
             @RequestHeader(value = "Idempotency-Key", required = false)
             String idempotencyKey) {
 
-        return ApiResponse.ok(idempotencyService.execute(
+        FollowState state = idempotencyService.execute(
                 userId, "follow.unset", type + ":" + targetId, idempotencyKey,
-                Idempotency.hash("unfollow", type, targetId), FollowStateResponse.class,
+                Idempotency.hash("unfollow", type, targetId), FollowState.class,
                 () -> {
                     followService.unfollow(userId, type, targetId);
                     return followService.state(userId, type, targetId);
-                }));
+                });
+        return ApiResponse.ok(followStateResponse(state));
+    }
+
+    private static FollowStateResponse followStateResponse(FollowState state) {
+        return new FollowStateResponse(state.targetType(), state.targetId(), state.following(),
+                state.followerCount(), state.version());
     }
 }

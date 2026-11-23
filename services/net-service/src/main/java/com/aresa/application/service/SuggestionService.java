@@ -12,9 +12,9 @@ import java.util.Set;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.aresa.adapter.in.web.dto.SuggestionResponse;
-import com.aresa.adapter.out.persistence.entity.Connection;
-import com.aresa.adapter.out.persistence.entity.HiddenConnectionSuggestion;
+import com.aresa.application.model.SuggestionView;
+import com.aresa.domain.Connection;
+import com.aresa.domain.HiddenConnectionSuggestion;
 import com.aresa.domain.InvitationStatus;
 import com.aresa.application.exception.BadRequestException;
 import com.aresa.application.port.out.BlockStore;
@@ -52,7 +52,7 @@ public class SuggestionService implements SuggestionUseCase {
     }
 
     @Transactional(readOnly = true)
-    public List<SuggestionResponse> suggestions(String userId, int limit) {
+    public List<SuggestionView> suggestions(String userId, int limit) {
         if (userId == null || userId.isBlank()) {
             throw new BadRequestException("Principal không hợp lệ");
         }
@@ -79,7 +79,7 @@ public class SuggestionService implements SuggestionUseCase {
         List<String> ranked = new ArrayList<>(mutualCount.keySet());
         ranked.sort(Comparator.<String>comparingInt(candidate -> mutualCount.getOrDefault(candidate, 0)).reversed()
                 .thenComparing(Comparator.naturalOrder()));
-        List<SuggestionResponse> result = new ArrayList<>();
+        List<SuggestionView> result = new ArrayList<>();
         for (String candidate : ranked) {
             if (result.size() >= limit) break;
             boolean blocked = blocks.existsByBlockerIdAndBlockedUserId(userId, candidate)
@@ -87,7 +87,7 @@ public class SuggestionService implements SuggestionUseCase {
             boolean pending = invitations.countBetweenUsers(userId, candidate,
                     InvitationStatus.PENDING) > 0;
             if (!blocked && !pending) {
-                result.add(new SuggestionResponse(candidate, "MUTUAL_CONNECTIONS"));
+                result.add(new SuggestionView(candidate, "MUTUAL_CONNECTIONS"));
             }
         }
         return result;

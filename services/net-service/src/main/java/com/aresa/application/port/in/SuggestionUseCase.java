@@ -1,9 +1,9 @@
 package com.aresa.application.port.in;
 
-import com.aresa.adapter.in.web.dto.SuggestionResponse;
+import com.aresa.application.model.SuggestionView;
 import java.util.List;
 
 public interface SuggestionUseCase {
     void hide(String userId, String targetUserId, String feedback);
-    List<SuggestionResponse> suggestions(String userId, int limit);
+    List<SuggestionView> suggestions(String userId, int limit);
 }

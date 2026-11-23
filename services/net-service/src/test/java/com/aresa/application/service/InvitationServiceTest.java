@@ -2,9 +2,11 @@ package com.aresa.application.service;
 
 import com.aresa.application.port.out.InvitationPairLockPort;
 
-import com.aresa.adapter.out.persistence.entity.*;
+import com.aresa.domain.Connection;
+import com.aresa.domain.ConnectionInvitation;
 import com.aresa.domain.InvitationStatus;
 import com.aresa.domain.InvitationDirection;
+import com.aresa.application.model.CreateInvitationCommand;
 import com.aresa.application.port.out.*;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,8 +39,9 @@ class InvitationServiceTest {
         when(invitations.findInvitationById("inv1")).thenReturn(Optional.of(inv));
         when(pairLock.bumpVersion("u1", "u2")).thenReturn(2L);
         when(connections.saveConnection(any(Connection.class))).thenAnswer(i -> {
-            Connection value = Objects.requireNonNull(i.getArgument(0));
-            value.setId("connection1"); return value;
+            Connection value = new Connection();
+            value.setId("connection1");
+            return value;
         });
         when(invitations.saveInvitation(inv)).thenReturn(inv);
         
@@ -47,6 +50,24 @@ class InvitationServiceTest {
         verify(connections,times(1)).saveConnection(any(Connection.class));
         verify(outbox,times(1)).append(eq("ConnectionAccepted"),
              eq("network.connection.accepted.v1"), eq("connection1"), eq(2L), eq("inv1"), anyMap());
+    }
+
+    @Test void createReturnsPersistenceGeneratedFieldsFromSavedDomainModel() {
+        var savedAt = LocalDateTime.now();
+        when(invitations.saveInvitation(any(ConnectionInvitation.class))).thenAnswer(i -> {
+            ConnectionInvitation saved = new ConnectionInvitation();
+            saved.setId("generated-id");
+            saved.setSenderId("u1");
+            saved.setReceiverId("u2");
+            saved.setStatus(InvitationStatus.PENDING);
+            saved.setCreatedAt(savedAt);
+            return saved;
+        });
+
+        var result = service.create("u1", new CreateInvitationCommand("u2", "hello"));
+
+        assertEquals("generated-id", result.id());
+        assertEquals(savedAt, result.createdAt());
     }
     @Test void wrongActorCannotAccept() {
         var inv=new ConnectionInvitation(); inv.setId("inv1");
@@ -99,7 +120,7 @@ class InvitationServiceTest {
     @Test void quotaIsCheckedAfterBlockPendingAndConnection() {
         service.setMaxPendingSent(2);
         when(invitations.countBySenderIdAndStatus("u1", InvitationStatus.PENDING)).thenReturn(2L);
-        var req = new com.aresa.adapter.in.web.dto.CreateInvitationRequest("u2", null);
+        var req = new com.aresa.application.model.CreateInvitationCommand("u2", null);
         assertThrows(com.aresa.application.exception.QuotaExceededException.class,
                 () -> service.create("u1", req));
         verify(invitations, never()).saveInvitation(any(ConnectionInvitation.class));
@@ -108,7 +129,7 @@ class InvitationServiceTest {
     @Test void blockWinsOverQuota() {
         service.setMaxPendingSent(1);
         when(blocks.existsByBlockerIdAndBlockedUserId("u1", "u2")).thenReturn(true);
-        var req = new com.aresa.adapter.in.web.dto.CreateInvitationRequest("u2", null);
+        var req = new com.aresa.application.model.CreateInvitationCommand("u2", null);
         assertThrows(com.aresa.application.exception.ForbiddenException.class, () -> service.create("u1", req));
         verify(invitations, never()).countBySenderIdAndStatus(any(), any());
     }

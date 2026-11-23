@@ -1,6 +1,6 @@
 package com.aresa.application.service;
 
-import com.aresa.adapter.out.persistence.entity.OutboxEvent;
+import com.aresa.domain.OutboxEvent;
 import com.aresa.application.port.out.OutboxStore;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

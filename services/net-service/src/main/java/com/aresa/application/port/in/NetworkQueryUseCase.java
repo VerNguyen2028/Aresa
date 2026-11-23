@@ -1,6 +1,6 @@
 package com.aresa.application.port.in;
 
-import com.aresa.adapter.in.web.dto.RelationshipFact;
+import com.aresa.application.model.RelationshipFact;
 import java.util.List;
 import java.util.Map;
 

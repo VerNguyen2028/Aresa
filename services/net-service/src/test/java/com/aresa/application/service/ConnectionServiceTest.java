@@ -1,6 +1,6 @@
 package com.aresa.application.service;
 
-import com.aresa.adapter.out.persistence.entity.Connection;
+import com.aresa.domain.Connection;
 import com.aresa.application.exception.ForbiddenException;
 import com.aresa.application.port.out.ConnectionStore;
 import com.aresa.application.port.out.PersistenceContextPort;

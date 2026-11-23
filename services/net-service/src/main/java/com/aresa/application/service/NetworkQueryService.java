@@ -7,7 +7,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
 import com.aresa.application.exception.ForbiddenException;
-import com.aresa.adapter.out.persistence.entity.Connection;
+import com.aresa.domain.Connection;
+import com.aresa.application.model.CanonicalPair;
+import com.aresa.application.model.RelationshipFact;
 
 
 import com.aresa.application.port.out.BlockStore;
@@ -54,7 +56,7 @@ public class NetworkQueryService implements NetworkQueryUseCase {
     /** CT-NET BatchRelationshipFacts: owner NET supplies live, non-cached facts. */
     @org.springframework.transaction.annotation.Transactional(readOnly = true,
             isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public List<com.aresa.adapter.in.web.dto.RelationshipFact> relationships(
+    public List<RelationshipFact> relationships(
             String viewerId, List<String> targetIds) {
         if (viewerId == null || viewerId.isBlank() || targetIds == null
                 || targetIds.isEmpty() || targetIds.size() > 100
@@ -65,11 +67,11 @@ public class NetworkQueryService implements NetworkQueryUseCase {
                 .map(id -> relationshipFact(viewerId, id)).toList();
     }
 
-    private com.aresa.adapter.in.web.dto.RelationshipFact relationshipFact(String viewerId, String targetId) {
+    private RelationshipFact relationshipFact(String viewerId, String targetId) {
         // There is no relationship edge from a user to themselves.
         if (viewerId.equals(targetId)) {
-            return new com.aresa.adapter.in.web.dto.RelationshipFact(targetId,
-                    new com.aresa.adapter.in.web.dto.CanonicalPair(viewerId, viewerId),
+            return new RelationshipFact(targetId,
+                    new CanonicalPair(viewerId, viewerId),
                     false, false, false, 1L);
         }
         String low = com.aresa.domain.CanonicalUserPair.low(viewerId, targetId);
@@ -77,8 +79,8 @@ public class NetworkQueryService implements NetworkQueryUseCase {
         boolean blocked = blockRepository.existsByBlockerIdAndBlockedUserId(viewerId, targetId)
                 || blockRepository.existsByBlockerIdAndBlockedUserId(targetId, viewerId);
         // No sensitive metadata escapes; the FE authorizes bodies at its own boundary.
-        return new com.aresa.adapter.in.web.dto.RelationshipFact(targetId,
-                new com.aresa.adapter.in.web.dto.CanonicalPair(low, high),
+        return new RelationshipFact(targetId,
+                new CanonicalPair(low, high),
                 connectionRepository.existsByUserLowIdAndUserHighId(low, high),
                 blocked,
                 followRepository.existsByFollowerIdAndTargetTypeAndTargetId(

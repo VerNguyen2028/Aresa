@@ -1,9 +1,6 @@
 package com.aresa.adapter.out.persistence.repository;
 
-import com.aresa.application.port.out.ProcessedEventStore;
+import com.aresa.adapter.out.persistence.entity.ProcessedEventEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.aresa.domain.ProcessedEvent;
-
-public interface ProcessedEventRepository extends JpaRepository<ProcessedEvent, String>, ProcessedEventStore {
-}
+public interface ProcessedEventRepository extends JpaRepository<ProcessedEventEntity, String> {}

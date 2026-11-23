@@ -12,9 +12,9 @@ import java.util.Objects;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aresa.domain.Cursor;
-import com.aresa.adapter.in.web.dto.ConnectionPageResponse;
-import com.aresa.adapter.in.web.dto.ConnectionResponse;
-import com.aresa.adapter.out.persistence.entity.Connection;
+import com.aresa.application.model.ApplicationModelMapper;
+import com.aresa.application.model.ConnectionPage;
+import com.aresa.domain.Connection;
 import com.aresa.application.exception.ForbiddenException;
 import com.aresa.application.port.out.ConnectionStore;
 
@@ -48,7 +48,7 @@ public class ConnectionService implements ConnectionUseCase {
     }
 
     /** UC-NET-11: chỉ trong danh sách kết nối của chính principal, cursor (createdAt, id) giảm dần. */
-    public ConnectionPageResponse getConnectionsByCursor(String userId, String cursor, int size) {
+    public ConnectionPage getConnectionsByCursor(String userId, String cursor, int size) {
         if (userId == null || userId.isBlank()) {
             throw new BadRequestException("Principal không hợp lệ");
         }
@@ -68,8 +68,8 @@ public class ConnectionService implements ConnectionUseCase {
         String next = more
                 ? Cursor.encode(page.get(page.size() - 1).getCreatedAt(), page.get(page.size() - 1).getId())
                 : null;
-        return new ConnectionPageResponse(
-                page.stream().map(c -> ConnectionResponse.from(c, userId)).toList(), next);
+        return new ConnectionPage(
+                page.stream().map(c -> ApplicationModelMapper.connection(c, userId)).toList(), next);
     }
 
     @Transactional

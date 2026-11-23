@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.*;
 
 import com.aresa.common.ApiResponse;
 import com.aresa.dto.CreateCommentRequest;
+import com.aresa.dto.CommentResponse;
 import com.aresa.dto.ReactionResponse;
 import com.aresa.dto.SavedPostPageResponse;
 import com.aresa.dto.SavedStateResponse;
 import com.aresa.dto.UpdateCommentRequest;
 import com.aresa.dto.ReactionRequest;
-import com.aresa.domain.Comment;
 import com.aresa.domain.HiddenPost;
 import com.aresa.application.port.in.CommentUseCase;
 import com.aresa.application.port.in.EngagementUseCase;
@@ -137,7 +137,7 @@ public class EngagementController {
 
     @Transactional
     @PostMapping("/posts/{postId}/comments")
-    public ApiResponse<Comment> comment(
+    public ApiResponse<CommentResponse> comment(
             @RequestHeader("X-User-Id")
             String userId,
 
@@ -152,34 +152,34 @@ public class EngagementController {
             CreateCommentRequest request) {
 
         return ApiResponse.created(
-                commentService.create(
+                CommentResponse.from(commentService.create(
                         userId,
                         postId,
                         request,
                         idempotencyKey
-                )
+                ))
         );
     }
 
     @GetMapping("/posts/{postId}/comments")
-    public ApiResponse<List<Comment>> comments(
+    public ApiResponse<List<CommentResponse>> comments(
             @RequestHeader("X-User-Id") String userId,
             @PathVariable String postId) {
 
         return ApiResponse.ok(
-                commentService.getComments(
-                        userId, postId
-                )
+                commentService.getComments(userId, postId).stream()
+                        .map(CommentResponse::from)
+                        .toList()
         );
     }
 
     @Transactional
     @PatchMapping("/comments/{commentId}")
-    public ApiResponse<Comment> updateComment(
+    public ApiResponse<CommentResponse> updateComment(
             @RequestHeader("X-User-Id") String userId,
             @PathVariable String commentId,
             @Valid @RequestBody UpdateCommentRequest request) {
-        return ApiResponse.ok(commentService.update(userId, commentId, request));
+        return ApiResponse.ok(CommentResponse.from(commentService.update(userId, commentId, request)));
     }
 
     @Transactional

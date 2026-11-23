@@ -2,7 +2,7 @@ package com.aresa.application.service;
 
 import com.aresa.application.port.out.InvitationPairLockPort;
 
-import com.aresa.adapter.out.persistence.entity.Connection;
+import com.aresa.domain.Connection;
 import com.aresa.application.port.out.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

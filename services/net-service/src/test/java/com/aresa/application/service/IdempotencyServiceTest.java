@@ -1,8 +1,8 @@
 package com.aresa.application.service;
 
-import com.aresa.adapter.out.persistence.entity.IdempotencyRecord;
+import com.aresa.domain.IdempotencyRecord;
 import com.aresa.domain.TargetType;
-import com.aresa.adapter.in.web.dto.FollowStateResponse;
+import com.aresa.application.model.FollowState;
 import com.aresa.application.exception.IdempotencyConflictException;
 import com.aresa.application.port.out.IdempotencyStore;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,8 +26,8 @@ class IdempotencyServiceTest {
 
     @Test void withoutKeyRunsCommandAndStoresNothing() {
         var result = service().execute("u1", "follow.set", "USER:u2", null, "h",
-                FollowStateResponse.class,
-                () -> new FollowStateResponse(TargetType.USER, "u2", true, 1, 2L));
+                FollowState.class,
+                () -> new FollowState(TargetType.USER, "u2", true, 1, 2L));
         assertTrue(result.following());
         verifyNoInteractions(records);
     }
@@ -43,10 +43,10 @@ class IdempotencyServiceTest {
         });
         AtomicInteger runs = new AtomicInteger();
         var svc = service();
-        var first = svc.execute("u1", "follow.set", "USER:u2", "k", "h", FollowStateResponse.class,
-                () -> { runs.incrementAndGet(); return new FollowStateResponse(TargetType.USER, "u2", true, 5, 3L); });
-        var retry = svc.execute("u1", "follow.set", "USER:u2", "k", "h", FollowStateResponse.class,
-                () -> { runs.incrementAndGet(); return new FollowStateResponse(TargetType.USER, "u2", false, 0, 9L); });
+        var first = svc.execute("u1", "follow.set", "USER:u2", "k", "h", FollowState.class,
+                () -> { runs.incrementAndGet(); return new FollowState(TargetType.USER, "u2", true, 5, 3L); });
+        var retry = svc.execute("u1", "follow.set", "USER:u2", "k", "h", FollowState.class,
+                () -> { runs.incrementAndGet(); return new FollowState(TargetType.USER, "u2", false, 0, 9L); });
         assertEquals(1, runs.get());
         assertEquals(first, retry);
     }
@@ -58,7 +58,7 @@ class IdempotencyServiceTest {
         when(records.findByPrincipalIdAndActionAndTargetAndIdempotencyKey("u1", "a", "t", "k"))
                 .thenReturn(Optional.of(record));
         assertThrows(IdempotencyConflictException.class, () -> service().execute(
-                "u1", "a", "t", "k", "different", FollowStateResponse.class,
+                "u1", "a", "t", "k", "different", FollowState.class,
                 () -> fail("không được chạy lại")));
     }
 }

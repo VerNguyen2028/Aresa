@@ -9,6 +9,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,6 @@ public class OutboxWriter implements OutboxPort {
         catch (JsonProcessingException e) { throw new IllegalStateException("Cannot serialize outbox", e); }
         record.setOccurredAt(at);
         record.setAttempts(0);
-        repository.save(record);
+        repository.save(Objects.requireNonNull(PersistenceMapper.toEntity(record)));
     }
 }

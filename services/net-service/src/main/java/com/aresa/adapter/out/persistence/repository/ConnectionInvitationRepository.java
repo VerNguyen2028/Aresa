@@ -1,9 +1,6 @@
 package com.aresa.adapter.out.persistence.repository;
 
-import com.aresa.application.port.out.InvitationStore;
-
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,7 +10,7 @@ import com.aresa.adapter.out.persistence.entity.ConnectionInvitation;
 import com.aresa.domain.InvitationStatus;
 
 public interface ConnectionInvitationRepository
-        extends JpaRepository<ConnectionInvitation, String>, InvitationStore {
+        extends JpaRepository<ConnectionInvitation, String> {
 
     java.util.Optional<ConnectionInvitation> findFirstBySenderIdAndReceiverIdAndStatus(
         String senderId, String receiverId, InvitationStatus status);
@@ -53,11 +50,4 @@ public interface ConnectionInvitationRepository
             @Param("status") InvitationStatus status
     );
 
-    @Override default java.util.Optional<ConnectionInvitation> findInvitationById(String id) {
-        return findById(Objects.requireNonNull(id));
-    }
-
-    @Override default ConnectionInvitation saveInvitation(ConnectionInvitation invitation) {
-        return saveAndFlush(Objects.requireNonNull(invitation));
-    }
 }

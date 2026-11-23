@@ -3,11 +3,12 @@ package com.aresa.application.service;
 import com.aresa.application.port.in.InvitationUseCase;
 
 import com.aresa.domain.Cursor;
-import com.aresa.adapter.in.web.dto.CreateInvitationRequest;
-import com.aresa.adapter.in.web.dto.InvitationPageResponse;
-import com.aresa.adapter.in.web.dto.InvitationResponse;
-import com.aresa.adapter.out.persistence.entity.Connection;
-import com.aresa.adapter.out.persistence.entity.ConnectionInvitation;
+import com.aresa.application.model.ApplicationModelMapper;
+import com.aresa.application.model.CreateInvitationCommand;
+import com.aresa.application.model.InvitationPage;
+import com.aresa.application.model.InvitationView;
+import com.aresa.domain.Connection;
+import com.aresa.domain.ConnectionInvitation;
 import com.aresa.domain.InvitationDirection;
 import com.aresa.domain.InvitationStatus;
 import com.aresa.application.exception.BadRequestException;
@@ -46,7 +47,7 @@ public class InvitationService implements InvitationUseCase {
     }
 
     @Transactional
-    public InvitationResponse create(String senderId, CreateInvitationRequest request) {
+    public InvitationView create(String senderId, CreateInvitationCommand request) {
         Objects.requireNonNull(request, "request");
         String receiverId = request.targetId();
         if (senderId == null || senderId.isBlank() || receiverId == null
@@ -59,7 +60,7 @@ public class InvitationService implements InvitationUseCase {
         // SFS UC-NET-01 A1: return the incoming pending invitation for explicit UC-NET-02.
         var incoming = invitations.findFirstBySenderIdAndReceiverIdAndStatus(
                 receiverId, senderId, InvitationStatus.PENDING);
-        if (incoming.isPresent()) return InvitationResponse.from(incoming.get());
+        if (incoming.isPresent()) return ApplicationModelMapper.invitation(incoming.get());
         if (invitations.findFirstBySenderIdAndReceiverIdAndStatus(
                 senderId, receiverId, InvitationStatus.PENDING).isPresent()) {
             throw new ConflictException("Lời mời đang chờ xử lý đã tồn tại");
@@ -80,16 +81,16 @@ public class InvitationService implements InvitationUseCase {
         invitation.setPairHighId(com.aresa.domain.CanonicalUserPair.high(senderId, receiverId));
         invitation.setMessage(request.message());
         invitation.setStatus(InvitationStatus.PENDING);
-        invitations.saveInvitation(invitation);
+        invitation = invitations.saveInvitation(invitation);
         // Invitation notification schema/route is HOLD, do NOT invent a domain event.
-        return InvitationResponse.from(invitation);
+        return ApplicationModelMapper.invitation(invitation);
     }
 
     @Transactional
-    public InvitationResponse accept(String actor, String invitationId, long expectedVersion) {
+    public InvitationView accept(String actor, String invitationId, long expectedVersion) {
         ConnectionInvitation invitation = loadAndLock(invitationId, actor, true, expectedVersion);
         // ACK bị mất rồi client retry: trả lại kết quả cũ, không tạo thêm connection/event.
-        if (invitation.getStatus() == InvitationStatus.ACCEPTED) return InvitationResponse.from(invitation);
+        if (invitation.getStatus() == InvitationStatus.ACCEPTED) return ApplicationModelMapper.invitation(invitation);
         requirePending(invitation, expectedVersion);
         checkBlocked(invitation.getSenderId(), invitation.getReceiverId());
         String low = com.aresa.domain.CanonicalUserPair.low(invitation.getSenderId(),invitation.getReceiverId());
@@ -99,9 +100,9 @@ public class InvitationService implements InvitationUseCase {
         }
         Connection connection = new Connection();
         connection.setUserLowId(low); connection.setUserHighId(high);
-        connections.saveConnection(connection);
+        connection = connections.saveConnection(connection);
         invitation.setStatus(InvitationStatus.ACCEPTED);
-        invitations.saveInvitation(invitation);
+        invitation = invitations.saveInvitation(invitation);
         long pairVersion = pairLock.bumpVersion(low, high);
         outbox.append("ConnectionAccepted", "network.connection.accepted.v1",
                 connection.getId(), pairVersion, invitation.getId(), Map.of(
@@ -110,32 +111,32 @@ public class InvitationService implements InvitationUseCase {
                     "pair", Map.of("lowUserId",low,"highUserId",high),
                     "pairVersion", Long.toString(pairVersion)));
         // Accept + connection + exactly one logical event: same local transaction.
-        return InvitationResponse.from(invitation);
+        return ApplicationModelMapper.invitation(invitation);
     }
 
     @Transactional
-    public InvitationResponse reject(String actor, String invitationId, long expectedVersion) {
+    public InvitationView reject(String actor, String invitationId, long expectedVersion) {
         ConnectionInvitation invitation = loadAndLock(invitationId, actor, true, expectedVersion);
-        if (invitation.getStatus() == InvitationStatus.REJECTED) return InvitationResponse.from(invitation);
+        if (invitation.getStatus() == InvitationStatus.REJECTED) return ApplicationModelMapper.invitation(invitation);
         requirePending(invitation, expectedVersion);
         invitation.setStatus(InvitationStatus.REJECTED);
-        invitations.saveInvitation(invitation);
-        return InvitationResponse.from(invitation);
+        invitation = invitations.saveInvitation(invitation);
+        return ApplicationModelMapper.invitation(invitation);
     }
 
     @Transactional
-    public InvitationResponse withdraw(String actor, String invitationId, long expectedVersion) {
+    public InvitationView withdraw(String actor, String invitationId, long expectedVersion) {
         ConnectionInvitation invitation = loadAndLock(invitationId, actor, false, expectedVersion);
         // UC-NET-04 A1: accept thắng thì trả trạng thái ACCEPTED hiện có (không hủy kết nối);
         // retry sau khi đã withdraw cũng trả lại terminal state cũ.
         if (invitation.getStatus() == InvitationStatus.WITHDRAWN
                 || invitation.getStatus() == InvitationStatus.ACCEPTED) {
-            return InvitationResponse.from(invitation);
+            return ApplicationModelMapper.invitation(invitation);
         }
         requirePending(invitation, expectedVersion);
         invitation.setStatus(InvitationStatus.WITHDRAWN);
-        invitations.saveInvitation(invitation);
-        return InvitationResponse.from(invitation);
+        invitation = invitations.saveInvitation(invitation);
+        return ApplicationModelMapper.invitation(invitation);
     }
 
     /** Khóa pair → đọc lại hàng → kiểm đúng actor. Trạng thái/version do từng thao tác kiểm sau. */
@@ -168,13 +169,13 @@ public class InvitationService implements InvitationUseCase {
             throw new ForbiddenException("Hai thành viên đang có quan hệ chặn");
     }
 
-    public List<InvitationResponse> received(String userId) {
+    public List<InvitationView> received(String userId) {
         return invitations.findByReceiverIdAndStatusOrderByCreatedAtDesc(userId,InvitationStatus.PENDING)
-                .stream().map(InvitationResponse::from).toList();
+                .stream().map(ApplicationModelMapper::invitation).toList();
     }
-    public List<InvitationResponse> sent(String userId) {
+    public List<InvitationView> sent(String userId) {
         return invitations.findBySenderIdAndStatusOrderByCreatedAtDesc(userId,InvitationStatus.PENDING)
-                .stream().map(InvitationResponse::from).toList();
+                .stream().map(ApplicationModelMapper::invitation).toList();
     }
 
     /**
@@ -183,7 +184,7 @@ public class InvitationService implements InvitationUseCase {
      * ẩn với người nhận. Luôn đọc trực tiếp DB, không cache (BR-NET-05).
      */
     @Transactional(readOnly = true)
-    public InvitationPageResponse list(String userId, InvitationDirection direction,
+    public InvitationPage list(String userId, InvitationDirection direction,
                                        InvitationStatus status, LocalDateTime from,
                                        LocalDateTime to, String cursor, int size) {
         if (userId == null || userId.isBlank()) throw new BadRequestException("Principal không hợp lệ");
@@ -223,7 +224,7 @@ public class InvitationService implements InvitationUseCase {
             ConnectionInvitation last = page.get(page.size() - 1);
             next = Cursor.encode(last.getCreatedAt(), last.getId());
         }
-        return new InvitationPageResponse(
-                page.stream().map(InvitationResponse::from).toList(), next);
+        return new InvitationPage(
+                page.stream().map(ApplicationModelMapper::invitation).toList(), next);
     }
 }

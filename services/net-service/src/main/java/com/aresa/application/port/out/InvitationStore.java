@@ -1,6 +1,6 @@
 package com.aresa.application.port.out;
 
-import com.aresa.adapter.out.persistence.entity.ConnectionInvitation;
+import com.aresa.domain.ConnectionInvitation;
 import com.aresa.domain.InvitationStatus;
 import java.util.List;
 import java.util.Optional;

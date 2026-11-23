@@ -1,6 +1,6 @@
 package com.aresa.application.port.out;
 
-import com.aresa.adapter.out.persistence.entity.Connection;
+import com.aresa.domain.Connection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

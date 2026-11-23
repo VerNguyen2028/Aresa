@@ -1,6 +1,6 @@
 package com.aresa.application.port.out;
 
-import com.aresa.adapter.out.persistence.entity.FollowEdge;
+import com.aresa.domain.FollowEdge;
 import com.aresa.domain.TargetType;
 import java.util.Optional;
 
