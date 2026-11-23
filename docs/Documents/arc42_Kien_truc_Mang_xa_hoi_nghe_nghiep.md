@@ -1,15 +1,4 @@
-**  
-Nền tảng mạng xã hội định hướng nghề nghiệp - Aresa**
-
-| Tên               | Mã        |
-|-------------------|-----------|
-| Nguyễn Văn Vũ     | 123220135 |
-| Trương Quốc Cường | 12322013x |
-| Đồng Vinh         | 12322013x |
-| Đoàn Hoàng Hiếu   | 12322013x |
-| Nguyễn Văn Thạnh  | 12322013x |
-
-Phiên bản 2.2 • 18 09 2026
+# **![][image1]**
 
 **About arc42**
 
@@ -17,2331 +6,892 @@ arc42, the template for documentation of software and system architecture.
 
 Template Version 9.0-EN. (based upon AsciiDoc version), July 2025
 
-Created, maintained and © by Dr. Peter Hruschka, Dr. Gernot Starke and contributors. See [<u>https://arc42.org</u>](https://arc42.org/).
+Created, maintained and © by Dr. Peter Hruschka, Dr. Gernot Starke and contributors. See [https\://arc42.org](https://arc42.org).
 
-# 1 Giới thiệu và mục tiêu
+**ĐẠI HỌC ĐÀ NẴNG**  
+**ĐẠI HỌC BÁCH KHOA**  
+**KHOA CÔNG NGHỆ THÔNG TIN**
 
-## 1.1 Tổng quan
+# 
 
-Tài liệu xác định kiến trúc mục tiêu và các thành phần vận hành Nền tảng mạng xã hội định hướng nghề nghiệp. Hệ thống giúp thành viên xây dựng hồ sơ, kết nối chuyên môn, trao đổi thông tin; ứng viên tìm và nộp hồ sơ; quản trị trang doanh nghiệp quản lý tuyển dụng và trang doanh nghiệp; quản trị viên nền tảng kiểm duyệt và xác minh. AI hỗ trợ phân tích CV, gợi ý và hội thoại doanh nghiệp, còn quyết định tuyển dụng cuối cùng thuộc con người.
+**Kiến trúc phần mềm**
 
-UC/FR trong tài liệu giữ cách viết của SRS; phạm vi của mã rút gọn chỉ dùng để điều hướng. Những mã NFR-C01–C05, NFR-E01–E20, QS, ADR, AS và OI dưới đây do tài liệu kiến trúc đặt để truy vết, không phải mã có sẵn trong SRS.
+**Kiến trúc hướng dịch vụ**
 
-## 1.2 Các mục tiêu về chất lượng
+**Đề tài : Nền tảng mạng xã hội định hướng nghề nghiệp**
 
-| **Ưu tiên** | **Mục tiêu cụ thể**         | **Nguồn và hệ quả kiến trúc** |
-|-------------|-----------------------------|-------------------------------|
-| 1           | Hiệu năng                   |                               |
-| 2           | Bảo mật                     |                               |
-| 3           | Sẵn sàng                    |                               |
-| 4           | Khả năng mở rộng và bảo trì |                               |
+		**GIẢNG VIÊN HƯỚNG DẪN:  Đồng Ngọc Nguyên Thịnh**
 
-# 2 Các ràng buộc
+	**Nhóm thực hiện: Nhóm 6**
 
-2.1 Công nghê
+	**Danh sách sinh viên:**
 
-| **Mã cục bộ** | **Ràng buộc và nguồn**           | **Cách áp dụng** |
-|---------------|----------------------------------|------------------|
-| C-01          | Ngôn ngữ và khung làm việc chính |                  |
-| C-02          | Quản lý hạ tầng đám mây          |                  |
-| C-03          | Phương thức đóng gói             |                  |
-| C-04          | Tích hợp và triển khai liên tục  |                  |
-| C-05          | Hệ quản trị cơ sở dữ liệu        |                  |
-| C-06          | Kiến trúc phần mềm               |                  |
-| C-07          | Nền tảng điều phối               |                  |
+| Tên sinh viên | Lớp  | Mã số sinh viên |
+| :---- | :---- | :---- |
+| **Đồng Vinh** | **22PFIEV3** | **123220134** |
+| **Nguyễn Văn Thạnh** | **22PFIEV3** | **123220177** |
+| **Đoàn Hoàng Hiếu** | **22PFIEV3** | **123220149** |
+| **Trương Quốc Cường** | **22PFIEV3** | **123220142** |
+| **Nguyễn Văn Vũ** | **22PFIEV3** | **123220135** |
 
-2.2 Phi chức năng
+**Đà Nẵng  05/2026**
 
-# 3 Context and Scope
+# **1 Giới thiệu và mục tiêu**
 
-## 3.1 Business Context
+## **1.1 Tổng quan và phạm vi**
 
-<img src="assets/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep/media/image1.png" style="width:6.5in;height:6.83333in" alt="Hình 3A. Ngữ cảnh nghiệp vụ Aresa: khách, thành viên ứng viên, quản trị trang doanh nghiệp và quản trị nền tảng trao đổi với một sản phẩm gồm 12 service. Bên ngoài gồm OAuth provider chưa chốt, ACS Email, Azure OpenAI regional Japan East và URL công khai tùy chọn qua adapter kiểm soát. Chú giải nêu yêu cầu và dữ liệu phản hồi từng luồng. Keycloak thuộc IAM trong Aresa; quyền quản trị không mặc nhiên cấp quyền đọc mọi CV hoặc hội thoại." />
+Aresa là một nền tảng kết hợp hồ sơ nghề nghiệp, trang doanh nghiệp, tìm việc và tuyển dụng, hội thoại, kết nối, bảng tin, quản trị và tiện ích. Ứng viên và quản trị trang doanh nghiệp kế thừa chức năng thành viên; quyền trên trang, hồ sơ ứng tuyển và hội thoại được kiểm theo tài nguyên. AI hỗ trợ tạo nội dung, tìm kiếm, đề xuất và chatbot; quyết định tuyển dụng và phát hành nội dung của người dùng vẫn cần người có quyền xác nhận.
 
-*Hình 3A Ngữ cảnh nghiệp vụ Aresa*
+Bạn có thể tham khảo thêm về các chức năng cụ thể mà hệ thống cung cấp tại mục 3 của tài liệu [Software Requirement Specification](https://docs.google.com/document/d/1SraZf-F62qzeRQxkC9O8IU30EvxgLMuc2ldi8I59VTk/edit?pli=1&tab=t.0#heading=h.sx56mv10m7o3).
 
-Hình 3A đặt toàn bộ 12 service bên trong một sản phẩm. Ứng viên và người quản trị trang đều là thành viên nhưng có thẩm quyền nghiệp vụ khác nhau. Một trang doanh nghiệp là đối tượng trong hệ thống; nhà cung cấp email/OAuth là đối tác kỹ thuật ngoài hệ thống. Các tác vụ timer hết hạn tin, outbox relay và AI worker nằm trong ranh giới hệ thống, không phải actor người dùng.
+## **1.2 Mục tiêu chất lượng**
 
-| **Tương tác ngoài**                     | **Đầu vào**                                                         | **Đầu ra và giới hạn**                                                                             |
-|-----------------------------------------|---------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| Thành viên và ứng viên                  | Hồ sơ, CV, bài đăng, lời mời, đơn, câu hỏi chatbot                  | Hồ sơ đã lọc quyền, trạng thái đơn/tin, kết quả AI có căn cứ                                       |
-| Quản trị trang                          | Thông tin công ty, JD, tiêu chí, câu hỏi, quyết định, nguồn chatbot | Danh sách ứng viên đúng trang, kết quả xác minh, hội thoại hỗ trợ                                  |
-| Quản trị nền tảng                       | Quyết định kiểm duyệt, xác minh, cấu hình được phép                 | Case, audit, KPI; không tự có quyền đọc mọi CV/tin nhắn                                            |
-| OAuth provider                          | Authorization response và danh tính đã xác minh                     | IAM nhận kết quả qua adapter; provider cụ thể TBD                                                  |
-| Email provider                          | Địa chỉ nhận và template tối thiểu                                  | Kết quả gửi/callback; SRS có nhắc SMS nhưng triển khai kênh còn OI-09                              |
-| Azure OpenAI Regional Japan East qua AI | Dữ liệu được cấp quyền cho tác vụ                                   | Kết quả phân tích/sinh văn bản; vị trí regional theo §4.4.6/ADR-19; consent và retention còn OI-10 |
+				*Bảng 1\. Mục tiêu chất lượng*
 
-## 3.2 Technical Context
+| Ưu tiên | Mục tiêu | Hệ quả kiến trúc |
+| :---- | :---- | :---- |
+| P1 | Sự phù hợp về chức năng | Cung cấp những chức năng mà đáp ứng các nhu cầu cần thiết của những người dùng được hướng tới. |
+| P2 | Khả năng mở rộng và bảo trì | Lập trình viên dễ dàng mở rộng và quan sát các hoạt động của hệ thống một cách hiệu quả và năng suất. |
+| P3 | Độ bảo mật | Tuân thủ các quy định về việc sử dụng dữ liệu của người dùng. Tránh dữ liệu bị truy cập, sử dụng, phá hoại trái phép. |
+| P4 | Độ tin cậy | Đảm bảo tính nhất quán của dữ liệu. Hạn chế thời gian chết và gián đoạn của hệ thống thấp. |
+| P5 | Hiệu suất | Đảm bảo thời gian hoàn thành các yêu cầu trong một khoảng thời gian nhất định. |
 
-Client web dùng HTTPS REST/JSON qua API Gateway; WSS đi đến MSG hoặc NOT theo route riêng. Gateway không chứa transaction nghiệp vụ. Upload đi đến object key tạm có quyền giới hạn sau khi MED cấp phiên upload; tải tệp nhạy cảm đi qua proxy kiểm quyền để hạn chế khả năng dùng lại URL sau khi quyền bị thu hồi.
+## 
 
-<img src="assets/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep/media/image4.png" style="width:6.5in;height:3.80556in" />
+## **1.3 Các bên liên quan**
 
-### 3.2.1 Kênh giao tiếp và ranh giới tin cậy chi tiết
+			*Bảng 2\. Các bên liên quan và kỳ vọng của họ*
 
-Hình phác thảo phía trên chỉ thể hiện quan hệ truy cập tổng quát. Hình 3B dưới đây là mô hình kỹ thuật tham chiếu của baseline công nghệ 2.1, bổ sung protocol, owner gọi provider, đường upload và ranh giới dữ liệu. Tên vùng/ngân sách không chứng minh tài nguyên đã triển khai.
+| Vai trò | Nhu cầu kiến trúc |
+| :---- | :---- |
+| Nhóm phát triển |  |
+| Nhóm kiểm thử |  |
+| Nhóm vận hành |  |
 
-<img src="assets/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep/media/image3.png" style="width:5.39728in;height:7.87402in" alt="Hình 3B. Browser Internet qua HTTPS REST hoặc WSS tới Envoy và 12 service private trong AKS Singapore. gRPC mTLS đồng bộ, RabbitMQ bất đồng bộ. PostgreSQL, Redis, Key Vault và Blob có quyền riêng. Chỉ MED truy Blob và cấp SAS upload quarantine; tải nhạy cảm qua proxy. AI gọi Azure OpenAI Japan East; NOT gọi ACS Email; IAM tích hợp OAuth ngoài khi chọn provider." />
+# 
 
-*Hình 3B Ngữ cảnh kỹ thuật Aresa và các ranh giới tin cậy*
+# 
 
-Phân rã nội bộ và ma trận gọi nằm ở §5; runtime ở §6; topology HA, backup và ngân sách ở §7. Request/response ngược chiều được hiểu theo chú giải. OAuth provider cụ thể và policy dữ liệu thật vẫn là các gate cần xác nhận.
+# 
 
-Trình duyệt không gọi gRPC, database hoặc broker. Edge chuyển REST/WSS đến owner; mỗi service vẫn kiểm quyền. MED cấp SAS chỉ để ghi blob tạm, kiểm kích thước thực/loại tệp và scan trước READY; SAS không thay giới hạn dung lượng ứng dụng. Tải CV/minh chứng qua MED proxy kiểm quyền, không dùng URL tải public hoặc SAS tái sử dụng.
+# 
 
-Keycloak nằm trong context IAM, không là một service nghiệp vụ thứ 13. Azure managed resource thuộc tài khoản vận hành nhưng vẫn có ranh giới mạng và quyền riêng; dùng chung cloud không cấp quyền đọc chéo DB. Azure OpenAI Japan East là luồng dữ liệu xuyên vùng so với ứng dụng Singapore; không tự fallback Global và không coi region đã chọn là đủ consent/retention.
+# **2 Các ràng buộc**
 
-Chú giải nguồn cấu trúc mục 3: [<u>arc42 Context and Scope</u>](https://docs.arc42.org/section-3/). Các lựa chọn sản phẩm và vùng kế thừa §4.4, §7.9 và ADR-16–21.
+## **2.1 Ràng buộc công nghệ**
 
-# 4 Solution Strategy
+			
 
-## 4.1 Domain và bounded context
+			*Bảng 3\. Ràng buộc công nghệ cho dự án*
 
-| **Capability**         | **Context và service** | **Invariant hoặc lý do chia**                                   |
-|------------------------|------------------------|-----------------------------------------------------------------|
-| Định danh và phiên     | IAM                    | Email duy nhất, thu hồi phiên và trạng thái tài khoản           |
-| Hồ sơ nghề nghiệp      | PRO                    | Một CV chính, quyền từng trường, lịch sử nghề nghiệp            |
-| Danh tính doanh nghiệp | ORG                    | Slug duy nhất, quản trị cuối cùng, duyệt xác minh nguyên tử     |
-| Cơ hội và ứng tuyển    | REC                    | Job state, deadline và một đơn/người/tin trong cùng transaction |
-| Quan hệ nghề nghiệp    | NET                    | Lời mời và kết nối hai chiều nguyên tử; follow độc lập          |
-| Nội dung và bảng tin   | FE                     | Vòng đời bài và tương tác; quyền bài gốc khi đăng lại           |
-| Hội thoại              | MSG                    | Một hội thoại trực tiếp/cặp; receipt, archive, bot handoff      |
-| Hỗ trợ quyết định      | AI                     | Phiên bản input/model, căn cứ đánh giá, human approval          |
-| Khám phá               | SRCH                   | Projection rebuild được, không sở hữu nghiệp vụ gốc             |
-| Phân phối thông báo    | NOT                    | Retry/dedup delivery tách khỏi transaction phát sinh            |
-| Tài sản tệp            | MED                    | Scan, usage, quyền file và cleanup nhất quán                    |
-| Quản trị an toàn       | GOV                    | Report/case/decision; reporting là module hỗ trợ có giới hạn    |
+| Mã | Ràng buộc | Áp dụng |
+| :---- | :---- | :---- |
+| C-01 | Nhà cung cấp nền tảng điện toán |  \-   Microsoft Azure |
+| C-02 | Triển khai | Triển khai dự án theo mô hình điện toán IaaS. |
+| C-03 | Kiến trúc | Kiến trúc Microservice  |
+| C-04 | Phạm vi dự án | Không bổ sung payment, LMS, video interview. Không tách biệt các quản trị riêng biệt quản lý trang doanh nghiệp, |
 
-## 4.2 Đối chiếu danh sách service tham khảo
+# 
 
-Ảnh S4 đề xuất 11 service. Giữ IAM, PRO, ORG, REC, MSG, SRCH, AI, NOT, MED, GOV; thay Social bằng NET và FE. Không tách Jobs khỏi Job Applications vì UC-JA03 đòi kiểm tra tin đóng ngay khi nộp. Không tách xác minh khỏi Company vì BR-ORG-11 đòi trạng thái request và trang cập nhật đồng thời. Không lập một Privacy service sở hữu mọi policy; từng domain thực thi policy gần dữ liệu, dùng contract thống nhất và test chung.
+# **3\. Bối cảnh và phạm vi**
 
-GOV gộp reporting cơ bản để tránh thêm service khi bộ yêu cầu quản trị còn thiếu. Đây là thỏa hiệp AS-09: worker export và projection KPI có queue/resource limit riêng, không được đọc mọi DB; chỉ tách thành Analytics khi volume, retention và ownership độc lập được xác nhận. FE giữ module nội bộ Publishing/Engagement/Feed; tách Feed thành service tiếp theo chỉ khi số liệu vận hành cho thấy cần.
+# **3.1 Bối cảnh nghiệp vụ**
 
-## 4.3 Chiến lược tích hợp và dữ liệu
+![][image2]
 
-Mỗi service chỉ ghi dữ liệu của mình. Cùng một cụm SQL vật lý trong môi trường demo được chấp nhận, nhưng database/schema và DB role độc lập, không cross-schema join hay foreign key xuyên service. Một ID xuất hiện ở nhiều service là tham chiếu, không phải quyền sở hữu chung. Database chính cần transaction, unique constraint, khóa hàng/version và backup; sản phẩm và dòng phiên bản đã chốt tại §4.4; OI-14 còn kiểm chứng tải, quota và vận hành.
+				*Hình 1\. Bối cảnh hệ thống*
 
-Transaction nghiệp vụ ghi cả state và outbox. Relay publish sau commit, consumer dùng inbox/dedup và aggregateVersion. Chỉ xử lý eventual consistency ở những nơi chấp nhận độ trễ như index, feed candidate, notification, KPI. Quyết định cấp quyền, nộp đơn và xét duyệt xác minh không dựa duy nhất vào dữ liệu event có thể chậm.
+## **3.2 Bối cảnh kỹ thuật** 
 
-Saga chỉ dùng khi thực sự có quy trình nhiều owner, như đóng tài khoản, vô hiệu hóa trang và điều phối usage của file. Phê duyệt xác minh và tạo kết nối không cần saga vì đã nằm trong một transaction cục bộ. Không chọn distributed transaction/2PC cho mọi lệnh.
+				Bảng 4\. Bối cảnh kỹ thuật cấp độ Bối cảnh nghiệp vụ
 
-## 4.4 Danh mục công nghệ và cơ chế kỹ thuật
+				\* IW : Information Workflow
 
-Baseline 2.1 ngày 15 09 2026 chốt công nghệ để triển khai 12 service tại §5.6–5.9. Kubernetes và gRPC là lựa chọn kiến trúc đã xác định; Azure thay topology AWS trước đây. Các quyết định dưới đây là quyết định thiết kế, không phải bằng chứng đã triển khai hoặc đạt SLO. §7.9 quy định tài nguyên và ngân sách; ADR-16–21 giải thích lựa chọn; §11.5 ghi nợ kỹ thuật và điều kiện trả nợ.
+| Mã\* | Input / Output | Interfaces |
+| :---- | :---- | :---- |
+| IW 01 |  | \- HTTPS Rest/Json |
+|  |  |  |
+| IW 02 |  | \- HTTPS Rest/Json \- WebSocket  |
+|  |  |  |
+| IW 03 |  |    \-  HTTPS Rest/Json    \- WebSocket |
+|  |  |  |
+| IW 04 |  |    \- HTTPS Rest/Json    \- WebSocket |
+|  |  |  |
+| IW 05 |  |   \- HTTPS Rest/Json |
+|  |  |  |
+| IW 06 |  | \- OpenID Connect  \-  |
+|  |  |  |
+| IW 08 |  |   |
+|  |  |  |
+| IW 08 |  |   \-  |
+|  |  |  |
 
-### 4.4.1 Runtime và phiên bản nền tảng
+			
 
-| **Thành phần**  | **Baseline lựa chọn**                                       | **Vai trò**                                                                                                                        |
-|-----------------|-------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| Java và build   | Eclipse Temurin Java 21 LTS; Maven Wrapper 3.9              | 11 service ngoài AI; JDK build và JRE chạy cùng dòng cập nhật bảo mật.                                                             |
-| Spring          | Spring Boot 4.1.1 và BOM cùng phiên bản                     | Web MVC mặc định; WebFlux cho MSG; Security, Data JPA/JDBC, AMQP, Actuator, Flyway theo dependency management.                     |
-| gRPC Java       | Starter gRPC tích hợp của Spring Boot 4.1.1                 | Client/server nội bộ. grpc-java, Netty và Protobuf Java theo BOM; không chồng Spring gRPC BOM riêng.                               |
-| AI runtime      | Python 3.12; FastAPI 0.141.1; grpcio và grpcio-tools 1.83.1 | API, grpc.aio và worker riêng. Khóa Protobuf Python theo yêu cầu của generator; test tương tác Java/Python.                        |
-| AI persistence  | SQLAlchemy 2.0; Alembic 1.x; Pydantic 2.x; uv lock          | Truy cập PostgreSQL, migration và kiểm schema kết quả model.                                                                       |
-| Frontend        | Next.js 16.3; React 19.2; TypeScript 5.9; Node.js 24 LTS    | App Router; SSR cho trang công khai; tương tác phía client cho feed/chat/admin. pnpm 10 quản lý workspace.                         |
-| Database        | PostgreSQL 17; pgvector 0.8.2                               | Flexible Server cho dữ liệu owner; pgvector chỉ trong database AI. Minor patch do dịch vụ hỗ trợ được ghi vào manifest môi trường. |
-| Broker và IAM   | RabbitMQ 4.3.5; Keycloak 26.7.x                             | Broker bền vững và IdP. Dùng bản vá ổn định của dòng Keycloak đã chọn, không dùng nightly/preview.                                 |
-| Search và cache | OpenSearch 3.x; Azure Managed Redis                         | Chỉ mục SRCH; cache/registry. Managed Redis theo engine do Azure quản lý, không giả định trùng version với Redis cục bộ.           |
-| Orchestration   | AKS Kubernetes 1.35; kind cùng minor                        | Pin patch được cung cấp tại region; nâng cấp trước khi hết hỗ trợ. Helm 3 dùng đóng gói manifest.                                  |
+# **4 Chiến lược giải pháp**
+
+Chiến lược giải pháp gồm bốn phần: các quyết định nền tảng định hình kiến trúc (4.1), cách các quyết định đó đáp ứng từng mục tiêu chất lượng của mục 1.2 (4.2), danh mục công nghệ được chọn (4.3) và các quyết định về tổ chức, phát hành (4.4). Chi tiết cấu trúc xem phần 5; các khái niệm xuyên suốt xem phần 8; lý do và đánh đổi của từng quyết định xem các ADR ở phần 9\.
+
+## **4.1 Các quyết định nền tảng**
+
+**Phân rã tổng thể**
+
+•	Kiến trúc microservice (ràng buộc C-03) gồm 12 service: IAM, PRO, ORG, REC, NET, FE, MSG, SRCH, AI, NOT, MED, GOV. Ranh giới cắt theo invariant nghiệp vụ và capability, không cắt theo tầng kỹ thuật (ADR-01, ADR-02).
+
+•	Mỗi owner có database riêng; không join SQL xuyên service, không dùng chung ORM entity hay transaction manager (ADR-03).
+
+•	Dữ liệu phái sinh như index tìm kiếm, feed, KPI và cache chỉ là projection; chỉ owner là nguồn sự thật (ADR-08, mục 8.2).
+
+**Giao tiếp và nhất quán dữ liệu**
+
+•	REST/JSON theo OpenAPI ở biên, gRPC với mTLS cho gọi nội bộ, sự kiện qua RabbitMQ cho hậu xử lý bất đồng bộ (ADR-04, ADR-14).
+
+•	Nhất quán dựa trên transactional outbox, inbox và idempotency key. Saga chỉ dùng cho quy trình bắt buộc đổi nhiều owner, như đóng tài khoản (ADR-11, mục 8.9 và 8.10).
+
+**Bảo mật, AI và tệp**
+
+•	Quyền được kiểm tại owner theo hướng fail-closed, không tin userId hay companyId từ client (ADR-05). Keycloak là IdP.
+
+•	AI chạy runtime Python riêng và chỉ đề xuất; quyết định tuyển dụng và phát hành nội dung luôn do người có quyền xác nhận (ADR-07, ADR-15, ADR-19).
+
+•	Tệp riêng tư quản lý theo purpose và truy cập qua quyền hiện hành; CV chính và CV đã nộp tách usage (ADR-06, ADR-12).
+
+**Nền tảng triển khai**
+
+•	Azure và Kubernetes (AKS) là topology tham chiếu (C-01, C-02, ADR-09, ADR-16). Backend Java 21 với Spring Boot đóng gói native thành image OCI (ADR-17); frontend dùng Next.js cho cả web và admin (ADR-18).
+
+## **4.2 Giải pháp theo mục tiêu chất lượng**
+
+| Mục tiêu chất lượng | Kịch bản | Cách tiếp cận | Chi tiết |
+| :---- | :---- | :---- | :---- |
+| P1 Sự phù hợp về chức năng | QS-02: nộp đơn cạnh đóng tin | Phân rã theo capability; invariant Job/Application giữ trong transaction cục bộ của REC; mọi use case của SRS được truy vết về service. | 5.1, 5.4, 6.1 |
+| P2 Khả năng mở rộng và bảo trì | QS-07: phát hành riêng từng service | Ranh giới theo owner, contract-first (OpenAPI, Protobuf/Buf, AsyncAPI); quan sát bằng OpenTelemetry, Prometheus, Grafana, Loki, Tempo; CI có contract test và compatibility gate. | 4.3.4, 4.3.7, 4.3.8, 8.8, ADR-20, ADR-22 |
+| P3 Độ bảo mật | QS-01: thu hồi phiên và quyền; QS-03: minh chứng riêng tư; QS-08: audit | Kiểm quyền tại owner, fail-closed; OIDC Authorization Code với PKCE, mTLS, NetworkPolicy default-deny; Blob private với SAS ngắn hạn, secret qua Key Vault; không ghi CV, token, chat body vào log. | 4.3.7, 8.1, 8.4, 8.5, ADR-05, ADR-12 |
+| P4 Độ tin cậy | QS-04: AI hoặc broker ngừng; QS-02; QS-07 | Outbox và inbox, idempotency, saga có compensation, retry hữu hạn và DLQ; mục tiêu sao lưu RPO ≤ 15 phút, RTO ≤ 4 giờ. | 6.5, 8.3, 8.6, 8.9, 8.10 |
+| P5 Hiệu suất | QS-04: submit p95 ≤ 1 giây; QS-05: độ mới index p95 ≤ 30 giây; QS-01: authorize-batch p95 ≤ 150 ms | Hậu xử lý bất đồng bộ (ứng tuyển không chờ model); search là projection; Redis chỉ giữ dữ liệu tái tạo được; phân trang cursor; HPA và KEDA có trần replica. | 4.3.3, 7.7, 8.11, 10.3 |
+
+Các chỉ số trong bảng là mục tiêu thiết kế, được nghiệm thu theo mục 10.3.
+
+## **4.3 Các quyết định về công nghệ**
+
+### **4.3.1 Ngôn ngữ, runtime và đóng gói**
+
+| Thành phần | Baseline lựa chọn | Vai trò |
+| :---- | :---- | :---- |
+| Java | \- Java 21 | Biên dịch mã nguồn của các dịch vụ backend. |
+| Spring | \- Spring Boot 4.1.1 | Cung cấp giao diện để quản lý thư viện và phụ thuộc để lập trình các dịch vụ backend. |
+| AI runtime | Python 3.12; FastAPI 0.141.1; grpcio và grpcio-tools 1.83.1 | API, grpc.aio và worker riêng. Khóa Protobuf Python theo yêu cầu của generator; test tương tác Java/Python. |
+| AI persistence | SQLAlchemy 2.0; Alembic 1.x; Pydantic 2.x; uv lock | Truy cập PostgreSQL, migration và kiểm schema kết quả model. |
+| Frontend | \- Next.js 16.3 \- React 19.2; \- TypeScript 5.9 \- Node.js 24 LTS | App Router; SSR cho trang công khai; tương tác phía client cho feed/chat/admin. pnpm 10 quản lý workspace. |
+| Database | PostgreSQL 17; pgvector 0.8.2 | Flexible Server cho dữ liệu owner; pgvector chỉ trong database AI. Minor patch do dịch vụ hỗ trợ được ghi vào manifest môi trường. |
+| Broker và IAM | RabbitMQ 4.3.5; Keycloak 26.7.x | Broker bền vững và IdP. Dùng bản vá ổn định của dòng Keycloak đã chọn, không dùng nightly/preview. |
+| Search và cache | OpenSearch 3.x; Azure Managed Redis | Chỉ mục SRCH; cache/registry. Managed Redis theo engine do Azure quản lý, không giả định trùng version với Redis cục bộ. |
+| Orchestration | AKS Kubernetes 1.35; kind cùng minor | Pin patch được cung cấp tại region; nâng cấp trước khi hết hỗ trợ. Helm 3 dùng đóng gói manifest. |
+| Gateway | Envoy Gateway/ Envoy proxy | Xác thực, ủy quyền, mã hóa TLS, định tuyến. |
 
 Quy tắc phiên bản: các số chính xác trên là baseline được chọn; ký hiệu x xác định dòng tương thích, không phải tag triển khai. Khi tạo mã, CI khóa patch cụ thể bằng effective POM, pnpm-lock.yaml, uv.lock và lockfile chart/image digest; không dùng latest, caret hoặc resolver không khóa trong release. Dependency do Spring BOM quản lý không tự nâng riêng. Thư viện chưa có exact patch trong tài liệu được giải quyết bằng lockfile của lần build đầu và phải qua compatibility/security gate; đây là công việc hiện thực hóa baseline, không phải quyết định chọn lại stack. Xem nguồn T26–T30.
 
-### 4.4.2 Application packaging và cấu trúc mã
+### **4.3.2 Application packaging và cấu trúc mã**
 
-Các module được viết bằng java sẽ được biên dịch dưới dạng native thông qua trình biên dịch GraalVM và sau đó được đóng gói dưới dạng các Image với chuẩn OCI với Paketo Buildpacks, chạy trên các máy ảo Linux amd64, non-root. JAR là artifact ứng dụng; OCI image là artifact triển khai; Helm chart là cấu hình triển khai. Không dùng WAR hoặc application server dùng chung. Mỗi service có image, migration và pipeline riêng; một image có thể phục vụ API hoặc worker bằng cấu hình startup khác nhau, nhưng workload có resource limit riêng.
+Các module được viết bằng java sẽ được biên dịch dưới dạng native thông qua trình biên dịch GraalVM và sau đó được đóng gói dưới dạng các Image với chuẩn OCI với Paketo Buildpacks, chạy trên các máy ảo Linux amd64, non-root. Executable native là artifact chạy ứng dụng; JAR có thể là artifact trung gian build; OCI image là artifact triển khai; Helm chart là cấu hình triển khai. Không dùng WAR hoặc application server dùng chung. Mỗi service có image, migration và pipeline riêng; một image có thể phục vụ API hoặc worker bằng cấu hình startup khác nhau, nhưng workload có resource limit riêng.
 
 AI dùng OCI image Python slim với dependency khóa hash, một Uvicorn process mỗi API container; inference và ingestion worker là container riêng, không bật reload. Frontend build Next.js output standalone vào OCI image Node.js và chạy trên AKS. Containerd của AKS chạy image; không cần Docker daemon trên node. Monorepo được chọn để dùng chung CI/contract, không chia sẻ entity ORM, repository hoặc transaction manager.
 
-### 4.4.3 Frontend và hợp đồng truy cập
+### **4.3.3 Frontend và hợp đồng truy cập**
 
-Chọn một Next.js application cho web và admin với route group riêng, React/TypeScript, Tailwind CSS 4, TanStack Query 5, React Hook Form 7 và Zod 4. SSR phục vụ trang công ty/việc làm công khai và metadata; chat/feed dùng client components và phân trang cursor. Native WebSocket API phục vụ WSS, không thêm Socket.IO vì giao thức backend đã là WebSocket chuẩn. Quản lý session theo OIDC Authorization Code với PKCE, token truy cập giữ trong bộ nhớ và chỉ cấp browser client scope cần thiết; refresh flow áp dụng chính sách IAM. Không coi việc ẩn nút admin là kiểm quyền.
+Chọn một Next.js application cho web và admin với route group riêng, React/TypeScript, Tailwind CSS 4, TanStack Query 5, React Hook Form 7 và Zod 4\. SSR phục vụ trang công ty/việc làm công khai và metadata; chat/feed dùng client components và phân trang cursor. Native WebSocket API phục vụ WSS, không thêm Socket.IO vì giao thức backend đã là WebSocket chuẩn. Quản lý session theo OIDC Authorization Code với PKCE, token truy cập giữ trong bộ nhớ và chỉ cấp browser client scope cần thiết; refresh flow áp dụng chính sách IAM. Không coi việc ẩn nút admin là kiểm quyền.
 
 Next.js chỉ tổng hợp giao diện và gọi API qua Gateway; không truy DB hoặc nhúng invariant tuyển dụng vào Server Actions. Dữ liệu riêng tư dùng no-store và không đưa vào cache SSR dùng chung; trang công khai có thể cache ngắn nhưng trạng thái job và quyền vẫn xác nhận tại owner. Đánh đổi là thêm Node.js runtime và trách nhiệm cache/hydration; đổi lại có SEO và một codebase giao diện thống nhất. Kiểm accessibility bằng Playwright và axe-core, mục tiêu bàn phím/đọc màn hình theo NFR-E16.
 
-### 4.4.4 Giao tiếp và hợp đồng
+### **4.3.4 Giao tiếp và hợp đồng**
 
-| **Luồng**       | **Công nghệ**                                      | **Ràng buộc triển khai**                                                                                               |
-|-----------------|----------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
-| Browser và API  | HTTPS REST/JSON; OpenAPI 3.1                       | /api/v1, lỗi ổn định, Idempotency-Key và If-Match theo thao tác. OpenAPI sinh client TypeScript và kiểm contract.      |
-| Gọi nội bộ      | gRPC HTTP/2; Protobuf; Buf                         | mTLS, deadline, batch, cancellation; Buf lint/breaking. Java/Python sinh từ cùng proto, version SDK độc lập.           |
-| Event và worker | RabbitMQ AMQP 0-9-1; Spring AMQP; aio-pika         | Quorum queues, publisher confirm, mandatory routing, manual ACK; queue riêng mỗi consumer owner; retry hữu hạn và DLQ. |
-| Schema event    | JSON Schema 2020-12; AsyncAPI 3                    | contracts/events trong Git, CI kiểm tương thích. Chưa triển khai Schema Registry runtime.                              |
-| Realtime        | WSS; PostgreSQL cursor; Redis Pub/Sub              | Commit trước ACK; Pub/Sub chỉ đánh thức delivery; reconnect đọc lại DB và dedup messageId.                             |
-| Provider        | Azure SDK Java/Python; adapter email/model/storage | Timeout và quota riêng; xác thực callback theo contract provider. Provider không ghi DB nghiệp vụ.                     |
+| Luồng | Công nghệ | Ràng buộc triển khai |
+| :---- | :---- | :---- |
+| Browser và API | HTTPS REST/JSON; OpenAPI 3.1 | /api/v1, lỗi ổn định, Idempotency-Key và If-Match theo thao tác. OpenAPI sinh client TypeScript và kiểm contract. |
+| Gọi nội bộ | gRPC HTTP/2; Protobuf; Buf | mTLS, deadline, batch, cancellation; Buf lint/breaking. Java/Python sinh từ cùng proto, version SDK độc lập. |
+| Event và worker | RabbitMQ AMQP 0-9-1; Spring AMQP; aio-pika | Quorum queues, publisher confirm, mandatory routing, manual ACK; queue riêng mỗi consumer owner; retry hữu hạn và DLQ. |
+| Schema event | JSON Schema 2020-12; AsyncAPI 3 | contracts/events trong Git, CI kiểm tương thích. Chưa triển khai Schema Registry runtime. |
+| Realtime | WSS; PostgreSQL cursor; Redis Pub/Sub | Commit trước ACK; Pub/Sub chỉ đánh thức delivery; reconnect đọc lại DB và dedup messageId. |
+| Provider | Azure SDK Java/Python; adapter email/model/storage | Timeout và quota riêng; xác thực callback theo contract provider. Provider không ghi DB nghiệp vụ. |
 
-Gateway dùng Envoy Gateway/Envoy Proxy và Kubernetes Gateway API; HTTPRoute phục vụ REST/WSS, port gRPC nội bộ không public. Envoy rate-limit service dùng Redis, kết hợp local cap khi backend đếm lỗi. Kubernetes Service, EndpointSlice và CoreDNS làm discovery; gRPC headless DNS với round_robin phải được kiểm khi scale/drain. Không thêm Eureka, Consul, ZooKeeper, Spring Cloud Config Server hoặc service mesh ở baseline.
+Gateway dùng Envoy Gateway/Envoy Proxy và Kubernetes Gateway API; HTTPRoute phục vụ REST/WSS, port gRPC nội bộ không public. Envoy rate-limit service dùng Redis, kết hợp local cap khi backend đếm lỗi. Kubernetes Service, EndpointSlice và CoreDNS làm discovery; gRPC headless DNS với round\_robin phải được kiểm khi scale/drain. Không thêm Eureka, Consul, ZooKeeper, Spring Cloud Config Server hoặc service mesh ở baseline.
 
-### 4.4.5 Dữ liệu và nhất quán
+### **4.3.5 Dữ liệu và nhất quán**
 
 PostgreSQL là nguồn sự thật của mỗi owner: database/role riêng, constraint, khóa hàng hoặc optimistic version, không cross-service join. Spring Data JPA xử lý CRUD, JDBC/SQL xử lý khóa và batch/outbox; Flyway chạy migration riêng dưới dạng release Job. AI dùng Alembic cho database ai; không để Flyway và Alembic cùng quản lý một schema. Tăng pod phải tính tổng connection pool để tránh vượt khả năng DB.
 
 Transactional Outbox ghi state và event trong một transaction; relay dùng lease và SKIP LOCKED. Inbox/dedup, Idempotency-Key và unique constraint bảo vệ khi nhận/gọi lại. Aggregate version và tombstone ngăn ghi lùi hoặc hồi sinh dữ liệu. Đây là mã ứng dụng cần xây dựng, không phải bảo đảm tự có từ broker. RabbitMQ không là event store dài hạn; snapshot/watermark và journal giữ theo policy phục vụ rebuild SRCH, FE và GOV.
 
-Saga lưu state/step/retry/ACK tại owner cho đóng tài khoản và vô hiệu hóa trang; compensation là lệnh nghiệp vụ idempotent. Các invariant Job/Application, Company/Verification và connection pair giữ transaction cục bộ. CronJob chỉ quét deadline/cleanup/đối soát; REC vẫn kiểm deadline khi nhận đơn. Redis chỉ lưu dữ liệu tái tạo được, có TTL jitter và single-flight; không dùng cache quyền cũ để đọc CV.
+Saga lưu state/step/retry/ACK tại owner cho đóng tài khoản và vô hiệu hóa trang; compensation là lệnh nghiệp vụ idempotent. Các invariant Job/Application, yêu cầu xác minh thuộc PRO/ORG và connection pair giữ transaction cục bộ; workflow reviewer còn OI-15. CronJob chỉ quét deadline/cleanup/đối soát; REC vẫn kiểm deadline khi nhận đơn. Redis chỉ lưu dữ liệu tái tạo được, có TTL jitter và single-flight; không dùng cache quyền cũ để đọc CV.
 
-### 4.4.6 Tìm kiếm AI và xử lý tệp
+### **4.3.6 Tìm kiếm AI và xử lý tệp**
 
 SRCH dùng OpenSearch cho full-text/filter/ranking; PostgreSQL giữ checkpoint/reindex job. Engine là projection, không chứa CV, ghi chú hay tin nhắn. MSG tìm nội dung riêng tư trong PostgreSQL với participant filter. NET dùng PostgreSQL cặp chuẩn hóa; chưa dùng graph database. AI dùng pgvector, lọc companyId và quyền nguồn trước truy hồi; đổi embedding model phải re-embed sang collection/version mới.
 
-Chọn Azure OpenAI tại Japan East, deployment Standard/Regional: GPT-4.1 mini version 2025-04-14 cho phân tích CV có schema, đối chiếu và chatbot RAG; text-embedding-3-small version 1, 1536 chiều cho knowledge chunks. Không chọn model router, Global Standard hoặc tự động chuyển vùng. Client dùng SDK qua adapter và API được Azure hỗ trợ; metadata lưu model version, prompt version, input hash và deployment. Đặc tính model không chứng minh chất lượng tiếng Việt: phải nghiệm thu bằng CV/JD và hội thoại giả lập. Nguồn T31–T33 xác nhận model, region và lịch vòng đời.
+Chọn Azure OpenAI tại Japan East, deployment Standard/Regional: GPT-4.1 mini version 2025-04-14 cho phân tích CV có schema, đối chiếu và chatbot RAG; text-embedding-3-small version 1, 1536 chiều cho knowledge chunks. Không chọn model router, Global Standard hoặc tự động chuyển vùng. Client dùng SDK qua adapter và API được Azure hỗ trợ; metadata lưu model version, prompt version, input hash và deployment. Đặc tính model không chứng minh chất lượng tiếng Việt: phải nghiệm thu bằng CV/JD và hội thoại giả lập. Nguồn T31–T33 là căn cứ của baseline 2.1; kiểm lại model/region/vòng đời khi khóa deployment.
 
-AI trả JSON được Pydantic kiểm tra, kèm evidence/source references; dữ liệu trích xuất thiếu phải đánh dấu unknown. Chỉ REC nhận quyết định stage từ người có quyền; MSG kiểm expectedModeVersion trước nhận câu trả lời bot. Prompt và tài liệu là dữ liệu không tin cậy, không cho chúng thay quyền hoặc gọi công cụ tự do. Tác vụ dài có queue, concurrency/token budget và trạng thái lỗi; ứng tuyển không chờ model. Model GPT-4.1 mini đang ở giai đoạn Legacy, lịch retirement hiện công bố là 14 04 2027; chấp nhận dùng cho pilot regional và buộc đánh giá thay thế trước 15 01 2027.
+AI trả JSON được Pydantic kiểm tra, kèm evidence/source references; dữ liệu trích xuất thiếu phải đánh dấu unknown. Chỉ REC nhận quyết định stage từ người có quyền; MSG kiểm expectedModeVersion trước nhận câu trả lời bot. Prompt và tài liệu là dữ liệu không tin cậy, không cho chúng thay quyền hoặc gọi công cụ tự do. Tác vụ dài có queue, concurrency/token budget và trạng thái lỗi; ứng tuyển không chờ model. Baseline 2.1 ghi nhận GPT-4.1 mini là Legacy và mốc retirement 14 04 2027 cần kiểm lại trước triển khai; chấp nhận dùng cho pilot regional và buộc đánh giá thay thế trước 15 01 2027\.
 
 MED dùng Blob Storage private, blob versioning/soft delete, PostgreSQL usage ledger và ClamAV. Upload dùng user delegation SAS ngắn hạn chỉ cho một blob và quyền ghi cần thiết; browser đi tới public Blob endpoint qua SAS/CORS, container vẫn private. Vì vậy không cấu hình storage private-endpoint-only rồi vẫn tuyên bố browser Internet upload trực tiếp. Nếu bắt buộc private endpoint only thì upload phải qua MED proxy. Download nhạy cảm luôn qua MED kiểm quyền, không trả SAS tái sử dụng cho CV/giấy tờ \[T34\].
 
-Chọn Apache Tika cho phát hiện loại/trích text PDF/DOCX, Thumbnailator cho ảnh; FFmpeg chỉ cho biến thể video khi use case yêu cầu. Parser/scan ở sandbox non-root, giới hạn CPU/RAM/thời gian và không có credential rộng. ClamAV không bảo đảm file hoàn toàn an toàn. PDF scan ảnh chưa trích được text phải trả trạng thái cần xử lý, không suy đoán nội dung; OCR là mở rộng sau đánh giá. GOV xuất XLSX bằng Apache POI SXSSF và PDF bằng PDFBox, chạy report worker và đưa file qua MED.
+Chọn Apache Tika cho phát hiện loại/trích text PDF/DOCX, Thumbnailator cho ảnh; FFmpeg chỉ cho biến thể video khi use case yêu cầu. Parser/scan ở sandbox non-root, giới hạn CPU/RAM/thời gian và không có credential rộng. ClamAV không bảo đảm file hoàn toàn an toàn. PDF scan ảnh chưa trích được text phải trả trạng thái cần xử lý, không suy đoán nội dung; OCR là mở rộng sau đánh giá. Xuất XLSX/PDF hàng loạt chưa là yêu cầu bắt buộc của SRS mới; Apache POI/PDFBox chỉ là lựa chọn dự kiến nếu phạm vi export được bổ sung.
 
-### 4.4.7 Bảo mật vận hành và quan sát
+### **4.3.7 Bảo mật vận hành và quan sát**
 
-Keycloak là IdP bên trong context IAM, Spring Security thực thi policy tại owner; IAM adapter không sao chép password hash. Enrollment email OTP 6 chữ số theo SRS cần authentication flow/adapter được kiểm thử, không mặc định Keycloak đã đáp ứng mọi UC. Dùng Microsoft Entra Workload ID cho quyền Azure, khác danh tính người dùng Keycloak. Key Vault và External Secrets Operator cấp secret; cert-manager cấp chứng thư gRPC; ConfigMap và Helm values chứa cấu hình không bí mật. Azure CNI Overlay/Cilium thực thi default-deny NetworkPolicy; mTLS và kiểm quyền đối tượng vẫn bắt buộc.
+Keycloak là IdP bên trong context IAM, Spring Security thực thi policy tại owner; IAM adapter không sao chép password hash. Email challenge theo UC-A07 cần authentication flow/adapter được kiểm thử; dạng mã/liên kết, TTL và giới hạn gửi theo cấu hình, không mặc định Keycloak đã đáp ứng mọi UC. Dùng Microsoft Entra Workload ID cho quyền Azure, khác danh tính người dùng Keycloak. Key Vault và External Secrets Operator cấp secret; cert-manager cấp chứng thư gRPC; ConfigMap và Helm values chứa cấu hình không bí mật. Azure CNI Overlay/Cilium thực thi default-deny NetworkPolicy; mTLS và kiểm quyền đối tượng vẫn bắt buộc.
 
 Resilience4j cho Java, grpc.aio deadline/semaphore và retry interceptor hữu hạn cho Python; caller chịu một ngân sách retry xuyên tầng. OpenTelemetry Java/Python SDK gửi OTLP tới Collector, Prometheus lưu metrics, Grafana hiển thị, Loki lưu log JSON, Tempo lưu trace, Alertmanager định tuyến cảnh báo. Không lưu CV, token, prompt đầy đủ hoặc chat body vào log/span. Audit hành động lưu bền vững tại owner, GOV chỉ nhận projection tối thiểu. HPA scale API; KEDA scale worker theo queue, có trần để bảo vệ DB và chi phí AI.
 
-### 4.4.8 Kiểm thử phát hành và nợ công nghệ
+### **4.3.8 Kiểm thử phát hành và nợ công nghệ**
 
 Chọn GitHub Actions CI, Maven/JUnit và pytest cho test, Testcontainers cho PostgreSQL/RabbitMQ/OpenSearch, WireMock hoặc HTTPX mock cho provider, Buf/OpenAPI/JSON Schema cho contract; Pact chỉ thêm cho consumer contract cần thiết. Playwright kiểm E2E, k6 đo tải và Toxiproxy tạo lỗi mạng có kiểm soát trong test. CI chạy race test nộp đơn/đóng tin, thu hồi quyền, duplicate event, handoff và restore. Không coi healthcheck xanh là nghiệm thu.
 
-CI tạo SBOM CycloneDX, quét Trivy và ký image bằng Cosign; ACR lưu image theo digest, Helm và Argo CD thực hiện GitOps. Bicep quản lý hạ tầng Azure, GitHub OIDC cấp quyền deployment ngắn hạn. PR dependency update chạy compatibility gate trước merge; rollout expand-contract, migration tương thích ngược và rollback image không tự rollback dữ liệu. Native build, Kafka/CDC, Temporal, graph database, mesh, GraphQL, SMS/push và GPU riêng chưa nằm trong baseline; chỉ thêm bằng ADR khi số đo hoặc yêu cầu mới chứng minh nhu cầu.
+CI tạo SBOM CycloneDX, quét Trivy và ký image bằng Cosign; ACR lưu image theo digest, Helm và Argo CD thực hiện GitOps. Bicep quản lý hạ tầng Azure, GitHub OIDC cấp quyền deployment ngắn hạn. PR dependency update chạy compatibility gate trước merge; rollout expand-contract, migration tương thích ngược và rollback image không tự rollback dữ liệu. Kafka/CDC, Temporal, graph database, mesh, GraphQL, SMS/push và GPU riêng chưa nằm trong baseline; chỉ thêm bằng ADR khi số đo hoặc yêu cầu mới chứng minh nhu cầu.
 
 Ánh xạ 12 service tại §5.6 giữ nguyên: IAM/PRO/ORG/REC/NET/FE/MSG/SRCH/NOT/MED/GOV dùng Java; AI dùng Python. FE, MSG dùng Redis theo vai trò tạm; SRCH sở hữu OpenSearch; MED sở hữu blob/scan; NOT sở hữu email; AI sở hữu embedding/model. Không có quyền gọi provider hoặc đọc DB chỉ vì dùng chung cluster.
 
-# 5 Building Block View
+## **4.4 Các quyết định về tổ chức và phát hành**
 
-## 5.1 Whitebox Overall System
+•	Monorepo để dùng chung CI và contract; không chia sẻ ORM entity, repository hay transaction manager giữa các service (mục 4.3.2).
 
-*Hình 3 Service Boundaries Source diagrams/services.mmd*
+•	Hợp đồng REST, gRPC và sự kiện nằm trong Git, CI kiểm tương thích; Contract Spec được tách thành tài liệu tầng 3 (ADR-20, ADR-22).
 
-Hình 3 liệt kê 12 service theo capability, không biểu diễn mọi cạnh giao tiếp để tránh che khuất ownership. Danh mục dưới đây là hợp đồng kiến trúc đề xuất, không phải API đã tồn tại trong source code. Mỗi nhóm owner chịu trách nhiệm code, migration, schema API/event, dashboard và runbook; một người có thể phụ trách nhiều nhóm, tên cá nhân chưa được chốt.
+•	Phát hành theo GitOps với GitHub Actions và Argo CD; migration theo kiểu expand-contract, rollback image không tự rollback dữ liệu (mục 4.3.8).
 
-### 5.1.1 IAM Identity and Access Service
+•	Mỗi nhóm sở hữu contract, migration, dashboard và runbook của service mình (mục 5.1).
 
-Bounded context: Danh tính và vòng đời truy cập.
+•	Công nghệ ngoài baseline như Kafka, Temporal, graph database hay service mesh chỉ được thêm bằng ADR khi có số đo hoặc yêu cầu chứng minh (mục 4.3.8).
 
-**Requirements và use cases**
+# **5 Cấu trúc các khối xây dựng**
 
-UC-A01–UC-A13; FR-AUTH-001–013; SRS §4 bảo mật và Gateway
+## **5.1 Toàn hệ thống và C4 Container**
 
-**Responsibility**
+![][image3]
 
-Sở hữu tài khoản, mapping tới Keycloak, phiên, xác minh email, chấp thuận chính sách và trạng thái đóng/tạm ngưng. Một userId có thể mang nhiều vai trò; lựa chọn Tuyển dụng khi onboarding không tự cấp quyền trên bất kỳ doanh nghiệp nào.
+*Hình C4-01. Sơ đồ C4 Container tổng thể Aresa*
 
-**Dữ liệu sở hữu**
+### **5.1.1 Danh mục black box và ownership**
 
-Account, ExternalIdentity (Keycloak subject), Session, IdentityOperation, VerificationChallenge, PolicyAcceptance, OnboardingStatus, AccountClosureWorkflow; unique email chuẩn hóa và cặp provider/subject. IP và thông tin phiên chỉ phục vụ bảo mật có kiểm soát. Credential/hash thuộc Keycloak; IAM adapter không giữ bản sao.
+Mỗi service là owner của dữ liệu, contract, migration, dashboard và runbook của mình; chỉ owner được nối database của service đó. Cột Interface liệt kê API chính ở mức nhóm đường dẫn; chi tiết xem các mục 5.1.2 đến 5.1.13.
 
-**API và interface chính**
+*Bảng 5\. Danh mục 12 service (black box mức 1\)*
 
-POST /auth/register, /auth/login, /auth/refresh, /auth/logout; POST /auth/password-reset, /auth/email-challenges; GET/DELETE /me/sessions; POST /me/reauth, /me/account-closure; GET /internal/principals/status; POST /internal/contact-verifications; GET /internal/operations/{id}.
+| Service | Trách nhiệm chính | Interface chính | Dữ liệu / tài nguyên sở hữu |
+| :---- | :---- | :---- | :---- |
+| IAM Java | Đăng ký, đăng nhập, mật khẩu, email, phiên, xác thực lại, vô hiệu hóa và xóa tài khoản. | REST: /auth, /me/sessions, /me/reauth, /me/account-lifecycle. gRPC: ValidateSession, ManagePlatformRole. | Account, PrincipalRole, SessionGate, EmailChallenge, AccountLifecycleOperation. Keycloak là authority credential/token. |
+| PRO Java | Hồ sơ nghề nghiệp, lời chứng thực, CV chính, trạng thái tìm việc, yêu cầu xác minh cá nhân. | REST: /profiles, /me/cv, /me/job-seeking, /me/preferences, /me/profile-verifications. | Profile, Experience, Education, Skill, Certificate, PrimaryCVReference, JobSeekingPreference, ProfileVerificationRequest. |
+| ORG Java | Trang doanh nghiệp, liên kết thành viên, CTA/liên hệ, thống kê trang, xác minh, vô hiệu hóa trang. | REST: /companies, /companies/{id}/affiliations, /verification-requests, /statistics, /deactivation. | CompanyPage, PageAuthorization, EmploymentAffiliation, PageVerificationRequest, PageLifecycleOperation, PageAudit. |
+| REC Java | Tin tuyển dụng, câu hỏi sàng lọc, ứng tuyển, trạng thái đơn, shortlist, tin đã lưu/ẩn. | REST: /jobs, /jobs/{id}/applications, /applications/{id}/withdraw, /status, /shortlist, /me/saved-jobs, /hidden-jobs. | Job, JobRevision, ScreeningQuestionSet, Application, AnswerSnapshot, ApplicationCVReference, ShortlistEntry, SubmissionOperation. |
+| NET Java | Lời mời kết nối, kết nối, follow, gợi ý kết nối, quyền nhận lời mời. | REST: /network/invitations, /connections, /follows, /suggestions, /privacy. gRPC: BatchRelationshipFacts. | Invitation, CanonicalConnectionPair, FollowEdge, BlockPolicyReference, InvitationPrivacy, HiddenSuggestion. |
+| FE Java | Bài đăng, bảng tin, bình luận/reaction/repost, lưu/ẩn nội dung, lịch sử bài đã xem. | REST: /posts, /feed, /me/post-history, /saved-posts, /hidden-content, /interest. | Post, Comment, Reaction, RepostReference, SavedPost, HiddenContent, FeedProjection. Dùng Redis theo vai trò tạm. |
+| MSG Java | Hội thoại cá nhân/nhóm, tin nhắn, yêu cầu nhắn tin, truyền tin hỗ trợ và bot. | REST: /conversations, /participants, /messages, /message-requests, /preferences. WSS: /messages. | Conversation, ConversationParticipant, Message, MessageVersion, MessageRequest, ReadCursor, ConversationMode. Dùng Redis theo vai trò tạm. |
+| SRCH Java | Tìm việc theo từ khóa/bộ lọc, lịch sử tìm kiếm dùng chung. | REST: /search/jobs, /me/search-history. | JobIndex (OpenSearch), CompanyReferenceProjection, SearchHistory, IndexCheckpoint, ReindexJob. |
+| AI Python | Cải thiện nội dung, dịch, tìm kiếm tự nhiên, đề xuất việc/ứng viên/kết nối, chatbot doanh nghiệp và hỗ trợ nền tảng. | REST: /ai/tasks, /companies/{id}/bot-config, /knowledge-sources. | AITask, DraftSuggestion, InferenceResult, CompanyBotConfig, CompanyKnowledgeSource, Embedding (pgvector), InferenceAudit. |
+| NOT Java | Trung tâm thông báo, đọc/chưa đọc, tùy chọn và phân phối thông báo, email. | REST: /me/notifications, /me/notification-preferences, /support-notifications. WSS: /notifications. | NotificationInbox, NotificationPreference, NotificationCommand, DeliveryAttempt, TemplateVersion, ProcessedEvent. |
+| MED Java | Upload theo purpose, scan, trạng thái tệp, stream tệp qua quyền tài nguyên. | REST: /media/uploads, /media/{id}/content. gRPC: ReserveUsage, CommitUsage, AbortUsage, ReleaseUsage. | UploadSession, FileObject, ObjectVersion, ScanResult, FileUsage, UsageReservation. Azure Blob Storage, ClamAV. |
+| GOV Java | Khiếu nại, kiểm duyệt, audit/thống kê, cấu hình tính năng, trợ giúp, ca hỗ trợ. | REST: /reports, /admin/cases, /admin/audit, /admin/metrics, /admin/features, /help, /support-cases. | AbuseReport, EvidenceReference, ModerationCase, ModerationDecision, FeatureConfiguration, HelpArticle, SupportCase. |
 
-**Giao tiếp đồng bộ và dependency**
+ 
 
-Gọi PRO để hoàn tất dữ liệu onboarding; ORG kiểm tra/chốt ràng buộc quản trị cuối cùng khi đóng tài khoản; GOV kiểm tra vi phạm đang chờ theo UC-A13. Các service kiểm tra token và trạng thái phiên qua IAM; không gọi ngược từ endpoint kiểm tra trạng thái sang các service khác.
+*Bảng 6\. Container hạ tầng và hệ thống ngoài*
 
-**Giao tiếp bất đồng bộ**
+| Container / hệ thống | Vai trò | Giao tiếp chính |
+| :---- | :---- | :---- |
+| Web Application (Next.js) | Giao diện web và admin; SSR trang công khai; chỉ gọi API qua Gateway. | HTTPS REST/JSON, WSS tới Gateway; upload tạm tới Blob bằng quyền do MED cấp. |
+| API Gateway (Envoy Gateway) | Xác thực, ủy quyền, TLS, định tuyến, rate limit. | REST/WSS tới service; port gRPC nội bộ không public. |
+| Keycloak | IdP bên trong context IAM; authority credential và token. | OIDC với IAM và nhà cung cấp danh tính ngoài. |
+| RabbitMQ | Broker bền vững cho event và task. | AMQP/TLS; queue riêng cho mỗi consumer owner. |
+| PostgreSQL | Nguồn sự thật của mỗi owner (database/role riêng); AI dùng thêm pgvector. | Chỉ owner nối database của mình. |
+| OpenSearch | Chỉ mục tìm việc, thuộc SRCH. | SRCH ghi/đọc. |
+| Redis | Cache và registry, dữ liệu tái tạo được; Pub/Sub chỉ đánh thức realtime. | FE, MSG; Envoy rate-limit. |
+| Azure Blob Storage | Kho tệp private, do MED sở hữu. | MED; browser upload bằng user delegation SAS ngắn hạn. |
+| ACS Email, Azure OpenAI | Hệ thống ngoài: gửi email và suy luận model. | NOT gọi ACS Email; AI gọi Azure OpenAI. |
 
-Phát AccountRegistered, AccountSecurityChanged, AccountAccessRevoked, AccountClosureRequested, AccountRestored và AccountErasureRequested; nhận kết quả từng bước đóng/xóa. NOT gửi email xác minh/cảnh báo theo lệnh riêng có quyền truy cập giới hạn.
+ 
 
-**Invariant và quy tắc quan trọng**
+### **5.1.2 IAM Danh tính và truy cập**
 
-OTP email 5 phút; reset mật khẩu 15 phút và dùng một lần. Reset thu hồi mọi phiên; đổi mật khẩu thu hồi các phiên khác. Khóa tạm theo UC-A02/A10; TTL access/refresh, diễn giải ngưỡng và thời gian lưu log là OI-09. Đăng xuất cục bộ khi mất mạng không chứng minh server đã thu hồi phiên.
+###  
 
-**Xử lý lỗi và điểm mở**
+Trách nhiệm và interface: Đăng ký/đăng nhập; đổi hoặc quên mật khẩu; đổi/xác minh email; phiên, xác thực lại; vô hiệu hóa/xóa. API /auth, /me/sessions, /me/reauth, /me/account-lifecycle; nội bộ ValidateSession, ManagePlatformRole.
 
-Không cấp quyền khi không xác minh được phiên. Email chậm không rollback tài khoản đã lưu; hiển thị chờ xác minh và cho gửi lại có giới hạn. AccountClosureWorkflow lưu bước và retry, chưa đánh dấu đã xóa toàn hệ thống trước khi mọi service xác nhận.
+Dữ liệu sở hữu: Account, PrincipalRole, SessionGate, IdentityOperation, EmailChallenge, OnboardingStatus, UserPreferences reference, AccountLifecycleOperation.
 
-**Service ownership**
+Phối hợp: PRO cho onboarding; ORG/GOV cho điều kiện lifecycle theo policy; NOT gửi email. Keycloak là authority credential/token, IAM không có refresh-token authority thứ hai.
 
-Nhóm Identity sở hữu hợp đồng auth, migration và trực vận hành; cá nhân phụ trách TBD.
+Sự kiện chính: AccountRegistered, AccountAccessRevoked, AccountLifecycleChanged.
 
-### 5.1.2 PRO Member Profile Service
+Quy tắc và lỗi: Email challenge gắn đúng email, mục đích, chủ thể, TTL và dùng một lần; thông số theo cấu hình. Chọn vai trò onboarding không cấp quyền trang. Khi xóa chưa đủ ACK không hiển thị đã xóa toàn hệ thống.
 
-Bounded context: Hồ sơ nghề nghiệp.
+Ownership: nhóm phụ trách IAM sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-**Requirements và use cases**
+### **5.1.3 PRO Hồ sơ nghề nghiệp**
 
-UC-PRO-01–15; FR-PRO-001–015; UC-A09; UC-AI05
+Trách nhiệm và interface: Đọc/sửa hồ sơ; lời chứng thực; CV chính và sẵn sàng tìm việc; gửi xác minh cá nhân. API /profiles, /me/cv, /me/job-seeking, /me/preferences, /me/profile-verifications.
 
-**Responsibility**
+Dữ liệu sở hữu: Profile, Experience, Education, Skill, Certificate, Testimonial, FieldVisibility, PrimaryCVReference, JobSeekingPreference, ProfileVerificationRequest, UserPreference.
 
-Quản lý thông tin nghề nghiệp và từng trường quyền riêng tư, ảnh, kinh nghiệm, học vấn, kỹ năng, chứng chỉ, featured, trạng thái tìm việc. Email liên hệ là dữ liệu hồ sơ, khác email đăng nhập do IAM quản lý. PRO sở hữu tối đa một tham chiếu CV chính.
+Phối hợp: MED cho ảnh/CV/minh chứng; NET cho quan hệ; ORG cho liên kết công tác; FE trả bài viết; NOT giữ thiết lập thông báo; AI đề xuất cải thiện.
 
-**Dữ liệu sở hữu**
+Sự kiện chính: ProfileChanged, ProfileVisibilityChanged, PrimaryCVChanged, JobSeekingChanged, ProfileVerificationRequested.
 
-Profile, Experience, Education, Skill, Endorsement, Certificate, FeaturedReference, FieldVisibility, JobSeekingPreference, PrimaryCVReference, ProfileChangePreference; unique primary CV theo userId. Endorsement xuất phát BR-PRO-09 nhưng quy tắc chống lạm dụng còn OI-13.
+Quy tắc và lỗi: Tối đa một CV chính PDF/DOCX 5 MB; CV cũ của đơn không thay đổi. Lời chứng thực cần chấp thuận hiển thị theo SRS; xác minh chỉ tạo yêu cầu, không tự gắn nhãn. PRO không sao chép posts/notification thành aggregate riêng.
 
-**API và interface chính**
+Ownership: nhóm phụ trách PRO sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-GET/PATCH /profiles/{userId}; PUT /me/profile/visibility; GET /me/profile/preview; PUT/DELETE /me/cv; PUT /me/job-seeking; CRUD /me/experiences, /education, /skills, /certificates, /featured; POST /internal/profiles/visible-batch; POST /internal/profiles/cv-use-grants.
+### **5.1.4 ORG Trang doanh nghiệp**
 
-**Giao tiếp đồng bộ và dependency**
+Trách nhiệm và interface: Xem/sửa trang, CTA/liên hệ, xử lý liên kết thành viên, thống kê trang, gửi xác minh và vô hiệu hóa. API /companies, /companies/{id}/affiliations, /verification-requests, /statistics, /deactivation.
 
-NET trả quan hệ kết nối; ORG xác nhận liên kết công ty và quyền tuyển dụng; MED kiểm tra file READY/quyền sở hữu; IAM cấp chứng thực OTP đổi email liên hệ. Khi xem Featured của FE, phải kiểm tra quyền bài gốc. REC xin quyền dùng CV chính theo yêu cầu ứng viên.
+Dữ liệu sở hữu: CompanyPage, PageAuthorization, EmploymentAffiliation, PageVerificationRequest, PageLifecycleOperation, PageAudit.
 
-**Giao tiếp bất đồng bộ**
+Phối hợp: NET giữ follow; PRO giữ kinh nghiệm cá nhân; MED giữ ảnh/minh chứng; REC/FE cung cấp dữ liệu thống kê được phép; AI cải thiện trang.
 
-Phát ProfileChanged, ProfileVisibilityChanged, PrimaryCVChanged, JobSeekingChanged; nhận AccountClosureRequested, AccountRestored, CompanyDeactivated. FE nhận sự kiện thay đổi hồ sơ chỉ khi chủ hồ sơ bật chia sẻ; không phát tán trường riêng tư.
+Sự kiện chính: CompanyChanged, AffiliationChanged, CompanyVerificationRequested, CompanyDeactivated.
 
-**Invariant và quy tắc quan trọng**
+Quy tắc và lỗi: Affiliation không là quyền quản trị. Mỗi trang tối đa một request xác minh đang xử lý. Quản trị trang chỉ thao tác companyId được cấp; không thêm vai trò Super Admin/tuyển dụng/tiếp thị từ bản cũ. Tạo trang và cách cấp quyền ban đầu còn OI-05.
 
-Một CV chính PDF/DOCX ≤5MB, chỉ chủ hồ sơ xem cho đến khi chủ động nộp. Ảnh đại diện ≤8MB; ảnh bìa ≤8MB; tối đa 50 kỹ năng và 10 mục nổi bật. Truy vấn của người khác và preview dùng cùng policy; không dùng cache cũ để vượt quyền mới.
+Ownership: nhóm phụ trách ORG sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-**Xử lý lỗi và điểm mở**
+### **5.1.5 REC Tuyển dụng và ứng tuyển**
 
-Thay CV bằng cập nhật tham chiếu trong giao dịch; file cũ không trở thành CV hiện hành sau lỗi. AI lưu bản nháp riêng, không tạo CV chính thứ hai. Mâu thuẫn UC-AI05 giữ bản gốc và UC-PRO-14 ghi đè được xử lý tạm theo AS-02/OI-01.
+Trách nhiệm và interface: Soạn/phát hành tin, câu hỏi, trạng thái, danh sách/thống kê; nộp/rút đơn; danh sách/chi tiết đơn, CV/câu trả lời, shortlist và trạng thái. API /jobs, /jobs/{id}/applications, /applications/{id}/withdraw, /status, /shortlist; /me/saved-jobs, /hidden-jobs.
 
-**Service ownership**
+Dữ liệu sở hữu: Job, JobRevision, ScreeningQuestionSet, Application, AnswerSnapshot, ApplicationCVReference, ApplicationStatusHistory, ShortlistEntry, SavedJob, HiddenJob, RecruitmentMetricProjection, SubmissionOperation.
 
-Nhóm Profile sở hữu nghiệp vụ hồ sơ và quyền hiển thị; không sở hữu byte file hay credential.
+Phối hợp: ORG kiểm quyền trang; PRO cấp tham chiếu CV theo lựa chọn ứng viên; MED reserve/finalize usage; AI đề xuất JD/ứng viên; SRCH lấy dữ liệu đủ điều kiện; NOT nhận event.
 
-### 5.1.3 ORG Company Service
+Sự kiện chính: JobPublished, JobChanged, JobClosed, ApplicationSubmitted, ApplicationWithdrawn, ApplicationStatusChanged, ShortlistChanged.
 
-Bounded context: Danh tính và quyền quản trị doanh nghiệp.
+Quy tắc và lỗi: Khóa job và operation khi nhận đơn; kiểm deadline bằng giờ server, câu hỏi bắt buộc và version. Snapshot CV/câu hỏi/câu trả lời bất biến. Chống đơn trùng đang có hiệu lực; nộp lại sau rút phải theo policy được chốt tại OI-06, không mặc định luôn cho hoặc cấm vĩnh viễn.
 
-**Requirements và use cases**
+Ownership: nhóm phụ trách REC sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-UC-ORG01–10, UC-ORG-06, UC-ORG-11; FR-ORG có trong trace; ACT-04/05
+### **5.1.6 NET Kết nối và theo dõi**
 
-**Responsibility**
+Trách nhiệm và interface: Gửi/nhận/chấp nhận/từ chối/thu hồi lời mời; xóa kết nối; follow; danh sách follower/following/kết nối chung; quyền nhận lời mời. API /network/invitations, /connections, /follows, /suggestions, /privacy; BatchRelationshipFacts.
 
-Quản lý trang, slug, CTA, quyền theo từng trang, lời mời quản trị/theo dõi, hạn mức lời mời và vòng đời xác minh/vô hiệu hóa. Yêu cầu xác minh và trạng thái xác minh cùng thuộc ORG để phê duyệt nguyên tử. Trang không được tự xác minh chỉ vì gửi hồ sơ.
+Dữ liệu sở hữu: Invitation, CanonicalConnectionPair, FollowEdge, BlockPolicyReference, InvitationPrivacy, HiddenSuggestion.
 
-**Dữ liệu sở hữu**
+Phối hợp: PRO/ORG trả thông tin đích có quyền; IAM kiểm trạng thái; AI xếp hạng gợi ý. FE, MSG và PRO chỉ hỏi facts quan hệ, không ghi DB NET.
 
-CompanyPage, PageMembership, AdminInvitation, FollowInvitation, InvitationQuota, VerificationRequest, VerificationDecision, DeactivationRequest, PageAudit; unique slug, tối đa một yêu cầu xác minh đang chờ mỗi trang và ít nhất một Super Admin.
+Sự kiện chính: ConnectionRequested, ConnectionAccepted, ConnectionRemoved, FollowChanged, InvitationPrivacyChanged.
 
-**API và interface chính**
+Quy tắc và lỗi: Canonical pair duy nhất và transition atomically khi accept/reject/revoke cạnh tranh. Follow trang từ ORG02 và NET10 ghi cùng FollowEdge. Quyền chặn được dùng trong policy; thao tác quản lý chặn cần xác định thêm, không tự thêm UC.
 
-POST /companies; PATCH /companies/{id}; POST /companies/{id}/admin-invitations; PATCH /companies/{id}/memberships; POST /companies/{id}/verification-requests; POST /admin/company-verifications/{id}/decision; POST /companies/{id}/deactivation; POST /internal/companies/authorize-batch.
+Ownership: nhóm phụ trách NET sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-**Giao tiếp đồng bộ và dependency**
+### **5.1.7 FE Nội dung và bảng tin**
 
-NET kiểm tra kết nối cấp 1 khi mời quản trị và cung cấp số theo dõi; PRO kiểm tra kinh nghiệm hiện tại của nhân viên. MED cấp minh chứng riêng tư. REC/FE tham gia quy trình vô hiệu hóa. Quyền thao tác nhạy cảm của REC, AI, MSG được kiểm tra tại ORG.
+Trách nhiệm và interface: Tạo/sửa/xóa bài; quyền xem/bình luận; xem lịch sử/đã lưu; thống kê, lưu/ẩn/quan tâm; reaction/comment/repost/share. API /posts, /feed, /me/post-history, /saved-posts, /hidden-content, /interest.
 
-**Giao tiếp bất đồng bộ**
+Dữ liệu sở hữu: Post, AudiencePolicy, CommentPolicy, Comment, Reaction, RepostReference, SavedPost, HiddenContent, ViewedPostHistory, InterestSignal, FeedProjection, PostMetricProjection.
 
-Phát CompanyChanged, PageRoleChanged, CompanyVerificationRequested, CompanyVerificationDecided, CompanyDeactivated, CompanyInvitationCreated; nhận FollowInvitationAccepted để hoàn quota đúng một lần và sự kiện đóng tài khoản để giữ invariant quản trị.
+Phối hợp: NET kiểm quan hệ; IAM trạng thái tác giả; ORG quyền đăng thay trang nếu được cấp; MED giữ tệp; GOV tiếp nhận báo cáo và lệnh xử lý; PRO hiển thị bài qua API FE.
 
-**Invariant và quy tắc quan trọng**
+Sự kiện chính: PostPublished, PostChanged, PostRemoved, EngagementChanged, ContentInterestChanged.
 
-Không xóa/hạ quyền quản trị cuối cùng; một transaction khóa tập membership của trang khi đổi quyền. Duyệt xác minh dùng expectedVersion và ghi quyết định, trạng thái trang, audit, outbox trong cùng transaction. Ghi chú nội bộ không gửi người yêu cầu; lý do từ chối được gửi.
+Quy tắc và lỗi: Kiểm quyền hiện tại trên bài gốc và wrapper repost trước serialize. HiddenContent chỉ ẩn cá nhân; quyết định GOV mới có thể gỡ toàn hệ thống. Share URL không cấp thêm quyền. FE05 được triển khai như lịch sử bài đã xem theo đặc tả hiện hành.
 
-**Xử lý lỗi và điểm mở**
+Ownership: nhóm phụ trách FE sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-Hai admin cùng duyệt: chỉ một quyết định thắng, người sau nhận xung đột. NOT lỗi không đổi kết quả xác minh. Trang đang đóng chặn tạo việc làm mới bằng lease/trạng thái Closing theo AS-04; policy tự duyệt, quảng cáo, nợ phí chưa đưa vào triển khai (OI-04/05).
+### **5.1.8 MSG Hội thoại và tin nhắn**
 
-**Service ownership**
+Trách nhiệm và interface: Hội thoại cá nhân/nhóm, thành viên/quản trị nhóm, yêu cầu nhắn tin, gửi/sửa/thu hồi và tệp, read/mute/archive; truyền tin hỗ trợ và bot. API /conversations, /participants, /messages, /message-requests, /preferences; WSS /messages.
 
-Nhóm Organization; GOV chỉ hiển thị danh sách quản trị và chuyển lệnh, không có bản ghi xác minh chính thứ hai.
+Dữ liệu sở hữu: Conversation, ConversationParticipant, GroupRole, Message, MessageVersion, MessageRequest, ReadCursor, MailboxPreference, ConversationMode, DeliveryCursor.
 
-### 5.1.4 REC Recruitment Service
+Phối hợp: NET kiểm điều kiện mời nhóm kết nối hoặc theo dõi và chính sách liên lạc; ORG quyền đại diện trang; GOV quyền ca hỗ trợ; MED tệp; AI đề xuất/translate/bot; NOT tín hiệu giao nhận.
 
-Bounded context: Vòng đời cơ hội và hồ sơ ứng tuyển.
+Sự kiện chính: MessageAccepted, MessageRecalled, MessageRequestChanged, ConversationMembershipChanged, BotReplyProposed accepted result.
 
-**Requirements và use cases**
+Quy tắc và lỗi: Chỉ participant hợp lệ đọc/gửi theo policy. Mời nhóm không vượt block/privacy. Vai trò quản trị nhóm không là quản trị nền tảng. Commit trước ACK; clientMessageId chống gửi trùng. Mode/membership version chặn kết quả bot hoặc gửi mới theo quyền đã bị thu hồi.
 
-UC-JOB01–07; UC-JA01–11; FR-JOB/FR-JA được ghi trong SRS; UC-AI06/08
+Ownership: nhóm phụ trách MSG sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-**Responsibility**
+### **5.1.9 SRCH Khám phá và lịch sử tìm kiếm**
 
-Sở hữu tin tuyển dụng, câu hỏi, tiêu chí sàng lọc, hồ sơ ứng tuyển, trạng thái xử lý, ghi chú, người phụ trách và việc làm đã lưu/ẩn. Jobs và Applications ở cùng service để khóa tin và chống nộp trùng mà không cần giao dịch phân tán.
+Trách nhiệm và interface: Tìm việc từ khóa/bộ lọc và lịch sử dùng chung theo loại tìm kiếm; AI search chuyển truy vấn cấu trúc qua SRCH. API /search/jobs, /me/search-history; xóa lịch sử theo chủ thể.
 
-**Dữ liệu sở hữu**
+Dữ liệu sở hữu: JobIndex, CompanyReferenceProjection, SearchHistory, IndexCheckpoint, ReindexJob.
 
-Job, JobRevision, ScreeningQuestionSet, ScreeningCriteriaVersion, Application, ApplicationCVReference, AnswerSnapshot, StageHistory, InternalNote, Assignee, SavedJob, HiddenJob, ContactHistory; unique(jobId,candidateId), unique(userId,jobId) cho lưu/ẩn.
+Phối hợp: REC/ORG lọc trạng thái và dữ liệu hiện hành; AI diễn giải truy vấn; các chỉ mục công khai khác chỉ mở khi có yêu cầu được duyệt.
 
-**API và interface chính**
+Sự kiện chính: Nhận JobPublished/Changed/Closed, CompanyChanged/Deactivated và tombstone; phát SearchHistoryChanged khi cần đồng bộ giao diện.
 
-POST /jobs (AS-03); PATCH /jobs/{id}; POST /jobs/{id}/transitions; PUT /jobs/{id}/questions, /screening-criteria; POST /jobs/{id}/applications; GET /applications/{id}; PATCH /applications/{id}/stage, /assignee; POST /applications/{id}/notes; PUT/DELETE /me/saved-jobs/{id}; PUT /me/hidden-jobs/{id}; POST /internal/jobs/eligible-batch.
+Quy tắc và lỗi: JOB08 và XX03 dùng chung record lịch sử có searchType; xóa không bị dựng lại từ telemetry. Không index CV, đơn, chat hoặc minh chứng vào OpenSearch công khai; không tin index để quyết định nhận đơn.
 
-**Giao tiếp đồng bộ và dependency**
+Ownership: nhóm phụ trách SRCH sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-ORG kiểm tra quyền đúng companyId, PRO cấp quyền CV chính, MED kiểm tra và giữ tham chiếu CV nộp. SRCH gọi eligible-batch trước trả kết quả; AI đọc dữ liệu ứng tuyển được cấp quyền. MSG kiểm tra quyền liên hệ và phát kết quả gửi.
+### **5.1.10 AI Suy luận và nguồn tri thức**
 
-**Giao tiếp bất đồng bộ**
+Trách nhiệm và interface: Cải thiện trang/hồ sơ/CV/JD/tin; dịch; tìm kiếm tự nhiên; đề xuất việc/ứng viên/kết nối; chatbot doanh nghiệp và hỗ trợ nền tảng. API /ai/tasks, /companies/{id}/bot-config, /knowledge-sources; contract typed theo tác vụ.
 
-Phát JobPublished, JobChanged, JobClosed, ApplicationSubmitted, ApplicationStageChanged, ScreeningCriteriaChanged, ApplicantAssigned; nhận AIAnalysisCompleted (kết quả tham chiếu) và RecruitingMessageSent (lịch sử liên hệ).
+Dữ liệu sở hữu: AITask, DraftSuggestion, InferenceResult, ModelPromptVersion, CompanyBotConfig, CompanyKnowledgeSource, PlatformHelpKnowledgeSource, Embedding, InferenceAudit.
 
-**Invariant và quy tắc quan trọng**
+Phối hợp: Domain cấp input tối thiểu; MED đọc file đúng purpose; ORG xác thực scope; MSG sở hữu transcript; GOV cấp tri thức hướng dẫn nền tảng. Azure OpenAI là adapter riêng của AI.
 
-Nộp một lần cho mỗi tin; một CV/đơn ≤5MB; CV tải cho đơn không thay CV chính. Kiểm tra trạng thái và deadline bằng giờ server tại transaction commit, không tin kết quả Search. Tối đa 10 câu hỏi; giữ phiên bản câu hỏi/câu trả lời đã nộp. Ghi chú nội bộ không được trả qua API ứng viên hoặc notification.
+Sự kiện chính: AITaskRequested, AITaskCompleted/Failed, KnowledgeSourceChanged, BotReplyProposed.
 
-**Xử lý lỗi và điểm mở**
+Quy tắc và lỗi: Nháp cải thiện và outreach chỉ được áp dụng/gửi sau xác nhận. Bot doanh nghiệp tự trả lời chỉ khi bật và nguồn được duyệt. Tách namespace PLATFORM\_HELP và COMPANY(companyId); gỡ nguồn ngăn truy hồi mới và kiểm lại sourceVersion trước gửi. Không tự truy CV ứng viên khác.
 
-Retry cùng idempotency key trả cùng applicationId; hai key khác nhau vẫn bị unique constraint chống nộp trùng. AI không được cập nhật stage; người có quyền xác nhận qua REC. Rút hồ sơ được nhận diện từ hình SRS nhưng chưa đủ đặc tả: OI-06, chưa tự đặt quy tắc nộp lại.
+Ownership: nhóm phụ trách AI sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-**Service ownership**
+### **5.1.11 NOT Thông báo và tùy chọn**
 
-Nhóm Recruitment sở hữu job/application và stage; tiêu chí thuộc REC, kết quả suy luận thuộc AI.
+Trách nhiệm và interface: Trung tâm thông báo, đọc/chưa đọc, tùy chọn và phân phối; gửi thông báo của hỗ trợ đã có quyền. API /me/notifications, /me/notification-preferences, /support-notifications; WSS /notifications.
 
-### 5.1.5 NET Professional Network Service
+Dữ liệu sở hữu: NotificationInbox, NotificationPreference, NotificationCommand, DeliveryAttempt, RecipientEndpoint, TemplateVersion, ProcessedEvent.
 
-Bounded context: Quan hệ nghề nghiệp.
+Phối hợp: IAM cung cấp người nhận cho mục đích bảo mật; GOV xác nhận phạm vi nhân viên hỗ trợ; MSG cung cấp mute và sự kiện; ACS Email là adapter giao nhận.
 
-**Requirements và use cases**
+Sự kiện chính: Nhận domain events/NotificationRequested, phát NotificationDeliveryUpdated.
 
-UC-NET-01–13; FR-NET-001–012; UC-ORG02; UC-MSG-08
+Quy tắc và lỗi: PRO09 và XX06 dùng cùng preference owner. Unique commandId và dedup(eventId,recipient,channel); trạng thái đã lưu/đã gửi/provider ACK được phân biệt. Nội dung thông báo không lộ CV, hội thoại hoặc ca hỗ trợ của người khác.
 
-**Responsibility**
+Ownership: nhóm phụ trách NOT sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-Quản lý lời mời, kết nối hai chiều, theo dõi một chiều, chặn và các quy tắc quan hệ. Tách khỏi FE để thao tác kết nối nguyên tử và API kiểm tra quan hệ không phải mở rộng theo tải bảng tin. Chặn cần cho nhiều UC nhưng giao diện tạo/bỏ chặn còn OI-07.
+### **5.1.12 MED Tài sản tệp**
 
-**Dữ liệu sở hữu**
+Trách nhiệm và interface: Upload có purpose, xác nhận, scan, trạng thái, stream tệp qua quyền tài nguyên. API /media/uploads, /media/{id}/content; ReserveUsage, CommitUsage, AbortUsage, ReleaseUsage.
 
-ConnectionInvitation, Connection (canonical pair), FollowEdge, BlockEdge, NetworkPrivacy, HiddenConnectionSuggestion, RelationshipCounter; kết nối biểu diễn bằng một bản ghi cặp chuẩn hóa, không hai bản độc lập.
+Dữ liệu sở hữu: UploadSession, FileObject, ObjectVersion, ScanResult, FileUsage, UsageReservation, CleanupOperation.
 
-**API và interface chính**
+Phối hợp: Azure Blob Storage, ClamAV/parser sandbox; owner usage xác thực quyền đọc; consumer outbox xử lý finalize/release.
 
-POST /connections/invitations; POST /connections/invitations/{id}/accept, /reject, /withdraw; DELETE /connections/{id}; PUT/DELETE /follows/{type}/{id}; GET /me/connections, /network/suggestions; PUT /me/hidden-suggestions/{id}; POST /internal/relationships/check-batch.
+Sự kiện chính: FileReady, FileRejected, FileUsageCommitted, FileUsageReleased.
 
-**Giao tiếp đồng bộ và dependency**
+Quy tắc và lỗi: CV 5 MB theo SRS; hạn mức ảnh/tệp/nguồn khác lấy từ policy được xác nhận, không kế thừa số cũ như yêu cầu SRS. READY mới được gắn; application usage độc lập primary CV. UNKNOWN/timeout/TTL không chứng minh có thể xóa reservation.
 
-PRO cung cấp thông tin hồ sơ đã lọc; IAM trạng thái tài khoản; ORG kiểm tra trang đích khi follow. FE/MSG/PRO/ORG gọi API quan hệ dạng batch. AI chỉ xếp hạng ứng viên gợi ý, NET áp dụng bộ lọc cuối cùng.
+Ownership: nhóm phụ trách MED sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-**Giao tiếp bất đồng bộ**
+### **5.1.13 GOV Quản trị và hỗ trợ**
 
-Phát ConnectionRequested, ConnectionAccepted, ConnectionRemoved, FollowChanged, BlockChanged; cung cấp tín hiệu tối thiểu cho AI/FE/NOT, không gửi sự kiện từ chối/thu hồi thành thông báo người kia.
+Trách nhiệm và interface: Danh sách/trạng thái tài khoản qua IAM; khiếu nại và xử lý; quản trị viên qua IAM; audit/thống kê; cấu hình; hướng dẫn và ca hỗ trợ. API /reports, /admin/cases, /admin/audit, /admin/metrics, /admin/features, /help, /support-cases.
 
-**Invariant và quy tắc quan trọng**
+Dữ liệu sở hữu: AbuseReport, EvidenceReference, ModerationCase, ModerationDecision, AdminAuditProjection, PlatformMetricProjection, FeatureConfiguration, HelpArticle, SupportCase, SupportAssignment.
 
-Khóa cặp người dùng khi accept/withdraw cạnh tranh; tạo kết nối, đóng lời mời và counter trong cùng transaction. Bỏ theo dõi không hủy kết nối và ngược lại. Loại người đã kết nối, bị chặn, đã ẩn khỏi gợi ý; không cache quyết định cho phép gửi lời mời lâu dài.
+Phối hợp: IAM thực thi khóa/quyền; domain cung cấp evidence có scope và thực thi gỡ; MSG giữ hội thoại; NOT phân phối; AI dùng nguồn help được duyệt.
 
-**Xử lý lỗi và điểm mở**
+Sự kiện chính: ReportSubmitted, ModerationActionRequested/Completed, SupportCaseChanged, FeatureConfigurationChanged.
 
-Không lấy được quan hệ thì từ chối thao tác cần quyền; thông tin kết nối chung có thể bỏ trống theo SRS. Khi AI lỗi, gợi ý trống hoặc heuristic hợp lệ; thao tác kết nối vẫn hoạt động.
+Quy tắc và lỗi: Tách quyền account.manage, report.handle, admin.manage, audit.read, feature.configure và support.assigned. Support staff không có toàn quyền admin. Report không tự gỡ nội dung. Evidence và danh tính người báo cáo được giữ riêng; action chỉ APPLIED sau owner ACK.
 
-**Service ownership**
+Ownership: nhóm phụ trách GOV sở hữu contract, migration, dashboard và runbook; người phụ trách cụ thể được phân công khi triển khai. UC tương ứng được liệt kê đầy đủ tại 5.4.
 
-Nhóm Network; chỉ NET ghi FollowEdge dù thao tác xuất phát từ trang công ty hay menu bài viết.
+## **5.2 Phân rã các container quan trọng bằng C4 Component**
 
-### 5.1.6 FE Content and Feed Service
+### **5.2.1 Tuyển dụng và ứng tuyển**
 
-Bounded context: Xuất bản và phân phối nội dung nghề nghiệp.
+*Hình C4-02. C4 Component của container REC*
 
-**Requirements và use cases**
+Phạm vi đối chiếu: UC-PJ01/02/05/07/010/011/013/014 và UC-PA02/03/04/05/07/08; truy vết phần 5.4.5.
 
-UC-FE-01–17; FR-FE-001–018 được tham chiếu; UC-PRO-13; SRS §4 mở rộng Newsfeed
+### **5.2.2 Nhắn tin và hội thoại nhóm**
 
-**Responsibility**
+*Hình C4-03. C4 Component của container MSG*
 
-Quản lý bài nháp/bài đăng, quyền bài, bình luận, cảm xúc, lưu/ẩn, đăng lại và bảng tin. Publishing, Engagement, Feed là module cùng service ban đầu vì chia sẻ vòng đời xóa và kiểm tra quyền; worker dựng feed có thể scale riêng trong cùng ownership.
+Phạm vi đối chiếu: UC-MSG-01/02/06/08/10/11/12/13/14 và UC-XX-05; không dùng một hộp Groups cho nhóm mạng xã hội.
 
-**Dữ liệu sở hữu**
+### **5.2.3 Điều phối AI và cách ly nguồn**
 
-Post, PostAudience, Comment, Reaction, SavedPost, HiddenPost, RepostReference, FeedCandidateProjection; unique(postId,userId) cho cảm xúc và lưu. SavedPost giữ tham chiếu tombstone khi bài mất quyền/xóa.
+*Hình C4-04. C4 Component của container AI API*
 
-**API và interface chính**
+Phạm vi đối chiếu: UC-AI10-ORG/PRO, JOB05/09/15, PJ06, PA01, NET01, MSG04/05/13/14/15, XX07. Worker có thể có sơ đồ riêng sau khi triển khai; hình này không mở hai container cùng lúc.
 
-POST /posts; PATCH/DELETE /posts/{id}; GET /feed?cursor=; PUT/DELETE /posts/{id}/reaction; POST /posts/{id}/comments; PATCH/DELETE /comments/{id}; PUT/DELETE /me/saved-posts/{id}; POST /posts/{id}/reposts; POST /internal/posts/visible-batch.
+### **5.2.4 Khiếu nại và hỗ trợ**
 
-**Giao tiếp đồng bộ và dependency**
+*Hình C4-05. C4 Component của container GOV*
 
-NET kiểm tra follow/block, PRO kiểm tra giới hạn quyền hồ sơ; IAM trạng thái tác giả; ORG trạng thái trang khi tác giả là doanh nghiệp (AS-05); MED kiểm tra file; GOV kiểm tra nội dung trước xuất bản. Tạo báo cáo gọi GOV với quyền truy cập bài do FE chứng thực.
+Phạm vi đối chiếu: UC-GOV-01/02/03/04/05/07/08; báo cáo ORG04, PRO13, JOB14, MSG07, FE17; XX04/05/07/08.
 
-**Giao tiếp bất đồng bộ**
+### **5.2.5 Hồ sơ và quyền sử dụng CV**
 
-Phát PostPublished, PostChanged, PostRemoved, EngagementChanged; nhận ProfileActivityPublished, FollowChanged, BlockChanged, CompanyDeactivated, AccountClosureRequested. SRCH lập chỉ mục nội dung được phép; NOT phân phối các sự kiện đủ điều kiện.
+*Hình C4-06. C4 Component của container PRO*
 
-**Invariant và quy tắc quan trọng**
+Phạm vi đối chiếu: UC-PRO và UC-JOB12/13/15; XX01/02; làm rõ khác biệt dữ liệu hồ sơ, tệp MED và snapshot REC.
 
-Một reaction hiện hành; chỉ tác giả sửa/xóa bài và bình luận (ngoại trừ lệnh kiểm duyệt có quyền). Mọi render/lưu/đăng lại kiểm tra bài gốc. Share URL không chứa token riêng tư. Nhóm mạng xã hội ngoài phạm vi nên ẩn audience Tùy chỉnh theo nhánh E1 UC-FE-02.
+## **5.3 Chi tiết quan trọng bên trong component**
 
-**Xử lý lỗi và điểm mở**
+### **5.3.1 ApplicationIntake và usage operation**
 
-Không xác minh quyền hoặc kiểm duyệt được thì không xuất bản/không trả nội dung. Feed cache chỉ lưu danh sách ID/xếp hạng, phải lọc quyền hiện tại trước serialize; lỗi dependency có thể giảm số bài, không trả cache nội dung riêng tư chưa kiểm tra.
+Operation PREPARING được REC ghi bền vững trước ReserveUsage. Reserve gắn operationId, candidateId, jobId, fileVersion và purpose. Khi commit, REC khóa operation và Job, kiểm trạng thái/deadline/questionSetVersion, quyền và điều kiện nộp lại; ghi Application, answer/CV snapshot, trạng thái COMMITTED và outbox. Handler abort cạnh tranh trên cùng operation row; ABORTED phải chặn commit hoặc reserve đến muộn. MED chỉ finalize/release theo kết quả terminal đã được chứng thực; UNKNOWN hoặc NOT\_FOUND chưa đủ để xóa file. Nếu response mất sau commit, client tra operation hoặc retry cùng khóa để nhận lại applicationId.
 
-**Service ownership**
+### **5.3.2 BotReplyGate và hội thoại nhóm**
 
-Nhóm Content; giữ ranh giới module nội bộ để tách feed khi phép đo tải chứng minh nhu cầu.
+Tác vụ bot mang conversationId, companyId hoặc PLATFORM\_HELP, modeVersion, membershipVersion, botConfigVersion và danh sách sourceVersion. MSG kiểm lại quyền gửi; AI xác nhận nguồn còn được phép và cấu hình còn bật trước bàn giao. Tắt bot, chuyển người hỗ trợ, gỡ nguồn hoặc thu hồi quyền phải ngăn response lỗi thời trở thành tin mới theo contract fence. Việc mời/xóa participant thay đổi membershipVersion; quyền xem lịch sử trước khi tham gia và sau khi rời nhóm là policy riêng cần chốt, không suy ra từ quyền gửi hiện tại.
 
-### 5.1.7 MSG Messaging Service
+## **5.4 Truy vết toàn bộ use case theo SRS mới**
 
-Bounded context: Hội thoại và quyền liên lạc.
+Mỗi dòng dưới đây tương ứng một đặc tả SRS. Owner là nơi điều phối hoặc giữ trạng thái chính; các service phối hợp không nhất thiết được gọi trong mọi request. FR tương ứng luôn là FR-33-\<mã UC bỏ UC-\>. Ví dụ UC-PJ010 → FR-33-PJ010 và UC-PRO-01 → FR-33-PRO-01. Mã số không liên tục được giữ nguyên, không dùng khoảng mã để suy ra UC không tồn tại.
 
-**Requirements và use cases**
+### **5.4.1 Tài khoản, xác thực và phiên đăng nhập**
 
-UC-MSG-01–11; FR-MSG liên quan; UC-JA11; UC-AI10–12
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-A01 | Đăng ký tài khoản | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A02 | Đăng nhập | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A03 | Quên mật khẩu | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A04 | Đổi mật khẩu | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A05 | Thay đổi email tài khoản | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A06 | Quản lý phiên / Đăng xuất | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A07 | Xác minh email | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A09 | Thiết lập tài khoản ban đầu | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A10-DIS | Vô hiệu hóa tài khoản | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A10-DEL | Xóa tài khoản | IAM | Keycloak, NOT; PRO khi onboarding |
+| UC-A11 | Xác thực lại danh tính | IAM | Keycloak, NOT; PRO khi onboarding |
 
-**Responsibility**
+### **5.4.2 Trang doanh nghiệp**
 
-Lưu hội thoại, tin, trạng thái gửi/nhận/đọc, yêu cầu nhắn tin, mute và archive cá nhân. Sở hữu trạng thái BOT/HANDOFF_PENDING/HUMAN/CLOSED của hội thoại hỗ trợ doanh nghiệp để bot và con người không trả lời đồng thời (AS-06).
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-ORG01 | Xem hồ sơ trang doanh nghiệp | ORG | PRO, MED, NET tùy thao tác |
+| UC-ORG02 | Theo dõi / Bỏ theo dõi trang | NET | ORG, NOT |
+| UC-ORG03 | Quản lý thành viên liên kết với doanh nghiệp | ORG | PRO, MED, NET tùy thao tác |
+| UC-ORG04 | Báo cáo trang trùng lặp hoặc giả mạo | GOV | ORG, NOT |
+| UC-ORG05 | Quản lý thông tin trang | ORG | PRO, MED, NET tùy thao tác |
+| UC-ORG06 | Gửi yêu cầu xác minh | ORG | PRO, MED, NET tùy thao tác |
+| UC-ORG07 | Xem thống kê trang | ORG | PRO, MED, NET tùy thao tác |
+| UC-ORG09 | Quản lý nút hành động và thông tin liên hệ | ORG | PRO, MED, NET tùy thao tác |
+| UC-ORG10 | Vô hiệu hóa trang | ORG | PRO, MED, NET tùy thao tác |
+| UC-AI10-ORG | Phân tích và đề xuất cải thiện trang | AI | ORG |
 
-**Dữ liệu sở hữu**
+### **5.4.3 Hồ sơ nghề nghiệp**
 
-Conversation, Participant, Message, MessageVersion, MessageRequest, ReadCursor, MailboxPreference, ConversationMode, HandoffAssignment, DeliveryCursor; unique participant pair cho hội thoại trực tiếp, unique(conversationId,senderId,clientMessageId).
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-PRO-01 | Xem thông tin hồ sơ | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-02 | Quản lý thông tin hồ sơ | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-04 | Ghi nhận lời chứng thực | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-05 | Quản lý kinh nghiệm làm việc | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-06 | Quản lý học vấn | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-07 | Quản lý kỹ năng | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-08 | Quản lý giấy phép và chứng chỉ | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-09 | Quản lý chức năng thông báo | NOT | PRO |
+| UC-PRO-10 | Quản lý bài viết | FE | PRO |
+| UC-PRO-11 | Thiết lập quyền hiển thị thông tin hồ sơ | PRO | MED, NET, ORG tùy thao tác |
+| UC-PRO-13 | Báo cáo hồ sơ | GOV | PRO, NOT |
+| UC-PRO-16 | Gửi yêu cầu xác minh | PRO | MED, NET, ORG tùy thao tác |
+| UC-AI10-PRO | Phân tích và đề xuất cải thiện hồ sơ | AI | PRO |
 
-**API và interface chính**
+### **5.4.4 Tìm việc và tùy chọn nghề nghiệp**
 
-POST /conversations; POST /conversations/{id}/messages; GET /conversations/{id}/messages?cursor=; GET /messages/search; POST /message-requests/{id}/accept, /reject; PATCH /messages/{id}; POST /messages/{id}/recall; PATCH /me/conversations/{id}/preferences; POST /conversations/{id}/handoff, /claim, /return-to-bot; WSS /messaging.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-JOB01 | Tìm kiếm việc làm | SRCH | REC, ORG |
+| UC-JOB02 | Xem chi tiết việc làm | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-JOB03 | Xem việc làm đã lưu | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-JOB04 | Lưu / Bỏ lưu việc làm | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-JOB05 | Xem việc làm đề xuất | AI | SRCH, REC, PRO |
+| UC-JOB06 | Ẩn / Bỏ ẩn việc làm | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-JOB08 | Xem lịch sử tìm kiếm việc làm | SRCH | Không |
+| UC-JOB09 | Tìm kiếm thông qua AI | AI | SRCH, REC |
+| UC-JOB10 | Tìm kiếm thông qua bộ lọc | SRCH | REC, ORG |
+| UC-JOB12 | Quản lý CV | PRO | MED |
+| UC-JOB13 | Thiết lập trạng thái sẵn sàng tìm việc | PRO | REC |
+| UC-JOB14 | Báo cáo công việc | GOV | REC, NOT |
+| UC-JOB15 | Đề xuất cải thiện CV | AI | PRO, MED |
 
-**Giao tiếp đồng bộ và dependency**
+### **5.4.5 Đăng tuyển, ứng tuyển và xử lý hồ sơ ứng viên**
 
-NET kiểm tra quan hệ mỗi lần mở/gửi; IAM trạng thái người gửi/đích; ORG quyền nhận hỗ trợ doanh nghiệp; REC xác minh contact context; MED cấp tệp riêng tư. Tìm kiếm tin dùng chỉ mục SQL trong MSG với participant filter, không gửi vào Search công khai.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-PJ01 | Soạn bản tin tuyển dụng | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ02 | Đăng tin tuyển dụng | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ03 | Xem thống kê tuyển dụng | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ04 | Xem tin tuyển dụng | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ05 | Thiết lập câu hỏi sàng lọc | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ06 | Cải thiện tin tuyển dụng | AI | REC, ORG |
+| UC-PJ07 | Quản lý trạng thái tuyển dụng | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ08 | Xem danh sách tin tuyển dụng | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ010 | Nộp hồ sơ | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ011 | Đính kèm CV | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ013 | Rút hồ sơ | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PJ014 | Trả lời câu hỏi sàng lọc | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PA01 | Đề xuất hồ sơ phù hợp | AI | REC, PRO, ORG, MED |
+| UC-PA02 | Xem danh sách hồ sơ | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PA03 | Cập nhật trạng thái hồ sơ | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PA04 | Xem chi tiết hồ sơ | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PA05 | Đưa vào danh sách rút gọn | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PA07 | Xem câu trả lời chọn lọc | REC | ORG, PRO, MED, NOT tùy thao tác |
+| UC-PA08 | Xem CV ứng viên | REC | ORG, PRO, MED, NOT tùy thao tác |
 
-**Giao tiếp bất đồng bộ**
+### **5.4.6 Nhắn tin và quản lý hội thoại**
 
-Phát MessageAccepted, MessageRecalled, MessageRequestCreated, HandoffRequested, RecruitingMessageSent; NOT nhận tín hiệu tối thiểu. AI nhận yêu cầu sinh câu trả lời; kết quả gửi về qua API MSG kèm expectedModeVersion.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-MSG-01 | Soạn tin nhắn | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-02 | Đính kèm tệp hoặc ảnh | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-04 | Cải thiện tin nhắn | AI | MSG |
+| UC-MSG-05 | Dịch tin nhắn | AI | MSG |
+| UC-MSG-06 | Quản lý danh sách hội thoại | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-07 | Báo cáo tin nhắn hoặc đoạn hội thoại | GOV | MSG, NOT |
+| UC-MSG-08 | Quản lý tin nhắn | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-10 | Tạo nhóm hội thoại | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-11 | Quản lý thành viên nhóm hội thoại | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-12 | Gửi yêu cầu nhắn tin | MSG | NET, ORG, MED, NOT tùy thao tác |
+| UC-MSG-13 | Trả lời tin nhắn tự động | MSG | AI, ORG, NOT |
+| UC-MSG-14 | Gửi tin nhắn tiếp cận | MSG | AI, NET, ORG |
+| UC-MSG-15 | Cấu hình chatbot và quản lý nguồn trả lời | AI | ORG, MED, MSG |
 
-**Invariant và quy tắc quan trọng**
+### **5.4.7 Mạng lưới kết nối và theo dõi**
 
-Archive và unread thuộc từng participant. Unread không xóa receipt đã gửi; mute không chặn nhận. Recall xóa nội dung hiển thị, giữ tombstone. Không cho bot gửi nếu modeVersion thay đổi kể từ khi tạo tác vụ. Thời hạn sửa/thu hồi, file limit và matrix quyền liên lạc TBD.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-NET-01 | Xem gợi ý trang liên quan | NET | AI, PRO, ORG |
+| UC-NET-02 | Ẩn gợi ý không phù hợp | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-03 | Gửi lời mời kết nối | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-04 | Xóa kết nối | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-06 | Xem danh sách lời mời đã gửi | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-07 | Xem danh sách lời mời nhận được | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-08 | Từ chối lời mời | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-09 | Thu hồi lời mời | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-10 | Theo dõi / Bỏ theo dõi trang | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-11 | Xem danh sách đang theo dõi | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-12 | Xem danh sách người theo dõi mình | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-15 | Xem danh sách kết nối của mình | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-16 | Xem danh sách kết nối chung | NET | PRO, ORG, NOT tùy thao tác |
+| UC-NET-14 | Thiết lập ai có thể gửi lời mời | NET | PRO, ORG, NOT tùy thao tác |
 
-**Xử lý lỗi và điểm mở**
+### **5.4.8 Bảng tin và tương tác**
 
-ACK đã gửi chỉ sau durable commit; WebSocket không phải nguồn dữ liệu. Reconnect lấy tin sau cursor, khử trùng theo messageId. NET/IAM lỗi thì không gửi mới, quyền đọc lịch sử được đánh giá riêng theo UC-MSG-03.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-FE-01 | Tạo bảng tin | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-02 | Thiết lập đối tượng xem | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-03 | Quản lý bảng tin (xóa, cập nhật) | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-04 | Thiết lập đối tượng bình luận | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-05 | Xem danh sách lịch sử bảng tin | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-06 | Xem danh sách bảng tin đã lưu | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-09 | Xem thống kê bảng tin | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-10 | Lưu / Bỏ lưu bài viết | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-11 | Ẩn / Bỏ ẩn bảng tin, bình luận | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-13 | Quan tâm / Không quan tâm bảng tin | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-16 | Tương tác với bảng tin (cảm xúc, bình luận, đăng lại, chia sẻ) | FE | NET, MED, NOT tùy thao tác |
+| UC-FE-17 | Báo cáo bảng tin, bình luận | GOV | FE, NOT |
 
-**Service ownership**
+### **5.4.9 Quản trị hệ thống**
 
-Nhóm Messaging; AI sở hữu tri thức và kết quả suy luận, MSG sở hữu thứ tự cuộc hội thoại.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-GOV-01 | Quản lý danh sách tài khoản thành viên | GOV | IAM, NOT |
+| UC-GOV-02 | Xem danh sách khiếu nại | GOV | IAM, owner nguồn dữ liệu |
+| UC-GOV-03 | Xử lý khiếu nại | GOV | Owner tài nguyên, NOT |
+| UC-GOV-04 | Quản lý danh sách quản trị viên | IAM | GOV |
+| UC-GOV-05 | Xem nhật ký hoạt động | GOV | IAM, owner nguồn dữ liệu |
+| UC-GOV-07 | Xem thống kê | GOV | IAM, owner nguồn dữ liệu |
+| UC-GOV-08 | Cấu hình tính năng | GOV | IAM, owner nguồn dữ liệu |
 
-### 5.1.8 SRCH Search Service
+### **5.4.10 Tiện ích và thông báo**
 
-Bounded context: Khám phá và truy vấn chỉ mục.
+| Mã use case | Chức năng | Owner | Phối hợp |
+| :---- | :---- | :---- | :---- |
+| UC-XX-01 | Chuyển đổi ngôn ngữ | PRO | Web UI |
+| UC-XX-02 | Chuyển đổi chủ đề (theme) | PRO | Web UI |
+| UC-XX-03 | Xem và xóa lịch sử tìm kiếm | SRCH | Không |
+| UC-XX-04 | Tra cứu hướng dẫn sử dụng | GOV | Web UI |
+| UC-XX-05 | Nhắn tin hỗ trợ, chăm sóc khách hàng | GOV | MSG, NOT |
+| UC-XX-06 | Quản lý hoạt động thông báo | NOT | MSG |
+| UC-XX-07 | Chatbot hỗ trợ | AI | GOV, MSG |
+| UC-XX-08 | Thông báo cho người dùng | NOT | GOV, IAM |
 
-**Requirements và use cases**
+## **5.5 Trách nhiệm dùng chung và giao diện tổng hợp**
 
-UC-JOB01; UC-PRO-09; UC-NET-11; SRS §4 tìm kiếm mở rộng độc lập
+Cùng một thao tác có thể xuất hiện ở nhiều điểm giao diện nhưng chỉ có một owner: follow trang ORG02/NET10 → NET; thông báo PRO09/XX06 → NOT; lịch sử tìm việc JOB08 và lịch sử chung XX03 → SRCH có searchType; bài trên hồ sơ PRO10 → FE. Ngôn ngữ/theme XX01/02 hiển thị tại Web UI, lưu preference của thành viên ở PRO và dùng lưu cục bộ cho phiên khách nếu được hỗ trợ.
 
-**Responsibility**
+MED không có phân hệ UC riêng; đóng góp theo purpose vào PRO02/07/08/16, ORG05/06, JOB12/15, PJ011/010, PA08, MSG02/08/15 và FE01/03/16 khi có file. PRO/ORG/REC/MSG/FE/AI giữ quyền và ý nghĩa dữ liệu. GOV xử lý báo cáo ở ORG04, PRO13, JOB14, MSG07 và FE17; mọi evidence phải giữ đúng scope của báo cáo.
 
-Tìm kiếm việc làm và gợi ý tên tổ chức; hỗ trợ hồ sơ được phép khám phá khi phạm vi được xác nhận. Search giữ projection phục vụ truy vấn, không phải nguồn sự thật của tin, profile hoặc quyền. Tìm kiếm ứng tuyển và tin nhắn riêng tư nằm tại service sở hữu.
+## **5.6 Công nghệ và cấu trúc triển khai theo service**
 
-**Dữ liệu sở hữu**
+IAM/PRO/ORG/REC/NET/FE/MSG/SRCH/NOT/MED/GOV dùng Java 21 và Spring Boot theo 4.4; AI dùng Python/FastAPI/grpcio. Java native qua GraalVM là hướng đóng gói trong bản ARC42 hiện hành; build phải chứng minh tương thích gRPC, persistence, security, parser và telemetry. Nếu thư viện không đáp ứng, quyết định ngoại lệ JVM phải được ghi ADR, không âm thầm đổi toàn bộ baseline.
 
-JobIndex, CompanyIndex, ApprovedProfileProjection (OI-12), SearchHistory của người dùng, IndexCheckpoint, ReindexJob. Không chứa CV, ghi chú tuyển dụng hay nội dung tin nhắn.
+Mỗi API tổ chức transport, application, domain và infrastructure adapter; controller/consumer gọi cùng application layer. Không chia sẻ ORM entity hoặc transaction manager. API, outbox relay, inference/ingestion, scan và delivery worker có thể dùng chung source của owner nhưng workload/giới hạn tài nguyên riêng. Keycloak có process và DB riêng trong context IAM, không là service nghiệp vụ thứ 13\.
 
-**API và interface chính**
+## **5.7 Ma trận giao tiếp chính**
 
-GET /search/jobs?q=&filters=&cursor=; GET /search/companies; GET /search/suggestions; POST /internal/search/reindex; endpoint hồ sơ tổng quát là OI-12, chưa coi là FR đã xác nhận.
+| Chiều gọi | Giao tiếp và mục đích | Giới hạn |
+| :---- | :---- | :---- |
+| Gateway/owner → IAM | gRPC ValidateSession và principal permissions | Endpoint facts không gọi ngược owner nghiệp vụ. |
+| REC/MSG/AI/FE → ORG | gRPC AuthorizePageActions | Scope gồm principal, companyId, action; không tin companyId client. |
+| PRO/FE/MSG → NET | gRPC BatchRelationshipFacts | Facts kết nối/follow/block; không hydrate hồ sơ trong handler này. |
+| SRCH → REC/ORG | gRPC BatchVisibleJobs/Companies | Lọc hiện trạng trước trả kết quả, không truy DB trực tiếp. |
+| REC → PRO → MED theo thao tác | GetPrimaryCvReference; REC ReserveUsage với MED | PRO không cấp CV cho nhà tuyển dụng ngoài một đơn/quyền đã có. |
+| Domain → MED; MED → owner | Reserve/Commit/ReleaseUsage; AuthorizeFileRead | Hai chiều thuộc hai thao tác khác nhau; AuthorizeFileRead không gọi MED trở lại. |
+| Domain → AI; AI → owner | Task qua RabbitMQ; đọc input qua API có quyền | Task có purpose/version; không nhúng toàn bộ CV/chat vào event. |
+| AI → MSG | SubmitBotReply với phiên bản quyền/nguồn | MSG quyết định commit; không gửi trực tiếp ra WebSocket. |
+| GOV → IAM/domain | Command quản trị có decisionId/idempotency | Owner thi hành; ACK mới chốt applied, retry không lặp hiệu ứng. |
+| GOV ↔ MSG; NOT → GOV | Tạo hội thoại support; kiểm assignment và người nhận | SupportCase thuộc GOV; transcript thuộc MSG; không recursive hydration. |
+| Owner → RabbitMQ → NOT/SRCH/FE/GOV | Event hậu xử lý có inbox/dedup | Không đồng bộ email/index trong transaction nguồn. |
 
-**Giao tiếp đồng bộ và dependency**
+## **5.8 Hợp đồng và chủ sở hữu dữ liệu**
 
-REC xác nhận tin còn tuyển trước khi trả danh sách, ORG xác nhận trang hoạt động; nếu có profile result thì PRO trả trường đã lọc. AI lấy candidate job IDs hoặc query REC khi chưa cần engine chuyên dụng.
+REST ở biên dùng OpenAPI; RPC dùng Protobuf/Buf; event dùng AsyncAPI và JSON Schema. CT-IAM/PRO/ORG/REC/NET/FE/MSG/SRCH/AI/NOT/MED/GOV là các họ hợp đồng cần đồng bộ trong Contract Spec. Tên interface ở ARC42 là định hướng thiết kế; không coi tài liệu schema/API đã được triển khai. Mã FR-33 lấy từ từng bảng SRS, không phát sinh FR-MED hoặc FR-AI chung thay thế yêu cầu nghiệp vụ.
 
-**Giao tiếp bất đồng bộ**
+## **5.9 Dependency ngoài và hạ tầng**
 
-Nhận JobPublished/Changed/Closed, CompanyChanged/Deactivated và các sự kiện quyền/xóa phù hợp. Consumer upsert theo aggregateVersion, checkpoint và tombstone; rebuild qua snapshot API của chủ dữ liệu cộng sự kiện sau watermark.
+| Owner | Dependency trực tiếp | Phần không được sở hữu thay |
+| :---- | :---- | :---- |
+| IAM | Keycloak, PostgreSQL iam; DB Keycloak riêng | Không lưu password hash hoặc refresh-token authority thứ hai. |
+| PRO/ORG/REC/NET/GOV | PostgreSQL riêng, RabbitMQ | Không tự gọi Blob, model, email hoặc DB owner khác. |
+| FE/MSG | PostgreSQL riêng, RabbitMQ, Redis tạm | Redis không giữ bản duy nhất của tin hoặc quyền. |
+| SRCH | OpenSearch, PostgreSQL checkpoint, RabbitMQ | Index không chứa CV, đơn, chat riêng tư. |
+| AI | PostgreSQL/pgvector, RabbitMQ, Azure OpenAI regional | Không ghi stage REC, transcript MSG hoặc CV chính PRO. |
+| NOT | PostgreSQL, RabbitMQ, ACS Email | Kênh SMS/push provider chưa chốt; không tự thêm dependency. |
+| MED | PostgreSQL, RabbitMQ, Blob Storage, scan/parser | Quyền nghiệp vụ vẫn tại owner usage. |
+| Platform | Envoy, Key Vault/ESO, cert-manager, telemetry, ACR/Argo CD | Không suy rằng mỗi service trực tiếp gọi mọi API control plane. |
 
-**Invariant và quy tắc quan trọng**
+# **6 Các luồng thực thi**
 
-Tìm mới không trả tin đóng/hết hạn; index chỉ chọn candidate, eligible-batch là bước bắt buộc. Kết quả có thể ít hơn pageSize sau lọc; không lộ số lượng/đoạn trích của đối tượng mất quyền. pageSize việc làm ≤20 theo SRS.
+## **6.1 Đăng ký xác minh và phiên**
 
-**Xử lý lỗi và điểm mở**
+Luồng mô tả chi tiết quá trình đăng ký, xác minh và thiết lập hồ sơ ban đầu:
 
-Index chậm không cho nhận đơn vào tin đóng. Engine lỗi: fallback truy vấn lọc cơ bản tại REC có giới hạn hoặc trả không khả dụng, không truy cập DB REC trực tiếp. Mục tiêu độ trễ indexing là đề xuất QS-05.
+Bước 1: Khách gửi yêu cầu đăng ký tài khoản qua API REST (/auth/register). Gateway xác thực định dạng request và gửi tới IAM Service.
 
-**Service ownership**
+Bước 2: IAM Service tạo IdentityOperation và đồng bộ thông tin credential với Keycloak Identity Provider để khởi tạo tài khoản ở trạng thái PENDING.
 
-Nhóm Search sở hữu schema index và rebuild, không sửa job/profile gốc.
+Bước 3: IAM tạo EmailChallenge (mã xác minh kèm TTL) và phát sự kiện NotificationRequested vào RabbitMQ.
 
-### 5.1.9 AI AI and Recommendation Service
+Bước 4: NOT Service nhận sự kiện, gọi adapter ACS Email để gửi mail chứa liên kết/mã xác minh tới người dùng.
 
-Bounded context: Hỗ trợ quyết định và tri thức doanh nghiệp.
+Bước 5: Người dùng xác minh email thành công, IAM kích hoạt tài khoản trên Keycloak và gửi gRPC command đến PRO Service để khởi tạo Onboarding Profile (Hồ sơ nghề nghiệp trống).
 
-**Requirements và use cases**
+IAM tạo IdentityOperation và phối hợp Keycloak qua API; pending account không có quyền đầy đủ. EmailChallenge gắn email/purpose/chủ thể/TTL; NOT gửi bất đồng bộ qua ACS Email. IAM kiểm mã dùng một lần trước cập nhật email verified; PRO nhận onboarding idempotent để khởi tạo hồ sơ gốc. Trường hợp tải ảnh đại diện ban đầu, PRO thực hiện ReserveUsage/CommitUsage với MED Service. Thu hồi phiên được ghi tại IAM rồi đồng bộ IdP, không chờ access token hết hạn. Timeout IdP phải đối soát operation trước retry; email lỗi chỉ làm chậm giao nhận.
 
-UC-AI01–12; FR-AI-001–012; UC-JOB05/06; UC-NET-12/13
+## **6.2 Đăng tuyển nộp hồ sơ và rút đơn**
 
-**Responsibility**
+Nguồn SRS: UC-PJ01/02/05/07/010/011/013/014; PA02/03/04/05/07/08.
 
-Phân tích/đối chiếu CV, bản nháp cải thiện, xếp hạng việc làm/người có thể biết, sàng lọc hồ sơ và chatbot dựa nguồn doanh nghiệp. Kết quả có căn cứ và phiên bản model/input; không tự tạo kinh nghiệm hoặc tự quyết định tuyển/từ chối.
+Luồng xử lý quy trình Ứng viên nộp hồ sơ xin việc:
 
-**Dữ liệu sở hữu**
+Bước 1: Ứng viên tải lên tệp CV mới (nếu không dùng CV chính từ PRO). MED Service cấp user delegation SAS endpoint cho browser upload trực tiếp vào Blob Storage.
 
-AnalysisJob, AnalysisResult, CVSuggestionDraft, Feedback, ModelVersion, PromptVersion, CompanyBotConfig, KnowledgeSource, KnowledgeChunk/Embedding, InferenceAudit; criteriaId/version tham chiếu REC. Không sở hữu primary CV, application stage hay transcript chính.
+Bước 2: MED Service đưa tệp vào sandbox để ClamAV quét virus và Apache Tika trích xuất text. Khi hoàn tất, MED đánh dấu trạng thái tệp là READY và phát sự kiện FileReady.
 
-**API và interface chính**
+Bước 3: Ứng viên chọn CV (hoặc lấy Primary CV từ PRO qua gRPC GetPrimaryCvReference) và câu trả lời sàng lọc, rồi nhấn Nộp đơn. REC Service tạo giao dịch ở trạng thái PREPARING và gọi MED để ReserveUsage.
 
-POST /ai/cv-analyses, /ai/cv-matches, /ai/screenings; GET /ai/tasks/{id}; GET /ai/recommendations/jobs, /people; PATCH /ai/cv-drafts/{id}; POST /ai/cv-drafts/{id}/approve; PUT /companies/{id}/bot-config; POST /companies/{id}/knowledge-sources.
+Bước 4: REC Service mở transaction DB, kiểm tra deadline/trạng thái tin tuyển dụng, lưu Application cùng snapshot bất biến của CV và câu trả lời sàng lọc, ghi Transactional Outbox và chuyển trạng thái thành COMMITTED.
 
-**Giao tiếp đồng bộ và dependency**
+Bước 5: Outbox Relay quét bàn ghi Transactional Outbox, phát sự kiện ApplicationSubmitted đến RabbitMQ. NOT Service nhận sự kiện, đối chiếu tùy chọn thông báo và phân phối thông báo cho Nhà tuyển dụng và Ứng viên. SRCH Service cập nhật chỉ mục thống kê liên quan.
 
-PRO/MED cấp dữ liệu CV theo mục đích; REC cấp JD, criteria, ứng tuyển được cấp quyền; ORG xác thực company scope; MSG xác thực hội thoại và nhận câu trả lời; SRCH cung cấp candidate jobs. Adapter model chọn Azure OpenAI regional theo ADR-19; điều kiện dữ liệu thật và quota/eval được kiểm trước triển khai.
+## **6.3 Gửi xác minh trang và hồ sơ**
 
-**Giao tiếp bất đồng bộ**
+Nguồn SRS: UC-ORG06; UC-PRO-16.
 
-Nhận ApplicationSubmitted/ScreeningRequested, ProfileChanged, JobChanged, ConversationAIRequested; phát AIAnalysisCompleted/Failed, CVSuggestionReady và BotReplyProposed. Task queue giới hạn concurrency tách khỏi API đồng bộ.
+Người có quyền upload minh chứng qua MED. ORG hoặc PRO kiểm chủ thể, loại yêu cầu, tính đầy đủ, READY và request đang tồn tại rồi lưu Pending cùng evidence reference/outbox. Timeout retry trả mã request đã có. Việc gửi không đổi nhãn verified. Bước reviewer, quyền duyệt và trạng thái cuối cần đặc tả bổ sung OI-15; khi được phê duyệt thiết kế, quyết định và nhãn sẽ do chính owner cập nhật trong một transaction.
 
-**Invariant và quy tắc quan trọng**
+## **6.4 Chatbot doanh nghiệp và hỗ trợ nền tảng**
 
-CV PDF/DOCX ≤5MB; tài liệu chatbot text/PDF ≤10MB. Phân tích lưu trích dẫn CV/JD; bot chỉ dùng nguồn cùng companyId được bật. Handoff làm vô hiệu mọi câu trả lời bot đang chạy. Lưu nháp được ứng viên duyệt mới gọi PRO cập nhật CV; quyết định tuyển dụng gửi REC dưới danh tính con người.
+Nguồn SRS: UC-MSG-13/15; UC-XX-04/05/07.
 
-**Xử lý lỗi và điểm mở**
+Luồng tương tác tự động giữa Người dùng và Chatbot trang doanh nghiệp:
 
-Timeout/quá tải chuyển trạng thái task rõ ràng, retry có giới hạn; không thay CV/stage khi lỗi. Thiếu dữ liệu trả Chưa đủ thông tin; không tự đoán. Gợi ý có thể rỗng/heuristic; luồng ứng tuyển cơ bản không phụ thuộc AI.
+Bước 1: Quản trị trang doanh nghiệp thiết lập nguồn tri thức và cấu hình bot qua AI Service. AI Service phân tích, chia nhỏ tài liệu (chunks) và tạo vector embedding vào pgvector thuộc namespace COMPANY(companyId).
 
-**Service ownership**
+Bước 2: Người dùng gửi tin nhắn hỏi thông tin trang doanh nghiệp qua kết nối WebSocket tới MSG Service.
 
-Nhóm AI sở hữu pipeline/quality evaluation/model budget; reviewer con người và quyền đọc dữ liệu do domain sở hữu kiểm soát.
+Bước 3: MSG Service xác thực hội thoại, lưu tin nhắn vào DB MSG và gửi tác vụ AITaskRequested qua RabbitMQ đến AI Service.
 
-### 5.1.10 NOT Notification Service
+Bước 4: AI Service thực hiện truy hồi thông tin (RAG) trên pgvector với bộ lọc companyId và quyền tương ứng, sau đó gửi prompt đến Azure OpenAI (GPT-4.1 mini) tại vùng Japan East.
 
-Bounded context: Phân phối thông báo.
+Bước 5: AI Service nhận câu trả lời dạng JSON cấu trúc từ Azure OpenAI, gọi gRPC SubmitBotReply sang MSG Service. Component BotReplyGate tại MSG Service kiểm tra modeVersion, membershipVersion và botConfigVersion; sau khi xác minh hợp lệ, MSG Service commit tin nhắn phản hồi của Bot vào cơ sở dữ liệu và truyền realtime qua kết nối WebSocket cho người dùng.
 
-**Requirements và use cases**
+## **6.5 Bảng tin và quyền thay đổi**
 
-SRS §1.4 thông báo; UC-A07/A12, ORG-11, JA03/10, NET01/02, MSG05, AI11
+Nguồn SRS: UC-FE-01/02/03/04/05/06/09/10/11/13/16/17; UC-PRO-11.
 
-**Responsibility**
+FE lưu post/audience/comment policy tại owner. Feed dùng candidate IDs nhưng kiểm trạng thái, quan hệ và quyền bài gốc trước trả nội dung/snippet. Đổi privacy hoặc xóa phát event invalidation; đọc mới không chờ cache hội tụ để áp quyền. Save/history giữ reference; không còn quyền thì hiện trạng thái an toàn. Hide là lựa chọn cá nhân, report chuyển GOV và không tự gỡ. Share/repost không làm rộng quyền bài gốc.
 
-Phân phối email và thông báo trong ứng dụng từ sự kiện đã commit; lưu inbox, trạng thái gửi, retry và cấu hình kênh. Đây là supporting service suy ra từ nhiều use case, chưa có bộ UC-NOT đầy đủ trong bản SRS hiện tại.
+## **6.6 Gửi tin yêu cầu nhắn tin và nhóm**
 
-**Dữ liệu sở hữu**
+Nguồn SRS: UC-MSG-01/02/06/08/10/11/12/14.
 
-Notification, DeliveryAttempt, ChannelPreference, TemplateVersion, ProcessedEvent, RecipientEndpoint; unique(eventId,recipientId,channel,templateVersion). Không sao chép nội dung CV/ghi chú nội bộ.
+MSG tính Direct/RequestRequired/Denied từ trạng thái, quan hệ và cài đặt. MessageRequest chưa được chấp nhận không cho gửi như hội thoại thường. Tạo nhóm kiểm thành viên đã kết nối hoặc theo dõi theo SRS, block và giới hạn; creator nhận vai trò quản trị nhóm. Gửi/sửa/thu hồi kiểm participant, version và thời hạn cấu hình; commit tin/outbox rồi ACK. Reconnect đọc sau cursor và dedup messageId. AI outreach là draft, người gửi xem/sửa/xác nhận rồi MSG kiểm quyền lại; không tự gửi từ kết quả AI. Xóa thành viên phải thu hồi gửi/tải mới; quyền lịch sử cần OI-07.
 
-**API và interface chính**
+## **6.7 Đề xuất ứng viên và quyết định con người**
 
-GET /me/notifications; PATCH /me/notifications/{id}/read; PUT /me/notification-preferences (AS-08); POST /internal/notifications/security-deliveries; WSS /notifications.
+Nguồn SRS: UC-PA01/03/05; PJ06; JOB05/09/15; AI10-ORG/PRO.
 
-**Giao tiếp đồng bộ và dependency**
+AI lấy input đúng scope, snapshot và JD/question/config version; kết quả có evidence hoặc thiếu thông tin. AI search chuyển truy vấn sang bộ lọc cấu trúc; SRCH/REC vẫn kiểm quyền và điều kiện việc làm. Người dùng xem và xác nhận nội dung cải thiện trước domain lưu. Với ứng viên, chỉ quản trị có quyền gửi status/shortlist command tới REC; AI không có scope này. Input đã thay đổi thì đánh dấu stale, không tự ghi đè kết quả mới. Model lỗi không thay CV, JD hay stage.
 
-IAM cấp thông tin nhận cảnh báo theo mục đích; MSG kiểm tra mute theo hội thoại trước gửi; NET/PRO xác định tập người nhận hợp lệ cho activity. Adapter email/SMS chỉ theo kênh đã được xác nhận; SMS còn OI-09.
+## **6.8 Vô hiệu hóa xóa tài khoản và trang**
 
-**Giao tiếp bất đồng bộ**
+Nguồn SRS: UC-A10-DIS; UC-A10-DEL; UC-ORG10.
 
-Nhận các sự kiện nghiệp vụ đã chọn; gửi ra provider qua worker; nhận callback kết quả đã xác thực. Cảnh báo an ninh dùng hàng đợi ưu tiên và không bị tắt bởi tùy chọn marketing/hoạt động thông thường.
+Tách DeactivationOperation và ErasureOperation; kiểm reauth cùng điều kiện theo policy rồi đặt trạng thái chặn thao tác mới. IAM/ORG điều phối saga bền vững qua RabbitMQ, guard quyền và operation version; các owner liên quan (PRO, REC, FE, MSG) ẩn/đóng/giải phóng dữ liệu theo chính sách và gửi phản hồi ACK. Vô hiệu hóa không mặc nhiên xóa dữ liệu vĩnh viễn. Xóa chỉ hoàn tất khi các bước saga hoàn thành; CV đã nộp, evidence, audit và backup giữ theo retention riêng. Timeout/resume dùng cùng operationId; khôi phục trước mốc không thể đảo ngược nếu policy cho phép.
 
-**Invariant và quy tắc quan trọng**
+## **6.9 Khiếu nại và hành động quản trị**
 
-Không phát thông báo từ chối/thu hồi/hủy kết nối trái BR-NET-03/04/06; không thông báo bookmark cho tác giả. Xóa bài không thu hồi thông báo đã gửi, nhưng bấm thông báo vẫn kiểm tra quyền hiện tại. Tắt nhận tin không chặn lưu Message.
+Nguồn SRS: UC-GOV-01/02/03/04/05/07/08; ORG04, PRO13, JOB14, MSG07, FE17.
 
-**Xử lý lỗi và điểm mở**
+Luồng tiếp nhận, xử lý vi phạm và thi hành quyết định quản trị:
 
-At-least-once với khử trùng nội bộ, provider có thể gửi trùng nếu timeout không rõ kết quả và không hỗ trợ idempotency. DLQ và cảnh báo vận hành; không rollback đơn ứng tuyển/quyết định đã lưu chỉ vì email lỗi.
+Bước 1: Người dùng gửi báo cáo vi phạm (bài viết, tin tuyển dụng, tài khoản...) qua API /reports đến GOV Service.
 
-**Service ownership**
+Bước 2: GOV Service yêu cầu Domain Service sở hữu tài nguyên cung cấp minh chứng (evidence reference) tối thiểu và tạo ModerationCase ở trạng thái PENDING, đồng thời bảo mật danh tính người báo cáo.
 
-Nhóm Notification; chính sách có tạo sự kiện/ai được nhận thuộc domain phát sinh.
+Bước 3: Quản trị viên hệ thống tra cứu danh sách case, đánh giá vi phạm và ban hành quyết định (ModerationDecision) kèm decisionId và khóa idempotency.
 
-### 5.1.11 MED Media Service
+Bước 4: GOV Service gửi gRPC command xử lý (ví dụ: khóa tài khoản tới IAM, gỡ bài viết tới FE/REC) và ghi PendingAction.
 
-Bounded context: Vòng đời tài sản tệp.
+Bước 5: Các Domain Service (IAM, PRO, ORG, REC, FE) thi hành lệnh idempotent, lưu nhật ký thay đổi và phản hồi ACK. GOV Service nhận ACK, cập nhật trạng thái ModerationCase thành APPLIED và phát sự kiện qua NOT Service để thông báo kết quả cho các bên liên quan.
 
-**Requirements và use cases**
+## **6.10 Tiện ích lịch sử và thông báo**
 
-UC-PRO-03/04/10/14; UC-JA04; UC-MSG-02; UC-ORG-06/11; UC-AI09
+Nguồn SRS: UC-XX-01/02/03/04/05/06/07/08; PRO09; JOB08.
 
-**Responsibility**
+Web áp ngôn ngữ/theme và đồng bộ preference tại PRO cho thành viên; không đổi dữ liệu nghiệp vụ. SRCH quản lý lịch sử theo userId/searchType, xóa đúng phạm vi và không tái dựng từ log. GOV giữ bài hướng dẫn và ca hỗ trợ; NOT kiểm quyền nhân viên và recipients trước lưu NotificationCommand có mã gửi duy nhất. NOT xử lý event đã commit, lọc preference/mute, lưu inbox và delivery attempt. Lỗi email retry hữu hạn/DLQ, trạng thái nguồn giữ nguyên; bấm thông báo kiểm quyền tài nguyên hiện tại.
 
-Quản lý upload, kiểm tra MIME/chữ ký tệp, scan, biến thể ảnh và truy cập file. Lưu byte trong object storage riêng tư; domain sở hữu quyết định ai được đọc tài liệu nào. Không dùng một URL công khai chung cho CV, giấy tờ xác minh hoặc tệp tin nhắn.
+# **7 Deployment View**
 
-**Dữ liệu sở hữu**
+## **7.1 Infrastructure Level 1**
 
-UploadSession, FileObject, ObjectVersion, ScanResult, FileUsageReference, AccessGrant, CleanupJob; state UPLOADING→QUARANTINED→READY hoặc REJECTED. Mỗi usage có ownerService, resourceId, purpose.
+Sơ đồ deployment sẽ được cập nhật theo topology bên dưới; mô tả này không giả định hình nguồn cũ đã được chèn.
 
-**API và interface chính**
+Phần 7.1 mô tả các lớp triển khai logic; §7.3–7.8 cụ thể hóa Kubernetes với Azure làm topology tham chiếu đã chọn; chưa có cluster/cloud account được xác nhận. Client chỉ vào ingress/API Gateway hoặc endpoint upload tạm được MED cấp. Subnet dịch vụ riêng tách khỏi subnet dữ liệu; tác vụ AI và xử lý file có pool tài nguyên riêng để không chiếm CPU của login/application.
 
-POST /media/uploads; POST /media/uploads/{id}/complete; GET /media/{id}/status; POST /internal/media/usage-reservations; POST /internal/media/usage-commit; DELETE /internal/media/usages/{id}; GET /media/{id}/content qua proxy có kiểm quyền.
+| Thành phần | Ánh xạ deployment | Căn cứ và lựa chọn |
+| :---- | :---- | :---- |
+| Web UI và Admin UI | Một Next.js application với route group người dùng/admin | Cùng identity, khác quyền nghiệp vụ; AS-11 web là client ban đầu |
+| API Gateway/Ingress | Container/deployment riêng; replicas theo tải | NFR-C04; TLS, routing, auth, rate limit; không thay protection cấp mạng |
+| IAM PRO ORG REC NET FE MSG SRCH AI NOT MED GOV | Mỗi service image, config, DB role và migration riêng | Độc lập phát hành, phân quyền vận hành; không yêu cầu 12 máy chủ |
+| SQL transaction store | Database riêng theo owner; IAM có thêm DB Keycloak; có thể dùng chung instance | Unique/invariant/outbox; không grant cross-schema |
+| Search engine | OpenSearch self-host trên AKS do SRCH quản lý index | Full-text/filter; SQL full-text là phương án thay thế cần ADR-08 |
+| Broker | RabbitMQ quorum queue, consumer theo service, DLQ | Outbox, task queue, retry; replay dài hạn từ owner snapshot và journal theo policy |
+| Object storage và scan worker | Private bucket/prefix có IAM policy; MED điều phối | CV, minh chứng, media; quarantine trước READY |
+| Cache | Redis cho cache/registry/quota; key và ACL riêng | Candidate feed và dữ liệu không nhạy cảm; không là nơi lưu duy nhất |
+| Telemetry collector và backend | Thu logs/metrics/traces; quyền đọc vận hành | Yêu cầu observability; dữ liệu đã che nhạy cảm |
+| Secret/config store | Inject vào workload, phân quyền theo service | DB passwords, provider keys, signing key không trong source |
 
-**Giao tiếp đồng bộ và dependency**
+## **7.2 Infrastructure Level 2**
 
-PRO/REC/ORG/MSG/AI cấp quyền theo tài nguyên và mục đích; MED xác minh file READY, người upload, hash và usage. Client chỉ upload vào key được cấp; download nhạy cảm qua kiểm quyền hiện tại, không public bucket.
-
-**Giao tiếp bất đồng bộ**
-
-Phát MediaReady, MediaRejected; nhận commit/release usage, yêu cầu xóa/đóng tài khoản; tác vụ cleanup chỉ xóa object không còn usage và không còn retention hold hợp lệ.
-
-**Invariant và quy tắc quan trọng**
-
-Limit theo purpose: CV 5MB; ảnh hồ sơ 8MB; logo công ty 2MB; featured 100MB; chatbot 10MB. Không áp dụng một giới hạn chung. Application giữ usage riêng nên đổi CV chính không làm đổi file đã nộp (AS-02).
-
-**Xử lý lỗi và điểm mở**
-
-Upload/scan lỗi không gắn file vào tài nguyên chính. Reservation hết hạn được đối soát với owner trước xóa, không chỉ dựa TTL để tránh mất file của transaction đã commit nhưng event chậm. Không có quyền thì không cấp nội dung, kể cả khi biết objectId.
-
-**Service ownership**
-
-Nhóm Media sở hữu storage/scan/cleanup; retention nghiệp vụ do service sở hữu usage chỉ định theo policy đã duyệt.
-
-### 5.1.12 GOV Moderation and Reporting Service
-
-Bounded context: An toàn nền tảng và giám sát quản trị.
-
-**Requirements và use cases**
-
-ACT-05; UC-FE-17/FR-FE-018; UC-ORG04; page vu Quản trị hệ thống
-
-**Responsibility**
-
-Tiếp nhận báo cáo, quản lý case/decision, bộ quy tắc kiểm duyệt, nhật ký quản trị và projection KPI cơ bản. Reports, Moderation và Catalog/Support là các module tách biệt; phần catalog/support mới có actor-level evidence nên hợp đồng chi tiết còn OI-08.
-
-**Dữ liệu sở hữu**
-
-AbuseReport, ModerationCase, ModerationDecision, ContentRuleVersion, AdminAudit, KPIProjection, ExportJob, BusinessCatalog (TBD). Không sở hữu trạng thái account, company verification hay post chính.
-
-**API và interface chính**
-
-POST /reports; GET /admin/reports; POST /admin/reports/{id}/decisions; POST /internal/content-checks; GET /admin/metrics; POST /admin/exports (AS-09). Lệnh khóa tài khoản gọi IAM, duyệt công ty gọi ORG, gỡ bài gọi FE.
-
-**Giao tiếp đồng bộ và dependency**
-
-FE xác minh quyền xem bài và cung cấp evidence cho report; ORG xác minh trang. IAM/FE/ORG thực thi hành động sau quyết định đã lưu; endpoint thi hành ở owner idempotent. Bộ lọc nội dung tại GOV phục vụ FE/PRO; chi tiết chính sách còn TBD.
-
-**Giao tiếp bất đồng bộ**
-
-Nhận ReportCreated, AccountRegistered, JobPublished, ApplicationSubmitted và kết quả thực thi; phát ModerationActionRequested/Completed, ContentPolicyChanged; KPI chỉ dùng sự kiện tối thiểu không có CV/tin nhắn.
-
-**Invariant và quy tắc quan trọng**
-
-Một báo cáo bài đang chờ mỗi người/bài; danh tính người báo cáo không tiết lộ cho tác giả. Gửi báo cáo không tự gỡ bài. Case giữ dấu vết khi bài bị xóa; bản evidence giới hạn quyền và thời gian giữ cần OI-10. Báo cáo công ty tối đa 3/người/trang/24h theo UC-ORG04.
-
-**Xử lý lỗi và điểm mở**
-
-Decision lưu trước, action PENDING→APPLIED/FAILED; chỉ hiển thị đã gỡ/đã khóa sau ACK từ owner. KPI eventual-consistent có watermark. Không biến lỗi thống kê thành lỗi đăng nhập/ứng tuyển; pre-publish policy lỗi phải từ chối an toàn theo UC-FE-04.
-
-**Service ownership**
-
-Nhóm Governance; gộp reporting là quyết định triển khai ban đầu AS-09, không coi chúng là một aggregate. Tách worker và queue để export không chiếm tài nguyên kiểm duyệt.
-
-## 5.2 Level 2
-
-### 5.2.1 White Box Recruitment
-
-REC chia module JobLifecycle, ApplicationIntake, CandidateProcessing và RecruitmentQuery. JobLifecycle sở hữu trạng thái, deadline, câu hỏi và criteria version. ApplicationIntake nhận CV usage, khóa job, kiểm tra unique và lưu snapshot. CandidateProcessing quản lý stage, notes, assignee, contact history. Query tạo hai DTO riêng cho ứng viên và quản trị trang, không trả InternalNote qua DTO ứng viên.
-
-Trong một lần nộp đơn, transaction khóa hàng Job, kiểm tra đang tuyển và deadline, xác minh answers khớp questionSetVersion, tạo Application với CV version và outbox. Lệnh đóng/tạm dừng tin dùng cùng hàng khóa. Nếu đóng commit trước thì nộp bị từ chối; nếu nộp commit trước thì đơn tồn tại hợp lệ. Tính nguyên tử này là lý do không tách Job và Application ở giai đoạn hiện tại.
-
-### 5.2.2 White Box Company
-
-ORG chia PageIdentity, Membership, Verification và DeactivationCoordinator. VerificationRequest cùng CompanyPage trong một DB; quyết định chỉ áp dụng cho trạng thái Pending và expectedVersion đúng. Membership khóa tài nguyên trang khi thay đổi Super Admin. API authorize-batch chỉ đọc membership/page state, không gọi ngược REC/MSG/AI, tránh chu trình phụ thuộc runtime.
-
-### 5.2.3 White Box Network và Content Feed
-
-NET tách Invitation, RelationshipPolicy và NetworkQuery. Quan hệ kết nối dùng cặp (minUserId,maxUserId) để tránh hai bản ghi khác nhau cho hai chiều. FE tách Publishing, Engagement, FeedAssembler và VisibilityPolicy. FeedAssembler lấy candidate IDs từ projection/NET, hydrate nội dung còn tồn tại, lọc quyền từng bài và bài gốc, rồi mới serialize. Feed cache không là authority về privacy.
-
-Các API internal của PRO/NET/IAM/ORG phục vụ kiểm quyền phải đọc dữ liệu owner và trả facts tối thiểu; không gọi chuỗi GET hồ sơ đầy đủ của nhau. Batch check được dùng để tránh N+1. Vòng dependency ở mức domain được cắt bằng endpoint facts hoặc event projection, không bằng cách bỏ kiểm quyền.
-
-### 5.2.4 White Box AI và Messaging
-
-AI chia CVAnalysis, Recommendation, Screening, KnowledgeIngestion và BotInference. Task mang inputVersion, modelVersion, promptVersion, tenant/companyId và requesterId. MSG chia ConversationPolicy, MessageStore, RealtimeDelivery và HandoffCoordinator. Chỉ MSG quyết định ai có quyền ghi message ở mode hiện hành; AI không tự đổi mode hoặc ghi trực tiếp vào MessageStore.
-
-## 5.3 Level 3
-
-### 5.3.1 ApplicationIntake transaction
-
-Input: jobId, candidateId từ principal, cvUsageReservationId, questionSetVersion, answers, idempotencyKey. Trước transaction, MED tạo reservation file bền vững và kiểm tra READY; trong transaction REC kiểm tra lại trạng thái/deadline/câu hỏi. Unique constraint chống nộp trùng ngay cả khi client đổi key. Outbox ApplicationSubmitted trỏ usage đã chấp nhận; relay giúp MED chuyển reservation sang usage chính thức. Reservation chưa rõ kết quả không được tự xóa chỉ vì hết TTL; MED đối soát REC theo applicationId.
-
-Output thành công: applicationId, submittedAt, stage, acceptedCVVersion. Trạng thái gửi email/AI là hậu xử lý, không quyết định mã phản hồi thành công. Các lỗi gồm 409 duplicate/state conflict, 422 file/answers invalid, 403 thiếu quyền và 503 dependency không xác minh được. Các mã này là thiết kế API, không phải mã lỗi quy định sẵn trong SRS.
-
-### 5.3.2 HandoffCoordinator
-
-ConversationMode gồm BOT, HANDOFF_PENDING, HUMAN, CLOSED; modeVersion tăng đơn điệu. Chuyển BOT→HANDOFF_PENDING và ghi HandoffRequested trong một transaction, trước khi tóm tắt hay gửi notification. Claim dùng compare-and-set để chỉ một quản trị có quyền tiếp nhận. BotReplyProposed mang expectedModeVersion; MSG từ chối nếu mode khác BOT hoặc version thay đổi. Trả lại bot tạo version mới để kết quả cũ không thể gửi muộn.
-
-### 5.3.3 Hợp đồng API và event dùng chung
-
-API ngoài có tiền tố /api/v1; IAM có endpoint riêng cho flow xác thực. HTTP lỗi trả code ổn định, message an toàn, traceId và fieldErrors nếu cần; không trả stack trace. Lệnh dễ retry dùng Idempotency-Key và ràng buộc principal + route + key; cùng key khác payload bị từ chối. PATCH dùng If-Match/expectedVersion cho tài nguyên có cạnh tranh. Key retention là AS-10, chưa ấn định trong SRS.
-
-Event envelope tối thiểu: eventId, eventType, schemaVersion, occurredAt UTC, producer, aggregateId, aggregateVersion, correlationId, causationId, traceparent và payload tối thiểu; companyId khi có tenant. Không đặt CV, mật khẩu, token, ghi chú tuyển dụng hoặc toàn bộ transcript trong event chung. Lệnh email xác minh chứa mã chỉ được đặt trong queue đích có ACL/hạn giữ chặt và che log.
-
-| **Sự kiện quan trọng**     | **Producer → Consumer**    | **Dữ liệu tối thiểu và hành vi**                                                               |
-|----------------------------|----------------------------|------------------------------------------------------------------------------------------------|
-| ApplicationSubmitted       | REC → NOT, AI, GOV, MED    | applicationId, jobId, companyId, candidateId, version; consumers xin dữ liệu chi tiết có quyền |
-| CompanyVerificationDecided | ORG → NOT, GOV             | requestId, companyId, decision, version; lý do người yêu cầu được đọc tách khỏi ghi chú nội bộ |
-| ConnectionAccepted         | NET → FE, NOT, AI          | canonicalPair, version; một event nghiệp vụ, không hai notification trùng từ UC cha/con        |
-| PostRemoved                | FE → SRCH, NOT projection  | postId, version, tombstone; report GOV vẫn còn theo policy evidence                            |
-| MessageAccepted            | MSG → NOT, AI nếu mode BOT | conversationId, messageId, sequence, modeVersion; không phát nội dung vào bus đại trà          |
-| AccountAccessRevoked       | IAM → các service          | userId, securityVersion; chỉ hỗ trợ invalidation, owner vẫn kiểm quyền hiện tại                |
-| AccountErasureRequested    | IAM → owners               | erasureRequestId, userId, deadline policy; từng owner ACK và ghi checkpoint                    |
-
-## 5.4 Traceability theo từng use case
-
-Ma trận gốc dưới đây truy vết 110 UC của snapshot S1; §5.4.10 bổ sung 9 UC-ADM theo SRS hiện hành ngày 18 09 2026, tổng 119 UC, không suy mã FR theo số UC. Primary là owner chính; service hỗ trợ không được ghi chéo DB. Những ô FR chưa gán được giữ nguyên tình trạng; OI-02 xử lý các ánh xạ FR không nhất quán. Cột mốc kiến trúc trỏ đến section mô tả service và luồng runtime thay vì số trang có thể thay đổi.
-
-### 5.4.1 UC-A
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-A01<br />
-Đăng ký tài khoản</th>
-<th>FR-AUTH-001</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="header">
-<th>UC-A02<br />
-Đăng nhập</th>
-<th>FR-AUTH-002</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="odd">
-<th>UC-A03<br />
-Đặt lại mật khẩu</th>
-<th>FR-AUTH-003</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="header">
-<th>UC-A04<br />
-Đổi mật khẩu</th>
-<th>FR-AUTH-004</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="odd">
-<th>UC-A05<br />
-Thay đổi email tài khoản</th>
-<th>FR-AUTH-005</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="header">
-<th>UC-A06<br />
-Quản lý phiên / Đăng xuất</th>
-<th>FR-AUTH-006</th>
-<th>IAM</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="odd">
-<th>UC-A07<br />
-Xác minh email</th>
-<th>FR-AUTH-007</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="header">
-<th>UC-A08<br />
-Chấp nhận điều khoản và chính sách</th>
-<th>FR-AUTH-008</th>
-<th>IAM</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="odd">
-<th>UC-A09<br />
-Thiết lập tài khoản ban đầu</th>
-<th>FR-AUTH-009</th>
-<th>IAM<br />
-Hỗ trợ: PRO MED</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="header">
-<th>UC-A10<br />
-Xác minh bổ sung / Tạm hạn chế đăng nhập</th>
-<th>FR-AUTH-010</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="odd">
-<th>UC-A11<br />
-Xác thực lại danh tính</th>
-<th>FR-AUTH-011</th>
-<th>IAM</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="header">
-<th>UC-A12<br />
-Thông báo thay đổi tài khoản quan trọng</th>
-<th>FR-AUTH-012</th>
-<th>IAM<br />
-Hỗ trợ: NOT</th>
-<th>§5.1.1<br />
-§6.1</th>
-</tr>
-<tr class="odd">
-<th>UC-A13<br />
-Tạm ngưng / Đóng tài khoản</th>
-<th>FR-AUTH-013</th>
-<th>IAM<br />
-Hỗ trợ: ORG GOV owners</th>
-<th>§5.1.1<br />
-§6.8</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.2 UC-AI
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-AI01<br />
-Phân tích CV và đề xuất điểm cần cải thiện</th>
-<th>FR-AI-001</th>
-<th>AI<br />
-Hỗ trợ: PRO REC MED</th>
-<th>§5.1.9<br />
-§6.7</th>
-</tr>
-<tr class="header">
-<th>UC-AI02<br />
-Đề xuất điều chỉnh CV theo yêu cầu tuyển dụng</th>
-<th>FR-AI-002</th>
-<th>AI<br />
-Hỗ trợ: PRO REC MED</th>
-<th>§5.1.9<br />
-§6.7</th>
-</tr>
-<tr class="odd">
-<th>UC-AI03<br />
-Tìm việc phù hợp với CV</th>
-<th>FR-AI-003</th>
-<th>AI<br />
-Hỗ trợ: PRO REC MED</th>
-<th>§5.1.9<br />
-§6.7</th>
-</tr>
-<tr class="header">
-<th>UC-AI04<br />
-Đối chiếu CV với yêu cầu tuyển dụng</th>
-<th>FR-AI-004</th>
-<th>AI<br />
-Hỗ trợ: PRO REC MED</th>
-<th>§5.1.9<br />
-§6.7</th>
-</tr>
-<tr class="odd">
-<th>UC-AI05<br />
-Xem lại, chỉnh sửa và lưu phiên bản CV từ đề xuất</th>
-<th>FR-AI-005</th>
-<th>PRO<br />
-Hỗ trợ: AI MED</th>
-<th>§5.1.2<br />
-§6.7</th>
-</tr>
-<tr class="header">
-<th>UC-AI06<br />
-Thiết lập tiêu chí sàng lọc</th>
-<th>FR-AI-006</th>
-<th>REC<br />
-Hỗ trợ: AI ORG</th>
-<th>§5.1.4<br />
-§6.7</th>
-</tr>
-<tr class="odd">
-<th>UC-AI07<br />
-Sàng lọc CV và đề xuất ứng viên phù hợp</th>
-<th>FR-AI-007</th>
-<th>AI<br />
-Hỗ trợ: PRO REC MED</th>
-<th>§5.1.9<br />
-§6.7</th>
-</tr>
-<tr class="header">
-<th>UC-AI08<br />
-Xem xét kết quả AI và duyệt danh sách ứng viên</th>
-<th>FR-AI-008</th>
-<th>REC<br />
-Hỗ trợ: AI ORG</th>
-<th>§5.1.4<br />
-§6.7</th>
-</tr>
-<tr class="odd">
-<th>UC-AI09<br />
-Cấu hình chatbot và quản lý nguồn trả lời</th>
-<th>FR-AI-009</th>
-<th>AI<br />
-Hỗ trợ: PRO REC MED</th>
-<th>§5.1.9<br />
-§6.4</th>
-</tr>
-<tr class="header">
-<th>UC-AI10<br />
-Trao đổi với chatbot của doanh nghiệp</th>
-<th>FR-AI-010</th>
-<th>AI<br />
-Hỗ trợ: MSG ORG</th>
-<th>§5.1.9<br />
-§6.4</th>
-</tr>
-<tr class="odd">
-<th>UC-AI11<br />
-Chuyển yêu cầu hỗ trợ đến người quản trị</th>
-<th>FR-AI-011</th>
-<th>MSG<br />
-Hỗ trợ: AI NOT ORG</th>
-<th>§5.1.7<br />
-§6.4</th>
-</tr>
-<tr class="header">
-<th>UC-AI12<br />
-Tiếp nhận và trực tiếp hỗ trợ hội thoại</th>
-<th>FR-AI-012</th>
-<th>MSG<br />
-Hỗ trợ: ORG AI</th>
-<th>§5.1.7<br />
-§6.4</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.3 UC-ORG
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-ORG01<br />
-Tạo trang doanh nghiệp</th>
-<th>FR-ORG-001, FR-ORG-003</th>
-<th>ORG<br />
-Hỗ trợ: MED</th>
-<th>§5.1.3<br />
-§5.2.2</th>
-</tr>
-<tr class="header">
-<th>UC-ORG02<br />
-Theo dõi / Bỏ theo dõi trang</th>
-<th>FR-ORG-007</th>
-<th>NET<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.5<br />
-§5.2.2</th>
-</tr>
-<tr class="odd">
-<th>UC-ORG03<br />
-Xem liên kết thành viên với doanh nghiệp</th>
-<th>FR-ORG-009</th>
-<th>PRO<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.2<br />
-§5.2.2</th>
-</tr>
-<tr class="header">
-<th>UC-ORG04<br />
-Báo cáo trang trùng lặp hoặc giả mạo</th>
-<th>FR-ORG-003</th>
-<th>GOV<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.12<br />
-§5.2.2</th>
-</tr>
-<tr class="odd">
-<th>UC-ORG05<br />
-Cập nhật thông tin trang doanh nghiệp</th>
-<th>FR-ORG-002</th>
-<th>ORG<br />
-Hỗ trợ: MED</th>
-<th>§5.1.3<br />
-§5.2.2</th>
-</tr>
-<tr class="header">
-<th>UC-ORG-06<br />
-Gửi yêu cầu xác minh doanh nghiệp</th>
-<th>Chưa gán FR</th>
-<th>ORG<br />
-Hỗ trợ: MED NOT</th>
-<th>§5.1.3<br />
-§6.3</th>
-</tr>
-<tr class="odd">
-<th>UC-ORG07<br />
-Quản lý quyền quản trị trang</th>
-<th>FR-ORG-004, FR-ORG-005</th>
-<th>ORG<br />
-Hỗ trợ: NET PRO NOT</th>
-<th>§5.1.3<br />
-§5.2.2</th>
-</tr>
-<tr class="header">
-<th>UC-ORG08<br />
-Mời thành viên theo dõi trang</th>
-<th>FR-ORG-010</th>
-<th>ORG<br />
-Hỗ trợ: NET NOT</th>
-<th>§5.1.3<br />
-§5.2.2</th>
-</tr>
-<tr class="odd">
-<th>UC-ORG09<br />
-Quản lý nút hành động và thông tin liên hệ</th>
-<th>FR-ORG-011</th>
-<th>ORG<br />
-Hỗ trợ: MED</th>
-<th>§5.1.3<br />
-§5.2.2</th>
-</tr>
-<tr class="header">
-<th>UC-ORG10<br />
-Yêu cầu vô hiệu hóa trang</th>
-<th>FR-ORG-012</th>
-<th>ORG<br />
-Hỗ trợ: REC FE PRO</th>
-<th>§5.1.3<br />
-§6.8</th>
-</tr>
-<tr class="odd">
-<th>UC-ORG-11<br />
-Xử lý yêu cầu xác minh trang doanh nghiệp</th>
-<th>Chưa gán FR</th>
-<th>ORG<br />
-Hỗ trợ: MED NOT</th>
-<th>§5.1.3<br />
-§6.3</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.4 UC-PRO
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-01<br />
-Xem hồ sơ nghề nghiệp</th>
-<th>FR-PRO-001</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-02<br />
-Cập nhật thông tin cá nhân và liên hệ</th>
-<th>FR-PRO-002</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-03<br />
-Quản lý ảnh đại diện</th>
-<th>FR-PRO-003</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-04<br />
-Quản lý ảnh bìa</th>
-<th>FR-PRO-004</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-05<br />
-Quản lý kinh nghiệm làm việc</th>
-<th>FR-PRO-005</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-06<br />
-Quản lý học vấn</th>
-<th>FR-PRO-006</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-07<br />
-Quản lý kỹ năng</th>
-<th>FR-PRO-007</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-08<br />
-Quản lý giấy phép và chứng chỉ</th>
-<th>FR-PRO-008</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-09<br />
-Liên kết tổ chức với kinh nghiệm / học vấn</th>
-<th>FR-PRO-009</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-10<br />
-Quản lý nội dung nổi bật</th>
-<th>FR-PRO-010</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-11<br />
-Thiết lập quyền hiển thị thông tin cá nhân</th>
-<th>FR-PRO-011</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-12<br />
-Xem trước hồ sơ theo quyền hiển thị</th>
-<th>FR-PRO-012</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-13<br />
-Bật / tắt thông báo thay đổi hồ sơ</th>
-<th>FR-PRO-013</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="header">
-<th>UC-PRO-14<br />
-Quản lý CV duy nhất (tải lên, thay thế, xóa)</th>
-<th>FR-PRO-014</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-<tr class="odd">
-<th>UC-PRO-15<br />
-Thiết lập trạng thái sẵn sàng tìm việc</th>
-<th>FR-PRO-015</th>
-<th>PRO<br />
-Hỗ trợ: MED NET ORG</th>
-<th>§5.1.2<br />
-§8.2/4</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.5 UC-JOB
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-JOB01<br />
-Tìm kiếm và lọc việc làm</th>
-<th>FR-JOB-003</th>
-<th>SRCH<br />
-Hỗ trợ: REC</th>
-<th>§5.1.8<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-JOB02<br />
-Xem chi tiết việc làm</th>
-<th>FR-JOB-002, FR-JOB-010</th>
-<th>REC</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JOB03<br />
-Xem việc làm đã lưu</th>
-<th>FR-JOB-004</th>
-<th>REC</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JOB04<br />
-Lưu / Bỏ lưu việc làm</th>
-<th>FR-JOB-004</th>
-<th>REC</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JOB05<br />
-Xem việc làm đề xuất</th>
-<th>FR-JOB-007</th>
-<th>AI<br />
-Hỗ trợ: REC PRO SRCH</th>
-<th>§5.1.9<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JOB06<br />
-Ẩn việc làm không phù hợp</th>
-<th>FR-JOB-007</th>
-<th>REC<br />
-Hỗ trợ: AI</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JOB07<br />
-Xác định và hiển thị trạng thái tuyển dụng</th>
-<th>FR-JOB-010</th>
-<th>REC</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.6 UC-JA
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-JA03<br />
-Nộp hồ sơ ứng tuyển</th>
-<th>FR-JA-012</th>
-<th>REC<br />
-Hỗ trợ: PRO MED NOT</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JA04<br />
-Cung cấp CV ứng tuyển</th>
-<th>FR-JA-007</th>
-<th>REC<br />
-Hỗ trợ: PRO MED</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JA05<br />
-Kiểm tra dữ liệu ứng tuyển</th>
-<th>FR-JA-009</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JA06<br />
-Trả lời câu hỏi sàng lọc</th>
-<th>FR-JA-008</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JA01<br />
-Cấu hình câu hỏi sàng lọc</th>
-<th>FR-JA-003</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JA02<br />
-Quản lý trạng thái tin tuyển dụng</th>
-<th>FR-JA-004</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JA07<br />
-Xem và lọc danh sách hồ sơ ứng tuyển</th>
-<th>FR-JA-016</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JA08<br />
-Xem chi tiết hồ sơ ứng tuyển</th>
-<th>FR-JA-017</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JA09<br />
-Cập nhật giai đoạn xử lý và ghi chú nội bộ</th>
-<th>FR-JA-017</th>
-<th>REC<br />
-Hỗ trợ: ORG</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="header">
-<th>UC-JA10<br />
-Phân công người phụ trách</th>
-<th>FR-JA-017</th>
-<th>REC<br />
-Hỗ trợ: ORG NOT</th>
-<th>§5.1.4<br />
-§6.2/7</th>
-</tr>
-<tr class="odd">
-<th>UC-JA11<br />
-Liên hệ ứng viên</th>
-<th>FR-JA-017</th>
-<th>MSG<br />
-Hỗ trợ: REC NET</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.7 UC-MSG
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-MSG-01<br />
-Bắt đầu hội thoại</th>
-<th>FR-MSG-001, FR-MSG-012</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="header">
-<th>UC-MSG-02<br />
-Gửi tin nhắn</th>
-<th>FR-MSG-002, FR-MSG-003, FR-MSG-012</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="odd">
-<th>UC-MSG-03<br />
-Xem hội thoại và lịch sử tin nhắn</th>
-<th>FR-MSG-005, FR-MSG-003</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="header">
-<th>UC-MSG-04<br />
-Tìm kiếm hội thoại / tin nhắn</th>
-<th>FR-MSG-006</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="odd">
-<th>UC-MSG-05<br />
-Đánh dấu đã đọc / chưa đọc và bật / tắt thông báo</th>
-<th>FR-MSG-007</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="header">
-<th>UC-MSG-06<br />
-Lưu trữ / Khôi phục hội thoại</th>
-<th>FR-MSG-008</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="odd">
-<th>UC-MSG-07<br />
-Gửi yêu cầu nhắn tin</th>
-<th>FR-MSG-011</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="header">
-<th>UC-MSG-08<br />
-Kiểm tra điều kiện nhắn tin</th>
-<th>FR-MSG-012</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="odd">
-<th>UC-MSG-09<br />
-Chấp nhận / Từ chối yêu cầu nhắn tin</th>
-<th>FR-MSG-011</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="header">
-<th>UC-MSG-10<br />
-Sửa / Thu hồi tin nhắn của mình</th>
-<th>FR-MSG-010</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-<tr class="odd">
-<th>UC-MSG-11<br />
-Hiển thị trạng thái tin nhắn</th>
-<th>FR-MSG-003, FR-MSG-010</th>
-<th>MSG<br />
-Hỗ trợ: NET MED NOT</th>
-<th>§5.1.7<br />
-§6.6</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.8 UC-NET
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-NET-01<br />
-Gửi lời mời kết nối</th>
-<th>FR-NET-001, FR-NET-012</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="header">
-<th>UC-NET-02<br />
-Chấp nhận lời mời kết nối</th>
-<th>FR-NET-002, FR-NET-005</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="odd">
-<th>UC-NET-03<br />
-Từ chối lời mời kết nối</th>
-<th>FR-NET-002</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="header">
-<th>UC-NET-04<br />
-Thu hồi lời mời đang chờ</th>
-<th>FR-NET-003</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="odd">
-<th>UC-NET-05<br />
-Xem / Lọc lời mời đã gửi, đã nhận</th>
-<th>FR-NET-004</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="header">
-<th>UC-NET-06<br />
-Hủy kết nối</th>
-<th>FR-NET-006</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="odd">
-<th>UC-NET-07<br />
-Kiểm tra điều kiện gửi lời mời</th>
-<th>FR-NET-012</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="header">
-<th>UC-NET-08<br />
-Tạo kết nối và cập nhật hai bên</th>
-<th>FR-NET-005</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="odd">
-<th>UC-NET-09<br />
-Theo dõi / Bỏ theo dõi thành viên hoặc trang doanh nghiệp</th>
-<th>FR-NET-007, FR-NET-008</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="header">
-<th>UC-NET-10<br />
-Xem kết nối chung, mức độ quan hệ và số kết nối</th>
-<th>FR-NET-009</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="odd">
-<th>UC-NET-11<br />
-Xem / Tìm kiếm kết nối của mình</th>
-<th>FR-NET-010</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="header">
-<th>UC-NET-12<br />
-Xem gợi ý người có thể biết</th>
-<th>FR-NET-011</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-<tr class="odd">
-<th>UC-NET-13<br />
-Ẩn gợi ý / Gửi phản hồi</th>
-<th>FR-NET-011</th>
-<th>NET<br />
-Hỗ trợ: PRO NOT AI</th>
-<th>§5.1.5<br />
-§5.2.3</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.9 UC-FE
-
-<table>
-<colgroup>
-<col style="width: 43%" />
-<col style="width: 20%" />
-<col style="width: 17%" />
-<col style="width: 18%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Use case trong SRS</strong></th>
-<th><strong>FR trong SRS</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Kiến trúc</strong></th>
-</tr>
-<tr class="odd">
-<th>UC-FE-01<br />
-Tạo bài đăng</th>
-<th>FR-FE-012, FR-FE-014, FR-FE-015</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-02<br />
-Chọn phạm vi hiển thị bài đăng</th>
-<th>FR-FE-014</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-03<br />
-Sửa bài đăng của mình</th>
-<th>FR-FE-013, FR-FE-015</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-04<br />
-Kiểm tra nội dung, tệp và quyền hiển thị</th>
-<th>FR-FE-015</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-05<br />
-Xóa bài đăng của mình</th>
-<th>FR-FE-013, FR-FE-010</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-06<br />
-Xem bảng tin</th>
-<th>FR-FE-001, FR-FE-002, FR-FE-004, FR-FE-010</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-07<br />
-Kiểm tra quyền truy cập nội dung</th>
-<th>FR-FE-010, FR-FE-011</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-08<br />
-Tải thêm / Làm mới bảng tin</th>
-<th>FR-FE-003</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-09<br />
-Xem danh sách nội dung đã lưu</th>
-<th>FR-FE-007, FR-FE-011</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-10<br />
-Lưu / Bỏ lưu bài viết</th>
-<th>FR-FE-007</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-11<br />
-Ẩn bài viết / Không quan tâm</th>
-<th>FR-FE-005</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-12<br />
-Thêm / Gỡ cảm xúc</th>
-<th>FR-FE-008</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-13<br />
-Bình luận / Trả lời và sửa / xóa bình luận của mình</th>
-<th>FR-FE-009</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-14<br />
-Bỏ theo dõi tác giả từ bài viết</th>
-<th>FR-FE-006</th>
-<th>NET<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.5<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-15<br />
-Đăng lại bài viết</th>
-<th>FR-FE-016</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="header">
-<th>UC-FE-16<br />
-Chia sẻ liên kết bài viết</th>
-<th>FR-FE-017</th>
-<th>FE<br />
-Hỗ trợ: NET PRO MED GOV</th>
-<th>§5.1.6<br />
-§6.5</th>
-</tr>
-<tr class="odd">
-<th>UC-FE-17<br />
-Báo cáo bài viết</th>
-<th>FR-FE-018</th>
-<th>GOV<br />
-Hỗ trợ: FE</th>
-<th>§5.1.12<br />
-§6.5</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-### 5.4.10 Delta nhóm quản trị và truy vết ba tầng
-
-Đối chiếu [<u>SRS hiện hành</u>](https://docs.google.com/document/d/1SraZf-F62qzeRQxkC9O8IU30EvxgLMuc2ldi8I59VTk/edit) ngày 18 09 2026 có 119 bảng UC. Bổ sung 9 UC-ADM dưới đây vào 110 UC gốc; UC-ORG-11 đã có trong 110 nên không tính lại. Mã FR giữ đúng nguồn; mã SFS/CT/AC là mã thiết kế. Chi tiết workflow mới nằm tại SFS §4.1/15.1, ma trận §18.2.
-
-<table>
-<colgroup>
-<col style="width: 16%" />
-<col style="width: 9%" />
-<col style="width: 22%" />
-<col style="width: 30%" />
-<col style="width: 20%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th><strong>Yêu cầu gốc</strong></th>
-<th><strong>Owner</strong></th>
-<th><strong>Đặc tả</strong></th>
-<th><strong>Contract</strong></th>
-<th><strong>Kiểm thử thiết kế</strong></th>
-</tr>
-<tr class="odd">
-<th><p>UC-ADM-01</p>
-<p>FR-ADM-001</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-01</th>
-<th>CT-GOV / CT-IAM</th>
-<th>AC-ADM01–03</th>
-</tr>
-<tr class="header">
-<th><p>UC-ADM-02</p>
-<p>FR-ADM-002</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-02</th>
-<th>CT-GOV / CT-ORG</th>
-<th>AC-ADM01–03</th>
-</tr>
-<tr class="odd">
-<th><p>UC-ADM-03</p>
-<p>FR-ADM-003</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-03</th>
-<th>CT-GOV / CT-PRO</th>
-<th>AC-ADM01–03</th>
-</tr>
-<tr class="header">
-<th><p>UC-ADM-04</p>
-<p>FR-ADM-004</p></th>
-<th>IAM</th>
-<th>SFS-IAM-ADM-04</th>
-<th>CT-IAM / CT-GOV</th>
-<th>AC-ADM04</th>
-</tr>
-<tr class="odd">
-<th><p>UC-ADM-05</p>
-<p>FR-ADM-005</p></th>
-<th>IAM</th>
-<th>SFS-IAM-ADM-05</th>
-<th>CT-IAM / CT-GOV</th>
-<th>AC-ADM05</th>
-</tr>
-<tr class="header">
-<th><p>UC-ADM-06</p>
-<p>FR-ADM-006</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-06</th>
-<th>CT-GOV</th>
-<th>AC-ADM06–07</th>
-</tr>
-<tr class="odd">
-<th><p>UC-ADM-07</p>
-<p>FR-ADM-007</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-07</th>
-<th>CT-GOV / CT-FE / CT-REC</th>
-<th>AC-ADM06–07</th>
-</tr>
-<tr class="header">
-<th><p>UC-ADM-08</p>
-<p>FR-ADM-008</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-08</th>
-<th>CT-GOV</th>
-<th>AC-ADM08–09</th>
-</tr>
-<tr class="odd">
-<th><p>UC-ADM-09</p>
-<p>FR-ADM-009</p></th>
-<th>GOV</th>
-<th>SFS-GOV-ADM-09</th>
-<th>CT-GOV / CT-MED</th>
-<th>AC-ADM08–09</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
-
-GOV là primary owner hành trình xem, kiểm duyệt và báo cáo; IAM là primary owner khóa/mở tài khoản, GOV điều phối và phản ánh trạng thái enforcement. ORG vẫn sở hữu xác minh doanh nghiệp, FE/REC sở hữu trạng thái nội dung/tin của mình. Không dùng quyền platform admin để ghi chéo database.
-
-Contract CT-GOV/CT-IAM/CT-MED và kiểm thử CT-T21–23 trong file Contract Spec làm rõ lỗi, duplicate, quyền đọc và export. AC chỉ là yêu cầu kiểm thử chưa thực thi; tổng số UC không chứng minh hoàn tất tính năng hoặc đóng các OI nghiệp vụ.
-
-## 5.5 Bao phủ ngoài bảng use case
-
-| **Nguồn**                                             | **Thành phần kiến trúc**                           | **Tình trạng**                                                       |
-|-------------------------------------------------------|----------------------------------------------------|----------------------------------------------------------------------|
-| S1 §1.4 Hệ thống thông báo và bước gửi trong nhiều UC | NOT, inbox/email, queue/dedup                      | Có bằng chứng; bộ UC thông báo độc lập còn thiếu                     |
-| S1 ACT-05 và page vu Quản trị hệ thống                | GOV, admin UI, IAM admin API, ORG verification API | Case/verification có UC; catalog, support, KPI/export chưa đủ đặc tả |
-| S1 hình tuyển dụng image5 và mục tiêu §1.3            | REC tạo tin, rút hồ sơ                             | Tạo tin là AS-03; rút hồ sơ là OI-06, không suy diễn reapply         |
-| S1 §4 và yêu cầu người dùng                           | Gateway, Broker, DB riêng, telemetry, CI/CD        | Hạ tầng hỗ trợ NFR; không giả làm actor nghiệp vụ                    |
-| S1 BR-MSG-08, BR-NET-07, BR-FE-06                     | NET BlockEdge và kiểm quyền                        | Quan hệ chặn được yêu cầu, flow tạo/bỏ chặn còn OI-07                |
-
-## 5.6 Công nghệ và cấu trúc triển khai của từng service
-
-Baseline 1.1 giữ 12 microservice nghiệp vụ nhưng một service có thể có nhiều workload API, worker và scheduler. Số Deployment Kubernetes vì thế lớn hơn 12. Các workload trong cùng service dùng chung hợp đồng và dữ liệu do service đó sở hữu; một worker không trở thành bounded context mới chỉ vì chạy ở pod khác.
-
-Baseline 2.1 chốt Java 21 và Spring Boot 4.1.1 cho 11 service nghiệp vụ, dùng gRPC starter tích hợp trong Spring Boot; không thêm Spring gRPC BOM độc lập. AI dùng Python 3.12, FastAPI và grpcio. Service Java đóng gói executable layered JAR trong OCI image chạy JVM; native image là tối ưu có điều kiện theo ADR-17. Frontend dùng Next.js 16.3, React 19.2 và TypeScript. Danh mục phiên bản và quy tắc khóa dependency tại §4.4; đây là baseline để triển khai và kiểm thử, không phải stack đã chạy trong repository \[T26–T28\].
-
-Mỗi service Java tổ chức thành transport REST/gRPC/event, application use cases, domain và infrastructure adapters. Controller và consumer cùng gọi application layer; invariant nằm trong domain và transaction của owner. Dùng Spring Security cho kiểm quyền, JDBC/JPA theo truy vấn và Flyway cho migration. Không chia sẻ entity ORM, repository hoặc transaction manager giữa service. Thư viện dùng chung chỉ chứa telemetry, envelope, lỗi và mã sinh từ contract.
-
-| **Service** | **Runtime và dữ liệu**                                              | **Workload và điểm riêng**                                                                                   |
-|-------------|---------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| IAM         | Spring Boot cùng Keycloak; PostgreSQL riêng cho adapter và Keycloak | iam-api quản lý lifecycle và session gate; Keycloak xử lý OIDC, credential, MFA/OTP theo cấu hình được duyệt |
-| PRO         | Spring Boot; PostgreSQL pro                                         | pro-api; một primary CV là reference đến MED, không lưu byte trong bảng hồ sơ                                |
-| ORG         | Spring Boot; PostgreSQL org                                         | org-api và lifecycle worker; membership và verification cùng transaction                                     |
-| REC         | Spring Boot; PostgreSQL rec                                         | rec-api và outbox worker; job, application, criteria, stage và notes cùng owner                              |
-| NET         | Spring Boot; PostgreSQL net                                         | net-api; index hai đầu quan hệ, unique cặp người dùng; chưa cần graph database                               |
-| FE          | Spring Boot; PostgreSQL fe; Redis cho candidate cache               | fe-api và feed-worker scale riêng; publishing và engagement vẫn chung boundary                               |
-| MSG         | Spring Boot WebFlux; PostgreSQL msg; Redis tạm                      | msg-api phục vụ WSS và REST, delivery worker; JDBC chạy ở executor hữu hạn, không chặn event loop            |
-| SRCH        | Spring Boot; PostgreSQL srch cho checkpoint; OpenSearch             | srch-api và index-worker; index chỉ là projection, không là nguồn cấp quyền                                  |
-| AI          | Python FastAPI, grpcio; PostgreSQL ai và pgvector \[T22\]           | ai-api, ingestion-worker, inference-worker; model qua adapter Azure OpenAI regional theo ADR-19              |
-| NOT         | Spring Boot; PostgreSQL not                                         | not-api và delivery-worker; adapter email chọn Azure Communication Services Email, dữ liệu inbox bền vững    |
-| MED         | Spring Boot; PostgreSQL med; Azure Blob Storage                     | med-api stream tệp, scan-worker ClamAV và parser sandbox; private usage ledger                               |
-| GOV         | Spring Boot; PostgreSQL gov                                         | gov-api, moderation-worker và report-worker; reporting dùng projection riêng trong owner                     |
-
-Trong context IAM, credential hash thuộc Keycloak; IAM adapter không sao chép mật khẩu. SRS không yêu cầu Keycloak. Quyết định dùng sản phẩm này để giảm phần tự xây credential/OIDC; IAM vẫn phải bổ sung lifecycle, Terms, mapping principal, outbox và quyền nền tảng phù hợp UC-A01–A13. Keycloak là thành phần triển khai của context IAM, không làm tăng danh sách lên 13 service nghiệp vụ. Không truy bảng nội bộ Keycloak từ service khác \[T11\].
-
-Tạo tài khoản gồm hai hệ thống lưu trữ nên không giả vờ có một transaction chung: IAM tạo operation Pending với idempotency key, gọi Admin API của Keycloak, lưu subject mapping và trạng thái Active rồi phát AccountActivated. Nếu timeout, IAM đối soát subject trước retry. Tài khoản chưa Active không được dùng nghiệp vụ dù IdP đã cấp token. Thay đổi mật khẩu/khóa credential phải được xác nhận từ IdP; khi revoke, IAM chặn session trước rồi retry revoke phía IdP. Đồng bộ audit, lỗi giữa hai bước và thao tác quản trị ngoài adapter phải có reconciliation job.
-
-Baseline 2.1 chốt Azure làm topology tham chiếu: AKS, Azure Database for PostgreSQL Flexible Server, Blob Storage, ACR, Key Vault, Azure Managed Redis và Azure Communication Services Email. Vùng ứng dụng là Southeast Asia (Singapore); Azure OpenAI regional tại Japan East cho GPT-4.1 mini và embedding. Ngân sách thiết kế: demo cloud tối đa 300 USD/tháng, pilot HA tối đa 2.500 USD/tháng; chi tiết và điều kiện thực thi tại §7.9, ADR-16–21. Đây là quyết định thiết kế thay AS-13 cũ, chưa phải tài nguyên đã cấp hoặc cam kết chi tiêu. Demo mặc định dùng kind và dữ liệu giả; dữ liệu thật phải đáp ứng policy OI-10.
-
-## 5.7 Ma trận giao tiếp giữa các service
-
-Các RPC dưới đây là tên hợp đồng đề xuất. Caller không được ghi DB của callee. Mỗi dòng cho biết chiều gọi, dữ liệu cần ngay và hậu xử lý tách qua event; không có quy tắc mọi service phải gọi mọi service. Những API internal dạng HTTP ở §5.1 là interface logic; baseline 1.1 triển khai các facts/command nêu ở đây bằng gRPC, còn API công khai giữ REST.
-
-| **Caller và callee**             | **RPC đồng bộ và mục đích**                                  | **Sự kiện hoặc giới hạn**                                                               |
-|----------------------------------|--------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| Gateway và mọi owner → IAM       | ValidateSession để xác nhận principal/session đang hoạt động | AccountAccessRevoked dùng invalidation; JWT hợp lệ chưa đủ chứng minh chưa bị khóa      |
-| REC, MSG, AI, FE → ORG           | AuthorizePageActions theo member, company, action            | CompanyChanged cập nhật projection; không dùng role company cũ trong token để duyệt đơn |
-| FE, MSG, PRO → NET               | BatchRelationshipFacts lấy connection/block                  | NetworkChanged chỉ làm mới cache; NET trả facts, không gọi ngược FE/MSG                 |
-| FE, SRCH → PRO                   | BatchVisibleProfiles lấy DTO tối thiểu được phép             | ProfileChanged làm mới index/candidate data; không gửi CV vào index                     |
-| SRCH → REC và ORG                | BatchVisibleJobs và BatchVisibleCompanies                    | JobChanged, CompanyChanged cập nhật OpenSearch; lọc hiện trạng trước trả snippet        |
-| PRO, ORG, REC, FE, MSG, AI → MED | ReserveUsage, GetFileState, ReleaseUsage                     | FileReady/FileRejected báo xử lý; domain giữ reference và quyền nghiệp vụ               |
-| MED → owner của usage            | AuthorizeFileRead theo usage, principal, purpose             | Endpoint chỉ đọc quyền/metadata owner, không gọi MED trở lại gây vòng RPC               |
-| REC → PRO                        | GetPrimaryCvReference khi ứng viên chọn CV hiện hành         | Chỉ lấy reference được ứng viên cho phép; không đọc mọi CV để tuyển dụng                |
-| AI → REC và MED                  | ReadScreeningInput, đọc file bằng usage được cấp             | ScreeningCompleted giữ evidence và inputVersion; REC không tự đổi stage                 |
-| MSG → AI qua hàng đợi; AI → MSG  | BotReplyProposed kiểm modeVersion khi kết quả về             | MessageAccepted chỉ mang reference; AI đọc transcript qua API MSG có scope              |
-| Các owner → NOT qua broker       | Không chờ gửi email trong transaction nghiệp vụ              | NotificationRequested có recipient reference, template, dedup key; NOT kiểm preference  |
-| Các owner → GOV qua broker       | Cấp API đọc tối thiểu nếu projection chưa đủ                 | Audit/report facts đã giảm dữ liệu; GOV không query database của service khác           |
-
-Mối quan hệ hai chiều MED và owner được tách theo thao tác: luồng reserve do domain gọi MED; luồng download do MED gọi AuthorizeFileRead tại domain. Handler AuthorizeFileRead không gọi lại MED. Tương tự, PRO có thể hỏi NET ở API hiển thị nhưng endpoint facts nội bộ của PRO không hydrate cả mạng quan hệ. Contract review phải kiểm từng call graph, không chỉ kiểm đồ thị dependency ở cấp service.
-
-## 5.8 Ánh xạ trách nhiệm Media đến yêu cầu chức năng
-
-MED là supporting service: chịu trách nhiệm byte, trạng thái scan, object version và usage; service Primary quyết định ý nghĩa và quyền của tài nguyên nghiệp vụ. Dòng Hỗ trợ trong §5.4 là danh sách thành phần liên quan đến nhóm thao tác, không khẳng định từng request đều phải gọi tất cả service đó. Bảng dưới làm rõ phần đóng góp của MED; không tự tạo mã FR-MED khi SRS chưa có.
-
-| **FR hoặc use case nguồn**         | **Primary** | **Phần MED thực hiện**                                                                              |
-|------------------------------------|-------------|-----------------------------------------------------------------------------------------------------|
-| FR-PRO-003 và FR-PRO-004           | PRO         | Upload và lưu ảnh đại diện/ảnh bìa; kiểm tệp theo purpose, trả reference, giải phóng usage khi thay |
-| FR-PRO-010                         | PRO         | Lưu tệp nội dung nổi bật nếu người dùng tải file; liên kết ngoài không nhất thiết tạo object        |
-| FR-PRO-014                         | PRO         | Kiểm PDF/DOCX tối đa 5 MB, lưu private CV và trạng thái scan; PRO giữ invariant một CV chính        |
-| FR-JA-007; UC-JA04                 | REC         | Cấp usage CV ứng tuyển độc lập; stream tệp cho người có quyền trên application                      |
-| FR-JA-012; UC-JA03                 | REC         | Reserve usage trước commit nộp; finalize qua outbox; reconcile nếu REC timeout                      |
-| FR-ORG-001 và FR-ORG-002           | ORG         | Lưu logo/ảnh khi tạo hoặc sửa trang; ORG quyết định ai có quyền sửa                                 |
-| UC-ORG-06 và UC-ORG-11 chưa gán FR | ORG         | Lưu và cung cấp minh chứng riêng tư cho người nộp/người duyệt được phép                             |
-| UC-MSG-02 và UC-MSG-03             | MSG         | Upload/đọc attachment khi có; MSG kiểm participant, block và trạng thái tin                         |
-| FR-FE-015; UC-FE-04                | FE          | Kiểm file, scan và trạng thái READY; FE kiểm nội dung và phạm vi hiển thị                           |
-| FR-AI-001 và FR-AI-009             | AI          | Cấp đọc CV hoặc tài liệu tri thức đúng task/purpose, cách ly parser; AI sở hữu kết quả phân tích    |
-
-Một UC có thể dẫn nhiều FR; các UC MSG có mã FR chồng lấn trong SRS nên bảng này giữ UC chính xác thay vì suy ra một FR riêng dành cho attachment. Các dòng không có thao tác file không được tính là bằng chứng độc lập cho MED chỉ vì nằm cùng nhóm PRO/FE/MSG.
-
-## 5.9 Dependency bên ngoài và hạ tầng theo service
-
-Phiên bản 2.0 ngày 14 09 2026 bổ sung danh mục dependency, không thay 12 service boundary. “Trực tiếp” là client/adapter trong workload hoặc worker do service sở hữu; danh mục ở cấp service không có nghĩa mọi workflow đều gọi tất cả các thành phần. Công nghệ tại §4.4/5.6/7.9 đã được chọn cho baseline 2.1, chưa xác nhận đã triển khai. Chi tiết theo bước nằm trong SFS 2.0, mục Tích hợp và pattern của từng workflow.
-
-### IAM
-
-Trực tiếp: PostgreSQL iam; Keycloak qua OIDC/Admin API; RabbitMQ.
-
-Có điều kiện hoặc TBD: OAuth identity provider qua cấu hình federation của Keycloak; Captcha adapter chỉ khi chốt lựa chọn (TBD).
-
-Ranh giới: Email qua NOT; hồ sơ qua PRO. IAM không gọi ACS Email hoặc Blob Storage. Keycloak có DB riêng, IAM không truy bảng credential.
-
-Căn cứ: §3.1, §5.6, §8.9; UC-A01–A13.
-
-### PRO
-
-Trực tiếp: PostgreSQL pro; RabbitMQ.
-
-Có điều kiện hoặc TBD: Chưa có provider bổ sung được chốt.
-
-Ranh giới: Object/file qua MED; OTP qua IAM; organization suggestions qua SRCH. Không gọi Blob Storage, OpenSearch hoặc Email Provider trực tiếp.
-
-Căn cứ: §5.6–5.8; UC-PRO-01–15, UC-A09/AI05/ORG03.
-
-### ORG
-
-Trực tiếp: PostgreSQL org; RabbitMQ.
-
-Có điều kiện hoặc TBD: URL safety adapter/provider TBD cho UC-ORG09.
-
-Ranh giới: File qua MED; email qua NOT; không dùng Redis làm quota ledger.
-
-Căn cứ: §5.6–5.8; UC-ORG01/05–11.
-
-### REC
-
-Trực tiếp: PostgreSQL rec; RabbitMQ.
-
-Có điều kiện hoặc TBD: Không có nhà cung cấp nghiệp vụ trực tiếp khác được xác định.
-
-Ranh giới: CV qua MED; AI qua AI; email qua NOT. Kiểm trạng thái tin và đơn là logic REC.
-
-Căn cứ: §5.6–5.8; UC-JOB02–07, JA01–10, AI06/08.
-
-### NET
-
-Trực tiếp: PostgreSQL net; RabbitMQ.
-
-Có điều kiện hoặc TBD: Không có nhà cung cấp trực tiếp khác được xác định.
-
-Ranh giới: Recommendation qua AI; notification qua NOT. Không thêm graph DB hay Redis chỉ vì dữ liệu là mạng quan hệ.
-
-Căn cứ: §5.6; UC-NET-01–13, ORG02, FE14.
-
-### FE
-
-Trực tiếp: PostgreSQL fe; RabbitMQ; Redis candidate cache.
-
-Có điều kiện hoặc TBD: AI ranking qua service AI là tùy chọn, không phải gọi model provider trực tiếp.
-
-Ranh giới: Media qua MED; kiểm nội dung qua GOV. Redis không quyết định quyền đọc.
-
-Căn cứ: §5.6, §8.9–8.11; UC-FE-01–17.
-
-### MSG
-
-Trực tiếp: PostgreSQL msg; RabbitMQ; Redis connection registry và tín hiệu realtime tạm.
-
-Có điều kiện hoặc TBD: Redis Pub/Sub wake-up là lựa chọn triển khai tại §8.11, không là hàng đợi bền vững.
-
-Ranh giới: Attachment qua MED; bot qua AI; email qua NOT. Tìm transcript tại MSG, không OpenSearch công khai.
-
-Căn cứ: §5.6, §8.11; UC-MSG-01–11, JA11, AI11/12.
-
-### SRCH
-
-Trực tiếp: PostgreSQL srch; RabbitMQ; OpenSearch.
-
-Có điều kiện hoặc TBD: Không có model provider trực tiếp; ranking AI nếu dùng đi qua AI.
-
-Ranh giới: Owner APIs lọc quyền và hydrate; chỉ mục không phải authority.
-
-Căn cứ: §5.6, §8.9–8.10; UC-JOB01; SRCH-X01/02.
-
-### AI
-
-Trực tiếp: PostgreSQL ai với pgvector; RabbitMQ; Azure OpenAI regional cho LLM và embedding theo ADR-19.
-
-Đã chốt tại ADR-19: Azure OpenAI Standard/Regional Japan East, GPT-4.1 mini 2025-04-14 và text-embedding-3-small version 1. Quota, deployment endpoint thực tế và eval là gate triển khai; không tự fallback model hoặc region.
-
-Ranh giới: CV/tài liệu qua MED; vector thuộc AI. URL ingestion qua egress kiểm soát chỉ với UC-AI09; không gọi Blob Storage trực tiếp.
-
-Căn cứ: §3.1–3.2, §5.6, §8.6; UC-AI01–04/07/09/10, JOB05.
-
-### NOT
-
-Trực tiếp: PostgreSQL not; RabbitMQ; Email Provider (Azure Communication Services Email theo ADR-16).
-
-Có điều kiện hoặc TBD: Callback bounce/delivery phụ thuộc hợp đồng provider, chưa coi webhook cụ thể đã tồn tại.
-
-Ranh giới: Inbox trong DB; Redis không được gán cho NOT chỉ vì có WSS. Push/SMS provider còn TBD, chưa là dependency baseline.
-
-Căn cứ: §3.1, §5.6, §8.9; UC-A07/A12, NOT-X01–03.
-
-### MED
-
-Trực tiếp: PostgreSQL med; RabbitMQ; Private Object Storage (Azure Blob Storage theo ADR-16); ClamAV scan worker; parser sandbox.
-
-Baseline: Blob versioning và soft delete theo §7.9; mã hóa mặc định bằng khóa do dịch vụ quản lý, chưa bật customer-managed key. MED điều phối scan worker qua RabbitMQ; worker tải blob theo quyền MED, không cho domain khác truy cập ClamAV trực tiếp. Key Vault quản lý secret; không tự thêm API gọi khóa cho mọi service.
-
-Ranh giới: MED là owner truy byte; owner nghiệp vụ gọi MED. ClamAV/parser là hạ tầng trong context MED, không tự tăng số microservice.
-
-Căn cứ: §3.2, §5.6/5.8, §7.6; MED-X01–04.
-
-### GOV
-
-Trực tiếp: PostgreSQL gov; RabbitMQ.
-
-Lựa chọn kỹ thuật: GOV gửi tác vụ moderation qua RabbitMQ tới AI; AI dùng adapter/provider tại ADR-19, trả gợi ý có evidence để GOV quyết định theo policy. Không cho GOV gọi model trực tiếp. Chỉ bật sau eval chuyên biệt và xác nhận quyền/chính sách OI-08; không coi model tuyển dụng đã được kiểm chứng cho moderation.
-
-Ranh giới: Evidence qua MED nếu policy cho phép. GOV tạo XLSX bằng Apache POI SXSSF và PDF bằng PDFBox theo §4.4; lưu và cấp tải tệp qua MED/Blob Storage, không ghi storage trực tiếp. Quyền export, retention và phạm vi dữ liệu vẫn theo policy được duyệt.
-
-Căn cứ: §5.6, §8.9; UC-ORG04/FE17; SRS §3.3.10; GOV-X01–03.
-
-### Hạ tầng dùng chung
-
-Mỗi workload có OpenTelemetry instrumentation gửi OTLP tới Collector; DB credentials theo owner. Broker chỉ tham gia các flow có event/task, không mọi lần đọc.
-
-Envoy Gateway và rate-limit service dùng Redis; Kubernetes Service/CoreDNS discovery; ConfigMap và Secret do kubelet cung cấp; Key Vault được External Secrets Operator truy cập; Prometheus/Grafana/Loki/Tempo và Alertmanager thuộc pipeline quan sát; ACR/GitOps/cert-manager thuộc triển khai. Không có bằng chứng mọi service gọi trực tiếp các API control-plane này. Căn cứ: arc42 §7.3–7.8, §8.11–8.12.
-
-Hình 2 gom các adapter vào một khối; cạnh từ khối service tới storage/index không cấp quyền cho cả 12 service. Owner trực tiếp tương ứng là MED → Blob Storage/scan, SRCH → OpenSearch, AI → embedding/model/pgvector, NOT → Email, IAM → Keycloak và FE/MSG → Redis. Nguồn vẽ chi tiết owner của Figure 2 được lưu cùng diagrams.
-
-# 6 Runtime View
-
-## 6.1 Đăng nhập và hoàn tất thiết lập
-
-*Hình 4 Đăng nhập và thiết lập ban đầu Source diagrams/login.mmd*
-
-Nguồn: UC-A01/02/07/08/09. IAM kiểm tra chính sách, trạng thái tài khoản và thông tin xác thực. Nếu onboarding chưa xong hoặc email chưa xác minh thì phiên bị giới hạn, chỉ gọi endpoint cần cho hoàn tất thiết lập. PRO lưu hồ sơ tối thiểu bằng command idempotent; IAM chỉ bật cờ hoàn tất sau ACK. PRO lỗi không cấp phiên đầy đủ. Khi OAuth callback hợp lệ, vẫn phải kiểm tra yêu cầu Terms/onboarding; nhánh SRS bỏ qua Terms được ghi OI-09.
-
-Keycloak lưu credential bằng cơ chế hash được cấu hình. AS-01 dùng refresh handle ngẫu nhiên trong cookie HttpOnly/Secure; IAM lưu hash handle, còn refresh token IdP cần mã hóa nếu adapter giữ để đổi token. Không thể dùng hash một chiều để gọi refresh IdP. Access token cần kiểm chữ ký, issuer, audience, expiry; trạng thái phiên được xác minh tại Gateway và middleware service theo endpoint IAM, không chỉ trông chờ TTL. Refresh rotation và phát hiện reuse thu hồi token family. Đây là thiết kế bảo mật, TTL cụ thể cần duyệt.
-
-## 6.2 Nộp hồ sơ và lỗi cạnh tranh
-
-*Hình 5 Nộp hồ sơ ứng tuyển Source diagrams/apply.mmd*
-
-Nguồn: UC-JA03/04/05/06; UC-PRO-14; UC-JOB07. CV chính được PRO cho phép dùng hoặc file tải thay thế có purpose application. REC lưu snapshot/cố định version đã nộp; việc thay primary CV sau đó không sửa đơn cũ (AS-02). API hồi đáp thành công sau commit REC, không chờ email hoặc AI.
-
-Nếu job đã đóng/hết hạn hoặc questionSetVersion đổi khi đang nhập, REC trả lỗi và không tạo đơn. Nếu timeout sau commit, client truy vấn bằng idempotency key rồi hiển thị applicationId cũ. Nếu broker lỗi, outbox giữ sự kiện; nếu provider gửi email lỗi, NOT retry. Nếu MED reservation thành công nhưng REC rollback, bước reconcile/release thu hồi reservation mà không xóa usage của đơn khác.
-
-## 6.3 Xác minh doanh nghiệp
-
-*Hình 6 Xét duyệt xác minh doanh nghiệp Source diagrams/verify.mmd*
-
-Nguồn: UC-ORG-06 và UC-ORG-11 nằm cuối SRS sau §4. Quản trị trang upload tài liệu riêng tư qua MED rồi gửi request ORG. ORG dùng unique pending-request để chống gửi trùng. Quản trị nền tảng xem qua admin UI nhưng mọi dữ liệu request/decision thuộc ORG. Khi duyệt, ORG khóa version request, kiểm tra quyền/trang còn hoạt động, lưu decision + verified flag + audit + outbox nguyên tử.
-
-Hai reviewer cùng quyết định không tạo hai trạng thái cuối. Từ chối bắt buộc có lý do; không tải được minh chứng thì không phê duyệt. Gửi thông báo lỗi sau transaction không rollback verified flag. Người gửi request không được cấp thêm quyền quản trị chỉ vì trang đã xác minh.
-
-## 6.4 Chatbot chuyển sang hỗ trợ con người
-
-*Hình 7 Handoff từ AI sang con người Source diagrams/handoff.mmd*
-
-Nguồn: UC-AI09–12 và UC-MSG. Nguồn tri thức có companyId, revision và trạng thái hoạt động. Trước mỗi suy luận, AI kiểm tra scope của hội thoại; nguồn không đủ thì trả chưa có thông tin và đề nghị handoff. MSG chuyển mode trước khi tạo summary để dừng ngay phản hồi bot. Summary chỉ dùng phiên hiện tại; con người đọc lịch sử được cấp quyền.
-
-Nếu quản trị không online, trạng thái HANDOFF_PENDING giữ nguyên và người dùng nhận thông báo chờ. Notification trễ không tự bật bot trở lại. Kết quả AI đang chạy bị từ chối khi modeVersion cũ; chỉ thao tác return-to-bot của người có quyền mới cấp version mới. Không lưu transcript riêng bất đồng bộ ở AI rồi dùng nó như nguồn quyết định mode.
-
-## 6.5 Feed và quyền thay đổi
-
-Nguồn: UC-FE-06/07/08/09/15/16; UC-PRO-11; UC-NET-09. FE lấy candidate IDs, batch kiểm tra trạng thái tác giả (IAM), quan hệ/chặn (NET), quyền hồ sơ (PRO), quyền bài và bản gốc. Dữ liệu bị xóa hoặc mất quyền bị loại trước khi tạo đoạn trích hay metadata. Repost yêu cầu đồng thời quyền đối với wrapper và bài gốc. Bookmark mất quyền chỉ hiện trạng thái không khả dụng. Khi paging, cursor mang mốc xếp hạng và ID ổn định để không lặp bài trong phiên.
-
-Sau khi thay privacy, xóa bài hoặc chặn, event invalidation làm projection nhanh hội tụ; kiểm tra live là lớp bảo vệ khi event chậm. Không thể xác minh thì từ chối an toàn, không hiển thị cache cũ. Batch check giảm fan-out nhưng IAM/NET/PRO vẫn là runtime dependency; cần đặt timeout và theo dõi latency riêng. Độ tức thời đối với tab đã tải trước đó cần cơ chế push xóa nội dung và còn OI-03.
-
-## 6.6 Gửi tin và liên hệ tuyển dụng
-
-Nguồn: UC-MSG-01/02/07/08/09/10/11; UC-JA11. MSG kiểm tra account, block, quan hệ và cài đặt người nhận; trả Direct, RequestRequired hoặc Denied. Yêu cầu chưa chấp nhận không được dùng để gửi bình thường. Gửi message có clientMessageId; MSG commit tin + outbox trước ACK, sau đó realtime delivery. Lịch sử REC chỉ ghi đã liên hệ khi nhận RecruitingMessageSent chứa messageId đã commit; mở form soạn không được tính là gửi thành công.
-
-ReadCursor tăng đơn điệu, cờ unread cá nhân không làm giảm receipt đã công bố. Thu hồi giữ tombstone và loại nội dung khỏi tìm kiếm local; các tệp đính kèm tương ứng không được tải lại qua API thường. Thời hạn sửa/thu hồi và quyền đọc lịch sử khi bị chặn phải được cấu hình sau OI-07, không đồng nhất với quyền gửi.
-
-## 6.7 Sàng lọc AI và người duyệt
-
-Nguồn: UC-AI06/07/08; UC-JA09. REC sở hữu criteria version gắn với JD; AI lấy đúng CV ứng tuyển, criteria/JD version và tạo result kèm evidence. Phân loại Không phù hợp là nhãn phân tích, không phải ApplicationStage=Từ chối. Người quản trị xem result và gửi quyết định tới REC với expectedApplicationVersion. Nếu CV/JD/criteria đã đổi thì hiển thị cảnh báo result stale và yêu cầu chạy lại hoặc xác nhận có ghi audit; chính sách chấp nhận kết quả cũ là OI-13.
-
-Khi worker AI lỗi, application vẫn ở stage đã lưu, không tự chuyển Từ chối/Đã tuyển. Feedback không tự đưa vào huấn luyện trên nhà cung cấp ngoài; cần chính sách dữ liệu OI-10. RAG nguồn doanh nghiệp không được truy xuất CV của công ty khác.
-
-## 6.8 Đóng tài khoản và vô hiệu hóa trang
-
-Nguồn: UC-A13, UC-ORG10, BR-ORG-07 và BR-ORG-11. Đề xuất AS-04 dùng saga có trạng thái bền vững. IAM thực hiện reauth, đặt account Closing để chặn hành vi mới; ORG đặt membership fence theo userId để chặn lời mời/quyền mới trong lúc kiểm tra quản trị cuối cùng. Nếu còn là quản trị duy nhất hoặc GOV xác nhận vi phạm chờ xử lý thì hủy quy trình, gỡ fence và khôi phục Active. Điều kiện nợ phí không được kéo theo một Billing service ngoài phạm vi.
-
-Khi đủ điều kiện, IAM thu hồi phiên và chốt Suspended/Closed; owner profiles/posts/jobs được yêu cầu ẩn theo policy và ACK. Mọi truy cập mới kiểm account state để không chờ projection. Khôi phục trong khoảng thời gian SRS cho phép phải đồng bộ lại owner; ranh giới Suspended/Closed, xóa CV đơn cũ và giữ evidence cần OI-10. Đến hạn xóa, service báo hoàn thành từng usage/index/embedding; backup restoration phải áp lại tombstone, không tuyên bố xóa hoàn toàn khi backup còn giữ bản có thể phục hồi.
-
-Vô hiệu hóa trang dùng trạng thái Closing tại ORG, quyền phát hành việc làm mới bị fence; REC xác nhận không còn tin đang nhận đơn và FE chuẩn bị ẩn nội dung. Chỉ commit Deactivated khi guard thành công. Nếu lỗi trước commit, saga gỡ guard đã đặt theo thứ tự bù; sau commit, retry hậu xử lý ẩn thay vì mở trang lại tự động. Hệ thống chưa chốt ai duyệt/tự duyệt và điều kiện nào chặn: OI-05.
-
-# 7 Deployment View
-
-## 7.1 Infrastructure Level 1
-
-*Hình 8 Deployment Architecture Source diagrams/deployment.mmd*
-
-Hình 8 mô tả các lớp triển khai logic. Hình 9 và §7.3–7.8 cụ thể hóa Kubernetes với Azure làm topology tham chiếu đã chọn; chưa có cluster/cloud account được xác nhận. Client chỉ vào ingress/API Gateway hoặc endpoint upload tạm được MED cấp. Subnet dịch vụ riêng tách khỏi subnet dữ liệu; tác vụ AI và xử lý file có pool tài nguyên riêng để không chiếm CPU của login/application.
-
-| **Thành phần**                                 | **Ánh xạ deployment**                                                          | **Căn cứ và lựa chọn**                                                             |
-|------------------------------------------------|--------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| Web UI và Admin UI                             | Hai artifact frontend hoặc hai route trong cùng artifact                       | Cùng identity, khác quyền nghiệp vụ; AS-11 web là client ban đầu                   |
-| API Gateway/Ingress                            | Container/deployment riêng; replicas theo tải                                  | NFR-C04; TLS, routing, auth, rate limit; không thay protection cấp mạng            |
-| IAM PRO ORG REC NET FE MSG SRCH AI NOT MED GOV | Mỗi service image, config, DB role và migration riêng                          | Độc lập phát hành, phân quyền vận hành; không yêu cầu 12 máy chủ                   |
-| SQL transaction store                          | Database riêng theo owner; IAM có thêm DB Keycloak; có thể dùng chung instance | Unique/invariant/outbox; không grant cross-schema                                  |
-| Search engine                                  | OpenSearch managed do SRCH quản lý index                                       | Full-text/filter; SQL full-text là phương án thay thế cần ADR-08                   |
-| Broker                                         | RabbitMQ quorum queue, consumer theo service, DLQ                              | Outbox, task queue, retry; replay dài hạn từ owner snapshot và journal theo policy |
-| Object storage và scan worker                  | Private bucket/prefix có IAM policy; MED điều phối                             | CV, minh chứng, media; quarantine trước READY                                      |
-| Cache                                          | Redis cho cache/registry/quota; key và ACL riêng                               | Candidate feed và dữ liệu không nhạy cảm; không là nơi lưu duy nhất                |
-| Telemetry collector và backend                 | Thu logs/metrics/traces; quyền đọc vận hành                                    | Yêu cầu observability; dữ liệu đã che nhạy cảm                                     |
-| Secret/config store                            | Inject vào workload, phân quyền theo service                                   | DB passwords, provider keys, signing key không trong source                        |
-
-## 7.2 Infrastructure Level 2
-
-### 7.2.1 Môi trường phát triển và demo
+### **7.2.1 Môi trường phát triển và demo**
 
 Đề xuất AS-11: kind Kubernetes trên một máy cho demo tích hợp; Compose tùy chọn để chạy dependency nhanh, mock provider email/model và volume bền vững riêng. Repo có thể monorepo với services/{iam,pro,org,rec,net,fe,msg,srch,ai,not,med,gov}, contracts/http, contracts/proto, contracts/events và deploy. Đây là sơ đồ thư mục tương lai, tài liệu này chỉ tạo docs/architecture. Test dữ liệu mẫu không dùng CV thật; seed có tài khoản nhiều vai trò, hai công ty để kiểm tra cross-tenant, quan hệ chặn và tin đóng.
 
 Một máy demo là single point of failure, không đáp ứng HA. kind/Compose không đồng nghĩa release cả hệ thống: mỗi image có version, test và migration riêng. Tên ba page use case không phải tên service hay deployment unit.
 
-### 7.2.2 Môi trường triển khai mục tiêu
+### **7.2.2 Môi trường triển khai mục tiêu**
 
 Môi trường tích hợp và production mục tiêu chạy Kubernetes. Baseline tham chiếu có nhiều gateway/API replica, broker/storage/DB cấu hình HA và backup ngoài miền lỗi chính; topology và thông số khởi điểm ở §7.3/7.7. Replica, vùng địa lý, tải và SLA vẫn cần benchmark và xác nhận OI-14/QS-07, không coi giá trị khởi điểm là cam kết.
 
 MSG scale nhiều replica cần cơ chế route delivery đến connection owner hoặc fan-out event giữa gateway realtime. Connection registry tạm thời có thể ở cache dùng chung; lịch sử message/read cursor vẫn ở DB MSG. Khi pod rời, client reconnect và resume theo cursor. AI worker scale theo queue age, FE/SRCH theo p95 và CPU, NOT theo delivery lag; quota/concurrency tránh scale vô hạn làm tăng chi phí.
 
-### 7.2.3 Pipeline và vận hành
+### **7.2.3 Pipeline và vận hành**
 
 Pipeline mỗi service: kiểm schema/contract → unit/integration tests với datastore thật → build image → scan dependency/image → migration tương thích → deploy staging → smoke test theo UC → rollout có health gate. OpenAPI/Protobuf/event schema version trong repo; thay đổi field theo hướng bổ sung, consumer hỗ trợ phiên bản cũ trong cửa sổ nâng cấp. Không chia sẻ ORM entity/library nghiệp vụ xuyên service.
 
 Migration dùng expand–migrate–contract, migration job riêng với role DDL; API runtime chỉ có quyền DML cần thiết. Rollback image không rollback mù schema hay xóa dữ liệu mới. Destructive migration chờ hết cửa sổ tương thích và có restore rehearsal. Rotation secrets/signing keys có giai đoạn overlap; không ghi token vào CI log.
 
-Về mã nguồn, Spring Boot sẽ được biên dịch dưới dạng native build. Kết qủa đầu ra sẽ là các image và được
+Mã Spring Boot được biên dịch native qua GraalVM và đóng gói OCI image. CI cần kiểm AOT và tương thích thư viện; image được phát hành theo owner.
 
 Backup gồm SQL, file versions/usage và metadata policy; search/AI projection có thể rebuild khi input còn hợp lệ. Runbook tối thiểu: broker lỗi/outbox tăng, permission service lỗi, AI quá tải, file scan treo, rò rỉ quyền, DLQ replay và phục hồi DB. Owner service quyết định replay an toàn bằng eventId/version, không xóa DLQ để làm dashboard xanh.
 
-## 7.3 Topology Kubernetes được lựa chọn
+## **7.3 Topology Kubernetes được lựa chọn**
 
-Kubernetes là nền tảng triển khai mục tiêu. Chọn Azure Kubernetes Service (AKS), nhánh Kubernetes 1.35 đang được hỗ trợ, tại Southeast Asia (Singapore). AKS quản lý control plane; nhóm vận hành chịu trách nhiệm workload và các thành phần stateful \[T17\]. Pilot dùng một vùng với nhiều availability zone; Japan East chỉ là vùng xử lý AI regional, không phải hệ thống DR active-active. Staging chạy riêng theo lịch với dữ liệu giả, cùng Helm chart; kind dùng cục bộ. Giới hạn chi phí và topology cụ thể tại §7.9.
+Kubernetes là nền tảng triển khai mục tiêu. Chọn Azure Kubernetes Service (AKS), nhánh Kubernetes 1.35 được chọn trong baseline, cần kiểm tình trạng hỗ trợ lúc triển khai, tại Southeast Asia (Singapore). AKS quản lý control plane; nhóm vận hành chịu trách nhiệm workload và các thành phần stateful \[T17\]. Pilot dùng một vùng với nhiều availability zone; Japan East chỉ là vùng xử lý AI regional, không phải hệ thống DR active-active. Staging chạy riêng theo lịch với dữ liệu giả, cùng Helm chart; kind dùng cục bộ. Giới hạn chi phí và topology cụ thể tại §7.9.
 
-*Hình 9 Kubernetes và công nghệ triển khai Source diagrams/k8s.mmd*
+Topology triển khai Kubernetes được mô tả bằng thành phần và kết nối dưới đây.
 
 Namespace platform chứa Envoy Gateway controller/data plane, cert-manager, External Secrets Operator và công cụ GitOps. Namespace app chứa workload của 12 service, mỗi workload dùng ServiceAccount riêng. Namespace messaging chứa RabbitMQ do Cluster Operator quản lý; namespace observability chứa collector và backend telemetry. Namespace chỉ hỗ trợ tổ chức và policy, không tự tạo ranh giới bảo mật tenant. Mỗi company vẫn là tenant logic trong service, không tạo namespace cho từng công ty.
 
@@ -2349,7 +899,7 @@ Production tham chiếu có worker trải trên ba Availability Zone khi region 
 
 PostgreSQL Flexible Server và Azure Blob Storage nằm ngoài vòng đời pod. Mỗi owner có database và credential riêng; dùng chung server vật lý vẫn có shared failure domain. Pilot bật zone-redundant HA cho PostgreSQL, ZRS cho Blob và HA cho Azure Managed Redis khi SKU hỗ trợ. OpenSearch được self-host trên AKS bằng Helm và Azure Managed Disks; Azure không được giả định cung cấp dịch vụ Amazon OpenSearch. RabbitMQ chạy Cluster Operator với quorum queues. Nhóm Platform sở hữu nâng cấp, backup và kiểm thử mất node của hai cụm này. Tăng replica API không làm DB, broker hay search tự HA.
 
-## 7.4 API Gateway và đường vào hệ thống
+## **7.4 API Gateway và đường vào hệ thống**
 
 Chọn Envoy Gateway điều khiển Envoy Proxy bằng Kubernetes Gateway API. Load balancer công khai chuyển HTTPS vào Envoy; HTTPRoute định tuyến /api/v1/profiles đến PRO, /jobs và /applications đến REC, /companies đến ORG, /files đến MED, /search đến SRCH; các route khác theo owner §5.1. WSS /messages và /notifications đến MSG/NOT. Internal gRPC port không có public route. Các route login/callback có chính sách riêng, không yêu cầu access token trước khi đăng nhập.
 
@@ -2359,15 +909,15 @@ Browser giữ access token trong memory, gửi Authorization header; refresh qua
 
 Gateway có tối thiểu hai data-plane replica ở production tham chiếu. Controller cấu hình tách data plane: khi controller lỗi phải giám sát khả năng cập nhật route, còn hành vi giữ cấu hình hiện hành cần xác minh theo phiên bản được khóa. Rate limit toàn cụm cần backend đếm dùng chung, chọn Envoy rate-limit service cùng Redis; nếu backend lỗi, route login/upload/AI áp dụng local cap bảo thủ, không fallback bỏ giới hạn. DDoS ở mức băng thông cần lớp bảo vệ của cloud; gateway không thay thế lớp đó.
 
-## 7.5 Service registry và discovery
+## **7.5 Service registry và discovery**
 
 Không triển khai Eureka, Consul hoặc ZooKeeper làm registry ứng dụng trong baseline. Kubernetes API lưu khai báo Service, EndpointSlice phản ánh backend pod, CoreDNS cung cấp tên DNS; controller cập nhật endpoint khi pod thay đổi \[T6\]. Ứng dụng không tự đăng ký bằng heartbeat với một server riêng. Phân biệt service nghiệp vụ REC với đối tượng Kubernetes Service rec-api dùng để tìm các pod của REC.
 
-REST nội bộ hoặc traffic từ Gateway dùng ClusterIP. RPC dùng headless Service ví dụ rec-grpc.app.svc.cluster.local trỏ các endpoint READY, port đề xuất 9090. Client grpc-java/grpcio dùng DNS resolver và round_robin, phải kiểm tương thích trước release, reuse channel, refresh DNS và reconnect khi endpoint đổi. gRPC có resolver và chính sách cân bằng tải ở client \[T7\]. Phải thử scale từ hai lên bốn pod và đo phân bố RPC thực tế; không suy luận tên DNS ổn định đồng nghĩa mỗi request luôn được chia đều.
+REST nội bộ hoặc traffic từ Gateway dùng ClusterIP. RPC dùng headless Service ví dụ rec-grpc.app.svc.cluster.local trỏ các endpoint READY, port đề xuất 9090\. Client grpc-java/grpcio dùng DNS resolver và round\_robin, phải kiểm tương thích trước release, reuse channel, refresh DNS và reconnect khi endpoint đổi. gRPC có resolver và chính sách cân bằng tải ở client \[T7\]. Phải thử scale từ hai lên bốn pod và đo phân bố RPC thực tế; không suy luận tên DNS ổn định đồng nghĩa mỗi request luôn được chia đều.
 
 HTTP/2 giữ kết nối dài nên một channel qua ClusterIP có thể tập trung tải vào một backend. Headless DNS cùng client balancing giải quyết baseline này nhưng thêm trách nhiệm refresh/health tại client. Readiness thất bại loại endpoint cho kết nối mới, không tự chấm dứt stream đang chạy; dùng graceful drain và hạn tuổi connection phù hợp. Nếu client library không đáp ứng hoặc routing phức tạp hơn, thay bằng proxy L7 nội bộ/xDS qua ADR mới, không lặng lẽ thêm mesh cho toàn hệ thống.
 
-## 7.6 Config secrets và chứng thư
+## **7.6 Config secrets và chứng thư**
 
 ConfigMap chứa giá trị không bí mật như deadline, retry budget, feature flag, tên queue và endpoint logic; Git lưu Helm values theo môi trường. Cấu hình schema được validate khi khởi động; tên hoặc checksum config gắn với revision Deployment để truy vết rollback. ConfigMap cung cấp cấu hình tách khỏi image \[T12\]. Baseline chọn rolling restart khi thay cấu hình quan trọng, không giả định biến môi trường tự cập nhật khi ConfigMap đổi.
 
@@ -2377,19 +927,19 @@ Kubernetes Secret không tự đủ an toàn chỉ vì dùng base64; cần mã h
 
 cert-manager quản lý Certificate \[T21\], cấp chứng thư TLS nội bộ từ CA do Platform quản lý; baseline dùng mTLS ở gRPC server/client và Gateway tới backend. Client kiểm CA và SAN tên service, server kiểm danh tính caller theo allowlist RPC; không chỉ kiểm chứng thư do cùng CA ký. Chứng thư gắn service identity, quyền theo company vẫn do nghiệp vụ quyết định. CA root, quy trình đổi trust bundle và ứng phó mất khóa là nhiệm vụ vận hành; không lưu root private key trong Git.
 
-Spring Cloud Config Server chưa cần vì Kubernetes và GitOps đã là nguồn config triển khai. Feature flag nghiệp vụ có audit/actor phê duyệt, nếu xuất hiện theo SRS bổ sung, sẽ thuộc owner nghiệp vụ; ConfigMap không thay thế màn hình cấu hình quản trị.
+Spring Cloud Config Server chưa cần vì Kubernetes và GitOps đã là nguồn config triển khai. Feature flag nghiệp vụ theo UC-GOV-08 thuộc GOV, có permission, version, audit và trạng thái áp dụng tại owner; ConfigMap không thay màn hình cấu hình quản trị.
 
-## 7.7 Workload probes và autoscaling
+## **7.7 Workload probes và autoscaling**
 
 Mỗi service có Deployment, ServiceAccount, Service, ConfigMap reference, Secret reference, NetworkPolicy và dashboard. API phục vụ REST trên 8080 và gRPC mTLS trên 9090 theo convention; management probe ở port riêng không public. App stateless theo phiên HTTP; state nghiệp vụ trong owner DB. AI/NOT/MED/FE worker có Deployment riêng, không chia replica count với API.
 
-| **Thành phần**    | **Cấu hình khởi điểm đề xuất**                               | **Cơ sở điều chỉnh**                                                      |
-|-------------------|--------------------------------------------------------------|---------------------------------------------------------------------------|
-| Java API          | 2 replica; request 250m CPU và 512 MiB; limit 1 CPU và 1 GiB | Heap phải chừa native/direct memory; đo GC, CPU throttling và p95         |
-| AI API và worker  | API 2 replica; worker tối thiểu 1, concurrency giới hạn      | Queue age, provider quota, token cost; không tự cấp GPU khi chưa có model |
-| FE và SRCH API    | HPA min 2 max 6, CPU target 65 phần trăm                     | Chỉ là seed benchmark; kết hợp latency và pool saturation                 |
-| NOT và MED worker | KEDA theo queue depth/age; max replica có trần               | Giới hạn SMTP/provider, DB pool, scan CPU và băng thông Blob Storage      |
-| MSG realtime      | Ít nhất 2 replica; đo active sockets và event loop lag       | Scale-down drain connection; CPU đơn lẻ không phản ánh số socket          |
+| Thành phần | Cấu hình khởi điểm đề xuất | Cơ sở điều chỉnh |
+| :---- | :---- | :---- |
+| Java API | 2 replica; request 250m CPU và 512 MiB; limit 1 CPU và 1 GiB | Đo RSS/heap/native memory theo runtime, CPU throttling và p95; điều chỉnh sau benchmark native |
+| AI API và worker | API 2 replica; worker tối thiểu 1, concurrency giới hạn | Queue age, provider quota, token cost; không tự cấp GPU khi chưa có model |
+| FE và SRCH API | HPA min 2 max 6, CPU target 65 phần trăm | Chỉ là seed benchmark; kết hợp latency và pool saturation |
+| NOT và MED worker | KEDA theo queue depth/age; max replica có trần | Giới hạn SMTP/provider, DB pool, scan CPU và băng thông Blob Storage |
+| MSG realtime | Ít nhất 2 replica; đo active sockets và event loop lag | Scale-down drain connection; CPU đơn lẻ không phản ánh số socket |
 
 HPA v2 điều chỉnh replica từ metrics \[T15\]. KEDA tạo/quản lý HPA cho worker được giao \[T20\]; không đặt thêm một HPA độc lập cùng điều khiển workload đó. Metrics Server cung cấp resource metrics; Prometheus adapter hoặc KEDA cung cấp queue/custom metrics. Node autoscaler thêm node khi pod không schedule được, khác với HPA thêm pod. Trần replica phải phù hợp ngân sách connection DB: tổng maxReplica nhân maxPool cộng worker/migration không vượt connection budget đã duyệt.
 
@@ -2397,113 +947,93 @@ Startup probe cho thời gian boot/warmup; readiness phản ánh pod có phục 
 
 Rolling update đề xuất maxUnavailable 0 và maxSurge 1 khi có tài nguyên dự phòng. SIGTERM ngừng nhận việc mới, chuyển readiness, chờ propagation rồi drain RPC/WSS và ACK công việc đã commit. Job chưa commit được nạp lại từ queue. PDB minAvailable 1 với API hai replica bảo vệ khi drain tự nguyện; không bảo đảm tránh sự cố node hoặc tự điều khiển rolling update \[T16\]. Topology spread và đủ capacity mới giúp tránh hai replica cùng mất.
 
-## 7.8 NetworkPolicy dữ liệu và pipeline
+## **7.8 NetworkPolicy dữ liệu và pipeline**
 
 Default deny ingress/egress trong namespace ứng dụng, dùng CNI có thực thi NetworkPolicy. Mở Gateway đến REST/WSS theo owner; mở gRPC đúng cặp trong §5.7; mở DNS TCP/UDP 53 đến CoreDNS, DB TLS, broker TLS, OTLP và provider egress cần thiết. NetworkPolicy L3/L4 không kiểm được method RPC hoặc companyId, nên mTLS và application authorization vẫn bắt buộc. Chọn Azure CNI Overlay powered by Cilium và kiểm thử NetworkPolicy trên AKS \[T24\]; không chỉ tạo YAML rồi coi như đã có cách ly.
 
 File parser không có credential cloud rộng, root filesystem read-only, chạy non-root, giới hạn CPU/RAM/ephemeral storage, không có network trừ luồng fetch được kiểm soát. Service không dùng privileged container hoặc hostPath. CronJob cleanup có lease/idempotency, không xóa usage còn trong transaction pending. StatefulSet chỉ dùng cho thành phần cần storage/identity ổn định như RabbitMQ; operator không thay thế backup hoặc quản trị quorum.
 
-Chọn GitHub Actions cho CI, Azure Container Registry (ACR) lưu OCI image, Helm đóng gói cấu hình Kubernetes và Argo CD thực hiện GitOps. Application packaging là layered JAR/JVM, Python image hoặc Next.js standalone image theo §4.4, khác với Helm chart packaging. Argo CD đối chiếu trạng thái Kubernetes với khai báo Git \[T18\]. CI kiểm OpenAPI/Protobuf/event schema, chạy contract/integration/security tests, build và scan image bằng Trivy, xuất SBOM, push image theo digest; merge cấu hình triển khai chuyển staging sang production qua kiểm soát release của nhóm. Đây là pipeline đề xuất, chưa tạo workflow hoặc tài nguyên cloud.
+Chọn GitHub Actions cho CI, Azure Container Registry (ACR) lưu OCI image, Helm đóng gói cấu hình Kubernetes và Argo CD thực hiện GitOps. Application packaging là executable native trong OCI image cho Java, Python image hoặc Next.js standalone image theo §4.4, khác với Helm chart packaging. Argo CD đối chiếu trạng thái Kubernetes với khai báo Git \[T18\]. CI kiểm OpenAPI/Protobuf/event schema, chạy contract/integration/security tests, build và scan image bằng Trivy, xuất SBOM, push image theo digest; merge cấu hình triển khai chuyển staging sang production qua kiểm soát release của nhóm. Đây là pipeline đề xuất, chưa tạo workflow hoặc tài nguyên cloud.
 
 Migration Flyway chạy bằng Job riêng dưới role DDL trước rollout tương thích; API runtime dùng role DML. Mỗi service một chart/release và Argo Application để deploy độc lập; các CRD/controller nền tảng nâng cấp trong release riêng. Không restart cả 12 service khi đổi image FE. Rollback đổi image digest/config tương thích trong Git; giữ schema expand, không chạy down migration xóa dữ liệu mới.
 
 Backup production gồm PostgreSQL Flexible Server PITR \[T25\], Blob version/soft delete và usage metadata, Keycloak DB, cấu hình broker/permissions, config Git và khóa cần để giải mã. PostgreSQL có cơ chế standby/log shipping; mất dữ liệu khi failover phụ thuộc chế độ đồng bộ và cấu hình thực tế \[T19\]. Không coi snapshot cùng thời điểm là distributed transaction xuyên DB/Blob. Restore vào môi trường cách ly, reconcile reference/usage và deletion ledger, rebuild OpenSearch, kiểm quyền rồi mới mở traffic. Chỉ xác nhận RPO/RTO §10 sau diễn tập đo thời gian và điểm dữ liệu phục hồi.
 
-## 7.9 Topology Azure và ngân sách thiết kế
+## **7.9 Topology Azure và ngân sách thiết kế**
 
-### 7.9.1 Phạm vi vùng và dịch vụ
+### **7.9.1 Phạm vi vùng và dịch vụ**
 
 Vùng chính được chọn là Southeast Asia, mã southeastasia, tại Singapore, phục vụ người dùng Việt Nam. AKS, PostgreSQL Flexible Server, Blob Storage, Key Vault, ACR và Azure Managed Redis đặt tại vùng này khi SKU khả dụng. Microsoft công bố region hỗ trợ availability zones, nhưng từng SKU, quota và capacity vẫn phải kiểm trước cấp tài nguyên \[T35\]. Không dùng tên region để suy ra mọi dịch vụ có cùng HA hoặc giá.
 
 Azure OpenAI dùng Japan East, mã japaneast, deployment Standard/Regional cho GPT-4.1 mini và text-embedding-3-small. Đây là luồng xử lý dữ liệu sang Nhật được khai báo rõ; không cam kết CV chỉ được xử lý tại Singapore. Global Standard và Data Zone không thay thế regional một cách tự động. Nếu quota/model regional chưa được cấp thì AI ở trạng thái không khả dụng và giữ tác vụ, trong khi nghiệp vụ cơ bản vẫn chạy. ACS Email chọn data location Asia Pacific nếu resource email hỗ trợ; data location là geography, không là cam kết một datacenter cụ thể. Delivery ra hộp thư ngoài hệ thống và provider event có phạm vi xử lý riêng \[T31, T36\].
 
-| **Lớp**             | **Cấu hình tham chiếu**                                                                                      | **Đánh đổi**                                                                                                                                         |
-|---------------------|--------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Điểm vào            | Azure Standard Load Balancer → Envoy Gateway → REST/WSS owner; frontend Next.js Deployment                   | Một gateway chính; chưa thêm Azure API Management hoặc Front Door. Bảo vệ DDoS/WAF nâng cao cần dự toán riêng trước mở rộng công khai.               |
-| AKS pilot HA        | AKS Standard; system pool 3 × Standard_D2as_v5; user pool 3 × Standard_D4as_v5 khởi điểm, tối đa 6 user node | Trải zone 1/2/3 khi SKU còn capacity; taint/quota tách parser/AI/report. Kích thước là seed để benchmark, không phải chứng minh đủ tải.              |
-| Ứng dụng            | API quan trọng 2 replica; worker theo HPA/KEDA; PDB và topology spread                                       | 12 service không tương đương 12 pod. Scale không vượt connection pool/quota model.                                                                   |
-| Database            | PostgreSQL 17 Flexible Server General Purpose, 2 vCore và 128 GiB seed; zone-redundant HA                    | Database/role riêng cho owner và Keycloak; server vật lý dùng chung có noisy neighbor. Tách REC/IAM khi có số đo.                                    |
-| Messaging và search | RabbitMQ 3 replica quorum trên 3 miền lỗi; OpenSearch 3 node nhỏ, mỗi shard có replica, Azure Managed Disks  | Self-host tăng việc trực vận hành và nâng cấp. Không gọi một pod hoặc một volume đơn là HA.                                                          |
-| Cache               | Azure Managed Redis, SKU nhỏ có HA và tương thích command cần dùng                                           | Giảm công vận hành; phát sinh chi phí cố định. Tránh chọn Azure Cache for Redis đang trong lộ trình retirement \[T37\].                              |
-| Tệp và telemetry    | Blob GPv2 ZRS, versioning và soft delete; telemetry storage/container tách khỏi MED                          | MED sở hữu tệp nghiệp vụ; Loki/Tempo dùng blob riêng qua workload identity, không đi qua MED.                                                        |
-| Secrets và image    | Key Vault, Entra Workload ID, ACR Standard; Bicep cho resource                                               | ACR Standard dùng endpoint theo chính sách mạng; nếu bắt buộc Private Link thì đổi SKU và dự toán, không giả định Standard có mọi tính năng Premium. |
+| Lớp | Cấu hình tham chiếu | Đánh đổi |
+| :---- | :---- | :---- |
+| Điểm vào | Azure Standard Load Balancer → Envoy Gateway → REST/WSS owner; frontend Next.js Deployment | Một gateway chính; chưa thêm Azure API Management hoặc Front Door. Bảo vệ DDoS/WAF nâng cao cần dự toán riêng trước mở rộng công khai. |
+| AKS pilot HA | AKS Standard; system pool 3 × Standard\_D2as\_v5; user pool 3 × Standard\_D4as\_v5 khởi điểm, tối đa 6 user node | Trải zone 1/2/3 khi SKU còn capacity; taint/quota tách parser/AI/report. Kích thước là seed để benchmark, không phải chứng minh đủ tải. |
+| Ứng dụng | API quan trọng 2 replica; worker theo HPA/KEDA; PDB và topology spread | 12 service không tương đương 12 pod. Scale không vượt connection pool/quota model. |
+| Database | PostgreSQL 17 Flexible Server General Purpose, 2 vCore và 128 GiB seed; zone-redundant HA | Database/role riêng cho owner và Keycloak; server vật lý dùng chung có noisy neighbor. Tách REC/IAM khi có số đo. |
+| Messaging và search | RabbitMQ 3 replica quorum trên 3 miền lỗi; OpenSearch 3 node nhỏ, mỗi shard có replica, Azure Managed Disks | Self-host tăng việc trực vận hành và nâng cấp. Không gọi một pod hoặc một volume đơn là HA. |
+| Cache | Azure Managed Redis, SKU nhỏ có HA và tương thích command cần dùng | Giảm công vận hành; phát sinh chi phí cố định. Tránh chọn Azure Cache for Redis đang trong lộ trình retirement \[T37\]. |
+| Tệp và telemetry | Blob GPv2 ZRS, versioning và soft delete; telemetry storage/container tách khỏi MED | MED sở hữu tệp nghiệp vụ; Loki/Tempo dùng blob riêng qua workload identity, không đi qua MED. |
+| Secrets và image | Key Vault, Entra Workload ID, ACR Standard; Bicep cho resource | ACR Standard dùng endpoint theo chính sách mạng; nếu bắt buộc Private Link thì đổi SKU và dự toán, không giả định Standard có mọi tính năng Premium. |
 
 Seed tổng cộng 18 vCPU và 72 GiB RAM cho hai node pool trước autoscaling. Phải tính resource request hệ thống, replica, OpenSearch/RabbitMQ/telemetry và dung lượng đĩa khi lập lịch; không dành toàn bộ RAM node cho heap. Pod AI gọi model ngoài cluster nên không tạo GPU node pool. Quét tài liệu và tạo thumbnail có max concurrency riêng; backlog chấp nhận được là một phần budget vận hành.
 
-### 7.9.2 Hai mức triển khai
+### **7.9.2 Hai mức triển khai**
 
 Phát triển mặc định dùng kind tại máy nhóm và provider giả, không có chi phí Azure từ kiến trúc. Demo cloud chỉ chạy theo lịch với dữ liệu giả, một node và dependency đơn replica khi cần tiết kiệm; dừng compute ngoài giờ, dọn resource tạm có TTL. Demo không đáp ứng HA/RPO/RTO production, không dùng để lưu dữ liệu thật. AKS dừng vẫn có thể phát sinh phí disk, IP, storage và dịch vụ dữ liệu.
 
 Pilot HA chạy 24/7 theo topology trên, một region cho ứng dụng; staging cloud riêng chỉ bật theo đợt kiểm thử. Giai đoạn này chưa có multi-region DR. PostgreSQL PITR chọn retention vận hành 14 ngày, Blob soft delete 14 ngày; đây là thông số backup, không thay retention pháp lý của CV/chat/evidence tại OI-10. Mục tiêu RPO ≤15 phút và RTO ≤4 giờ của §10 chỉ được xác nhận sau restore drill; ZRS và HA trong region không tự xử lý mất toàn region.
 
-### 7.9.3 Ngân sách và kiểm soát chi phí
+### **7.9.3 Ngân sách và kiểm soát chi phí**
 
 Chốt hạn mức thiết kế demo cloud 300 USD/tháng và pilot HA 2.500 USD/tháng, chưa gồm thuế, nhân công, hỗ trợ thương mại hay chi phí ngoài Azure. Đây là phân bổ chi tiêu nội bộ, không phải báo giá SKU hoặc dự đoán hóa đơn. Trước triển khai phải xuất dự toán Azure Pricing Calculator đúng region, số giờ, SKU, backup, egress và quota. Nếu dự toán vượt trần thì giảm thời gian/tải pilot hoặc mở ADR điều chỉnh; không âm thầm bỏ HA trong môi trường được gọi là pilot HA.
 
-| **Khoản**                                                | **Demo USD/tháng** | **Pilot HA USD/tháng** |
-|----------------------------------------------------------|--------------------|------------------------|
-| AKS control plane, node, broker/search/telemetry compute | 150                | 1.000                  |
-| PostgreSQL và cache                                      | 40                 | 600                    |
-| Disk, Blob, backup, registry, network và secrets         | 40                 | 350                    |
-| AI và email                                              | 40                 | 250                    |
-| Dự phòng                                                 | 30                 | 300                    |
-| Tổng trần thiết kế                                       | 300                | 2.500                  |
+| Khoản | Demo USD/tháng | Pilot HA USD/tháng |
+| :---- | :---- | :---- |
+| AKS control plane, node, broker/search/telemetry compute | 150 | 1.000 |
+| PostgreSQL và cache | 40 | 600 |
+| Disk, Blob, backup, registry, network và secrets | 40 | 350 |
+| AI và email | 40 | 250 |
+| Dự phòng | 30 | 300 |
+| Tổng trần thiết kế | 300 | 2.500 |
 
 Tạo Azure Cost Management budget theo môi trường với cảnh báo 50%, 80%, 100% và forecast vượt trần. Budget alert không tự dừng tài nguyên và số liệu billing có độ trễ \[T38\]. AI có ledger ứng dụng và reservation chi phí trước gọi: demo tối đa 30 USD/tháng, pilot 200 USD/tháng; email giữ phần còn lại. Từ 80% giảm tác vụ làm mới embedding/gợi ý nền; chạm trần từ chối tác vụ AI mới và giữ thông báo trạng thái, không dừng login/ứng tuyển. Rate limit provider vẫn là lớp riêng.
 
 Seed tác vụ AI: tối đa 20.000 input token và 2.000 output token/lần, tối đa 2 worker inference đồng thời cho demo và 8 cho pilot; tối đa một retry khi còn ngân sách. Trần token kiểm cả tổng dữ liệu sau retrieval; bài toán vượt trần chia batch có kiểm soát hoặc trả yêu cầu thu gọn. Ingestion embedding có queue và batch riêng. Không bật tự động chuyển sang model đắt hơn. Đơn giá Azure được đọc từ bảng giá của deployment tại ngày lập dự toán, không lấy giá OpenAI trực tiếp thay cho Azure.
 
-# 8 Cross-cutting Concepts
+# **8 Các khái niệm xuyên suốt**
 
-## 8.1 Authentication và Authorization
+## **8.1 Danh tính và quyền**
 
-IAM quản lý platform identity/role, ORG quản lý PageMembership theo companyId, mỗi owner quản lý quyền đối tượng. Kiểm quyền gồm principal còn hoạt động, permission cho action, company scope, ownership hoặc participant, và privacy/block. ACT-04 không được tự xem mọi đơn trong nền tảng. ACT-05 chỉ có quyền quản trị được phân công; không cấp blanket access cho toàn bộ dữ liệu nhạy cảm.
+IAM giữ vai trò nền tảng; ORG giữ quyền trang; MSG giữ participant và vai trò quản trị nhóm; GOV giữ support assignment; PRO/REC/FE giữ quyền tài nguyên. Kiểm principal đang hoạt động, action, scope, ownership, privacy/block tại owner. Không tin header userId/companyId từ client. Reauth theo UC-A11 ràng buộc purpose và thời hạn; quyền đang được xử lý cạnh thu hồi cần fence và test, không giả định một RPC kiểm quyền làm commit xuyên owner nguyên tử.
 
-Theo nguyên tắc deny-by-default và kiểm tra mỗi request của OWASP \[T3\], contract kiểm quyền trả facts/decision có version. IAM checks ở gateway giảm traffic trái phép; middleware tại service bảo vệ khi gọi nội bộ. Service identity phải xác thực; không tin X-User-Id hoặc companyId do client tự gửi. Delegation mang principal và purpose được ký/xác thực, không tái dùng token người dùng vô thời hạn cho background task.
+## **8.2 Sở hữu và nhất quán**
 
-Các lệnh nhạy cảm áp dụng reauth UC-A11. Token/cookie không log; chống CSRF khi dùng cookie, chống XSS đầu vào rich text, kiểm file và URL. Cơ chế chặn ở NET được dùng nhất quán giữa lời mời, feed và gửi tin; lịch sử đọc có policy riêng. AS-01 xác minh live session có chi phí latency và availability, đo bằng QS-01/QS-04.
+Owner DB là nguồn sự thật. Follow chỉ ở NET; preferences thông báo ở NOT; CV chính ở PRO, application snapshot ở REC; SupportCase ở GOV, transcript ở MSG; chatbot config/nguồn ở AI. Affiliation công tác ở ORG không cấp PageAuthorization. Transaction local bảo vệ state/version/unique/outbox; index/feed/KPI là projection, không là authority.
 
-## 8.2 Data ownership và consistency
+## **8.3 Idempotency và sự kiện**
 
-Owner DB là nguồn sự thật; DTO/projection không có quyền chỉnh dữ liệu gốc. Foreign ID xuyên service được validate qua API/facts/event, không truy DB trực tiếp. Email đăng nhập thuộc IAM, email liên hệ thuộc PRO; đổi contact email nhận chứng thực challenge của IAM nhưng không đổi credential. Follow company thuộc NET; ORG chỉ đọc counter và quản lý invitation/quota riêng.
+Command retry giữ operationId/idempotency key cùng payload hash và resource binding; payload khác cùng khóa bị từ chối. Event at-least-once có eventId, type, schemaVersion, producer, aggregateId/version, occurredAt, correlationId, causationId, traceparent và payload tối thiểu. Consumer dedup và kiểm loại snapshot/delta; không bỏ qua mọi event cũ chỉ vì đã thấy version mới hơn.
 
-Dữ liệu cần strong consistency: unique email/slug, last Super Admin, pending verification, verification decision + page flag, connection accept, job status + submission, unique application, reaction/current CV và mode handoff. Eventual consistency: index, ranked candidate lists, analytics, notification delivery và các bản sao tên/logo. Thay đổi privacy/account state phải kiểm authoritative state khi truy cập; không hợp thức hóa lộ dữ liệu bằng eventual consistency.
+## **8.4 Tệp và retention**
 
-## 8.3 Transactional outbox và idempotency
+MED quarantine/scan rồi READY; kiểm loại thực và kích thước theo purpose. CV PDF/DOCX tối đa 5 MB là ràng buộc SRS; giới hạn tệp khác cần policy rõ. Domain giữ usage/ACL, MED stream qua quyền hiện tại. Đổi/xóa primary usage không đổi application snapshot. Retention tài khoản, chat, application, evidence, audit, embedding và backup phải có ma trận riêng; không tự kế thừa thời hạn 30 ngày từ SRS cũ.
 
-Mẫu outbox \[T2\] giải quyết khoảng trống giữa commit DB và publish broker bằng lưu event cùng transaction. Relay có thể phát lại, nên consumer phải idempotent; đây không phải exactly-once end-to-end. Inbox eventId và SQL projection nằm cùng transaction consumer; OpenSearch/provider ngoài DB dùng quy trình riêng §8.9. Sự kiện aggregateVersion cũ bị bỏ qua; gap version kích hoạt đọc lại owner hoặc replay có kiểm soát.
+## **8.5 Quan sát và audit**
 
-Retry có exponential backoff, jitter, deadline và số lần hữu hạn; lỗi nghiệp vụ 4xx không retry tự động. DLQ giữ nguyên eventId, reason và số lần. Producer/consumer contracts mô tả ordering theo aggregate; không giả định toàn bộ bus có thứ tự toàn cục. Integration test crash ở trước/sau commit, trước/sau publish và trước/sau ACK chứng minh không mất sự kiện nghiệp vụ đã commit.
+OTel log/metric/trace theo baseline. Không ghi token, CV, chat body, minh chứng hoặc prompt đầy đủ vào telemetry. Audit nhạy cảm lưu actor, scope, action, resource/version, lý do và thời điểm; GOV chỉ đọc projection tối thiểu theo quyền. Theo dõi outbox age, DLQ, scan, indexing, chat delivery, bot stale rejection, application conflict và cost AI. Audit không phụ thuộc sampling trace.
 
-## 8.4 Files và retention
+## **8.6 Chịu lỗi và giảm chức năng**
 
-File usage tách khỏi object bytes: PrimaryCV của PRO và ApplicationCV của REC có các usage khác nhau, có thể trỏ cùng immutable object version nhưng không có cùng ACL. Khi xóa/thay primary CV, PRO release usage của mình; REC không mất bản CV đã nộp chỉ vì owner profile đổi file. Điều này là AS-02 cần xác nhận về retention, không cho recruiter đọc CV mới tự động.
+Deadline, circuit breaker, bulkhead và retry hữu hạn tại một tầng điều phối. AI lỗi trả tác vụ thất bại/đề xuất không khả dụng; Search có fallback truy vấn cơ bản có giới hạn tại REC; NOT lỗi giữ hàng đợi. Không fallback allow khi authority không trả lời. Chỉ ACK mutation sau durable commit; broker lỗi không mất outbox, nhưng backlog có giới hạn dung lượng và cảnh báo.
 
-Quarantine tách khỏi READY; kiểm signature, MIME, dung lượng theo purpose và parser sandbox trước OCR/text extraction. Tài liệu riêng tư không phát qua CDN public. Download nhạy cảm có authorize tại owner + proxy, audit ai đọc và mục đích. Các URL chatbot do admin nhập được fetch qua egress proxy chặn địa chỉ private/loopback/metadata và redirect độc hại; tài liệu là dữ liệu, không là lệnh cho AI.
+## **8.7 API và chính sách nội dung**
 
-SRS UC-A13 nêu 30 ngày giữ ẩn trước xóa; UC-ORG10 nêu tối thiểu 30 ngày. Không áp dụng mù một retention cho message, application, verification, audit và backup. OI-10 cần policy cụ thể; đến khi duyệt không được tuyên bố đã đáp ứng xóa vĩnh viễn toàn hệ thống. Xóa bao gồm embeddings, index, derived documents và file usage liên quan.
+REST/gRPC/event có version, timestamp UTC, lỗi ổn định và cursor giới hạn. Không dùng toggle khó retry cho follow/save; PUT/DELETE ghi trạng thái đích. Kiểm rich text/URL/file; tài liệu, CV, nội dung báo cáo và tri thức chatbot là dữ liệu không tin cậy, không là chỉ dẫn mở quyền hoặc gọi công cụ. Hướng dẫn hỗ trợ nền tảng và tri thức doanh nghiệp tách scope. Không bắt buộc AI kiểm duyệt trước mọi lần đăng bài khi SRS mới chưa đặc tả cơ chế đó.
 
-## 8.5 Observability và audit
-
-Telemetry theo ba tín hiệu logs, metrics và traces của OpenTelemetry \[T4\]. HTTP truyền traceparent; outbox/event giữ correlationId và causationId để truy một lần nộp đơn qua REC→MED/AI/NOT. Log JSON có timestamp UTC, service, severity, traceId, operation, resourceId không nhạy cảm; không ghi token, CV text, nội dung tin nhắn, chứng từ hoặc prompt đầy đủ.
-
-Metrics tối thiểu: latency/error rate mỗi API, auth-denied, job-submission conflicts, outbox age, queue depth, consumer lag, DLQ count, indexing lag, scan duration, message delivery lag, AI timeout/cost và invalid bot answer rejected. Resource ID không được dùng làm label metric cardinality cao. Alert gắn runbook và owner, phân biệt lỗi nghiệp vụ dự kiến với lỗi hạ tầng.
-
-Audit nghiệp vụ khác log debug: người hành động, quyền sử dụng, resource, quyết định, version trước/sau, lý do và thời gian. Audit là append-only có quyền ghi hạn chế; tra cứu và export cũng được audit. Quyền đọc báo cáo không đồng nghĩa quyền đọc file minh chứng. Retention và redaction audit còn OI-10.
-
-## 8.6 Fault tolerance và degradation
-
-Mỗi outbound call có timeout/deadline, connection limit và circuit breaker; không retry lồng nhau ở nhiều tầng. Bulkhead tách AI inference, file parser và report export khỏi API. Chỉ fallback khi vẫn bảo toàn nghiệp vụ: AI gợi ý lỗi có thể trống; NOT lỗi giữ chờ gửi; Search lỗi fallback basic query; kiểm quyền lỗi phải từ chối, không fallback allow.
-
-Feed có thể trả ít nội dung sau kiểm quyền, không trả dữ liệu private đã cache. Hạ tầng broker lỗi không bắt DB transaction rollback nếu outbox còn lưu được, nhưng cần giới hạn backlog và cảnh báo dung lượng. Khi không ghi bền vững được message/application thì không trả thành công. Realtime cần cơ chế resume/dedup; không hứa mọi người nhận push ngay khi mất mạng.
-
-## 8.7 API lifecycle và kiểm thử
-
-API có version và schema, pagination cursor ổn định, timestamp UTC và bản hiển thị theo múi giờ client. Không dùng nút toggle mơ hồ cho thao tác retry; PUT/DELETE biểu diễn trạng thái đích của follow/bookmark/reaction. Nội dung rich text được sanitize trước hiển thị; external CTA/link không cấp quyền hoặc chứa auth token.
-
-Contract test kiểm producer/consumer thay đổi độc lập. Test quyền gồm negative cases theo actor và companyId, IDOR, participant ngoài hội thoại, file purpose sai và quyền vừa thu hồi. Các UC include/extend là phân rã yêu cầu, không tự biến thành RPC riêng; checks JA05 và JOB07 nằm trong REC. Self review coverage nằm ở §11.4.
-
-## 8.8 REST gRPC và hợp đồng sự kiện
+## **8.8 REST gRPC và hợp đồng sự kiện**
 
 REST/JSON là hợp đồng phía web vì dễ tích hợp browser, upload và debug. gRPC/Protobuf dùng cho các facts và lệnh nội bộ trong §5.7 nhằm kiểm schema, sinh client Java/Python và giảm chuyển đổi DTO; đây không phải bằng chứng tự động nhanh hơn REST trong tải của dự án. RabbitMQ dùng cho hậu xử lý mà caller không cần chờ. WSS chỉ phục vụ delivery realtime; message phải commit tại MSG trước khi ACK accepted.
 
@@ -2515,21 +1045,21 @@ gRPC mặc định không tự đặt deadline; client phải đặt thời hạ
 
 Ví dụ submit không bao gồm upload/scan: IAM check, lấy primary reference nếu cần, reserve MED rồi REC commit. Không mở transaction DB trong lúc chờ network; REC recheck job/status/question version trong transaction cuối. Mục tiêu p95 1 giây vẫn cần benchmark: tổng các deadline tối đa không phải p95 thực tế. Inference và scan trả taskId/202 qua REST, trạng thái được đọc lại hoặc báo qua event; không kéo dài RPC submit để chờ model.
 
-Chỉ retry tối đa một lần cho read/idempotent command bị UNAVAILABLE khi còn deadline; backoff jitter và caller là tầng chịu trách nhiệm retry. Không bật retry cả Gateway, gRPC interceptor và application cùng lúc. DEADLINE_EXCEEDED có thể xảy ra sau commit: tra operation bằng idempotency key, không kết luận rollback. CANCELLED chỉ hủy công việc chưa commit; handler kiểm cancel trước tác vụ tốn tài nguyên nhưng không xóa kết quả đã commit.
+Chỉ retry tối đa một lần cho read/idempotent command bị UNAVAILABLE khi còn deadline; backoff jitter và caller là tầng chịu trách nhiệm retry. Không bật retry cả Gateway, gRPC interceptor và application cùng lúc. DEADLINE\_EXCEEDED có thể xảy ra sau commit: tra operation bằng idempotency key, không kết luận rollback. CANCELLED chỉ hủy công việc chưa commit; handler kiểm cancel trước tác vụ tốn tài nguyên nhưng không xóa kết quả đã commit.
 
-| **gRPC status**                      | **REST phía client** | **Cách xử lý**                                                 |
-|--------------------------------------|----------------------|----------------------------------------------------------------|
-| INVALID_ARGUMENT                     | 400                  | Sửa dữ liệu, không retry tự động                               |
-| UNAUTHENTICATED và PERMISSION_DENIED | 401 và 403           | Refresh đúng flow hoặc từ chối; không fallback allow           |
-| NOT_FOUND                            | 404                  | Có thể dùng để tránh lộ sự tồn tại tài nguyên ngoài quyền      |
-| ALREADY_EXISTS hoặc ABORTED          | 409                  | Trả application cũ nếu cùng operation; nếu khác thì conflict   |
-| FAILED_PRECONDITION                  | 409                  | Job đóng, file chưa READY hoặc version sai; refresh trạng thái |
-| RESOURCE_EXHAUSTED                   | 429                  | Backoff theo chính sách và quota, không tăng worker vô hạn     |
-| UNAVAILABLE và DEADLINE_EXCEEDED     | 503 và 504           | Đọc trạng thái operation trước retry command có thể đã commit  |
+| gRPC status | REST phía client | Cách xử lý |
+| :---- | :---- | :---- |
+| INVALID\_ARGUMENT | 400 | Sửa dữ liệu, không retry tự động |
+| UNAUTHENTICATED và PERMISSION\_DENIED | 401 và 403 | Refresh đúng flow hoặc từ chối; không fallback allow |
+| NOT\_FOUND | 404 | Có thể dùng để tránh lộ sự tồn tại tài nguyên ngoài quyền |
+| ALREADY\_EXISTS hoặc ABORTED | 409 | Trả application cũ nếu cùng operation; nếu khác thì conflict |
+| FAILED\_PRECONDITION | 409 | Job đóng, file chưa READY hoặc version sai; refresh trạng thái |
+| RESOURCE\_EXHAUSTED | 429 | Backoff theo chính sách và quota, không tăng worker vô hạn |
+| UNAVAILABLE và DEADLINE\_EXCEEDED | 503 và 504 | Đọc trạng thái operation trước retry command có thể đã commit |
 
 Resilience4j dùng cho circuit breaker/bulkhead phía Java, interceptor tương đương phía Python. Thống nhất status mapping, retry và metrics qua adapter; không thêm network call trong mapper hoặc interceptor gây vòng kiểm quyền. Contract test chạy deadline/cancel và rollout client cũ/server mới trước phát hành.
 
-## 8.9 Đồng bộ dữ liệu qua RabbitMQ và transactional outbox
+## **8.9 Đồng bộ dữ liệu qua RabbitMQ và transactional outbox**
 
 Chọn RabbitMQ vì cần routing theo nghiệp vụ, hàng đợi tác vụ, ACK và retry có kiểm soát cho NOT, AI, MED, SRCH và GOV. Kafka là phương án thay thế khi cần retained event log và replay dài hạn với lưu lượng lớn; hiện chưa có bằng chứng đó trong SRS. RabbitMQ không được coi là event store vĩnh viễn. Quorum queue sao chép bền vững dựa trên đa số; publisher confirm và consumer ACK là hai trách nhiệm khác nhau \[T9\].
 
@@ -2537,7 +1067,7 @@ Event/task chọn JSON envelope với JSON Schema version trong contracts/events
 
 Topology đề xuất có topic exchange domain.events.v1 và routing key như recruitment.application.submitted.v1, profile.changed.v1, media.file.ready.v1. Mỗi subscriber có queue riêng, ví dụ not.application.v1, ai.screening.v1 và gov.application.v1. Nhiều replica cùng service cạnh tranh trên queue của service đó; không để NOT và AI dùng chung một queue rồi mỗi bên chỉ nhận một phần sự kiện. Tác vụ đích dùng exchange tasks.v1 với queue theo worker; ACL giới hạn producer, binding và consumer.
 
-*Hình 10 Outbox và đồng bộ projection Source diagrams/sync.mmd*
+Luồng outbox và projection: producer commit → relay publish → consumer commit → ACK.
 
 Producer lưu aggregate, outbox(eventId, aggregateId, aggregateVersion, payload, createdAt, status) trong cùng transaction PostgreSQL. Relay claim batch bằng lease và SKIP LOCKED, publish persistent message vào exchange với mandatory routing và publisher confirm. Unroutable return hoặc confirm thất bại phải giữ outbox pending và alert. Chỉ đánh dấu sent khi có confirm phù hợp; crash sau publish trước mark sent tạo duplicate có chủ đích. DB commit không cần RabbitMQ đang online.
 
@@ -2551,20 +1081,20 @@ Retry đề xuất qua queue trì hoãn có TTL/DLX hoặc scheduler worker: 5 g
 
 Outbox pending không được hết hạn trước khi chuyển giao thành công. Retention event đã gửi, inbox và tombstone cần nhất quán với thời gian redelivery/rebuild/backup tại OI-10. Hết cửa sổ replay phải rebuild từ snapshot owner, không hứa đọc lại dữ liệu đã ACK từ queue. Metrics gồm oldest pending outbox, confirm failure, unacked count, retry/DLQ age, sourceVersion lag và reconciliation mismatch.
 
-## 8.10 Strong consistency saga và phục hồi projection
+## **8.10 Strong consistency saga và phục hồi projection**
 
 Đồng bộ dữ liệu không đồng nghĩa mỗi service có bản sao đầy đủ của các DB khác. PRO sở hữu hồ sơ, ORG sở hữu membership, REC sở hữu đơn; SRCH/FE/GOV chỉ lưu field cần đọc. Sửa thông tin phải đi tới owner rồi phát event. Không dual-write từ controller vào DB owner và OpenSearch/Redis, không join SQL xuyên service, không dùng 2PC để giữ mọi projection cập nhật tức thời.
 
-| **Tình huống của dự án**       | **Cơ chế giữ đúng**                                                         | **Khi lỗi hoặc dữ liệu chậm**                                           |
-|--------------------------------|-----------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| Đóng tin đồng thời nộp đơn     | REC khóa cùng hàng job, kiểm deadline theo server UTC, unique candidate/job | Một thứ tự commit xác định; không dùng trạng thái job cache để nhận đơn |
-| Duyệt xác minh doanh nghiệp    | ORG transaction request, verified flag, audit và outbox                     | Hai reviewer dùng expectedVersion; NOT lỗi chỉ làm chậm thông báo       |
-| Thay CV chính                  | PRO đổi một reference nguyên tử; MED usage theo purpose                     | REC giữ CV đã nộp theo AS-02, không tự trỏ sang CV mới                  |
-| Cập nhật tên/logo              | Event làm mới FE/SRCH/GOV projection                                        | Cho phép lag §10; owner có dữ liệu đúng để hydrate khi cần              |
-| Privacy hoặc block thay đổi    | Owner kiểm facts hiện tại khi đọc/gửi                                       | Không cho phép dữ liệu trái quyền vì index chưa cập nhật                |
-| AI screening hoặc trả lời chậm | inputVersion, criteriaVersion, modeVersion                                  | Bỏ kết quả lỗi thời; con người vẫn quyết định tuyển và handoff          |
+| Tình huống của dự án | Cơ chế giữ đúng | Khi lỗi hoặc dữ liệu chậm |
+| :---- | :---- | :---- |
+| Đóng tin đồng thời nộp đơn | REC khóa cùng hàng job, kiểm deadline theo server UTC, unique candidate/job | Một thứ tự commit xác định; không dùng trạng thái job cache để nhận đơn |
+| Gửi yêu cầu xác minh doanh nghiệp và cá nhân | PRO/ORG transaction request, evidence reference và outbox; chưa tự đổi verified | Request gửi lặp được khử trùng; workflow reviewer cần OI-15; NOT lỗi chỉ làm chậm thông báo |
+| Thay CV chính | PRO đổi một reference nguyên tử; MED usage theo purpose | REC giữ CV đã nộp theo AS-02, không tự trỏ sang CV mới |
+| Cập nhật tên/logo | Event làm mới FE/SRCH/GOV projection | Cho phép lag §10; owner có dữ liệu đúng để hydrate khi cần |
+| Privacy hoặc block thay đổi | Owner kiểm facts hiện tại khi đọc/gửi | Không cho phép dữ liệu trái quyền vì index chưa cập nhật |
+| AI screening hoặc trả lời chậm | inputVersion, criteriaVersion, modeVersion | Bỏ kết quả lỗi thời; con người vẫn quyết định tuyển và handoff |
 
-Saga chỉ dùng khi quy trình bắt buộc đổi nhiều owner, như đóng tài khoản hoặc giải phóng tài nguyên. IAM lưu sagaId, state, step, participant, expectedVersion, attempt, nextRetryAt và kết quả ACK. Đầu tiên chặn phiên và kiểm last-admin với ORG; các owner đánh dấu trạng thái ẩn/Closing phù hợp rồi ACK. Bước cuối chỉ hoàn tất khi checklist đủ, không chỉ vì đã publish một event. Các thao tác xóa không thể đảo ngược phải sau retention/grace period đã được xác nhận.
+Saga chỉ dùng khi quy trình bắt buộc đổi nhiều owner, như đóng tài khoản hoặc giải phóng tài nguyên. IAM lưu sagaId, state, step, participant, expectedVersion, attempt, nextRetryAt và kết quả ACK. Đầu tiên kiểm reauth và điều kiện lifecycle đã chốt với ORG, rồi chặn thao tác mới; các owner đánh dấu trạng thái ẩn/Closing phù hợp rồi ACK. Bước cuối chỉ hoàn tất khi checklist đủ, không chỉ vì đã publish một event. Các thao tác xóa không thể đảo ngược phải sau retention/grace period đã được xác nhận.
 
 Compensation là lệnh nghiệp vụ có idempotency, không rollback database từ xa. Ví dụ reserve CV thành công nhưng REC nộp thất bại: release reservation. Nếu REC có thể đã commit nhưng mất phản hồi, MED hỏi GetApplicationUsageStatus theo operation/applicationId trước khi release. Kết quả Unknown giữ reservation và retry; không tự xóa chỉ vì TTL. Company closing cần chặn thao tác mới qua fencing/version và reconcile các owner; event Closing đơn thuần không ngăn command đang chạy, semantics tại OI-05 phải được kiểm bằng race tests.
 
@@ -2572,7 +1102,7 @@ Rebuild OpenSearch: tạo index version mới, lấy snapshot có watermark từ
 
 Quyền thu hồi qua nhiều owner không có atomicity toàn cục chỉ nhờ gRPC. Baseline kiểm quyền trên mọi request mới và kiểm lại trước đọc file/commit nhạy cảm; request đang chạy tại thời điểm thu hồi cần quy tắc chốt. Nếu yêu cầu chặn tuyệt đối mọi commit sau thời điểm thu hồi, phải dùng grant/fence protocol có xác nhận giữa owners hoặc gom invariant về một owner; check rồi commit có khe TOCTOU. OI-03 mở để xác nhận semantics này, và test §10 phải phân biệt request mới với request đang thực thi. Ngưỡng zero-leak của QS-01 áp dụng request bắt đầu sau commit thu hồi; trường hợp in-flight phải nghiệm thu theo policy OI-03 trước production.
 
-## 8.11 Cache realtime và observability cụ thể
+## **8.11 Cache realtime và observability cụ thể**
 
 Redis giữ dữ liệu có thể tái tạo: feed candidate IDs, cache hiển thị công khai, quota counter và connection registry tạm. Cache key gắn tenant/visibility/version nếu có; không cache allow decision dài hạn cho CV, notes hoặc membership. TTL có jitter và single-flight tránh stampede; Redis lỗi thì bỏ cache và giảm tải theo budget DB, không dồn mọi request xuống DB không giới hạn. Redis không là nơi duy nhất giữ message, application hoặc kết quả saga.
 
@@ -2582,1113 +1112,749 @@ OpenTelemetry SDK Java/Python gửi OTLP tới Collector; Prometheus lưu metric
 
 Trace HTTP sang gRPC truyền context; event dùng correlationId/causationId và span link khi bất đồng bộ. Dashboard REC theo submit latency/conflict/outbox age; MED theo quarantine age/scan fail/usage mismatch; MSG theo active socket/delivery lag; SRCH theo index lag/filter rejection; IAM/ORG/NET theo permission latency và fail-closed rate. Health check xanh không đủ để coi nghiệp vụ khỏe: thêm synthetic login, search và submit với tài khoản thử, dọn dữ liệu bằng quy trình riêng.
 
-## 8.12 Điều kiện kiểm chứng trước triển khai production
+## **8.12 Điều kiện kiểm chứng trước triển khai production**
 
 Chọn công nghệ chưa chứng minh chất lượng. Gate triển khai phải có contract compatibility Java/Python, gRPC balancing khi tăng/giảm pod, deadline và duplicate-command tests; tắt broker sau DB commit rồi phục hồi; kill consumer trước/sau ACK; mất một RabbitMQ replica; OpenSearch offline rồi rebuild; MED scan treo; Redis mất; IAM/ORG/NET timeout và kiểm fail-closed.
 
 Diễn tập MSG reconnect/resume, xoay credential/chứng thư, restore REC/MED và deletion ledger; thử cả truy cập bị NetworkPolicy cấm. Đo NFR-E01–E20 trên AS-QA, ghi phiên bản và tài nguyên thật. Các gate chưa được thực thi vì hiện chưa có mã ứng dụng hoặc cluster.
 
-## 8.13 Nguồn chuẩn hợp đồng và biên nhất quán
+## **8.13 Nguồn chuẩn hợp đồng và biên nhất quán**
 
-**Bổ sung bản 2.2 ngày 18 09 2026.** Bộ tài liệu có ba tầng: arc42 giữ ranh giới, chất lượng và quyết định xuyên hệ thống; [<u>SFS</u>](https://docs.google.com/document/d/1aESGlMPQ-zm_GaXtTSvL0lPMV9JkjjqQ5WWeIhaXUdE/edit) giữ workflow, invariant, state machine và AC; file **Cross_Service_Contract_Specification_Aresa.docx** giữ contract liên service, payload có kiểu, protocol lỗi, versioning và test specification CT-T01–26. Chưa có liên kết Drive cho file mới; không tạo liên kết giả hoặc coi tên file .proto/OpenAPI là artifact đã tồn tại.
+Bổ sung bản 2.2 ngày 18 09 2026\. Bộ tài liệu có ba tầng: arc42 giữ ranh giới, chất lượng và quyết định xuyên hệ thống; SFS giữ workflow, invariant, state machine và AC; file Cross\_Service\_Contract\_Specification\_Aresa.docx giữ contract liên service, payload có kiểu, protocol lỗi, versioning và test specification CT-T01–26. Chưa có liên kết Drive cho file mới; không tạo liên kết giả hoặc coi tên file .proto/OpenAPI là artifact đã tồn tại.
 
 Contract family CT-IAM, CT-PRO, CT-ORG, CT-REC, CT-NET, CT-FE, CT-MSG, CT-SRCH, CT-AI, CT-NOT, CT-MED và CT-GOV chỉ định provider owner và caller được phép. Khi các artifact được hiện thực và review trong repository, OpenAPI là nguồn chuẩn REST, .proto là nguồn chuẩn gRPC, AsyncAPI cùng JSON Schema là nguồn chuẩn sự kiện. SFS không nhân đôi toàn bộ field; arc42 không chứa mọi endpoint/bảng.
 
-**ACID áp dụng tại owner.** REC commit Application, answer/CV snapshot, operation và outbox cùng transaction; ORG commit verification/request/page/audit/outbox; NET commit invitation và canonical connection. Isolation dùng unique constraint, khóa hàng chung hoặc expectedVersion theo invariant, không chỉ “đọc trước rồi kiểm”. Saga chỉ điều phối/bù, không làm 12 database thành một transaction ACID.
+ACID áp dụng tại owner. REC commit Application, answer/CV snapshot, operation và outbox cùng transaction; PRO/ORG commit request/evidence reference/outbox; quyết định duyệt sẽ được bổ sung theo OI-15; NET commit invitation và canonical connection. Isolation dùng unique constraint, khóa hàng chung hoặc expectedVersion theo invariant, không chỉ “đọc trước rồi kiểm”. Saga chỉ điều phối/bù, không làm 12 database thành một transaction ACID.
 
-**Reservation REC–MED.** Operation PREPARING phải bền vững trước ReserveFileUsage. Handler commit và worker abort khóa cùng hàng operation; một bên chuyển COMMITTED hoặc ABORTED và chặn bên kia. MED chỉ finalize theo COMMITTED hoặc abort theo ABORTED đã fence commit muộn; UNKNOWN/NOT_FOUND/TTL không cho phép giải phóng CV. Abort đến trước reserve tạo tombstone ngăn reserve muộn. Release usage đã commit là một operation lifecycle riêng. SFS §7.1 và Contract Spec CT-REC/CT-MED quy định chi tiết.
+Reservation REC–MED. Operation PREPARING phải bền vững trước ReserveFileUsage. Handler commit và worker abort khóa cùng hàng operation; một bên chuyển COMMITTED hoặc ABORTED và chặn bên kia. MED chỉ finalize theo COMMITTED hoặc abort theo ABORTED đã fence commit muộn; UNKNOWN/NOT\_FOUND/TTL không cho phép giải phóng CV. Abort đến trước reserve tạo tombstone ngăn reserve muộn. Release usage đã commit là một operation lifecycle riêng. SFS §7.1 và Contract Spec CT-REC/CT-MED quy định chi tiết.
 
-**Cạnh tranh và quyền.** Các mutation quản trị ORG cùng khóa Page để bảo vệ người quản trị cuối; accept/withdraw cùng khóa invitation/canonical pair tại NET; MSG tăng modeVersion và loại BotReplyProposed của phiên bot cũ. Cache/index không cấp quyền. Owner timeout phải fail-closed. Recheck quyền qua RPC không nguyên tử với commit DB caller; policy request/stream đang chạy và protocol fence nghiêm ngặt còn gate P0 tại OI-03/07/10, không được ghi như bảo đảm đã đạt.
+Cạnh tranh và quyền. Mutation PageAuthorization tại ORG dùng khóa/version chung; policy quản trị cuối cần OI-05; accept/withdraw cùng khóa invitation/canonical pair tại NET; MSG tăng modeVersion và loại BotReplyProposed của phiên bot cũ. Cache/index không cấp quyền. Owner timeout phải fail-closed. Recheck quyền qua RPC không nguyên tử với commit DB caller; policy request/stream đang chạy và protocol fence nghiêm ngặt còn gate P0 tại OI-03/07/10, không được ghi như bảo đảm đã đạt.
 
-**Canonical event.** Dùng BotReplyProposed; FileReady và FileRejected. BotAnswerReady/MediaReady/MediaRejected là alias từ bản thiết kế cũ, chỉ nhận qua adapter chuyển đổi nếu cần; không dual-publish cùng một business effect. Giữ envelope eventId, eventType, schemaVersion, producer, aggregateId, aggregateVersion, occurredAt, correlationId, causationId, traceparent và payload. Retry/replay giữ eventId; fact không bị bỏ chỉ vì aggregateVersion cao hơn đã đến trước. Snapshot và delta có quy tắc ordering riêng tại Contract Spec.
+Canonical event. Dùng BotReplyProposed; FileReady và FileRejected. BotAnswerReady/MediaReady/MediaRejected là alias từ bản thiết kế cũ, chỉ nhận qua adapter chuyển đổi nếu cần; không dual-publish cùng một business effect. Giữ envelope eventId, eventType, schemaVersion, producer, aggregateId, aggregateVersion, occurredAt, correlationId, causationId, traceparent và payload. Retry/replay giữ eventId; fact không bị bỏ chỉ vì aggregateVersion cao hơn đã đến trước. Snapshot và delta có quy tắc ordering riêng tại Contract Spec.
 
-**Gate tích hợp.** Buf/OpenAPI/schema breaking checks, provider/consumer tests, fault injection commit/ACK, concurrency và negative authorization phải có kết quả trước release. CT-T là đặc tả kiểm thử chưa chạy, không là chứng nhận triển khai. Cấu hình timeout/retry, model, quota và ngân sách vẫn cần số đo/kiểm chứng vận hành theo §10–11.
+Gate tích hợp. Buf/OpenAPI/schema breaking checks, provider/consumer tests, fault injection commit/ACK, concurrency và negative authorization phải có kết quả trước release. CT-T là đặc tả kiểm thử chưa chạy, không là chứng nhận triển khai. Cấu hình timeout/retry, model, quota và ngân sách vẫn cần số đo/kiểm chứng vận hành theo §10–11.
 
-# 9 Architecture Decisions
+# **9\. Các quyết định kiến trúc**
 
-Các ADR dưới đây là quyết định thiết kế đề xuất cho baseline này. ADR-01 tuân thủ ràng buộc bắt buộc của người dùng; những giá trị còn phụ thuộc yêu cầu chưa đủ bằng chứng tiếp tục mang AS/OI. Không coi quyết định kỹ thuật là bổ sung yêu cầu nghiệp vụ.
+Phiên bản 2.3 giữ hướng công nghệ và 12 service; thay cơ sở truy vết chức năng bằng SRS mới. Quyết định dưới đây là thiết kế mục tiêu. Các quyết định chi tiết về công nghệ từ 2.1/2.2 được giữ làm baseline, không là xác nhận khả dụng hoặc kết quả benchmark tại ngày cập nhật.
 
-## ADR-01 Microservices làm kiến trúc tổng thể
+## **ADR-01: Phân rã hệ thống theo kiến trúc Microservices**
 
-**Problem and Context**
+• Bối cảnh: Nền tảng Aresa kết hợp nhiều miền nghiệp vụ gồm danh tính, hồ sơ, tuyển dụng, mạng xã hội, tin nhắn, tìm kiếm và AI với tần suất thay đổi và tải trọng khác nhau.
 
-Yêu cầu người dùng và S1 §4 bắt buộc microservices; các phần AI, feed, search và thông báo có tải/lỗi khác nhau.
+• Quyết định: Phân rã hệ thống thành 12 dịch vụ microservice độc lập (IAM, PRO, ORG, REC, NET, FE, MSG, SRCH, AI, NOT, MED, GOV) dựa trên ranh giới năng lực nghiệp vụ (business capabilities) và invariant dữ liệu.
 
-**Decision**
+• Hệ quả: Đảm bảo khả năng phát hành và mở rộng độc lập cho từng dịch vụ; tuy nhiên làm tăng độ phức tạp trong vận hành hạ tầng, quản lý hợp đồng giao tiếp (contracts) và xử lý tính nhất quán dữ liệu liên dịch vụ.
 
-12 service có deployment và dữ liệu riêng, giao tiếp bằng contract.
+## **ADR-02: Ranh giới sở hữu dữ liệu theo Invariant và Capability**
 
-**Alternatives considered**
+• Bối cảnh: Việc chia sẻ cơ sở dữ liệu giữa các dịch vụ dễ dẫn đến phụ thuộc chặt (tight coupling), vi phạm tính đóng gói và gây khó khăn khi thay đổi schema.
 
-Monolith; modular monolith; microservice theo từng entity hoặc theo actor.
+• Quyết định: Áp dụng nguyên tắc Database-per-Service. Mỗi microservice sở hữu toàn quyền cơ sở dữ liệu riêng (REC giữ Job/Application; NET giữ connection; MSG giữ message/mode; PRO giữ CV chính; GOV giữ case). Tuyệt đối không thực hiện JOIN SQL xuyên dịch vụ hay chia sẻ ORM entity.
 
-**Rationale**
+• Hệ quả: Bảo vệ tính toàn vẹn và ranh giới giao dịch local của từng service; đòi hỏi cơ chế điều phối và tổng hợp dữ liệu từ nhiều service phía giao diện tổng hợp.
 
-Đáp ứng constraint và fault isolation. Nếu không có constraint, modular monolith đáng cân nhắc cho nhóm nhỏ.
+## **ADR-03: Nhất quán dữ liệu bất đồng bộ với Transactional Outbox**
 
-**Consequences and Trade offs**
+• Bối cảnh: Cần đảm bảo tính nhất quán giữa việc ghi dữ liệu nghiệp vụ vào Database và phát sự kiện (domain events) ra Message Broker mà không dùng distributed transactions (2PC).
 
-Tăng chi phí CI/CD, network, observability và consistency; không hứa microservices tự làm hệ thống nhanh hơn.
+• Quyết định: Sử dụng mô hình Transactional Outbox kết hợp SKIP LOCKED relay và Inbox Pattern phía consumer để đảm bảo phân phối sự kiện theo cơ chế At-Least-Once delivery và xử lý Idempotent bằng version guard.
 
-## ADR-02 Ranh giới theo invariant và capability
+• Hệ quả: Đảm bảo không mất sự kiện ngay cả khi Broker gặp sự cố; chấp nhận độ trễ đồng bộ (eventual consistency) và đòi hỏi quy trình rebuild/reconcile cho projection.
 
-**Problem and Context**
+## **ADR-04: Chiến lược giao tiếp Đồng bộ (gRPC/REST) và Bất đồng bộ (RabbitMQ)**
 
-Một lần nộp cần khóa tin; xác minh cần đổi request và page cùng lúc; quan hệ dùng ở nhiều context.
+• Bối cảnh: Hệ thống cần đáp ứng cả truy vấn thời gian thực hiệu năng cao lẫn các tác vụ xử lý hậu trường không nghẽn.
 
-**Decision**
+• Quyết định: Sử dụng REST/JSON ở biên (phía Client/Gateway), gRPC HTTP/2 với mTLS cho giao tiếp đồng bộ nội bộ giữa các microservice, và RabbitMQ AMQP cho xử lý sự kiện/tác vụ bất đồng bộ.
 
-Gộp Job/Application trong REC, verification trong ORG; tách NET khỏi FE; giữ các module FE cùng ownership.
+• Hệ quả: Tối ưu băng thông và độ trễ giao tiếp nội bộ, tách hoàn toàn luồng xử lý nặng khỏi transaction ứng tuyển; làm tăng số lượng loại hợp đồng giao tiếp cần quản lý.
 
-**Alternatives considered**
+## **ADR-05: Phân quyền tại Domain Owner theo nguyên tắc Fail-Closed**
 
-Jobs/Application riêng; verification thuộc GOV; toàn Social chung; tách mỗi UC thành service.
+• Bối cảnh: Cần đảm bảo an toàn dữ liệu nhạy cảm (hồ sơ, tin nhắn, CV) và tránh các lỗ hổng phân quyền như IDOR.
 
-**Rationale**
+• Quyết định: Gateway thực hiện xác thực trước định tuyến; việc kiểm tra phân quyền (action, scope, ownership) do chính Domain Owner thực thi theo nguyên tắc Fail-Closed. Tuyệt đối không tin tưởng identifier từ client hoặc dùng token/cache để cấp quyền.
 
-Giảm giao dịch phân tán ở invariant quan trọng và tránh tải feed ảnh hưởng API quan hệ. Xem UC-JA03, ORG-11, NET08 và NFR-C05.
+• Hệ quả: Tăng cường bảo mật tối đa; tuy nhiên có thể giảm độ sẵn sàng khi authority lỗi, đòi hỏi phải tối ưu batch query, deadline và giám sát fan-out RPC.
 
-**Consequences and Trade offs**
+## **ADR-06: Tách biệt CV chính (Primary CV) và Snapshot CV ứng tuyển**
 
-REC/FE tương đối lớn nhưng cohesion theo vòng đời; có thể tách sau khi lượng tải và ownership thay đổi, phải viết ADR mới.
+• Bối cảnh: CV trong hồ sơ ứng viên có thể được cập nhật thường xuyên (UC-JOB12), nhưng hồ sơ nộp cho Nhà tuyển dụng (UC-PJ010/011) phải giữ nguyên tính toàn vẹn tại thời điểm nộp.
 
-## ADR-03 Database ownership và outbox
+• Quyết định: PRO Service quản lý tham chiếu Primary CV động; khi nộp đơn, REC Service tạo bản chụp bất biến (Immutable Snapshot) cùng fileVersion/usage riêng trong cơ sở dữ liệu của REC, còn MED lưu trữ byte dữ liệu tệp.
 
-**Problem and Context**
+• Hệ quả: Đảm bảo tính pháp lý và tính lịch sử của hồ sơ tuyển dụng; tốn thêm dung lượng lưu trữ cho các bản chụp CV snapshot và yêu cầu chính sách retention riêng.
 
-Thời gian trong DB được quy định dưới dạng UTC.
+## **ADR-07: Hỗ trợ AI theo nguyên tắc Human-in-the-Loop và cách ly Runtime**
 
-Ghi DB xong nhưng publish event lỗi có thể làm mất email/index/task AI.
+• Bối cảnh: Kết quả từ các mô hình AI/LLM có thể không chính xác hoặc mang thiên vị, cần tránh việc AI tự động đưa ra các quyết định quan trọng.
 
-**Decision**
+• Quyết định: AI Service chạy trên Python runtime riêng biệt và chỉ đóng vai trò đề xuất/bản nháp. Mọi quyết định tuyển dụng và phát hành nội dung bắt buộc do người dùng phê duyệt; bot tự động (UC-MSG-13) chỉ trả lời khi cấu hình đúng nguồn và kiểm soát quyền/modeVersion tại MSG.
 
-Database/schema riêng, outbox cùng transaction và inbox idempotent ở consumer.
+• Hệ quả: Phân định rõ trách nhiệm pháp lý và bảo mật dữ liệu; đòi hỏi cơ chế fence/revoke khi response đang chạy để tránh phản hồi sai scope.
 
-**Alternatives considered**
+## **ADR-08: Tìm kiếm nâng cao bằng OpenSearch dưới dạng Projection**
 
-Shared DB/cross-schema join; ghi DB rồi publish không outbox; distributed 2PC.
+• Bối cảnh: Cần tính năng tìm kiếm việc làm/doanh nghiệp linh hoạt, hỗ trợ full-text search và bộ lọc phức tạp mà không làm ảnh hưởng đến OLTP Database.
 
-**Rationale**
+• Quyết định: SRCH Service sở hữu cụm OpenSearch đóng vai trò là Read Projection, đồng bộ dữ liệu bất đồng bộ từ các sự kiện của REC/ORG và lọc lại quyền qua Owner. OpenSearch tuyệt đối không lưu dữ liệu nhạy cảm (CV, chat).
 
-Giữ atomic state/event ở owner và cho phép consumer phục hồi khi broker gián đoạn; phù hợp NFR-C01.
+• Hệ quả: Tăng tốc độ truy vấn tìm kiếm; chấp nhận độ trễ đồng bộ (eventual consistency) và đòi hỏi quy trình rebuild index có watermark khi khôi phục.
 
-**Consequences and Trade offs**
+## **ADR-09: Triển khai hạ tầng trên Kubernetes (AKS)**
 
-Có eventual lag, duplicate và công việc vận hành relay/DLQ; không đảm bảo exactly-once với email provider.
+• Bối cảnh: Cần môi trường điều phối container mạnh mẽ, linh hoạt, hỗ trợ tự động mở rộng (scaling) và quản lý cấu hình tập trung.
 
-## ADR-04 REST gRPC và sự kiện theo mục đích
+• Quyết định: Sử dụng Azure Kubernetes Service (AKS) làm topology triển khai chuẩn cho Staging/Pilot HA, kết hợp kind cho môi trường Dev local. Áp dụng Envoy Gateway API, Helm, KEDA và NetworkPolicy để quản lý traffic và cô lập pod.
 
-**Problem and Context**
+• Hệ quả: Chuẩn hóa môi trường triển khai từ Dev đến Prod; đòi hỏi quản trị chi phí và năng lực DevOps cao cho Kubernetes cluster.
 
-Web cần API dễ dùng; nhiều facts nội bộ cần phản hồi tức thời; AI/email có thể chậm.
+## **ADR-10: GOV quản trị và hỗ trợ có giới hạn**
 
-**Decision**
+• Bối cảnh: Cần phân định rõ ranh giới quản trị hệ thống, xử lý vi phạm và hỗ trợ người dùng mà không làm vi phạm quyền sở hữu dữ liệu của các domain khác.
 
-REST/JSON ở biên, gRPC/Protobuf giữa service cho §5.7, RabbitMQ cho event/task.
+• Quyết định: GOV Service quản lý case vi phạm, nhật ký audit, thống kê tổng hợp và cấu hình tính năng; IAM quản lý danh tính tài khoản; MSG lưu trữ transcript hỗ trợ; NOT đảm nhận gửi thông báo. Tuyệt đối không cho phép GOV query trực tiếp cơ sở dữ liệu của các service khác.
 
-**Alternatives considered**
+• Hệ quả: Bảo mật ranh giới dữ liệu và minh bạch nhật ký quản trị; các tính năng nâng cao như export hàng loạt hay AI moderation tự động bắt buộc phải có quy trình duyệt mở rộng.
 
-REST toàn bộ; gRPC cả browser; mọi lệnh qua broker; mesh ngay từ đầu.
+## **ADR-11: Tách biệt Vô hiệu hóa (Deactivation) và Xóa tài khoản (Erasure)**
 
-**Rationale**
+• Bối cảnh: Việc tạm ngừng sử dụng dịch vụ (UC-A10-DIS) và yêu cầu xóa vĩnh viễn dữ liệu cá nhân (UC-A10-DEL) có mục đích, hệ quả pháp lý và quy trình kỹ thuật hoàn toàn khác nhau.
 
-NFR-C02/03; contract Java/Python rõ, batch và deadline; không chờ AI/email khi submit.
+• Quyết định: Tách biệt DeactivationOperation và ErasureOperation. IAM điều phối quy trình saga bền vững qua RabbitMQ; các Domain Owner (PRO, REC, FE, MSG) ẩn/đóng dữ liệu theo chính sách và gửi ACK. Vô hiệu hóa không mặc nhiên xóa vĩnh viễn dữ liệu.
 
-**Consequences and Trade offs**
+• Hệ quả: Đảm bảo tuân thủ quy định bảo vệ dữ liệu cá nhân; giữ nguyên các bản ghi snapshot đơn, bằng chứng audit và backup theo mốc lưu trữ (retention) pháp lý riêng.
 
-Phải vận hành hai loại contract, DNS balancing và retry budget. Không hứa gRPC tự nhanh hơn; benchmark và kiểm tương thích.
+## **ADR-12: Quản lý Tệp riêng tư theo Purpose tại Media Service**
 
-## ADR-05 Authorization tại owner và kiểm tra trạng thái hiện tại
+• Bối cảnh: Tệp tin (CV, minh chứng, ảnh) chứa thông tin cá nhân nhạy cảm, cần kiểm soát truy cập nghiêm ngặt và quét mã độc trước khi cho phép sử dụng.
 
-**Problem and Context**
+• Quyết định: MED Service sở hữu Private Storage, thực hiện quarantine và quét virus ClamAV/Tika trước khi đánh dấu trạng thái READY. Domain Owner chịu trách nhiệm quản lý usage/ACL và phân quyền luồng tải tệp. Giới hạn dung lượng CV PDF/DOCX tối đa 5 MB.
 
-Tenant, quyền hồ sơ, block và trạng thái tin có thể đổi trước khi event cập nhật cache.
+• Hệ quả: Ngăn ngừa nguy cơ phát tán tệp độc hại và rò rỉ dữ liệu qua URL tĩnh; tăng chi phí proxy/delegation SAS token khi tải tệp.
 
-**Decision**
+## **ADR-13: Quản lý Khám phá dịch vụ và Cấu hình theo Native Kubernetes**
 
-Gateway xác thực, service kiểm object/action; thông tin quyền nhạy cảm được đối chiếu authority trước trả dữ liệu.
+• Bối cảnh: Việc duy trì các máy chủ registry/config riêng biệt (như Eureka, Spring Cloud Config) làm tăng độ phức tạp vận hành hạ tầng trên Kubernetes.
 
-**Alternatives considered**
+• Quyết định: Tận dụng các cơ chế Kubernetes Native: CoreDNS và EndpointSlice cho Service Discovery; ConfigMap cho cấu hình ứng dụng; Azure Key Vault kết hợp External Secrets Operator cho Secrets; cert-manager cho chứng thư TLS nội bộ. Không sử dụng Eureka hay Config Server.
 
-Chỉ RBAC tại gateway; tin toàn bộ JWT cũ; chỉ lọc bằng search index ACL.
+• Hệ quả: Đơn giản hóa kiến trúc hạ tầng; thay đổi cấu hình quan trọng yêu cầu rolling restart pod để áp dụng biến môi trường mới.
 
-**Rationale**
+## **ADR-14: Cơ chế tin nhắn RabbitMQ với Quorum Queues và đối soát**
 
-Bảo vệ UC-JA07, PRO11, MSG04, FE07 và JOB07; không để eventual consistency biến thành quyền tạm thời sai.
+• Bối cảnh: Cần hạ tầng Message Broker tin cậy cho các luồng xử lý bất đồng bộ (NOT, AI, MED, SRCH, GOV) với khả năng định tuyến linh hoạt.
 
-**Consequences and Trade offs**
+• Quyết định: Sử dụng RabbitMQ Quorum Queues kết hợp Publisher Confirm, Manual ACK, Dead-Letter Exchange (DLX) và Inbox Pattern. RabbitMQ đóng vai trò truyền tải sự kiện/tác vụ, không được coi là cơ sở dữ liệu lưu trữ vĩnh viễn.
 
-Tăng độ trễ và giảm availability khi authority lỗi; fail closed là đánh đổi được chọn. Race sau khi dữ liệu đã tải cần push invalidation và semantics được chốt tại OI-03.
+• Hệ quả: Đảm bảo khả năng chịu lỗi high-availability cho hàng đợi; phía consumer bắt buộc phải cài đặt logic khử trùng lặp và retry có kiểm soát qua DLQ.
 
-## ADR-06 CV chính và CV đã nộp có usage riêng
+## **ADR-15: Chuẩn hóa Công nghệ Microservices và Python AI Runtime**
 
-**Problem and Context**
+• Bối cảnh: Cần sự đồng nhất công nghệ trong phát triển backend nhằm tối ưu nguồn lực, đồng thời đáp ứng hệ sinh thái thư viện AI/ML chuyên dụng.
 
-UC-PRO-14 chỉ một CV, UC-JA04 cho tệp thay thế, UC-AI05 yêu cầu giữ bản gốc.
+• Quyết định: 11 microservice nghiệp vụ sử dụng Java 21 / Spring Boot; riêng AI Service sử dụng Python (FastAPI/gRPC); Frontend xây dựng trên Next.js. Đồng bộ mã lỗi, retry interceptor và telemetry OTLP giữa các runtime.
 
-**Decision**
+• Hệ quả: Tận dụng ưu thế của Java cho ứng dụng doanh nghiệp và Python cho xử lý AI; đòi hỏi duy trì khả năng tương thích hợp đồng gRPC (wire compatibility) giữa Java và Python.
 
-Primary reference tại PRO; CV snapshot/usage tại REC; AI draft riêng; object version immutable tại MED.
+## **ADR-16: Azure làm Topology hạ tầng tham chiếu**
 
-**Alternatives considered**
+• Bối cảnh: Hệ thống cần một nền tảng điện toán đám mây mục tiêu thống nhất để thiết kế hạ tầng, định cấu hình dịch vụ managed và lập dự toán chi phí.
 
-Một file URL luôn trỏ bản mới; lưu nhiều primary CV; copy byte vào DB từng service.
+• Quyết định: Chọn Microsoft Azure tại region Southeast Asia (Singapore) làm topology tham chiếu chính (AKS, PostgreSQL Flexible Server, Blob Storage, Key Vault, ACR, Managed Redis). Ngoại lệ duy nhất là Azure OpenAI đặt tại Japan East.
 
-**Rationale**
+• Hệ quả: Chuẩn hóa môi trường hạ tầng và tích hợp danh tính Entra Workload ID; phát sinh chi phí cố định cho các dịch vụ managed và độ trễ mạng khi gọi AI sang Japan East.
 
-Ngăn hồ sơ đã nộp thay đổi ngoài ý muốn, giữ privacy theo mục đích. Số CV chính vẫn bằng một.
+## **ADR-17: Đóng gói Java Native Executable với GraalVM và OCI Image**
 
-**Consequences and Trade offs**
+• Bối cảnh: Các microservice Java/Spring Boot truyền thống có thời gian khởi động lâu và mức tiêu tốn bộ nhớ lớn trong môi trường container.
 
-Cần usage ledger, cleanup và policy retention. Đây là AS-02 chờ OI-01/10 xác nhận; không âm thầm chọn retention vô hạn.
+• Quyết định: Biên dịch các service Java 21 thành file thực thi Native bằng GraalVM AOT và đóng gói thành OCI Image tối giản qua Paketo Buildpacks. Python dùng slim image; Next.js dùng standalone Node.js image.
 
-## ADR-07 Human approval và handoff có version
+• Hệ quả: Giảm thời gian khởi động pod (\<1s) và dung lượng RAM tiêu thụ trên AKS; kéo dài thời gian build CI/CD và yêu cầu kiểm thử kỹ các AOT hints cho reflection/gRPC/JPA.
 
-**Problem and Context**
+## **ADR-18: Next.js cho Giao diện Người dùng và Quản trị**
 
-AI không được tự tuyển/từ chối và không được chen lời sau handoff.
+• Bối cảnh: Cần một framework frontend mạnh mẽ đáp ứng cả tính năng SEO cho trang tuyển dụng công khai lẫn giao diện quản trị nội bộ phức tạp.
 
-**Decision**
+• Quyết định: Sử dụng Next.js (React/TypeScript/Tailwind CSS) để xây dựng Web UI và Admin UI chung trong một ứng dụng với các route group riêng biệt. Áp dụng SSR cho nội dung công khai và Client Rendering cho trang cá nhân/feed/chat.
 
-REC chốt stage dưới danh tính con người; MSG chốt modeVersion, từ chối kết quả AI cũ.
+• Hệ quả: Tối ưu hóa SEO và tái sử dụng thư viện UI; yêu cầu cấu hình no-store cẩn thận trên Server Components để tránh lọt cache dữ liệu riêng tư.
 
-**Alternatives considered**
+## **ADR-19: Provider và Model AI Regional với Azure OpenAI**
 
-AI ghi trực tiếp stage/message; mỗi phía giữ một cờ handoff riêng đồng bộ event.
+• Bối cảnh: Cần lựa chọn dịch vụ và mô hình AI ổn định, đáp ứng khả năng trích xuất dữ liệu có cấu trúc và tìm kiếm vector embedding.
 
-**Rationale**
+• Quyết định: Sử dụng Azure OpenAI regional tại Japan East với mô hình GPT-4.1 mini và text-embedding-3-small. Lưu trữ vector chunks trong PostgreSQL pgvector theo namespace COMPANY(companyId) hoặc PLATFORM\_HELP.
 
-BR-AI-09/12 được thực thi bằng quyền và transaction, không chỉ prompt hướng dẫn AI.
+• Hệ quả: Đảm bảo tính nhất quán của cấu trúc JSON đầu ra; chấp nhận độ trễ kết nối xuyên region và bắt buộc theo dõi lịch retirement của mô hình.
 
-**Consequences and Trade offs**
+## **ADR-20: Phiên bản và Hợp đồng Quản lý Phát hành**
 
-AI cần task metadata/permission boundary; kết quả chạy tốn tiền có thể bị bỏ nếu người dùng đã handoff hoặc input stale.
+• Bối cảnh: Hệ thống microservices đa ngôn ngữ đòi hỏi cơ chế quản lý phiên bản và tương thích hợp đồng nghiêm ngặt để phát hành độc lập.
 
-## ADR-08 OpenSearch là projection có lọc hiện trạng
+• Quyết định: Sử dụng OpenAPI cho REST, Protobuf/Buf cho gRPC, AsyncAPI/JSON Schema cho Event. Khóa chặt BOM dependency, container image digest và Helm chart version trong Git repository; phát hành qua CI/CD pipeline với Buf breaking change checks.
 
-**Problem and Context**
+• Hệ quả: Đảm bảo tính tương thích ngược (backward compatibility) giữa các service; yêu cầu quy trình review hợp đồng chặt chẽ trước khi merge mã nguồn.
 
-SRS cần tìm kiếm scale độc lập nhưng index có thể chậm quyền/trạng thái.
+## **ADR-21: Dữ liệu Managed và Vận hành trong Ngân sách**
 
-**Decision**
+• Bối cảnh: Cần kiểm soát chi phí điện toán đám mây và tối ưu hóa hạ tầng dữ liệu cho hai môi trường triển khai Demo và Pilot HA.
 
-SRCH dùng OpenSearch, kiểm owner trước trả dữ liệu; PostgreSQL giữ checkpoint; MSG search vẫn ở MSG.
+• Quyết định: Sử dụng PostgreSQL Flexible Server, Blob Storage và Managed Redis làm hạ tầng dữ liệu managed. Thiết lập trần ngân sách thiết kế 300 USD/tháng cho Demo cloud và 2.500 USD/tháng cho Pilot HA. Cài đặt Cost Management Budget Alerts và quota AI app-level.
 
-**Alternatives considered**
+• Hệ quả: Tự động cảnh báo và kiểm soát chi phí hạ tầng; khi chạm ngưỡng ngân sách AI, hệ thống tự động từ chối tác vụ tạo embedding/gợi ý mới nhưng vẫn bảo đảm các chức năng cốt lõi (login, nộp đơn).
 
-PostgreSQL full text trong SRCH; global index mọi dữ liệu; query fan-out full scan.
+## **ADR-22: Tách Contract Spec thành Tài liệu Tầng 3**
 
-**Rationale**
+• Bối cảnh: Việc trộn lẫn chi tiết hợp đồng API/Event vào tài liệu kiến trúc (arc42) hay tài liệu đặc tả chức năng (SFS) gây khó khăn cho quá trình bảo trì và cập nhật schema.
 
-Tách indexing/query và mở đường tăng tải; bảo vệ BR-JOB-01 qua live filtering. Stack là AS-12 cần benchmark.
+• Quyết định: Tách riêng tài liệu Cross\_Service\_Contract\_Specification\_Aresa.docx làm tài liệu tầng 3, phân nhóm các họ hợp đồng CT-IAM đến CT-GOV. Arc42 chỉ giữ các nguyên tắc kiến trúc và ADR; SFS tham chiếu đến hợp đồng và AC.
 
-**Consequences and Trade offs**
+• Hệ quả: Chuẩn hóa quy trình quản lý giao diện liên dịch vụ; đòi hỏi phải cập nhật đồng bộ tài liệu tầng 3 khi có thay đổi trong schema máy đọc được (OpenAPI/proto/AsyncAPI).
 
-Chi phí engine, versioned upsert và rebuild; có thể trở về SQL full text nếu đo cho thấy đủ tải, qua ADR thay thế.
+## **ADR-23: Operation Ledger và Fence cho Reservation Tệp**
 
-## ADR-09 Kubernetes cho môi trường triển khai mục tiêu
+• Bối cảnh: Trong luồng nộp đơn, REC cần đặt trước (reserve) tệp CV tại MED. Lỗi mạng hoặc timeout có thể dẫn đến việc MED tự ý giải phóng tệp khi REC đã commit thành công.
 
-**Problem and Context**
+• Quyết định: REC ghi trạng thái PREPARING vào bảng Operation Ledger trước khi gọi ReserveFileUsage. Khi kết thúc, REC ghi COMMITTED hoặc ABORTED. MED chỉ finalize tệp dựa trên trạng thái COMMITTED và dùng tombstone chặn các yêu cầu reserve muộn.
 
-Người dùng yêu cầu chi tiết K8s; chưa có cloud và benchmark.
+• Hệ quả: Bảo vệ tuyệt đối tính an toàn của tệp CV đã nộp trong các trường hợp race condition hoặc timeout mạng; làm tăng số lượng bảng ledger và chi phí đối soát dữ liệu.
 
-**Decision**
+## **ADR-24: Quyền hiện hành và Kiểm soát Cạnh tranh tại Owner**
 
-kind cục bộ, Kubernetes staging/production; Azure AKS reference theo ADR-16, topology §7.3 và seed resource §7.7.
+• Bối cảnh: Các thao tác cập nhật quyền trang (ORG), kết nối mạng lưới (NET) hay tin nhắn bot (MSG) có thể gặp tranh chấp dữ liệu khi nhiều yêu cầu xảy ra đồng thời.
 
-**Alternatives considered**
+• Quyết định: Áp dụng cơ chế khóa hàng Database (SELECT FOR UPDATE) và kiểm tra Optimistic Version Guard tại Domain Owner. Keycloak là authority duy nhất cho token/credential; IAM kiểm soát session lifecycle gates. SRCH và Redis không được phép cấp quyền.
 
-Compose production; Kubernetes tự quản; multi-region ngay lập tức.
+• Hệ quả: Ngăn chặn triệt để các sự cố tráo quyền hay xung đột dữ liệu cạnh tranh; đòi hỏi thiết kế giao dịch ngắn và xử lý fail-closed khi authority bị gián đoạn.
 
-**Rationale**
+## **ADR-25: Đồng bộ SRS mới và Tách biệt Scope AI**
 
-Tận dụng discovery, health, scheduling và independent rollout, đáp ứng NFR-C05. AKS giảm công quản trị control plane.
+• Bối cảnh: SRS được cập nhật lên danh mục 120 Use Case, 10 Phân hệ và yêu cầu FR-33, đòi hỏi chuẩn hóa lại ranh giới dữ liệu và phạm vi hoạt động của AI.
 
-**Consequences and Trade offs**
+• Quyết định: Áp dụng toàn bộ 120 UC vào 12 microservices hiện có mà không phát sinh dịch vụ thứ 13\. Phân tách rõ ràng scope tri thức AI thành hai namespace riêng biệt: COMPANY(companyId) và PLATFORM\_HELP. Nội dung prompt tuyệt đối không được tự thay đổi scope quyền.
 
-Chi phí cloud và operator tăng, không tự đạt HA; region/budget/resource cần OI-14, version phải pin.
+• Hệ quả: Đảm bảo tính bao phủ đầy đủ 100% yêu cầu chức năng mới; đòi hỏi bổ sung bộ kiểm thử phân quyền và cách ly dữ liệu giữa các tenant trong AI Service.
 
-## ADR-10 GOV có reporting module giới hạn
+Bối cảnh và quyết định: Kubernetes và gRPC đã cố định; dự án cần một cloud thống nhất. Chọn AKS tại Southeast Asia, PostgreSQL Flexible Server, Blob Storage, Key Vault, ACR, Managed Redis và ACS Email. RabbitMQ/OpenSearch self-host trên AKS. Azure OpenAI regional ở Japan East là ngoại lệ xử lý AI được khai báo tại §7.9.
 
-**Problem and Context**
+Lý do: Hạ tầng chung dùng identity federation, mạng và quản lý chi phí Azure; workload OCI/Helm vẫn giữ cách triển khai Kubernetes. Dịch vụ dữ liệu managed giảm công việc backup/HA cho nhóm nhỏ.
 
-Bằng chứng admin dashboard/export ở page vu, đặc tả chi tiết còn thiếu.
+Phương án và trade-off: AWS không còn là topology mục tiêu theo lựa chọn dự án; self-host toàn bộ giảm phụ thuộc cloud nhưng tăng vận hành. AKS có chi phí control plane/node và không loại bỏ việc quản trị stateful. SDK Blob, Entra ID và Bicep tạo phụ thuộc Azure; adapter storage/model/email giới hạn vị trí phụ thuộc. Self-host OpenSearch và RabbitMQ là chi phí nhân lực được chấp nhận, không phải dịch vụ được Azure quản lý.
 
-**Decision**
+Kiểm chứng và xem xét lại: Platform kiểm region/SKU/quota, NetworkPolicy, restore và dự toán trước pilot. Xem xét managed broker/search hoặc topology khác nếu công trực vận hành vượt năng lực hay ngân sách/SLO không đạt. Owner: Tech Lead và Platform.
 
-Moderation/case là chức năng chính; KPI/export là projection/worker tách tài nguyên trong GOV.
+## **ADR-17 Đóng gói Java native và OCI**
 
-**Alternatives considered**
+Trạng thái: Chấp nhận cho thiết kế baseline 2.1.
 
-Một Analytics service riêng; cho admin query trực tiếp mọi DB; bỏ reporting.
+Quyết định cập nhật theo chỉnh sửa hiện hành: service Spring Boot build GraalVM native bằng toolchain tương thích Java 21 và đóng gói OCI bằng Maven/Paketo. Không dùng WAR. Python dùng slim image; Next.js dùng standalone Node.js image. Tất cả pin digest, non-root và phát hành riêng từng owner.
 
-**Rationale**
+Lý do: thống nhất hướng native được chọn trong ARC42 hiện hành; mục tiêu giảm footprint/startup phải được đo trên workload thực. Native là lựa chọn đóng gói của dự án, không phải điều kiện để một service là microservice.
 
-Bao phủ bằng chứng mà không tạo service chỉ vì một actor, đồng thời tránh cross-DB.
+Trade-off: JVM có baseline RAM và warm-up cao hơn. Native thường giúp startup/footprint nhưng build chậm, cần AOT hints cho reflection/proxy/resource, có ràng buộc thư viện và công cụ quan sát. Không suy ra native sẽ nhanh hơn ở mọi workload hoặc giảm hóa đơn khi node vẫn giữ nguyên.
 
-**Consequences and Trade offs**
+Điều kiện nghiệm thu: khóa GraalVM/toolchain theo ma trận Spring Boot; kiểm AOT hints, JPA/JDBC, gRPC, Security, telemetry và parser theo từng service. Đo RSS/startup/p95 và khả năng giảm node. Ngoại lệ chạy JVM cần ADR, benchmark và artifact rollback tương thích; không mặc định Java native đã hoạt động. Owner Platform và owner service; TD-02.
 
-Cohesion chưa hoàn hảo; AS-09 và R-08 theo dõi để tách Analytics nếu volume/owner thay đổi. Catalog/support chưa tự mở rộng scope.
+## **ADR-18 Next.js cho web và admin**
 
-## ADR-11 Sự kiện bảo mật và xóa có ledger
+Trạng thái: Chấp nhận cho thiết kế baseline 2.1.
 
-**Problem and Context**
+Quyết định: Next.js 16.3, React 19.2, TypeScript 5.9 và Node.js 24; một app với route group người dùng/admin, package UI dùng chung. SSR cho nội dung công khai; tương tác feed/chat/client state ở browser. Backend tiếp tục sở hữu authorization và transaction.
 
-Đóng tài khoản cần nhiều service ẩn/xóa, nhưng last-admin và dữ liệu đơn cần giữ đúng policy.
+Lý do: Trang tuyển dụng và công ty cần URL/metadata có thể khám phá; nhóm dùng một stack giao diện cho các hành trình. Tailwind, TanStack Query và React Hook Form/Zod giải quyết style, server state và form validation có trách nhiệm rõ.
 
-**Decision**
+Phương án và trade-off: Vite SPA đơn giản hơn khi không cần SSR nhưng phải bổ sung giải pháp SEO; hai frontend riêng cho admin tăng pipeline. Next.js thêm Node.js runtime, hydration và cache semantics; lỗi cache có thể lộ dữ liệu. Không bật experimental caching cho dữ liệu riêng tư, không đặt secret trong client bundle hoặc dùng cache cross-user.
 
-IAM orchestration saga với fence, checklist ACK, retry và deletion ledger; ORG guard membership.
+Kiểm chứng: E2E role/resource, SSR no-store, session hết hạn, WSS reconnect, accessibility và bundle budget. Chỉ tách admin thành app riêng khi ownership/release hoặc yêu cầu cách ly vận hành khác rõ. Owner: Frontend Lead.
 
-**Alternatives considered**
+## **ADR-19 Provider và model AI regional**
 
-Xóa DB tài khoản rồi gửi best-effort event; 2PC toàn bộ service.
+Trạng thái: Chấp nhận cho pilot, có hạn xem xét vòng đời.
 
-**Rationale**
+Quyết định: Azure OpenAI Standard/Regional tại Japan East; GPT-4.1 mini 2025-04-14 và text-embedding-3-small version 1\. SDK nằm sau adapter; không gọi model trực tiếp từ browser hoặc các owner ngoài AI. pgvector lưu knowledge chunks và embedding theo company/source version.
 
-Đáp ứng UC-A13 mà không làm mất bước hoặc chấp nhận trạng thái xóa một phần; vẫn cần chốt retention.
+Lý do: Model có đầu ra có cấu trúc, phù hợp pipeline trích xuất/giải thích; regional cho phép xác định vùng xử lý. Chọn một model ban đầu giúp kiểm soát eval, quota và chi phí. Quyết định này chưa chứng minh chất lượng CV tiếng Việt.
 
-**Consequences and Trade offs**
+Trade-off: Singapore không có tổ hợp regional đã chọn trong bảng hiện tại; gọi Japan East thêm network latency và luồng dữ liệu xuyên vùng. Baseline 2.1 ghi GPT-4.1 mini Legacy và retirement 14 04 2027, cần kiểm lại lịch hiện hành, nên không là lựa chọn dài hạn mặc định. Global deployment có độ phủ tốt hơn nhưng không đáp ứng quyết định regional; model tự host tăng GPU/MLOps; model lớn hơn phải có bằng chứng chất lượng vượt chi phí.
 
-Có trạng thái Closing và recovery phức tạp; người dùng không thấy thành công xóa hoàn toàn trước khi đủ ACK. OI-05/10 là prerequisite production.
+Giới hạn: Không tự quyết định tuyển, không suy thuộc tính nhạy cảm từ CV, không thêm kinh nghiệm. Mọi kết quả có input/model/prompt version và evidence; schema lỗi hoặc thiếu nguồn trả failed/insufficient evidence. Human approval, tenant filter và handoff version vẫn do REC/MSG/ORG kiểm soát. Không fallback sang vùng hoặc model khác mà không có ADR.
 
-## ADR-12 File riêng tư và policy theo purpose
+Kiểm chứng: Bộ eval tiếng Việt/Anh, CV/JD thiếu thông tin, prompt injection, cross-tenant, handoff muộn, quota exhaustion; đánh giá model thay thế trước 15 01 2027 và rollout trước retirement. Owner: AI Lead và Privacy; TD-03. Chính sách dữ liệu thật/retention vẫn thuộc OI-10.
 
-**Problem and Context**
+## **ADR-20 Phiên bản và hợp đồng phát hành**
 
-CV, giấy tờ xác minh và tệp chat có actor đọc khác nhau, nhiều giới hạn file khác nhau.
+Trạng thái: Chấp nhận cho thiết kế baseline 2.1; cụ thể hóa ADR-15.
 
-**Decision**
+Quyết định: Dùng các version/dòng tại §4.4.1. Spring Boot 4.1.1 quản lý Spring và gRPC Java qua BOM; Python và frontend có lockfile riêng. OpenAPI, Protobuf/Buf và JSON Schema/AsyncAPI là nguồn hợp đồng. Schema event lưu trong Git, chưa chạy registry runtime. Chỉ release bằng lockfile/chart version và image digest bất biến.
 
-MED quản lý byte/scan/usage; domain cấp quyền; private download proxy, upload key tạm hạn chế.
+Lý do: Service độc lập cần hợp đồng tương thích và dependency có thể tái lập. Tích hợp gRPC của Boot tránh tự ghép nhiều BOM; phiên bản SDK không bắt buộc giống giữa Java/Python nhưng phải tương thích trên wire.
 
-**Alternatives considered**
+Trade-off: Khóa version giảm thay đổi bất ngờ nhưng tạo nghĩa vụ vá bảo mật. Nâng major có thể đổi generated code, Netty, ORM và API; dùng version mới không chứng minh tổ hợp chạy đúng. Git schema đơn giản nhưng thiếu lookup/governance runtime của registry độc lập.
 
-Public bucket với URL khó đoán; quyền file thống nhất theo uploader; lưu BLOB chung.
+Kiểm chứng: CI build effective dependency graph, SBOM, test Java/Python round-trip, TLS/deadline/cancel, old-client/new-server, migration expand-contract và fault injection. Patch bảo mật critical có khả năng khai thác được triage trong 48 giờ, mục tiêu vá trong 7 ngày. RabbitMQ 4.3 phải được review nâng cấp trước 30 11 2026; AKS 1.35 trước hết hỗ trợ 03 2027\. Owner: Tech Lead/Platform; TD-01.
 
-**Rationale**
+## **ADR-21 Dữ liệu managed và vận hành trong ngân sách**
 
-Đáp ứng PRO14/JA04/MSG03/ORG-06/11; biết fileId không tạo quyền đọc.
+Trạng thái: Chấp nhận cho thiết kế; ngân sách là trần quy hoạch.
 
-**Consequences and Trade offs**
+Quyết định: PostgreSQL owner databases, Blob private và Managed Redis; RabbitMQ quorum \+ outbox/inbox, OpenSearch projection, pgvector trong AI. Tách API/worker theo workload, không thêm service chỉ vì cần scale. Chọn ngân sách demo 300 USD/tháng và pilot HA 2.500 USD/tháng theo §7.9.
 
-Proxy tạo tải và dependency, cần stream/backpressure; signed upload không được cấp download tự động; retention và scan fail path cần diễn tập.
+Lý do: PostgreSQL giữ các invariant quan hệ/giao dịch; dùng một họ DB giảm chi phí học và vận hành. Redis/search/vector giải quyết loại truy vấn cụ thể. RabbitMQ hợp routing và tác vụ nền của dự án; HPA/KEDA cho scale có trần, telemetry hỗ trợ quyết định theo số đo.
 
-## ADR-13 Discovery và config theo Kubernetes
+Trade-off: Chung DB server vẫn chung miền lỗi; OpenSearch/RabbitMQ self-host tạo việc backup/upgrade. At-least-once bắt buộc dedup, provider timeout có thể làm email lặp. Search/feed eventual consistency cần recheck owner, làm tăng RPC. Snapshot/journal thay retained log dài hạn tạo công việc rebuild; chưa dùng Kafka/Debezium, Temporal, Neo4j hay mesh. Telemetry đầy đủ cũng dùng RAM/storage và phải có retention.
 
-**Problem and Context**
+Kiểm chứng và điều chỉnh: Budget alert không là hard stop; ledger AI, max replicas và lịch demo kiểm chi phí chủ động. Bắt buộc quote SKU, benchmark, queue-lag alarm và restore drill. Nếu pilot không nằm trong trần thì giảm phạm vi/tải hoặc quyết định lại ngân sách; không hạ bảo vệ dữ liệu để ép chi phí. Owner: Platform, Tech Lead và PO; TD-04–08.
 
-Kubernetes đã có thông tin endpoint/config, thêm registry khác sẽ tạo hai nguồn trạng thái.
+## **ADR-22 Tách Contract Spec thành tài liệu tầng 3**
 
-**Decision**
+Ngày và trạng thái: 18 09 2026; chọn cho baseline thiết kế 2.2, chưa kiểm chứng triển khai.
 
-Service/EndpointSlice/CoreDNS; ConfigMap, Secrets Manager và ESO; cert-manager mTLS; không Eureka/Config Server trong baseline.
+Bối cảnh: arc42 và SFS đang trộn quyết định xuyên hệ thống, workflow và tên interface minh họa; service có thể hiểu khác payload, enum hoặc cách retry. Người dùng yêu cầu một file riêng cho hợp đồng giao tiếp.
 
-**Alternatives considered**
+Quyết định: tách Cross\_Service\_Contract\_Specification\_Aresa.docx, dùng nhóm CT theo owner. SFS dẫn contract và AC; arc42 chỉ giữ quy ước và ADR. REST/OpenAPI, gRPC/Protobuf, event/AsyncAPI \+ JSON Schema được quản lý version; file máy đọc được chỉ trở thành nguồn chuẩn khi thực sự được tạo, review và kiểm thử.
 
-Eureka và Spring Cloud Config; Consul; hard-code pod IP; mesh toàn cụm.
+Phương án khác: nhúng toàn bộ contract vào arc42 làm tài liệu khó duy trì; để mỗi service tự mô tả riêng làm tăng nguy cơ lệch tên/kiểu. Chọn catalog liên service thống nhất nhưng producer vẫn sở hữu schema của mình.
 
-**Rationale**
+Trade-off và nợ: phải review thay đổi cùng consumer, có link truy vết và kiểm tra breaking change; tránh chỉnh một bản mà quên bản khác. TD-12, P0 trước integration release: owner/QA hiện thực artifact và nối CT-T với CI; hoàn tất khi có phiên bản artifact, compatibility report và test provider/consumer, không chỉ bảng mô tả.
 
-Giảm thành phần vận hành, dùng DNS ổn định và workload identity; §7.5/7.6.
+## **ADR-23 Operation ledger và fence cho reservation tệp**
 
-**Consequences and Trade offs**
+Ngày và trạng thái: 18 09 2026; chọn cơ chế kỹ thuật, các quyết định retention còn OI-10.
 
-Headless DNS gRPC cần balancing/refresh, Secret cần RBAC/encryption và rotation; không loại bỏ công quản trị bảo mật.
+Bối cảnh: MED có thể chưa biết REC đã commit sau timeout. Release theo TTL hoặc theo một kết quả NOT\_FOUND có thể xóa CV rồi một handler chậm mới commit đơn.
 
-## ADR-14 RabbitMQ và outbox cho đồng bộ dữ liệu
+Quyết định: REC ghi PREPARING trước reserve; commit và abort tranh cùng operation row. COMMITTED và ABORTED terminal có version, payload hash và resource binding. MED không release kết quả chưa rõ, abort tạo tombstone chặn reserve đến muộn, finalize có đối soát. Application và usage được phục hồi tiến tới trạng thái đúng, không rollback giả các commit phân tán.
 
-**Problem and Context**
+Phương án khác: transaction phân tán/2PC tăng coupling và không bao trùm mọi provider; chỉ dùng idempotency key chưa chặn cleanup cạnh commit; TTL đơn thuần không chứng minh an toàn. Chọn ledger/fence vì invariant ứng tuyển ở REC, byte lifecycle ở MED.
 
-REC phải commit khi NOT/AI lỗi, các projection có thể chậm; SQL và broker không chung transaction.
+Trade-off và nợ: tăng bảng operation, dung lượng ledger và công việc đối soát; ưu tiên giữ tệp trong trạng thái chưa rõ hơn nguy cơ mất dữ liệu. TD-13, P0: REC/MED/QA chứng minh crash matrix, abort-before-reserve, commit-before-timeout, cleanup race bằng CT-T03–12. PO/Operations chốt retention và quy trình can thiệp trước dữ liệu thật.
 
-**Decision**
+## **ADR-24 Quyền hiện hành và kiểm soát cạnh tranh tại owner**
 
-RabbitMQ quorum queues, outbox relay, inbox, version guard, retry/DLQ; snapshot rebuild nếu không còn event history.
+Ngày và trạng thái: 18 09 2026; chọn local guards và fail-closed; chưa đóng policy in-flight xuyên owner.
 
-**Alternatives considered**
+Quyết định: unique/CAS/khóa hàng chung bảo vệ invariant local; ORG dùng Page version/guard cho quyền và lifecycle, NET canonical pair cho kết nối, MSG modeVersion cho handoff. Keycloak là token/credential authority; IAM giữ session/lifecycle gates, không triển khai refresh-token authority thứ hai. SRCH/cache không là nguồn cấp quyền.
 
-Kafka; dual-write không outbox; 2PC; synchronous fan-out.
+Phương án khác và trade-off: Redis distributed lock hoặc đọc snapshot rồi đếm không thay constraint/khóa DB; serializable cho mọi giao dịch làm tăng abort mà vẫn không giải quyết quyền qua DB khác. Chọn transaction ngắn và retry hữu hạn. Fail-closed bảo vệ dữ liệu nhưng giảm availability khi authority lỗi; cần budget và quan sát rõ.
 
-**Rationale**
+Nợ và điều kiện đóng: TD-14, P0, PO/Security/IAM/ORG chốt “quản trị đủ điều kiện” khi account bị khóa/đóng và policy request đã được cấp quyền đang chạy; thiết kế fence phù hợp và test CT-T01/02/14/16. TD-15, P1, đối chiếu báo cáo/schema IAM cũ có RefreshTokenHash với quyết định Keycloak; không tự sửa schema ngoài phạm vi lượt tài liệu này. Không tuyên bố đã bảo đảm revoke tuyệt đối chỉ vì gọi lại API kiểm quyền.
 
-Phù hợp task routing và NFR-C01/03, giữ invariant ở owner; §8.9/8.10.
+## **ADR-25 Đồng bộ SRS mới và tách scope AI**
 
-**Consequences and Trade offs**
+Ngày 04 10 2026\. Áp dụng danh mục 120 UC/10 phân hệ và FR-33. Bổ sung nhóm hội thoại, xác minh cá nhân, helpdesk, preferences và thông báo vào các owner có sẵn, không tăng số service. COMPANY và PLATFORM\_HELP có namespace nguồn riêng; một tác vụ không được đổi scope do nội dung prompt. Truy vết UC-AI/JA/ADM cũ và workflow ngoài phạm vi bị thay bằng 5.4; SFS/Contract Spec phải đồng bộ trước integration release. Đánh đổi là migration tài liệu/hợp đồng và bổ sung test quyền, không phải thay cloud stack.
 
-At-least-once có duplicate và ordering gap; email/provider không exactly-once; quorum và retention cần vận hành.
+# **10 Yêu cầu chất lượng**
 
-## ADR-15 Stack thống nhất và AI riêng runtime
+## **10.1 Năm yêu cầu phi chức năng từ SRS**
 
-**Problem and Context**
+| Mã ARC42 | Nội dung SRS phần 4 | Đáp ứng |
+| :---- | :---- | :---- |
+| NFR-C01 | Nhất quán phân tán; eventual consistency qua broker và saga | Owner DB/local transaction, outbox/inbox, lifecycle saga. |
+| NFR-C02 | Kết hợp đồng bộ và bất đồng bộ | REST/gRPC cho kết quả ngay; broker cho hậu xử lý. |
+| NFR-C03 | Chịu lỗi, circuit breaker và fallback | Deadline, retry hữu hạn, bulkhead và fallback đúng quyền. |
+| NFR-C04 | Gateway, kiểm soát traffic, DDoS và xác thực | Ingress protection/rate limit; Gateway kết hợp kiểm quyền owner. |
+| NFR-C05 | Scale độc lập Newsfeed, Search, Notification | FE/SRCH/NOT API/worker riêng, metric và replica cap. |
 
-Chưa có code; cần giảm đa dạng công nghệ nhưng AI có hệ sinh thái Python.
+## **10.2 Kịch bản chất lượng**
 
-**Decision**
+### **QS-01 Thu hồi phiên và quyền**
 
-Java Spring Boot cho 11 context, Python cho AI; Keycloak trong IAM; PostgreSQL owner, OpenSearch và pgvector là projection chuyên dụng.
+Nguồn: A06, A10-DIS, GOV01/04, PA08. Sau commit thu hồi, request mới với token còn hạn bị từ chối; không đọc chéo CV/trang. Thử cache cũ và authority outage. Đề xuất authorize-batch p95 ≤150 ms; chính sách in-flight cần fence.
 
-**Alternatives considered**
+### **QS-02 Nộp đơn cạnh đóng tin và retry**
 
-Mỗi service một ngôn ngữ/DB; toàn Python; toàn Java; tự xây credential.
+Nguồn: UC-PJ010/011/013/014. Chạy 100 interleavings cho submit/close/withdraw/retry; không có đơn vượt điều kiện hoặc mất CV. Timeout sau commit trả lại cùng operation; nộp lại tuân policy OI-06.
 
-**Rationale**
+### **QS-03 Gửi xác minh và minh chứng riêng tư**
 
-Giảm chi phí contract/CI và dùng adapter cho khác biệt AI; bám domain ownership thay vì chọn DB theo trào lưu.
+Nguồn: ORG06, PRO16. Gửi lặp tạo một request hợp lệ; không tự chuyển verified; người không có quyền không đọc minh chứng. Khi pipeline scan lỗi không gắn file. Nghiệm thu reviewer chỉ sau khi bổ sung OI-15.
 
-**Consequences and Trade offs**
+### **QS-04 AI hoặc broker ngừng hoạt động**
 
-Nhóm cần kỹ năng hai runtime và IdP adapter reconciliation. Baseline version/model/provider được chốt tại §4.4 và ADR-16–20; lockfile, compatibility proof of concept và benchmark là gate trước release, theo TD-01/03/07.
+Nguồn: PJ010, PA01, MSG13, XX06; NFR-C01/03. Ngắt broker 5 phút khi DB còn hoạt động: không mất giao dịch/outbox đã commit; AI không đổi stage. Mục tiêu submit p95 ≤1 giây với file READY; backlog phục hồi ≤10 phút ở tải thử.
 
-## ADR-16 Azure làm topology tham chiếu
+### **QS-05 Index chậm và quyền đổi**
 
-**Trạng thái:** Chấp nhận cho thiết kế baseline 2.1, ngày 15 09 2026; thay phần cloud của AS-13 và ADR-09 trước đây.
+Nguồn: JOB01/02/10, PRO11, FE02/16. Giữ index/cache cũ 5 phút rồi đóng tin hoặc đổi privacy: không trả snippet trái quyền, không nhận đơn sai. Độ mới index p95 ≤30 giây là mục tiêu; không là thời gian được phép lộ dữ liệu.
 
-**Bối cảnh và quyết định:** Kubernetes và gRPC đã cố định; dự án cần một cloud thống nhất. Chọn AKS tại Southeast Asia, PostgreSQL Flexible Server, Blob Storage, Key Vault, ACR, Managed Redis và ACS Email. RabbitMQ/OpenSearch self-host trên AKS. Azure OpenAI regional ở Japan East là ngoại lệ xử lý AI được khai báo tại §7.9.
+### **QS-06 Bot muộn và thành viên nhóm đổi**
 
-**Lý do:** Hạ tầng chung dùng identity federation, mạng và quản lý chi phí Azure; workload OCI/Helm vẫn giữ cách triển khai Kubernetes. Dịch vụ dữ liệu managed giảm công việc backup/HA cho nhóm nhỏ.
+Nguồn: MSG10/11/13/15; XX05/07. Tắt bot, gỡ nguồn, handoff hoặc xóa thành viên khi AI đang chạy; phản hồi lỗi thời bị từ chối theo version/fence. Không trộn PLATFORM\_HELP với COMPANY khác; gửi sau thu hồi không thành công.
 
-**Phương án và trade-off:** AWS không còn là topology mục tiêu theo lựa chọn dự án; self-host toàn bộ giảm phụ thuộc cloud nhưng tăng vận hành. AKS có chi phí control plane/node và không loại bỏ việc quản trị stateful. SDK Blob, Entra ID và Bicep tạo phụ thuộc Azure; adapter storage/model/email giới hạn vị trí phụ thuộc. Self-host OpenSearch và RabbitMQ là chi phí nhân lực được chấp nhận, không phải dịch vụ được Azure quản lý.
+### **QS-07 Phục hồi và phát hành riêng**
 
-**Kiểm chứng và xem xét lại:** Platform kiểm region/SKU/quota, NetworkPolicy, restore và dự toán trước pilot. Xem xét managed broker/search hoặc topology khác nếu công trực vận hành vượt năng lực hay ngân sách/SLO không đạt. Owner: Tech Lead và Platform.
+Nguồn: NFR-C03/05; JOB12, PJ010. Rollout FE không đòi rollout IAM/REC. Restore REC/MED trong môi trường cách ly, reconcile usage và deletion ledger; không hồi sinh dữ liệu đã xóa. Mục tiêu RPO ≤15 phút, RTO ≤4 giờ cần diễn tập.
 
-## ADR-17 Đóng gói JVM và native build có điều kiện
+### **QS-08 Audit và bảo mật báo cáo**
 
-**Trạng thái:** Chấp nhận cho thiết kế baseline 2.1.
+Nguồn: GOV02/03/04/05/08; XX08. Mọi quyết định nhạy cảm có actor/scope/version/audit, command retry không thi hành lặp. Reporter và nội dung ca hỗ trợ không lộ trong log/KPI/thông báo; vận hành lần theo correlation trong 15 phút là mục tiêu runbook.
 
-**Quyết định:** Spring Boot executable layered JAR trong OCI image JVM Java 21, build bằng Maven/Paketo. Không dùng WAR. Python dùng slim image; Next.js dùng standalone Node.js image. Tất cả pin digest, non-root và phát hành riêng từng owner.
+## **10.3 Môi trường đo và mức ưu tiên**
 
-**Lý do:** Workload API chủ yếu chạy liên tục trên AKS; ưu tiên tính tương thích thư viện, JIT throughput, chẩn đoán và thời gian build của nhóm. Native không phải điều kiện để một service là microservice.
+AS-QA giữ baseline thử nghiệm: 10.000 thành viên, 200 doanh nghiệp, 10.000 tin tuyển dụng, 100.000 đơn, 500.000 bài, 1.000.000 tin nhắn; 200 phiên hoạt động, 100 request/giây trong 30 phút sau 10 phút warm-up, burst 300 request/giây trong 5 phút. Phân bố 40% feed, 20% tìm việc, 15% hồ sơ, 10% đọc chat, 10% ghi social/chat, 5% ứng tuyển/quản trị; thêm 1.000 kết nối realtime và test 20 tin/giây. Đây là tải kiểm thử đề xuất, không là dự báo người dùng hoặc yêu cầu SRS.
 
-**Trade-off:** JVM có baseline RAM và warm-up cao hơn. Native thường giúp startup/footprint nhưng build chậm, cần AOT hints cho reflection/proxy/resource, có ràng buộc thư viện và công cụ quan sát. Không suy ra native sẽ nhanh hơn ở mọi workload hoặc giảm hóa đơn khi node vẫn giữ nguyên.
+Ghi môi trường, image/DB version, replica, CPU/RAM, seed, tỷ lệ lỗi và histogram từng endpoint; tách cold/warm cache. Latency đo tại Gateway gồm auth/dependency, không gồm upload/inference trừ khi chỉ rõ. P0 là điều kiện an toàn/đúng dữ liệu; P1 là mục tiêu chất lượng cần đo và chấp nhận. SLO đề xuất không phải SLA đã cam kết; không hạ P0 để đạt latency.
 
-**Điều kiện chuyển:** Thử một NOT worker hoặc endpoint stateless khi số đo chứng minh thiếu RAM/cold start; dùng GraalVM/toolchain đúng ma trận Spring Boot, chạy cùng test với JVM. Chấp nhận nếu đạt ngưỡng §4.4.2 và giảm tài nguyên/node thực tế; giữ JVM rollback image. Owner: Platform và owner service; nợ theo TD-02.
+## **10.4 Danh mục yêu cầu kiến trúc mở rộng**
 
-## ADR-18 Next.js cho web và admin
+### **NFR-E01 Hiệu năng**
 
-**Trạng thái:** Chấp nhận cho thiết kế baseline 2.1.
+Mức P1. PRO/FE p95 đọc ≤1 giây; SRCH tìm việc ≤800 ms; REC submit với file READY ≤1 giây; MSG/ghi social persist ≤800 ms; p99 API ≤3 giây, lỗi hệ thống \<1%; online message delivery p95 ≤2 giây. AI tạo taskId p95 ≤1 giây, thời gian hoàn thành đo riêng.
 
-**Quyết định:** Next.js 16.3, React 19.2, TypeScript 5.9 và Node.js 24; một app với route group người dùng/admin, package UI dùng chung. SSR cho nội dung công khai; tương tác feed/chat/client state ở browser. Backend tiếp tục sở hữu authorization và transaction.
+Owner và kiểm chứng: API owners và Platform; k6 theo AS-QA, trace từng dependency.
 
-**Lý do:** Trang tuyển dụng và công ty cần URL/metadata có thể khám phá; nhóm dùng một stack giao diện cho các hành trình. Tailwind, TanStack Query và React Hook Form/Zod giải quyết style, server state và form validation có trách nhiệm rõ.
+### **NFR-E02 Scale độc lập**
 
-**Phương án và trade-off:** Vite SPA đơn giản hơn khi không cần SSR nhưng phải bổ sung giải pháp SEO; hai frontend riêng cho admin tăng pipeline. Next.js thêm Node.js runtime, hydration và cache semantics; lỗi cache có thể lộ dữ liệu. Không bật experimental caching cho dữ liệu riêng tư, không đặt secret trong client bundle hoặc dùng cache cross-user.
+Mức P1. Tăng tải FE/SRCH/NOT gấp 3 không đòi redeploy service khác; p95 submit không tăng quá 20% và vẫn đạt E01. Giới hạn replica, pool và quota phải đồng bộ.
 
-**Kiểm chứng:** E2E role/resource, SSR no-store, session hết hạn, WSS reconnect, accessibility và bundle budget. Chỉ tách admin thành app riêng khi ownership/release hoặc yêu cầu cách ly vận hành khác rõ. Owner: Frontend Lead.
+Owner và kiểm chứng: Platform và FE/SRCH/NOT; burst test đo DB/authority bottleneck.
 
-## ADR-19 Provider và model AI regional
+### **NFR-E03 Sẵn sàng**
 
-**Trạng thái:** Chấp nhận cho pilot, có hạn xem xét vòng đời.
+Mức P1. SLO đề xuất ≥99,5% thao tác hợp lệ thành công trong 3 giây, cửa sổ 30 ngày, đo riêng login, xem/nộp việc và gửi chat. Mục tiêu loại replica lỗi ≤30 giây. Demo một node không là bằng chứng HA.
 
-**Quyết định:** Azure OpenAI Standard/Regional tại Japan East; GPT-4.1 mini 2025-04-14 và text-embedding-3-small version 1. SDK nằm sau adapter; không gọi model trực tiếp từ browser hoặc các owner ngoài AI. pgvector lưu knowledge chunks và embedding theo company/source version.
+Owner và kiểm chứng: Platform và owner hành trình; synthetic probes/fault injection; thống nhất cách tính maintenance và error budget.
 
-**Lý do:** Model có đầu ra có cấu trúc, phù hợp pipeline trích xuất/giải thích; regional cho phép xác định vùng xử lý. Chọn một model ban đầu giúp kiểm soát eval, quota và chi phí. Quyết định này chưa chứng minh chất lượng CV tiếng Việt.
+### **NFR-E04 Deadline và retry**
 
-**Trade-off:** Singapore không có tổ hợp regional đã chọn trong bảng hiện tại; gọi Japan East thêm network latency và luồng dữ liệu xuyên vùng. GPT-4.1 mini là Legacy, retirement công bố 14 04 2027, nên không là lựa chọn dài hạn mặc định. Global deployment có độ phủ tốt hơn nhưng không đáp ứng quyết định regional; model tự host tăng GPU/MLOps; model lớn hơn phải có bằng chứng chất lượng vượt chi phí.
+Mức P1. Dependency có deadline trong tổng budget; tối đa một retry sync khi idempotent và còn thời gian; worker retry hữu hạn/DLQ. Ngắt broker 5 phút, backlog hội tụ ≤10 phút ở tải thử; cảnh báo oldest event \>60 giây trong 5 phút hoặc DLQ mới.
 
-**Giới hạn:** Không tự quyết định tuyển, không suy thuộc tính nhạy cảm từ CV, không thêm kinh nghiệm. Mọi kết quả có input/model/prompt version và evidence; schema lỗi hoặc thiếu nguồn trả failed/insufficient evidence. Human approval, tenant filter và handoff version vẫn do REC/MSG/ORG kiểm soát. Không fallback sang vùng hoặc model khác mà không có ADR.
+Owner và kiểm chứng: Platform và consumer owners; fault test, không retry lồng tầng.
 
-**Kiểm chứng:** Bộ eval tiếng Việt/Anh, CV/JD thiếu thông tin, prompt injection, cross-tenant, handoff muộn, quota exhaustion; đánh giá model thay thế trước 15 01 2027 và rollout trước retirement. Owner: AI Lead và Privacy; TD-03. Chính sách dữ liệu thật/retention vẫn thuộc OI-10.
+### **NFR-E05 Toàn vẹn và idempotency**
 
-## ADR-20 Phiên bản và hợp đồng phát hành
+Mức P0. Không vi phạm invariant local dưới duplicate/reorder/crash; Application và snapshot nhất quán, canonical connection/participant đúng. Nộp lại sau rút theo policy; không hứa exactly-once email.
 
-**Trạng thái:** Chấp nhận cho thiết kế baseline 2.1; cụ thể hóa ADR-15.
+Owner và kiểm chứng: REC/NET/MSG/PRO/ORG/MED; ít nhất 100 interleavings cho thao tác quan trọng, kiểm DB thực.
 
-**Quyết định:** Dùng các version/dòng tại §4.4.1. Spring Boot 4.1.1 quản lý Spring và gRPC Java qua BOM; Python và frontend có lockfile riêng. OpenAPI, Protobuf/Buf và JSON Schema/AsyncAPI là nguồn hợp đồng. Schema event lưu trong Git, chưa chạy registry runtime. Chỉ release bằng lockfile/chart version và image digest bất biến.
+### **NFR-E06 Projection và thông báo**
 
-**Lý do:** Service độc lập cần hợp đồng tương thích và dependency có thể tái lập. Tích hợp gRPC của Boot tránh tự ghép nhiều BOM; phiên bản SDK không bắt buộc giống giữa Java/Python nhưng phải tương thích trên wire.
+Mức P0/P1. Quyền hiện tại là P0. Mục tiêu P1 owner→index p95 ≤30 giây, p99 ≤120 giây; inbox NOT p95 ≤10 giây; email provider ACK p95 ≤60 giây, không đồng nghĩa người nhận đã đọc.
 
-**Trade-off:** Khóa version giảm thay đổi bất ngờ nhưng tạo nghĩa vụ vá bảo mật. Nâng major có thể đổi generated code, Netty, ORM và API; dùng version mới không chứng minh tổ hợp chạy đúng. Git schema đơn giản nhưng thiếu lookup/governance runtime của registry độc lập.
+Owner và kiểm chứng: SRCH/FE/NOT; synthetic events/version watermark và forced lag.
 
-**Kiểm chứng:** CI build effective dependency graph, SBOM, test Java/Python round-trip, TLS/deadline/cancel, old-client/new-server, migration expand-contract và fault injection. Patch bảo mật critical có khả năng khai thác được triage trong 48 giờ, mục tiêu vá trong 7 ngày. RabbitMQ 4.3 phải được review nâng cấp trước 30 11 2026; AKS 1.35 trước hết hỗ trợ 03 2027. Owner: Tech Lead/Platform; TD-01.
+### **NFR-E07 Phân quyền**
 
-## ADR-21 Dữ liệu managed và vận hành trong ngân sách
+Mức P0. Không truy cập chéo trang, CV, hội thoại, evidence, helpdesk hoặc field private; request mới không dùng quyền đã thu hồi; support staff và group admin không có toàn quyền GOV.
 
-**Trạng thái:** Chấp nhận cho thiết kế; ngân sách là trần quy hoạch.
+Owner và kiểm chứng: IAM và mọi owner; negative tests trực tiếp API/WSS/file/AI, stale token/cache và policy in-flight.
 
-**Quyết định:** PostgreSQL owner databases, Blob private và Managed Redis; RabbitMQ quorum + outbox/inbox, OpenSearch projection, pgvector trong AI. Tách API/worker theo workload, không thêm service chỉ vì cần scale. Chọn ngân sách demo 300 USD/tháng và pilot HA 2.500 USD/tháng theo §7.9.
+### **NFR-E08 Bảo vệ tệp và secrets**
 
-**Lý do:** PostgreSQL giữ các invariant quan hệ/giao dịch; dùng một họ DB giảm chi phí học và vận hành. Redis/search/vector giải quyết loại truy vấn cụ thể. RabbitMQ hợp routing và tác vụ nền của dự án; HPA/KEDA cho scale có trần, telemetry hỗ trợ quyết định theo số đo.
+Mức P0. TLS/mTLS, datastore/backup mã hóa, secret riêng; MED chỉ cho dùng READY sau kiểm loại thực/scan. CV tối đa 5 MB; các hạn mức khác theo policy.
 
-**Trade-off:** Chung DB server vẫn chung miền lỗi; OpenSearch/RabbitMQ self-host tạo việc backup/upgrade. At-least-once bắt buộc dedup, provider timeout có thể làm email lặp. Search/feed eventual consistency cần recheck owner, làm tăng RPC. Snapshot/journal thay retained log dài hạn tạo công việc rebuild; chưa dùng Kafka/Debezium, Temporal, Neo4j hay mesh. Telemetry đầy đủ cũng dùng RAM/storage và phải có retention.
+Owner và kiểm chứng: Platform/MED/IAM; file độc hại, MIME sai, bucket private, rotation và secret scan.
 
-**Kiểm chứng và điều chỉnh:** Budget alert không là hard stop; ledger AI, max replicas và lịch demo kiểm chi phí chủ động. Bắt buộc quote SKU, benchmark, queue-lag alarm và restore drill. Nếu pilot không nằm trong trần thì giảm phạm vi/tải hoặc quyết định lại ngân sách; không hạ bảo vệ dữ liệu để ép chi phí. Owner: Platform, Tech Lead và PO; TD-04–08.
+### **NFR-E09 Lưu giữ và xóa**
 
-## ADR-22 Tách Contract Spec thành tài liệu tầng 3
+Mức P0. Có retention matrix theo dữ liệu/purpose/owner; thay CV không đổi đơn cũ. Xóa/ẩn online ≤24 giờ sau khi yêu cầu có hiệu lực là mục tiêu kỹ thuật đề xuất; không bao gồm thời gian giữ hợp lệ. Restore áp deletion ledger.
 
-**Ngày và trạng thái:** 18 09 2026; chọn cho baseline thiết kế 2.2, chưa kiểm chứng triển khai.
+Owner và kiểm chứng: PO/Security/owner; nghiệm thu policy OI-10 và diễn tập DB/blob/index/embedding/backup.
 
-**Bối cảnh:** arc42 và SFS đang trộn quyết định xuyên hệ thống, workflow và tên interface minh họa; service có thể hiểu khác payload, enum hoặc cách retry. Người dùng yêu cầu một file riêng cho hợp đồng giao tiếp.
+### **NFR-E10 Chống lạm dụng và cô lập AI**
 
-**Quyết định:** tách Cross_Service_Contract_Specification_Aresa.docx, dùng nhóm CT theo owner. SFS dẫn contract và AC; arc42 chỉ giữ quy ước và ADR. REST/OpenAPI, gRPC/Protobuf, event/AsyncAPI + JSON Schema được quản lý version; file máy đọc được chỉ trở thành nguồn chuẩn khi thực sự được tạo, review và kiểm thử.
+Mức P0. Quota OTP/upload/chat/AI theo principal/scope; worker bounded. Prompt/CV/nguồn không cấp thêm quyền; không có rò rỉ scope hoặc AI tự quyết định tuyển.
 
-**Phương án khác:** nhúng toàn bộ contract vào arc42 làm tài liệu khó duy trì; để mỗi service tự mô tả riêng làm tăng nguy cơ lệch tên/kiểu. Chọn catalog liên service thống nhất nhưng producer vẫn sở hữu schema của mình.
+Owner và kiểm chứng: IAM/AI/MED/GOV/Platform; adversarial input và retry storm.
 
-**Trade-off và nợ:** phải review thay đổi cùng consumer, có link truy vết và kiểm tra breaking change; tránh chỉnh một bản mà quên bản khác. TD-12, P0 trước integration release: owner/QA hiện thực artifact và nối CT-T với CI; hoàn tất khi có phiên bản artifact, compatibility report và test provider/consumer, không chỉ bảng mô tả.
+### **NFR-E11 Quan sát**
 
-## ADR-23 Operation ledger và fence cho reservation tệp
+Mức P1. Logs/metrics/traces có correlation; 100% event có correlationId và giao dịch nhạy cảm có audit không phụ thuộc sampling. Không chứa CV/token/chat body trong telemetry.
 
-**Ngày và trạng thái:** 18 09 2026; chọn cơ chế kỹ thuật, các quyết định retention còn OI-10.
+Owner và kiểm chứng: Platform/owner; diễn tập truy lỗi trong 15 phút và kiểm redaction.
 
-**Bối cảnh:** MED có thể chưa biết REC đã commit sau timeout. Release theo TTL hoặc theo một kết quả NOT_FOUND có thể xóa CV rồi một handler chậm mới commit đơn.
+### **NFR-E12 Sao lưu và phục hồi**
 
-**Quyết định:** REC ghi PREPARING trước reserve; commit và abort tranh cùng operation row. COMMITTED và ABORTED terminal có version, payload hash và resource binding. MED không release kết quả chưa rõ, abort tạo tombstone chặn reserve đến muộn, finalize có đối soát. Application và usage được phục hồi tiến tới trạng thái đúng, không rollback giả các commit phân tán.
+Mức P1. Mục tiêu pilot RPO ≤15 phút, RTO ≤4 giờ; backup phải gồm owner DB, usage/blob version, Keycloak và khóa cần để giải mã. Search rebuild từ owner có quyền.
 
-**Phương án khác:** transaction phân tán/2PC tăng coupling và không bao trùm mọi provider; chỉ dùng idempotency key chưa chặn cleanup cạnh commit; TTL đơn thuần không chứng minh an toàn. Chọn ledger/fence vì invariant ứng tuyển ở REC, byte lifecycle ở MED.
+Owner và kiểm chứng: Platform/REC/MED; đo restore cách ly và chống hồi sinh dữ liệu đã xóa.
 
-**Trade-off và nợ:** tăng bảng operation, dung lượng ledger và công việc đối soát; ưu tiên giữ tệp trong trạng thái chưa rõ hơn nguy cơ mất dữ liệu. TD-13, P0: REC/MED/QA chứng minh crash matrix, abort-before-reserve, commit-before-timeout, cleanup race bằng CT-T03–12. PO/Operations chốt retention và quy trình can thiệp trước dữ liệu thật.
+### **NFR-E13 Phát hành tương thích**
 
-## ADR-24 Quyền hiện hành và kiểm soát cạnh tranh tại owner
+Mức P1. Migration expand–migrate–contract; rollout image không rollback mù dữ liệu; old/new contracts tương thích trong cửa sổ nâng cấp.
 
-**Ngày và trạng thái:** 18 09 2026; chọn local guards và fail-closed; chưa đóng policy in-flight xuyên owner.
+Owner và kiểm chứng: Owner và Platform; canary/smoke/consumer contract và rollback rehearsal.
 
-**Quyết định:** unique/CAS/khóa hàng chung bảo vệ invariant local; ORG khóa Page cho last-admin, NET canonical pair cho kết nối, MSG modeVersion cho handoff. Keycloak là token/credential authority; IAM giữ session/lifecycle gates, không triển khai refresh-token authority thứ hai. SRCH/cache không là nguồn cấp quyền.
+### **NFR-E14 Kiểm thử**
 
-**Phương án khác và trade-off:** Redis distributed lock hoặc đọc snapshot rồi đếm không thay constraint/khóa DB; serializable cho mọi giao dịch làm tăng abort mà vẫn không giải quyết quyền qua DB khác. Chọn transaction ngắn và retry hữu hạn. Fail-closed bảo vệ dữ liệu nhưng giảm availability khi authority lỗi; cần budget và quan sát rõ.
+Mức P1. Mọi UC có owner và AC liên kết; contract, race, negative authorization, fault và E2E ở các hành trình chính phải có bằng chứng. Coverage dòng không thay invariant test.
 
-**Nợ và điều kiện đóng:** TD-14, P0, PO/Security/IAM/ORG chốt “quản trị đủ điều kiện” khi account bị khóa/đóng và policy request đã được cấp quyền đang chạy; thiết kế fence phù hợp và test CT-T01/02/14/16. TD-15, P1, đối chiếu báo cáo/schema IAM cũ có RefreshTokenHash với quyết định Keycloak; không tự sửa schema ngoài phạm vi lượt tài liệu này. Không tuyên bố đã bảo đảm revoke tuyệt đối chỉ vì gọi lại API kiểm quyền.
+Owner và kiểm chứng: QA và owner; báo cáo theo 120 UC/FR-33 và QS01–08.
 
-# 10 Quality Requirements
+### **NFR-E15 Cấu hình và dependency**
 
-## 10.1 Quality Requirements Overview
+Mức P1. Lockfile/digest/SBOM tái lập; native build có compatibility gate; config schema/version và secret rotation. Cấu hình tính năng GOV có audit và effectiveVersion riêng.
 
-Năm yêu cầu phi chức năng có thật ở S1 §4 được đặt mã cục bộ để truy vết. SRS chưa định nghĩa tải đồng thời, availability hoặc latency định lượng; không được gọi các mục tiêu đề xuất dưới đây là SLA đã cam kết.
+Owner và kiểm chứng: Tech Lead/Platform; build sạch, Java/Python wire test và policy rollout.
 
-| **Mã cục bộ** | **Nội dung SRS**                                                             | **Architectural response**                                                            |
-|---------------|------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| NFR-C01       | Nhất quán phân tán, ưu tiên eventual qua broker, saga cho giao dịch phức tạp | Owner DB, local invariant, outbox/inbox; saga account/page lifecycle                  |
-| NFR-C02       | Kết hợp đồng bộ độ trễ thấp và bất đồng bộ độc lập                           | REST ở biên, gRPC nội bộ cho quyết định tức thời; RabbitMQ cho notification/index/AI  |
-| NFR-C03       | Chịu lỗi, circuit breaker và fallback                                        | Deadline, bulkhead, queue, fail-closed đối với kiểm quyền                             |
-| NFR-C04       | Gateway, kiểm soát traffic, chống DDoS và xác thực trước routing             | Ingress protection, rate limits, IAM middleware; Gateway một mình không đủ chống DDoS |
-| NFR-C05       | Scale độc lập Newsfeed, Search, Notification                                 | FE/SRCH/NOT deployments và worker riêng, metrics theo service                         |
+### **NFR-E16 Trải nghiệm và tiếp cận**
 
-Quality tree: bảo mật → isolation tenant/file/field; đúng nghiệp vụ → invariant/race/idempotency; độ tin cậy → retry/recovery/degradation; hiệu năng → p95 API/queue age; khả năng bảo trì → independent deployment/contracts; quan sát → correlated trace/audit. Các lá được cụ thể hóa thành kịch bản sau.
+Mức P1. Ngôn ngữ/theme nhất quán sau đăng nhập; thao tác chính có keyboard/focus/error states và đọc màn hình; không đổi dữ liệu khi đổi ngôn ngữ.
 
-## 10.2 Quality Scenarios
+Owner và kiểm chứng: Frontend/QA; Playwright/axe và kiểm bằng tay; browser/viewport và tiêu chí UX chi tiết cần chốt.
 
-AS-QA là giả định môi trường kiểm thử: dataset và mức concurrency được ghi trong từng test run, gồm hai doanh nghiệp, tài khoản nhiều vai trò và các trạng thái biên. Chưa có quy mô production; các con số sau là mục tiêu ban đầu để thảo luận và benchmark, không khẳng định đã đạt.
+### **NFR-E17 Chất lượng AI**
 
-### QS-01 Thu hồi phiên và quyền doanh nghiệp
+Mức P0/P1. P0 đúng scope/human approval và source revocation; kết quả có input/model/prompt/source version, evidence hoặc thiếu thông tin. P1 relevance/hallucination/fairness cần bộ eval gắn nhãn, không đặt accuracy giả định.
 
-Nguồn: UC-A03/06, UC-ORG07, UC-JA07.
+Owner và kiểm chứng: AI/PO/QA; CV/JD tiếng Việt/Anh, nguồn thiếu, nguồn độc hại, bot doanh nghiệp và help riêng.
 
-Kích thích: một phiên bị thu hồi hoặc quản trị mất quyền trang; request cũ tiếp tục tới hệ thống. Môi trường: hệ thống đang hoạt động, cache/JWT vẫn còn hạn. Artifact: IAM, ORG, Gateway, REC/MSG/AI. Phản hồi: request mới kiểm authority và từ chối action ngoài quyền; không trả CV hoặc ghi chú.
+### **NFR-E18 Chi phí và tác vụ**
 
-**Response measure**
+Mức P1. Budget/cap phần 7.9; task có timeout/cancel/concurrency và token reservation. Không tự đổi model đắt hơn hoặc tăng cap.
 
-Bắt buộc theo nghiệp vụ: 0 trường hợp truy cập trái quyền trong bộ negative tests sau điểm commit thu hồi. Đề xuất đo thêm p95 authorize-batch ≤150ms ở tải thử AS-QA, cần xác nhận.
+Owner và kiểm chứng: Platform/AI/MED; quota exhaustion/retry storm, ledger và cảnh báo chi phí.
 
-### QS-02 Chống nộp trùng và đóng tin cạnh tranh
+### **NFR-E19 Thời gian và audit**
 
-Nguồn: UC-JA03, BR-JA-01/02, UC-JOB07.
+Mức P0/P1. Server UTC quyết định deadline; version quyết định thứ tự event. Audit quyết định nhạy cảm có trước/sau/actor/scope. Mục tiêu lệch clock node ≤1 giây, không dùng client clock để nhận đơn.
 
-Kích thích: hai request cùng ứng viên/tin dùng cùng hoặc khác key, đồng thời quản trị đóng tin. Môi trường: nhiều replica REC, retry sau timeout. Artifact: REC transaction/unique constraint và MED usage. Phản hồi: serialize theo job lock, duplicate trả cùng đơn hoặc conflict.
+Owner và kiểm chứng: Platform/REC/GOV; kiểm trước/đúng/sau deadline, timezone và reorder.
 
-**Response measure**
+### **NFR-E20 Phân trang và lỗi**
 
-Bắt buộc: tối đa1 application/cặp và không có đơn chấp nhận sau transaction đóng thắng. Đề xuất chạy100 request cạnh tranh trong integration test; không coi100 là tải production.
+Mức P1. Cursor có thứ tự ổn định và scope; lỗi code/correlation rõ, không gợi lộ tài nguyên. Retry sau timeout tra operation; request khác payload cùng key bị từ chối.
 
-### QS-03 Duyệt xác minh nguyên tử
+Owner và kiểm chứng: API owners/Frontend; paging khi insert/delete, cursor chéo user và ambiguous timeout.
 
-Nguồn: UC-ORG-11.
+Nghiệm thu lưu mã UC/FR-33/NFR/QS, môi trường, dữ liệu, kết quả và người chấp nhận. Mục tiêu này là tiêu chí thiết kế; tài liệu không xác nhận các bài kiểm thử đã chạy hoặc hệ thống đã đạt.
 
-Kích thích: hai reviewer quyết định khác nhau; kill process giữa các bước hoặc NOT mất kết nối. Môi trường: request Pending và trang Active. Artifact: ORG DB/outbox. Phản hồi: một quyết định thắng, request và verified flag đồng nhất; email retry riêng.
+# **11 Rủi ro và nợ kỹ thuật**
 
-**Response measure**
+## **11.1 Giả định và trạng thái cập nhật**
 
-Bắt buộc: 0 cập nhật một phần, 1 quyết định cuối, audit đủ người/giờ; NOT lỗi không làm mất quyết định đã commit.
+| Mã | Trạng thái | Nội dung hiện hành |
+| :---- | :---- | :---- |
+| AS-01 | Giữ thiết kế | Keycloak authority token/credential; IAM gate phiên và lifecycle; cookie refresh/PKCE/CSRF theo contract. |
+| AS-02 | Đã có căn cứ SRS | CV chính khác snapshot đơn theo JOB12/PJ010/PJ011; retention còn OI-10. |
+| AS-03 | Đã có căn cứ SRS | Tạo draft/publish/rút hồ sơ theo PJ01/PJ02/PJ013; policy nộp lại còn OI-06. |
+| AS-04 | Giữ thiết kế | Saga/fence/resume cho deactivation/erasure/page lifecycle; không có thời hạn mặc định lấy từ bản cũ. |
+| AS-05 | Giới hạn | FE hỗ trợ tác giả trang nếu quyền được cấp; không thêm chức năng đăng thay trang ngoài SRS. |
+| AS-06 | Cụ thể hóa | MSG sở hữu hội thoại/mode; AI nguồn/config; GOV ca hỗ trợ nền tảng. |
+| AS-07 | Đã chọn công nghệ | Provider/model/vùng kế thừa 4.4; quota/eval/data policy chưa nghiệm thu. |
+| AS-08 | Đã có căn cứ SRS | Inbox/preference NOT theo XX06/PRO09; support notify XX08. |
+| AS-09 | Thu hẹp phạm vi | GOV stats/audit/config/helpdesk có UC; export hàng loạt/catalog/AI moderation tự động không là bắt buộc. |
+| AS-10 | Giữ thiết kế | Idempotency, optimistic version và operation ledger; retention key/retry budget cần contract. |
+| AS-11 | Giữ thiết kế | kind demo, AKS pilot; demo không HA. |
+| AS-12 | Cập nhật nhất quán | Java native theo chỉnh sửa ARC42 hiện hành; AI Python; Next.js; compatibility cần kiểm. |
+| AS-13 | Giữ thiết kế | Azure và ngân sách phần 7.9; chưa cấp tài nguyên bằng tài liệu. |
+| AS-14 | Giữ thiết kế | Vé WSS một lần, TTL/Origin/revoke/CSRF được kiểm trước release. |
+| AS-15 | Giữ mục tiêu | Deadline/batch/resource là seed benchmark; SRS chưa quy định các số đó. |
 
-### QS-04 AI hoặc broker ngừng hoạt động
+## **11.2 Vấn đề mở sau đối chiếu SRS**
 
-Nguồn: NFR-C01/03, UC-AI07, UC-JA03.
+### **OI-01 CV và phiên bản**
 
-Kích thích: AI provider timeout hoặc broker bị ngắt5phút. Môi trường: SQL/permission services vẫn hoạt động. Artifact: REC outbox, AI worker, NOT. Phản hồi: nộp đơn vẫn commit, công việc hậu xử lý chờ; sau khôi phục consumer xử lý/dedup.
+Đã đóng phần một CV chính và snapshot đơn. Còn policy xóa/retention của bản ứng tuyển và AI draft, liên kết OI-10. Owner PRO/REC/MED/PO.
 
-**Response measure**
+### **OI-02 Mã và hình SRS**
 
-Bắt buộc: không mất đơn/sự kiện đã commit và không tự đổi stage. Đề xuất p95 submit ≤1giây với file READY; backlog hội tụ ≤10phút sau phục hồi trong tải AS-QA, TBD khi benchmark.
+Đã đồng bộ 120 UC và FR-33. Sơ đồ còn trùng A10/AI10, NET07 gộp accept và số hình nhảy 10→12; giữ mã phân biệt của phần 3.3. Owner tài liệu cập nhật hình khi vẽ lại.
 
-### QS-05 Index chậm và quyền đổi
+### **OI-03 Quyền đang thực thi**
 
-Nguồn: UC-JOB01/07, UC-FE-07/15, UC-PRO-11.
+SRS yêu cầu kiểm quyền lúc xử lý; cần chốt policy stream/request đã bắt đầu khi quyền đổi và giao thức fence liên owner. Owner Security/IAM/ORG/MSG trước integration.
 
-Kích thích: giữ index/feed cache cũ rồi đóng tin hoặc đổi privacy. Môi trường: event lag cố tình5phút. Artifact: SRCH, REC eligible check, FE visibility. Phản hồi: loại tin/nội dung không còn hợp lệ trước kết quả; saved item chỉ có trạng thái an toàn.
+### **OI-04 Phạm vi bị loại**
 
-**Response measure**
+Payment, nợ phí quảng cáo, LMS, social groups và video interview không được dùng làm requirement. Hội thoại nhóm được giữ. Chỉ mở lại bằng yêu cầu mới.
 
-Bắt buộc: 0 snippet/nội dung trái quyền và0 đơn vào tin đóng. Đề xuất p95 index lag ≤30giây, p95 search ≤800ms; SRS chỉ nêu trạng thái không cache quá5phút, không cho phép dùng cửa sổ đó để nhận đơn sai.
+### **OI-05 Trang và quyền ban đầu**
 
-### QS-06 Handoff khi kết quả AI về muộn
+SRS có xem/sửa/liên kết/vô hiệu hóa nhưng thiếu tạo trang và cấp/chuyển quyền quản trị ban đầu. Không đồng nhất affiliation với admin. Chốt cơ chế bảo đảm trang có quản trị hợp lệ và hành vi tin/bài khi deactivation. Owner ORG/REC/PO.
 
-Nguồn: BR-AI-12/13, UC-AI11/12.
+### **OI-06 Rút và nộp lại**
 
-Kích thích: member yêu cầu người thật trong khi inference đang chạy; hai admin cùng claim. Môi trường: AI response về sau handoff. Artifact: MSG modeVersion, claim CAS. Phản hồi: chỉ1 admin claim, bot message cũ bị từ chối.
+PJ013 xác định Withdrawn không xóa lịch sử, nộp lại theo chính sách tin. Cần chốt trạng thái được rút, cho phép nộp lại hay không và identity/version đơn mới; constraint thiết kế phải theo policy. Owner REC/PO.
 
-**Response measure**
+### **OI-07 Nhóm và liên lạc**
 
-Bắt buộc:0 bot message tự động được commit sau handoff trong mode HUMAN/PENDING. Đề xuất test100 interleavings, metric rejected_stale_bot_answer để phát hiện race.
+Cần giới hạn nhóm, chuyển quản trị cuối, quyền đọc lịch sử trước tham gia/sau rời, direct/request/block matrix và cửa sổ sửa/thu hồi. Theo SRS chỉ mời người đã kết nối hoặc theo dõi; không thêm UI block khi chưa có UC. Owner MSG/NET/PO.
 
-### QS-07 Phục hồi và triển khai độc lập
+### **OI-08 Quản trị và hỗ trợ**
 
-Nguồn: NFR-C03/05 và yêu cầu independent deployment.
+GOV/XX đã có đặc tả. Còn quyền chi tiết, công thức KPI, vòng đời SupportCase, kênh hỗ trợ/notify, scope feature config; export/catalog/AI moderation tự động chỉ là mở rộng cần phê duyệt yêu cầu. Owner GOV/NOT/PO.
 
-Kích thích: deploy FE phiên bản mới hoặc mất replica; tiếp theo diễn tập restore REC/MED trên môi trường cách ly. Môi trường: topology staging có replica phù hợp. Artifact: deployments, contracts, backup và usage ledger. Phản hồi: IAM/REC không phải deploy lại; client feed reconnect; restore đối soát usage/tombstone.
+### **OI-09 Chính sách xác thực**
 
-**Response measure**
+SRS mới dùng challenge có TTL/cooldown cấu hình, không cố định OTP 6 chữ số/5 phút hay reset 15 phút. Chốt policy, provider federation, lockout và thông báo bảo mật trong contract IAM. Owner Identity/Security.
 
-Bắt buộc: contract cũ còn hoạt động trong cửa sổ rollout. Mục tiêu đề xuất production RPO≤15phút, RTO≤4giờ; chưa là SLA, cần OI-14/10 và thực nghiệm.
+### **OI-10 Retention và dữ liệu AI**
 
-### QS-08 Phát hiện lỗi không lộ dữ liệu
+Chốt mục đích/retention cho CV, application, chat, evidence, audit, backup và embedding; consent/quyền gửi provider Japan East; xóa và restore. Không suy từ region hoặc soft-delete 14 ngày thành policy nghiệp vụ. Owner PO/Security/Platform.
 
-Nguồn: yêu cầu observability, BR-AUTH-10/11, JA08, ORG-11.
+### **OI-11 Actor và sơ đồ**
 
-Kích thích: một application email thất bại hoặc request đọc CV bị từ chối. Môi trường: tracing/logging bật, provider trả lỗi. Artifact: logs/metrics/traces và audit. Phản hồi: tìm được operation xuyên REC→NOT bằng trace/correlation; log không có CV/token.
+SRS mới đã thay hình cũ. Cần actor catalogue thể hiện quản trị nhóm và nhân viên hỗ trợ theo phân công; kế thừa actor không đồng nghĩa cấp mọi permission. Các hình ARC42 phần 3 phải cập nhật theo 3.3 và hướng dẫn C4 phần 5\.
 
-**Response measure**
+### **OI-12 Tìm kiếm ngoài việc làm**
 
-Đề xuất:100% transaction nhạy cảm có audit,100% event có correlationId; đội vận hành xác định owner/lỗi trong15phút bằng runbook. Sampling traces không làm mất audit bắt buộc.
+JOB/XX có tìm việc và lịch sử; global search người/bài/doanh nghiệp đầy đủ cần yêu cầu riêng. Không index riêng tư chỉ vì có Search service. Owner SRCH/PO.
 
-## 10.3 Baseline đo lường và mức ưu tiên
+### **OI-13 AI và lời chứng thực**
 
-Phần này mở rộng NFR theo yêu cầu người dùng ngày 08 09 2026. NFR-E01–E20 là yêu cầu kiến trúc đề xuất mới, chưa phải nội dung đã được phê duyệt trong SRS. Các invariant và quyền truy cập dẫn từ UC vẫn bắt buộc; các ngưỡng hiệu năng, SLO, lịch diễn tập và ngân sách bên dưới là baseline cần PO/Tech Lead xác nhận trước production. P0 là điều kiện chặn phát hành về an toàn/đúng dữ liệu; P1 là mục tiêu nghiệm thu chất lượng cho bản production đầu tiên; P2 là mục tiêu cải tiến. Không hạ invariant P0 chỉ để đạt latency hoặc availability.
+Cần eval tiêu chí relevance/fairness/thiếu thông tin, phạm vi ứng viên được đề xuất, policy áp bản nháp và lời chứng thực. Không tự đánh giá ngành nghề/kinh nghiệm từ suy đoán. Owner AI/PRO/REC/PO.
 
-AS-QA mở rộng — môi trường benchmark đề xuất: staging có cùng loại datastore, broker và đường kiểm quyền như production dự kiến; dữ liệu tổng hợp gồm 10.000 thành viên, 200 doanh nghiệp, 10.000 tin, 100.000 đơn, 500.000 bài và 1.000.000 tin nhắn. Chạy 200 phiên hoạt động, tải mở 100 request/giây trong 30 phút sau 10 phút warm-up; tăng 300 request/giây trong 5 phút để kiểm tra burst. Tỷ lệ request: 40% feed, 20% tìm việc, 15% hồ sơ, 10% đọc chat, 10% ghi social/chat và 5% ứng tuyển/quản trị. Đây là dữ liệu kiểm thử do kiến trúc đề xuất, không phải dự báo người dùng thực tế. Giữ 1.000 kết nối realtime có heartbeat và thêm bài test riêng 20 tin nhắn/giây.
+### **OI-14 Stack tải và vận hành**
 
-Mỗi lần đo phải lưu số vCPU/RAM, replica, phiên bản DB/index, kích thước dữ liệu, seed, tốc độ đến, tỷ lệ lỗi và histogram theo endpoint. Latency API đo từ lúc Gateway nhận request đầy đủ đến trả xong response, gồm auth và gọi nội bộ; không gồm thời gian upload file hay inference AI trừ khi nói rõ. Đo cả cold-cache và warm-cache, công bố riêng kết quả. Không trộn endpoint nhanh để che endpoint chậm; không loại request lỗi/timeout khỏi tỷ lệ lỗi.
+Lựa chọn stack, Azure và ngân sách đã có. Còn pin patch/digest, compatibility native, quota/model lifecycle, báo giá SKU, benchmark/HA/restore và phân công vận hành. Các số trong baseline không chứng minh tài nguyên đã có.
 
-SLI availability là tỷ lệ thao tác hợp lệ thành công trong 3 giây tại Gateway trên cửa sổ 30 ngày (luồng ở NFR-E03). Lỗi server, timeout và từ chối nhầm được tính thất bại; input sai/quyền bị từ chối đúng policy không tính thất bại. Dùng synthetic probes để phát hiện mất dịch vụ khi không có traffic. Chưa có SLA hợp đồng; PO và vận hành phải chốt cách tổng hợp probe với traffic và lịch bảo trì trước khi cam kết ra ngoài.
+### **OI-15 Duyệt xác minh**
 
-## 10.4 Hiệu năng, năng lực và tính sẵn sàng
+ORG06 và PRO16 chỉ đặc tả gửi/chờ; cần UC reviewer, permission, minh chứng, quyết định, thu hồi và thông báo. Khi bổ sung, PRO/ORG giữ quyết định cùng nhãn nguyên tử; chưa mở workflow duyệt cũ như requirement hiện hành.
 
-### NFR-E01 Hiệu năng các hành trình chính — P1, đề xuất
+## **11.3 Rủi ro chính**
 
-Nguồn: NFR-C02/05, UC-JOB01, UC-JA03, nhóm FE/MSG/PRO; liên kết QS-04/05. Mục tiêu tại AS-QA: p95 đọc hồ sơ/feed ≤1 giây; p95 tìm việc ≤800 ms; p95 nộp đơn khi CV READY ≤1 giây; p95 ghi social/gửi chat được persist ≤800 ms; p99 các API này ≤3 giây và tỷ lệ lỗi hệ thống \<1%. Thời gian từ MSG commit đến thiết bị người nhận đang online nhận được sự kiện: p95 ≤2 giây, đo tách khỏi ACK persist. AI generation trả taskId p95 ≤1 giây, không kéo dài transaction ứng tuyển.
+| Mã | Tác động | Giảm thiểu |
+| :---- | :---- | :---- |
+| R-01 | SFS/contract/hình còn mã hoặc workflow cũ | Đối chiếu 120 UC ở 5.4; cập nhật artifact trước tích hợp. |
+| R-02 | Fan-out authority làm chậm hoặc giảm sẵn sàng | Facts endpoint thuần, batch/deadline; không vòng gọi; đo p95. |
+| R-03 | Index/cache/URL hoặc nguồn bot cũ làm lộ dữ liệu | Owner authorization, source/membership version/fence và negative tests. |
+| R-04 | Duplicate/reorder/timeout gây tác động lặp | Outbox/inbox, operation ledger, payload binding và đối soát. |
+| R-05 | 12 service và native build vượt nguồn lực nhóm | CI chuẩn, độc lập phát hành; spike compatibility; không tăng service theo màn hình. |
+| R-06 | AI bịa hoặc lẫn scope | Namespace COMPANY/PLATFORM\_HELP, evidence, human approval và eval. |
+| R-07 | Xóa account làm mất snapshot hoặc giữ sai policy | Usage độc lập, retention matrix, ledger và restore rehearsal. |
+| R-08 | GOV/MSG bị coupling do hỗ trợ và bot | Rõ SupportCase/transcript/config owner, queue/API riêng và hợp đồng không recursive. |
+| R-09 | Dùng chung DB vật lý gây noisy neighbor | DB role riêng, cấm cross-schema, budget connection và đo. |
+| R-10 | Demo bị hiểu là HA hoặc budget là báo giá | Giữ hai môi trường, quote/quota/benchmark và ghi kết quả đo. |
 
-Owner: từng service API và Platform. Kiểm chứng: load test theo từng loại endpoint, trace phân rã auth/DB/dependency; tính delivery latency bằng timestamp đã đồng bộ giữa client thử và server. Cần tối ưu batch quyền, index và pagination trước khi tăng cache có thể làm sai privacy. Model đã chọn tại ADR-19; ngưỡng AI hoàn thành còn phải đo trên bộ dữ liệu đánh giá. Job phải có trạng thái và timeout hữu hạn.
+## 
 
-### NFR-E02 Scale độc lập và giới hạn tài nguyên — P1, đề xuất
+## **11.5 Sổ nợ kỹ thuật**
 
-Nguồn: NFR-C05, ADR-02/09. FE, SRCH và NOT phải có deployment/worker pool, resource limit và cấu hình concurrency độc lập. Trong thử tải tăng riêng một capability lên 3 lần baseline, scale capability đó không yêu cầu redeploy IAM/REC/ORG; p95 ứng tuyển không tăng quá 20% so với trước burst và vẫn đạt NFR-E01. Nếu owner DB hoặc IAM là nút nghẽn, báo thất bại tiêu chí, không suy ra scale thành công từ số pod.
+| Mã | Phần việc | Điều kiện hoàn tất |
+| :---- | :---- | :---- |
+| TD-01 | Khóa dependency và lifecycle | Tech Lead/Platform: lockfile, digest, SBOM và compatibility; kiểm lại lịch hỗ trợ theo manifest trước release. |
+| TD-02 | GraalVM native | Owner Java: AOT/reflection/resource hints, gRPC/JPA/security/parser/telemetry integration, RSS/startup/p95 và image scan; ngoại lệ JVM qua ADR. |
+| TD-03 | Model regional và chất lượng | AI: quota/eval tiếng Việt, source revocation và lịch retirement hiện hành; kế hoạch thay model có regression. |
+| TD-04 | Broker/search vận hành | Platform: backup, quorum/failover, DLQ/reindex, runbook và người trực. |
+| TD-05 | Pool và fan-out | Owner/Platform: concurrency/pool/load evidence; tách server khi có số đo. |
+| TD-06 | Outbox saga và deletion ledger | Owner: crash/race/duplicate/reorder/restore tests; không chỉ happy path. |
+| TD-07 | IAM và Keycloak | Identity: provisioning/reconciliation/reset/revoke races; không tạo hai token authorities. |
+| TD-08 | Ngân sách và quota | PO/Platform: estimate SKU, cost tags, alerts và application AI cap trước resource thật. |
+| TD-09 | Retention và vùng xử lý | PO/Security: matrix dữ liệu, consent/purpose, deletion/restore đạt policy OI-10. |
+| TD-10 | Cache parser và tìm tiếng Việt | Frontend/SRCH/MED: no-store/cross-user, dấu/không dấu, tệp độc hại; OCR chưa có trả thiếu thông tin. |
+| TD-11 | SFS và source sơ đồ | Tài liệu: đồng bộ UC/FR-33/owner/native/AI scopes; vẽ và chèn C4-01–06 theo phần 5\. |
+| TD-12 | Contract máy đọc được | Owner/QA: OpenAPI/.proto/AsyncAPI/JSON Schema và provider/consumer report thực. |
+| TD-13 | Reservation fence | REC/MED: PREPARING/COMMITTED/ABORTED terminal; abort-before-reserve, late commit và cleanup tests. |
+| TD-14 | Thu hồi khi in-flight | IAM/ORG/MSG/AI: chốt policy và fence cho quyền/membership/config/source. |
+| TD-15 | Mã và schema cũ | Tài liệu/Identity: loại UC/FR cũ và refresh-token authority riêng trong artifact liên quan; giữ audit lịch sử migration. |
 
-Owner: Platform + FE/SRCH/NOT. Kiểm chứng: thử tải có bottleneck DB, theo dõi queue age, CPU/memory và connection pool. Giới hạn replica phụ thuộc ngân sách; scale không vượt connection budget. Thử burst dùng rate limit và backpressure có response rõ ràng; không xếp hàng trong RAM vô hạn.
+# 
 
-### NFR-E03 Sẵn sàng và cách ly lỗi — P1, đề xuất
+# **12 Thuật ngữ và nguồn tham chiếu**
 
-Nguồn: NFR-C03, UC-JA03 và ADR-04/09. SLO ban đầu cho đăng nhập, xem việc/nộp đơn và gửi chat: ≥99,5% thao tác hợp lệ thành công trong 30 ngày; đo riêng từng hành trình, không lấy trung bình cả nền tảng. AI và email provider hỏng không làm mất đơn hoặc đổi stage. Khi một API replica mất trong topology có HA, chuyển traffic sang replica sẵn sàng, mục tiêu phát hiện/loại replica lỗi ≤30 giây. Demo một máy không được công bố đạt SLO này.
+## **12.1 Thuật ngữ**
 
-Owner: Platform và owner hành trình. Kiểm chứng: synthetic probes và fault injection có tải, bao gồm IAM/ORG outage để chứng minh fail-closed đúng policy. Error budget theo request là tối đa 0,5% thao tác hợp lệ thất bại; nếu cạn thì ưu tiên ổn định trước thay đổi rủi ro cao. Chưa chốt HA/budget ở OI-14 thì chỉ đánh giá thử nghiệm, chưa nghiệm thu production.
+| Thuật ngữ | Ý nghĩa |
+| :---- | :---- |
+| Phân hệ use case | Nhóm yêu cầu người dùng trong SRS; không bắt buộc tương ứng một service. |
+| Bounded context và owner | Ranh giới mô hình/dữ liệu và nhóm chịu contract, migration, vận hành. |
+| C4 Container | Ứng dụng hoặc kho dữ liệu có trách nhiệm chạy/lưu trữ riêng; không đồng nhất pod hoặc Docker container. |
+| C4 Component | Khối chức năng nằm bên trong một container được phân rã. |
+| Primary CV và Application CV | CV hiện hành PRO và snapshot/usage đã nộp tại REC; thay cái đầu không đổi cái sau. |
+| Affiliation và PageAuthorization | Liên kết thành viên với doanh nghiệp khác quyền quản trị trang. |
+| Projection | Bản đọc có thể tái tạo; không quyết định quyền hoặc điều kiện ghi nghiệp vụ. |
+| Outbox và inbox | Event ghi cùng transaction nguồn và bản ghi dedup tại consumer. |
+| Operation ledger và fence | Trạng thái operation/version bảo vệ commit, abort và request đến muộn. |
+| Saga | Quy trình bền vững nhiều owner có retry và bước bù, không là ACID xuyên DB. |
+| Tombstone | Bản ghi xóa/thu hồi chống hồi sinh khi replay/restore. |
+| Handoff | Chuyển hội thoại từ bot sang người, MSG giữ mode/version. |
+| PLATFORM\_HELP và COMPANY | Hai namespace tri thức chatbot tách theo mục đích và quyền. |
+| SLO SLA RPO RTO | Mục tiêu vận hành, cam kết dịch vụ, mục tiêu mất dữ liệu và thời gian phục hồi. |
+| UC FR NFR QS ADR OI TD | Use case, yêu cầu chức năng, phi chức năng, kịch bản chất lượng, quyết định, vấn đề mở và nợ kỹ thuật. |
 
-### NFR-E04 Deadline, retry và hàng đợi — P1, đề xuất
+### 
 
-Nguồn: NFR-C01–03, QS-04. Mỗi HTTP dependency có deadline nằm trong tổng request budget; tối đa một retry tự động cho lỗi tạm thời và chỉ khi thao tác idempotent, có jitter. Không retry khi sai quyền, validation hoặc business conflict. Circuit breaker phải có half-open, metric và phương thức phục hồi; không fallback sang cho phép truy cập. Queue bền vững có giới hạn tuổi task, retry budget và DLQ theo loại tác vụ.
+### **12.2 Nguồn kỹ thuật kế thừa**
 
-Owner: các service + Platform. Kiểm chứng: ngắt broker 5 phút ở AS-QA, không mất event đã commit; sau khôi phục backlog về trạng thái bình thường ≤10 phút. Worker phải có năng lực xử lý lớn hơn tốc độ event mới để đạt ngưỡng này. Cảnh báo khi oldest event age \>60 giây trong 5 phút hoặc DLQ có bản ghi; các ngưỡng được điều chỉnh bằng số liệu vận hành.
+Các mã T dưới đây được giữ để tra cứu cơ chế và quyết định baseline. Ngày kiểm tra công nghệ của bản trước là 08–15 09 2026; phiên bản, availability, quota, giá và vòng đời phải được kiểm lại khi khóa manifest/triển khai. Không coi danh mục này là xác nhận sản phẩm đã được cấp hoặc mục tiêu đã đạt.
 
-## 10.5 Đúng dữ liệu, bảo mật và quyền riêng tư
+T1 — Microsoft Azure Architecture Center, Use domain analysis to model microservices. https\://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis . Tham khảo phương pháp domain/BC; quyết định 12 service là phân tích của tài liệu này.
 
-### NFR-E05 Toàn vẹn giao dịch và idempotency — P0
+T2 — Chris Richardson, Transactional outbox. https\://microservices.io/patterns/data/transactional-outbox.html . Tham khảo mẫu commit DB cùng outbox và khả năng relay gửi trùng.
 
-Nguồn: UC-JA03, ORG-11, NET08, AI11/12; QS-02/03/06. Đơn ứng tuyển không trùng cặp ứng viên/tin, quyết định verification và verified flag nguyên tử, kết nối hai chiều nhất quán, handoff chặn bot reply cũ. Sau lỗi hoặc retry, trạng thái cuối phải tương đương một lệnh hợp lệ; consumer side effects có dedup theo eventId. Không hứa exactly-once đối với nhà cung cấp email.
+T3 — OWASP Authorization Cheat Sheet. https\://cheatsheetseries.owasp.org/cheatsheets/Authorization\_Cheat\_Sheet.html . Tham khảo deny by default và kiểm quyền trên request.
 
-Owner: REC/ORG/NET/MSG và mọi consumer. Nghiệm thu: 0 vi phạm invariant khi chạy ít nhất 100 lịch thực thi cạnh tranh trên mỗi thao tác quan trọng, có kill process trước/sau commit và gửi lặp/reorder event. Kiểm tra DB thực tế, không chỉ HTTP status. Retention idempotency key phải dài hơn cửa sổ retry được công bố cho client; giá trị thời gian cụ thể còn TBD.
+T4 — OpenTelemetry Concepts Signals. https\://opentelemetry.io/docs/concepts/signals/ . Tham khảo phân loại logs/metrics/traces. T1–T4 được kiểm tra ngày 08 09 2026, chỉ hỗ trợ rationale kỹ thuật, không là nguồn bổ sung yêu cầu nghiệp vụ.
 
-### NFR-E06 Độ mới của projection — P1, đề xuất; kiểm quyền là P0
+T5 — Envoy Gateway JWT authentication. https\://gateway.envoyproxy.io/docs/tasks/security/jwt-authentication/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Nguồn: UC-JOB01/07, PRO-11, FE-07/15, NFR-C01; QS-05. Trong tải bình thường, p95 thời gian owner commit → index/feed projection áp version mới ≤30 giây; p99 ≤120 giây. Inbox notification trong ứng dụng p95 ≤10 giây từ event nguồn commit đến ghi bền vững tại NOT. Email chỉ đo đến provider ACK, mục tiêu p95 ≤60 giây; không đồng nhất ACK với người nhận đã đọc hay email đã vào inbox.
+T6 — Kubernetes Service. https\://kubernetes.io/docs/concepts/services-networking/service/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Owner: SRCH/FE/NOT và nguồn event. Kiểm chứng bằng version/timestamps trong synthetic event. Khi projection chậm, kiểm eligibility/visibility ở owner vẫn phải chặn nội dung trái quyền và nhận đơn vào tin đã đóng. Cho phép read model trễ không cho phép trì hoãn thu hồi quyền. Phát hiện gap/version sai phải có rebuild/reconciliation không ảnh hưởng owner DB.
+T7 — gRPC Service Config và cân bằng tải. https\://grpc.io/docs/guides/service-config/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-### NFR-E07 Xác thực và phân quyền theo tài nguyên — P0
+T8 — gRPC Deadlines. https\://grpc.io/docs/guides/deadlines/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Nguồn: nhóm AUTH, ORG07, JA07/08, PRO11/14, MSG; QS-01. Mọi endpoint nghiệp vụ, websocket action, file access và AI retrieval phải kiểm actor, membership, companyId, resource ownership và trạng thái account phù hợp. Gateway kiểm danh tính không thay quyết định quyền tại service. Không coi companyId do client gửi là bằng chứng quyền. Sau commit thu hồi, request mới không dùng quyền cũ; bảo đảm bằng kiểm authority và version, không chỉ chờ JWT hết hạn.
+T9 — RabbitMQ Quorum Queues. https\://www\.rabbitmq.com/docs/quorum-queues . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Owner: IAM + mọi owner tài nguyên. Nghiệm thu: 0 truy cập chéo doanh nghiệp/hội thoại/CV hoặc field riêng tư trong bộ negative tests, gồm quyền vừa thu hồi và cache cố tình cũ. Chốt xử lý request đã in-flight tại điểm thu hồi trong contract: lệnh nhạy cảm recheck/fence trước commit. Kiểm thử trực tiếp service bằng identity thiếu scope để tránh chỉ kiểm đường đi qua Gateway.
+T10 — Spring gRPC Reference. https\://docs.spring.io/spring-grpc/reference/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-### NFR-E08 Bảo vệ dữ liệu, file và secrets — P0
+T11 — Keycloak Guides. https\://www\.keycloak.org/guides . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Nguồn: CV riêng tư PRO14/JA03, minh chứng ORG-06/11, file MSG; ADR-05/06. Đường truy cập bên ngoài dùng TLS; đường nội bộ dùng authenticated channel, mã hóa khi đi qua miền mạng không tin cậy. Datastore/object storage/backup chứa dữ liệu riêng tư phải mã hóa at rest và giới hạn quyền giải mã. Secrets cấp riêng từng service, không có trong source, image, log hoặc tài liệu cấu hình công khai; hỗ trợ rotation và thu hồi credential cũ.
+T12 — Kubernetes ConfigMaps. https\://kubernetes.io/docs/concepts/configuration/configmap/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Owner: Platform/MED/IAM. Nghiệm thu: inventory dữ liệu và key owner, quét secrets trong repo/image, thử đọc bucket trực tiếp không quyền, thử xoay credential có rollback. MED chỉ cho dùng file READY sau kiểm loại thực và scan; file hỏng/quá giới hạn SRS/malware bị từ chối hoặc cách ly. Không tăng các giới hạn CV 5 MB, avatar 8 MB hay file khác chỉ vì storage cho phép lớn hơn.
+T13 — Kubernetes Secrets. https\://kubernetes.io/docs/concepts/configuration/secret/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-### NFR-E09 Riêng tư, lưu giữ và xóa dữ liệu — P0, chính sách còn TBD
+T14 — External Secrets Operator Azure Key Vault. https\://external-secrets.io/latest/provider/azure-key-vault/ . Kiểm tra ngày 15 09 2026; thay nguồn AWS của baseline cũ.
 
-Nguồn: UC-A13, PRO11/14, JA03, ORG10; OI-01/03/10. Phân loại tối thiểu public, member restricted, application private, company evidence và operational audit; khai báo purpose, retention, quyền export/xóa cho từng loại. Primary CV mới không tự thay CV trong đơn cũ. AI retrieval, logs và báo cáo chỉ dùng dữ liệu được phép cho mục đích tương ứng.
+T15 — Kubernetes HorizontalPodAutoscaler v2. https\://kubernetes.io/docs/reference/kubernetes-api/autoscaling/horizontal-pod-autoscaler-v2/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Owner: PO + Security/Platform + owner dữ liệu. Nghiệm thu: có retention matrix được duyệt trước production; diễn tập xóa trên DB/object/index/embedding và restore backup phải áp lại deletion ledger. Mục tiêu kỹ thuật đề xuất: xóa/ẩn khỏi bản online ≤24 giờ sau khi yêu cầu xóa có hiệu lực theo chính sách, không tính thời gian trì hoãn hợp lệ đã được duyệt. Thời hạn backup, evidence, audit và quyền giữ CV ứng tuyển chưa có bằng chứng để tự ấn định; OI-10 phải được đóng.
+T16 — Kubernetes Disruptions. https\://kubernetes.io/docs/concepts/workloads/pods/disruptions/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-### NFR-E10 Giới hạn lạm dụng và cô lập AI — P0
+T17 — Azure Kubernetes Service và vòng đời phiên bản. https\://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions . Kiểm tra ngày 15 09 2026; thay nguồn EKS của baseline cũ.
 
-Nguồn: NFR-C04, FE17, nhóm AUTH/AI; ADR-07. Rate limit theo IP/account/company và loại hành động, quota riêng cho OTP, upload, AI và export; trả lỗi có hướng dẫn retry khi phù hợp. Tách resource pool cho file scan/inference/export để không làm cạn worker phục vụ ứng tuyển. Gateway kết hợp bảo vệ ingress/provider; không coi rate limit ứng dụng là bảo đảm chống mọi DDoS.
+T18 — Argo CD. https\://argo-cd.readthedocs.io/en/stable/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Owner: IAM/GOV/AI/MED + Platform. Nghiệm thu: burst vượt quota không vượt resource cap, người dùng hợp lệ còn dùng được luồng chính trong tải đã thỏa thuận. Dữ liệu CV/JD/tài liệu RAG là dữ liệu không tin cậy, không được biến thành lệnh lấy secrets hoặc mở rộng tenant scope. Bộ kiểm thử adversarial phải có 0 rò rỉ chéo tenant và 0 tự động đổi stage tuyển dụng. Ngưỡng quota cụ thể chốt cùng benchmark, không lấy từ suy đoán số người dùng.
+T19 — PostgreSQL standby và log shipping. https\://www\.postgresql.org/docs/current/warm-standby.html . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-## 10.6 Vận hành, phục hồi và bảo trì
+T20 — KEDA Scaling Deployments. https\://keda.sh/docs/2.20/concepts/scaling-deployments/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-### NFR-E11 Observability và cảnh báo — P1, đề xuất
+T21 — cert-manager Certificate. https\://cert-manager.io/docs/usage/certificate/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Nguồn: NFR-C03/05 và yêu cầu observability; QS-08. 100% event nghiệp vụ có eventId/correlationId/version; 100% giao dịch nhạy cảm có audit người, quyền, resource, kết quả và thời gian. Có dashboard rate/errors/duration theo service, queue lag/DLQ, DB saturation, scan failure và AI cost/error. Trace sampling độc lập với audit, không được sampling mất audit bắt buộc.
+T22 — pgvector. https\://github.com/pgvector/pgvector . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-Owner: Platform và từng service. Nghiệm thu: truy một đơn từ REC đến NOT/AI bằng correlationId; không có raw CV, password/token hoặc nội dung chat riêng tư trong log mặc định. Mục tiêu cảnh báo lỗi hành trình trong 5 phút và xác định service gây lỗi trong 15 phút khi diễn tập; alert phải có owner, mức độ và runbook. Kiểm tra redaction cả exception/provider error, không chỉ log happy path.
+T23 — OpenSearch Index Document API. https\://docs.opensearch.org/latest/api-reference/document-apis/index-document/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
 
-### NFR-E12 Sao lưu và phục hồi — P1, đề xuất
+T24 — Azure CNI powered by Cilium. https\://learn.microsoft.com/en-us/azure/aks/azure-cni-powered-by-cilium . Kiểm tra ngày 15 09 2026; nguồn cho NetworkPolicy trên AKS.
 
-Nguồn: NFR-C03, dữ liệu REC/ORG/MED; QS-07. RPO mục tiêu ≤15 phút và RTO ≤4 giờ cho đơn ứng tuyển, công ty/xác minh và metadata/file private; đo cả metadata lẫn object version, không chỉ restore SQL. RPO đo khoảng thời gian dữ liệu bị mất từ mốc phục hồi nhất quán cuối đến sự cố; RTO đo từ lúc tuyên bố sự cố đến khi kiểm nghiệp vụ và quyền đạt yêu cầu. Projection SRCH/AI có thể rebuild nhưng phải chặn quyền trong thời gian rebuild.
+T25 — PostgreSQL Flexible Server backup và restore. https\://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore . Kiểm tra ngày 15 09 2026; nguồn cho PITR trên Azure.
 
-Owner: Platform + data owners. Nghiệm thu: diễn tập trước production và mỗi quý, khôi phục vào môi trường cách ly, đối soát application–CV usage, audit và tombstone. Backup nằm ngoài miền lỗi của máy chính, có quyền riêng; thực nghiệm mới là bằng chứng đạt RPO/RTO. Nếu budget không hỗ trợ phải ghi ADR điều chỉnh mục tiêu trước launch.
+T26 — Spring Boot system requirements và gRPC tích hợp: System requirements; gRPC reference. Căn cứ chọn Boot 4.1.1 và BOM/starter tích hợp. Nguồn: https\://docs.spring.io/spring-boot/system-requirements.html ; https\://docs.spring.io/spring-boot/reference/io/grpc.html
 
-### NFR-E13 Triển khai và tương thích — P1, đề xuất
+T27 — Spring Boot và GraalVM native images. Căn cứ phân biệt JVM/native, AOT và runtime hints. Nguồn: https\://docs.spring.io/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images.html
 
-Nguồn: NFR-C05 và ADR-03/09. Mỗi service có artifact/version, migration, pipeline và rollback riêng; deploy FE không cần rebuild/deploy REC. REST/gRPC/event contract giữ tương thích phiên bản đang chạy trong suốt rollout; thay đổi phá vỡ contract cần version mới và kế hoạch chuyển consumer. Database migration dùng expand–migrate–contract; rollback ứng dụng không được mặc định là rollback dữ liệu.
+T28 — Next.js 16.3. Baseline frontend; không bật tính năng experimental cho luồng riêng tư. Nguồn: https\://nextjs.org/blog/next-16-3
 
-Owner: Tech Lead + từng service. Nghiệm thu: chạy producer mới với consumer cũ và ngược lại cho các contract chịu ảnh hưởng; rolling deploy dưới tải không mất lệnh đã ACK. Mục tiêu rollback ứng dụng lỗi ≤15 phút khi schema còn tương thích; migration phá hủy dữ liệu phải có phục hồi đã thử và được review riêng.
+T29 — FastAPI release history; grpcio release history. Chọn FastAPI 0.141.1 và grpcio 1.83.1; generated code/runtime được khóa và test cùng nhau. Nguồn: https\://pypi.org/project/fastapi/ ; https\://pypi.org/project/grpcio/
 
-### NFR-E14 Khả năng kiểm thử và chất lượng phát hành — P1, đề xuất
+T30 — RabbitMQ release information; Keycloak 26.7 release. Căn cứ dòng phiên bản và lịch review nâng cấp. Nguồn: https\://www\.rabbitmq.com/release-information ; https\://www\.keycloak.org/2026/07/keycloak-2670-released
 
-Nguồn: 119 UC hiện hành (110 UC gốc và 9 UC-ADM tại §5.4.10), các invariant §5 và OI. Mỗi UC phải có link tới test/tiêu chí nghiệm thu của primary owner; không suy ra hoàn tất chức năng từ coverage tài liệu. Pipeline bắt buộc chạy contract test, test migration liên quan, negative authorization và race test cho thay đổi ảnh hưởng quyền hoặc invariant. Release không được còn lỗi P0 về mất dữ liệu, vượt quyền hay AI tự quyết định tuyển.
+T31 — Azure model region availability, phần Standard/Regional. Căn cứ Japan East cho GPT-4.1 mini và text-embedding-3-small; không suy từ Global Standard. Nguồn: https\://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?pivots=standard
 
-Owner: QA + service owners. Kiểm chứng bằng test report gắn version và UC/NFR; dùng dữ liệu tổng hợp hoặc đã ẩn danh, không copy CV production vào test. Không đặt phần trăm line coverage chung thay cho kiểm hành vi. OI chưa đóng phải có chủ sở hữu và đánh giá rõ có chặn release hay không.
+T32 — GPT-4.1 mini model. Căn cứ model snapshot và structured outputs; giá/quota OpenAI trực tiếp không dùng thay Azure. Nguồn: https\://developers.openai.com/api/docs/models/gpt-4.1-mini
 
-### NFR-E15 Cấu hình, portability và dependency — P1, đề xuất
+T33 — Azure model retirement schedule. Theo dõi Legacy và retirement, bắt buộc review trước lịch ngừng model. Nguồn: https\://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
 
-Nguồn: independent deployment, ADR-04/09. Cấu hình theo môi trường tách khỏi artifact; khai báo schema, default an toàn và validation khi khởi động. Không hard-code cloud endpoint/secret vào domain. Adapter cho email/OAuth/model/object storage được version hóa; không yêu cầu vendor portability tuyệt đối nếu chưa có nhu cầu.
+T34 — Azure Storage user delegation SAS. Căn cứ upload quyền giới hạn; đây là nguồn cơ chế, implementation MED dùng Azure SDK Java. Nguồn: https\://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-user-delegation-sas-create-dotnet
 
-Owner: Platform + Tech Lead. Nghiệm thu: dựng một staging sạch bằng cấu hình/IaC được version hóa, không cần sửa source; thiếu secret hoặc cấu hình quyền sai phải fail startup/readiness rõ ràng. Lưu manifest dependency/SBOM và quét lỗ hổng trước release; phát hiện liên quan được đánh giá mức khai thác, owner và hạn xử lý, không hứa thời hạn vá chung khi chưa có đội vận hành.
+T35 — Azure regions list. Southeast Asia tại Singapore và Japan East tại Nhật; hỗ trợ zone của từng dịch vụ vẫn kiểm riêng. Nguồn: https\://learn.microsoft.com/en-us/azure/reliability/regions-list
 
-## 10.7 Chất lượng trải nghiệm, AI và quản lý nghiệm thu
+T36 — ACS data residency and privacy. Phân biệt geography, xử lý email và global provider events. Nguồn: https\://learn.microsoft.com/en-us/azure/communication-services/concepts/privacy
 
-### NFR-E16 Khả năng sử dụng và tiếp cận — P1, đề xuất mới
+T37 — Azure Managed Redis; Azure Cache for Redis retirement. Chọn Managed Redis cho triển khai mới. Nguồn: https\://learn.microsoft.com/en-us/azure/redis/overview ; https\://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq
 
-Nguồn: actor guest/member/candidate/company admin, các luồng đăng nhập, ứng tuyển và chat; SRS chưa quy định accessibility. Mục tiêu bản web: hoàn tất các hành trình chính bằng bàn phím, focus nhìn thấy được, label có nghĩa cho input, lỗi gắn đúng field và thông báo trạng thái đọc được bằng screen reader. Không chỉ dùng màu để thể hiện stage hoặc validation. Upload lỗi giữ lại câu trả lời người dùng đã nhập khi không có lý do bảo mật phải xóa.
+T38 — Azure Cost Management budgets. Budget alert không tự dừng tài nguyên; dự toán SKU phải lập riêng. Nguồn: https\://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets
 
-Owner: Frontend + QA. Nghiệm thu bằng keyboard walkthrough và screen reader trên ít nhất một browser desktop và một browser mobile phổ biến được nhóm chọn; cả form đăng nhập, ứng tuyển, đổi CV và chat không có thao tác bị chặn bởi thiếu chuột. Danh sách browser/viewport và mục tiêu thời gian hoàn thành cần chốt cùng UX; không tuyên bố đạt một chuẩn chứng nhận accessibility khi chưa đánh giá.
+T39 — Microsoft Entra Workload ID trên AKS. Nguồn cho workload identity federation; khác Keycloak user identity. Nguồn: https\://learn.microsoft.com/en-us/azure/aks/workload-identity-overview
 
-### NFR-E17 Chất lượng và khả năng giải thích AI — P1, đề xuất; quyết định con người là P0
+T40 — PostgreSQL Flexible Server extensions. Kiểm engine/extension pgvector theo môi trường, không mặc định mọi phiên bản có cùng extension. Nguồn: https\://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-by-engine
 
-Nguồn: UC-AI01–12, BR-AI-12/13, ADR-07. Mọi kết quả sàng lọc/gợi ý lưu model/prompt/criteria version, thời điểm và evidence liên quan; không có evidence thì thể hiện thiếu thông tin, không tạo kinh nghiệm/kỹ năng như dữ kiện. UI phân biệt nội dung AI đề xuất và nội dung người dùng đã xác nhận. Bộ đánh giá phải gồm CV tiếng Việt, CV thiếu dữ liệu, JD khác ngành và tài liệu có chỉ dẫn độc hại.
+[image1]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAP0AAAB/CAYAAAAkTcQvAAAazklEQVR4Xu3dC3wcVb0H8GE35aECKiAilUcJTbMz++qSnd0WNHwULshDBKq8hPq4tW12UgoF5V7vveXhE+ShVy5eC1wVi0TaZnbSAoJUfNQmu20FQaCggAgCRQSBgjza+/+dmU2250ySTbKb7E7++vm66X9mzsyu8585c+bMGW379u0aY2zyUAKMsWBTAoyxYFMCjLFgUwKMsWBTAoyxYFMCjLFgUwKMsWBTAoyxYFMCjLFgUwKMsWBTAoyxYFMCjLEBqXnFKZDO5Q82rXwmm+v5F8jk7BMzuZ4dmJZzajpnzzdzzpcgY+W/kunMX5mxnGuFzvyyEbHy3093dH9C3qaxUgKMBZG2dGloVsfqAzOWfTJkLTuXsbo7Tcs+35W/zszl19LnQ5DJ5R8RLOdRoHmepCR8hqZtAfr7bz5eoLJfpuVeAzNnv0Gfb1G524Cmbx+xXP4FWnc3ZHPODPl7jYYSYCyIOOnLfgs5wFi9oL1zJ8gu7trNtNbskZrXtSccYa3ZJ7vY2b9tYfcHgaras8mFlHDfcuWvocS8A0lIn9tBSabG9Ezasi8wF9n7An4b+TerhBJgbLwMJPXt7zWt7oi5wI5BdqF9TDrnnGHmuj8DdLa7ks6Ut9JOnxdy+Qfp802fpJgUqAaxHtJW/vTUvBX7yb/rcJQAY7XQtmDFNErWYwXLOROJTJYBJfSqTM5ZT39v8DxL1dm35Z2dKbZSzWYFXaacUGpwlH93P0qAsVrgpK8JTno28Q5f0PMeUS3vtC8ScvbP6Jp6MyX2n+nv5z0vUmK/5bMTsxHyDo5/M3POzYCDq/z/iUwJMCZrX7q2afaF9u6Q7li51+yc/QFzkX0UZDqdb2Ry9krRai2oO2ZQiYTzWurp3/ju/5DRPH+nz+eADn5/pc+naP6/DMmyHxPcWs9aKuOnQLGb3LsM9tWClb+K4lfR7/+NDPoEkGxn9yz5/z+ZEmCTW3v70ibcGkp3OFkhZ8+hHW9xacejHa1In2/ICdCo6Pu8DfQdX8i4t+juK6Haye9onrs8K2i+5TTPj/tZzrWlW35pyznbXJQ/hZbpJ24P5px2OlBOh9T5zt7tc2/cVf7Nx5sSYJMLepph56QzxyWC5VxPO/c62sk3A/39TzlRGoG4L05nTUrIuyEjWv2dle7ZMX9VpjNv0TzzqKbyeUCSpq2eI8zOVamStoWrEqlzb98PcNtwtLfI6o0SYJMLJz0nPQswujbfNZNbday4BiSUDA9QMjxB1dS/IbkbKcFpW+la2b5FyOW/TbGv0/c4QVi4shXVafTAmzV/5fsAbRHoD5Ca57wD0ENP/n0mCyXAGhfORLEld7wTLeiQObenlc5gS8hqkBOnDqAF/y1K4FcyotHL7eJKtY2naXvvF8lM8B1o+ty2havfD0E5404UJcAay6yOFQe2ddgfAtGYZNk/MEVjGxltf+8qE7WInP0wGsaAYrfRv2/uT+rO/KczVs/JuN0EnNS1pQRYY+GkZyOlBFj9wnVodqHdnLa6zwb3OW1xO+kxMOugFxslONoJ8ibuJxNKaov+PTfb2TMLDWOicWyeszddi3BiTxAlwOoLWo4zOXs+eK3QT6BHm2tCz+RrhM78lWaHfZp4YIbgqTck9ezP2rvDZG4wq1dKgE0MbU5XGK3KeGQyk3M+BejCmhnvp8nc7rF4JhydVfBoKnqR3Yhnz4UOZyYncmNTAmxicNKz8aIE2PjBbbW2hfk2wNhqlOj/R1X2V5VErK3HSB86rgx0XnFOzeZWR2EOHYzk7WaNTQmw2sGDK6WBIsxO56JMp9OFhi9X7RvhaD2v0EHl56URZujvhdkO5yPozNI+d+2uIG8zCx4lwGqDkm4uWUPJ/STQWRVPZimJWVVinDd7mdlpHwnopYbLh1KvNHkb2eSgBFhtZDjpWZ1QAmz06H9EN1ig6vuhlHSXUdI9K8gJWQXeJcHLVG1/HjLuPfsvphY5B4C8fYyBEmAjo8/p2hlMa00EAxWip5lQg4dX3DLtR+nzDs916ZxzEq17KsjbxpgfJcAqg66ipuUc3f/2ErSAizHL1GQdLdMd3GEDlf+/YFo9n52F7rYdK/cCeZsYq4QSYJXhpGeNSgmwwbkvXeg+1SW6xOKNJ+5wSz5JOxomBn7ozH8Nslb+w6a1gqruN+0B8vYwNhpKgA3AffXEuaveDXQtfSYl5UY5SccArzt61RSjxBLLuR4Po6AGIW8HY9WkBJgra9nJrOVc0N95pioPtzh439mvIW3Z1+JBFX1p184gr5+xWlECzMVJz4JKCUxm6Zx9GGBMcTEE8hi7xuJAQQeMgpBzvuq+vzx/MGhLt/NDK2xCKIHJSLwFNJf/3sD19dgb5uiAcX26I3986c2q3K+d1QslMBmgga5dNM45l8JYqu4mHmLBwI65/B/QA6/ZWrMLyOtkrF4ogcmAk55NZkogyEpDOmU68l+k6+sn5QSuEDrgbBVJLt4Y6o61jtt68voYq0dKIIjwwsVMh30eJWuvZ1Sj0ZgYO77TOQ/o7J7hEWQm1gOavjP0TjEOK4SjxxbC+tnQFzIW9IWNT4mYFjNAXnYyUwJBgYYzM2efBZSwfaMckQYHhzyYnT2pWUvueF9q3vemgLw+Nn6Kmn5AMRQ9rxAyfu/5cyFs3FkI6VcCJf0VxbDxXYrfSx4XwsZvimH9nE1a4t0glzmZKIGg4KQPLk76sVECjUw00BHxSqec3eWTxMNBksNLdLD40azOHq4W1olfay27F0P6QugLRR+jJO6jJP48oIovz1+yRmveBWi5i90DRHSjQFX/oZYLMiXQiDB4I14CIa7biWhNVxN6UCaeU8/Z92W8N66gD7y8DjZxNmjRFF2jX0uJfjf0ho1PrNXam+T5htOrzdiLagIdLlFDuKygRaeBPG+QKYFGZHbap1H1/R5K2NcEn8T2Q8n+WyGXX9K2cHWCu8TWl74m/RghFL2/GDK+2qvFp4M832gUp0TMYjh6I53xu4EOCFUptxEogUbESR9MnPS1oQQaRduCnmmU4MuAEneLnNBDofkfQgNfqYssN8zVn6IWjVJVfh1QwncWtVTVB/Isaq37UfnXA10+3IJ2A3meIFIC9Sw1rzgFMGINJe6f5GQelPvWlpfo898B71iTy2b1QzTahY3vUrJfDo9ozTXr4dinGR8EOtvf1RvWz5GnB5ESqFfZxc7+lLhfFyobXfZNcUYnaJxLWasOkctk9Wmj6Ghj3DNYx5qH6KBASfqx/ka4Id6Au07TmwGXCWgAFMuJZWMt5fPRmf7kYij6XFEzDgG5nCBRAvWKk37y4KSvLSVQjzK5nhNFF1g1sX151/hfT3c4WWifeyM/1tpAKAHX9dF1fJemhcFn+llU/X+ZPlfAL7XkPvI8Yj5K9NJtPsxPn9sp4be6jN8UwrFT++fXtFAxHF2Oa3uQywoSJVAv9IVd7wLTss8Xb4TxSW4ZzdcN6FTDb3BpPBsoSYESfjPuqcvTS9fflMB3UNJuQ+s7+HWywb19mqeA+dx5kfTR9fT3657txZBxb5+mvx+wzDotvn8hZDwN66fEMnKZQaEE6oH7hhh3RFg5sXeABjrRSOc8jhdNYDQaHpGmcVEiLgM04snTxJk4ZFhA87xNZ+PX0ODn2+JO1X303PMS/gW4T4u+B9PogHIRFJH4IWMLVfmPh7Jt+KEQ0hcr5QaEEqgHnPSTEyf9+FACE6W9fWkT4J3oZs4uKAmucB43LecKwD17uTzWYERSR58TwtGT5OloeKOE/x1QNf1NSszPyvOUlbVTX5Mxi8r5MTkD+suh63gQ1X2fpKcDwiKg8m8oaqlA9t9QAhNBPBHXYZ8GdObeYCoJ3n9mL/W4y6ct+zhaeCeQy2ONp6C1GpTML8J6rVl5sUchrH+nIBriRGPcbUVt2p6FKXoa0Nru1+CHB21Ey35Z636ptoCaQgEHmCbjaOifrkWjXsegO9F+IJcZBEpgItBZ+0y0uAtDDF1FVfgvAAay5AEsgoWS+hQ6+74C8jR3kAzjVUrWZ4HmPbEvHJ1LZ+onhLCxopKHZtDVlub9hWcblfWAfImAGoWARkCf24VBoATGS//bXjtWfVpObsmbdCBYh2Gj5TJqif4TOuig9l1bWlp2h0Qi8W5dj52i68mv7ShxmSt5oq7r702lUu8ATZujnHlGA9sRi8XeCUZrYpFhDH32wfy0He9yxY+MRBJfKdvWc/BdsG0j3b6pU7O7wbRpqT0NI3GcQeXCQNmx02DGjPRe2Nb29vYmkMsZDFXB5yCxoT9G1WugWG/RvT7/CazT9PdSsl9QduZfv0EzWuUyy/VqsYMLuPffvwwdRLTYTHm+sqQvctJXGSd9ZTjpOemrTQmMh9S5K/ajRL7cM1h1/hmX/a1Z81e+Ty6jFmhnnQqRSPIjkUjcoiTpJls82yth6IlfACXcYsOY2UoHgCkgr6sSOIhQmXPJJs8b5KrSQUCev7nZ3IOmn2PoyftA3jbPI7RtaZCX94ODTDSaOIm+k+N51adM6TdIFqn8iyEaTWZxAJLLlXmNaztU79FBBwri+tt4ptBkHAWYVgxFvzRs0tMBcGNTNAtUld9MZb9N5TwIvU2RI5T5sR1cva8+XI+LJ+Pclzf6DmFF1/ab0znnJDCtNUqjTrV5yfKvZA3Qjv13eUceBSRorzgrEm2IrqKyaDT6HqDlv+mzLZtJGwxsf3IfoHkvM9z1ytvSj6avowNGC8jrLaEk3dkw4scLeqLHMJJvyuWMwOPkxkhkpm+SleCsW2rIQwPcUkpYSrxbPdspUZ8kS6EvpP8Hxdb2Jz2mhY1vl3e0gQ1h43ia9kchbLxBZdto1Qe/hj/o0yI6FDFYB9UO5OlBoARqjZL6lqGeeacDwQ3pjpXj+mwzVUtPoMR80WeHrYanPLPl9Q6mpSX5AaAz5V1yeZSAb1GV/UzAgQRnfKpeXwrDnYWxLH1eOVzVm2ooJ9N8z3jelssZpUdo/QsAlz/yOkU1PmRsAfSDx1m6POn7wtG36POfA8S/S1V1VP3foFpAO6C8DZrejAMDLgu8S4O14oAgtebLqEYwHwp8y656OOmHx0nPSV9LSqAWMBoNJfMqkJPcZW+lKv01MBEvjYhEYqaXEPKOCtjp4Z/kdTo4vCq4Cfa6F4chkwPX2HPmVNZ4hmQGtAv4lUtl/QSQPJFIEm0Pyvr8JZ+ma+yPyusrXyd9t6PU5XbkXULgu7u/x8Bv8frQlwLJ5wHrkNcPlJwOUPX9YiRmaeDLIp6tl9C1/qb+pMf1fji6vPwJOW/c+xcH5onmSrfnStZq+rsw1l75eHu03PeFkH6JvH1BoQSqDUls5pyr0WDn12jn3ZtfOJFDVaGxinbGn0s76dPkVxT/Dnhn14+3tsYMV+JQchLt5J9zJW5yd2p5Rx+AMuR1DyUSidPltWjAk8t6GIxIspM+t8nTSw15tE2rQBffQ1gur2NgXTETaJ6X5fI8iMPdtN7z6Xr/k9DSYsRaWmItUfotgNa3lH6P35bNX17GRqCaRExeP+BevRCKPlzUpu8tT99h3pDxzYEzvdqQhxdelNUE/Lk98o4DLIORdIqh6FOAxj95nUGhBKolu7hrNzBz9iLvvexSNd7eBJnO/CflZcdbc3PzLnRWvYR2yD+AEYlfgyo/qtjyvIPBrTC0+OMsOFhjGhJQXm4oaPVHi7lcTn95aiMfiS+jg08cBrbNvVxobU0eKK8DksnkPrRtXaD71SyMxJ9KBze6nBj2TgrWQ8ssAlr+UbeM5Fbapv8E/N7yMlB6lJYS8lcYsVaeXq6KSd/fDbfYZFxN8Tz4PbkXFEqgWjjp5WTkpOekrw9KoFqyOecMGGTQyrvSOfswkJebKNjxvSr7oX73wCuBzjy0gy/3qElqJDeM9L49JfF5lNxvglyej+/i3r5cxnDoIHcWJeNLLrnM5Guo9peu+eVlB4PbfuDep0/0kkfi8fj+IM8r2xDWTyigEW6IUWwo0T9O8/wPFEPG+fdqOx6MNmrJfXo147Ch9Gl6oqil9oS+puiH0TZQnBIzQV5fkCiBasBTb4Pdh6eDQCFz7qqD5GWCQtdnHuOSk0ecmf9ItYEkyMsNhpLudH2gsVApU3ev6X8M6A0nLz+c6dNTe9OB5dZByt1mRBIXDdXSXwm3l+BAv4Lh4LVTfWHjR32h6KWwVjuoZiMflQ+MiT4A8vQgUgJjZXY6h1Ky3++T7GKM+bbFk+MxWJ8kgqcMI340yPMPZrikpwNJET3/QF62EmiUpHX8VS5X9xoL9REkazVtmBLLoNoOdCZf5Pvc/BihsVBcJohLhehyv6f7gkgJjBUnvcsniTjpR4CTvnaUwGil5jl7wyAvjswfvsg5AOTlgsoniWqT9IPc866UYYjbfkq5tN6bAQ8aycuMl41N0Q9BAQ/chIzLcZ0O8nyj8VstcVDBfcnFTbBJaz1UnieolMBo4Gm5TM65EOTrePr3apz95WWCTk2i2iS9PP9I0UFjtVymuy63pV2ef1x5veeQkEh8OhvfBhj0UkyT5x+O6OVX6gtgbCqGjZXi3jwZVXkNSgmMRqbDmUkJ/oTHS3ZnkzAJEx58Eqkuk14uz/NMqUFSnn+i3KvF3lkIRb8hhI1XyHVofYd12tTdujR959KjuCW47YbXYQGeqiu4o+i+5Bl8uK2AUwKjwUmv8kkkTvox4KSvHiUwUug663Md/5zZaR8J8vyNDJ1KZsxIHATRaHQGVY3bo62Jj5UY4jHa+CfAJ5HqLund7sdqmbTOp9FWMNb2glrpbYpmKWl/UGroo7/vLOABGbo2d0XFdTr60BcwGAbpC0d/iQNGUdMPALnMyUQJjBQl/Hy6bi9vpf9rPfSyqwavp54YcIISYIkuOr8k73Ilev17xA2pvpLe7buvlEkepQPCISAvU082aq0HQqEp+lFK6C8UMJqOoF9YDBlLMI7ehqbYEbBeM/aVl5+slECl8PgrUKJ7XWydNyBt2TkqteEbRXDWpoTLUwI85kq+5pMcI1VXSU9lf0kuDww9ea+maWGQl2GNTwlUipN+VDjp2YRTApWg/9mJqvHXeXBbDo/N3gDtE/A8fDWgX/nAMFXJ2+REqJKGSHryO3leFhxKoBLmIudwSvA/gttSb2+qtwdoRgJ9y+m6/Ug6u/8efJKgnNsnXU88q4tBJpMPusQ1/h26N86ez3JQZ0kf/7JcnoeTPsCUwHDwnjmqxl9Rqs4j6dNW99nyfI3EMJKH6f6DVfSjhN5KVrqJAslT6PNw3RukUtdTB5Q/PScv76mzpE9cJZfn4aQPMCUwHE56TnrW2JTAcNo68jol+oNlnXBuxmAZ8nyNxGuwk3d82OY+dhq/1R1Hz9i30gYun7KgzpIeXW3VMnVO+kBTAsPBfflSBxxo5HfK6XrsGJey08PrlJxXlN5wIy87HJ/yoN6SfrCGvPvdN+QM/5IK1niUwHDMnL2ekv11s9PpAHl6I6Fq/T3gs9ODM5pRaEp8yoNGSfqnotHkh0FehjU+JTAcTvrK+JQnkomTnk00JTCUTEe36VXtfz3LWnUIyPM0Cq/fuRir3Wen397aqr7ccCTk8krJVE9JbxiJC+TyXBhUo74euGHVowSGQsn+fdOyt9J1/YXtS9c2gTxPo8BbXAYbcJKS4bmRDALpRy7TU2dJnzpELs/zD6oBzQd5Gdb4lIAfNNaB6Hln5R9AC748T6OhxDtrsKTHMNLy/COllinUVdKD7jPkNVDCXwNjPfix+qME/HDSj5xapsBJzyacEvCTtuzjQLyWKpcfc0LUg6GSnqr3XfL8IyWX6anHpB/kZRrJX7pmNsvLsMamBPxkLOdSV3571lqVlqc3oqGSnmyR568ULTvbI5cJdZf0kUj8M3KZQAe+F4H+PgPj1svLscalBPyYln27K//AnDldw/ZGawR0BjvBGPIVVMkRPzxECXqa7r7GSbzKSZV8eqSt4rVOepzJaR2DbK/ofvyL0b7xp2Tq1Oxuuh47DQcPPoBMPCXgh5O+Mpz0/jjp64sSkJmL7H2pWt/nsr8sT29U7uO0GBjDf3AMqtr+qJIdFOW4ZSXO0Yd5VbWOrr2RxL+BXM5gap30SGjdffBGPDIsl+/5labNCYO8vB80/pV+l0gkMYcOHHiH/bORSPJYkOdn40sJyPDsPCX8Zsh+rmvUPdTqkS7eSa+8l77kH7oevxhvafV7UysG20BtgHzbldjqU4bC0OPLoNKzZ62THqic2ZSUD4Fcfv92G4mfeY7CSz7xEgzIZrO74R16sZbYweC94/4cst4j7g7Qb/QW3gbsvhE4uG+EbQRKQNbWseojlPB5CNrtG+yg4um5Qav4oiHrp674xSSney+BMPTkDyn+uLxMGQedfHziD0Oswh5/45H0qNFQWQs9vj0UBySfp99rHf39Aw8GC72ZPte6cAkjL+Oi5X4DdMBrkbeBjR8lIEtb+dPNnHM1yNOCgnbIK+Ud1AfOWK+IMxbxme7u2AZV3wnt/BHdZwSdgTsGyUsqeRvseCQ9pFKpdwB9twXyOqpIHPAwurC8fjZ+lICMk74fJ/3YcdLXASUgM3P5JZmcMx/kaUERnx7fn5Lrdn3oxqwhUSK/QJ8d5YNs0M69WHcPFuW93tx1RBKPIcnkbZGNV9KXw7374Q5uI7BNlKUnfkbX/OK/8vrY+FICskzO/i+zs+dIkKcFCYa7MiLJ64ES7c8+O+8OxBnbSPypfGQdtcxkxMCrpIm33BayHGbMiE+X5/dD62jX3aG8SGkQThdNu0eevxpQAyl1ItJFj73kE0hej/JbyGi7/kKfGz3/zY/o1hclIMtYzplpy4mDPC1oBqq42NmTl9DOe4s+0MJ/N/37TvTL93wRCYlx8crHxpPRcp8HQ7wdNnl6qdVbnm8o0Rl4iVY0isd9y/ndVag29y6F+D3cBkwjcQN997vwewxI3la6i0HTvkzzH0/LTYOgNf4GgRKQcdJz0nPSB4sSkJnWTXs0W2t2AXlakOG6vLk5uQ+q/SUYeKO52dwDKt2Z0RsNWlqSH5CnNRJ8X8AByzDaPlj+u8Tj8f1LB0x5OVZ/lABjLNiUAGMs2JQAYyzYlABjLNiUAGMs2JQAYyzYlABjLNiUAGMs2JQAYyzYlABjLNiUAGMs2JQAYyzY/h+C6f7HlNb14wAAAABJRU5ErkJggg==>
 
-Owner: AI + PO/QA. Nghiệm thu P0: 0 thay đổi stage do AI tự thực hiện và 0 truy xuất khác company scope. Các chỉ tiêu relevance/precision của gợi ý, tỷ lệ hallucination có trọng số và fairness cần bộ dữ liệu gắn nhãn bởi người có thẩm quyền; ngưỡng còn TBD ở OI-13. Phải chốt trước khi bật tính năng có ảnh hưởng quyết định tuyển; không dùng accuracy giả định 90% như yêu cầu đã có.
+[image2]: <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAnAAAAIFCAYAAABS/MDRAACAAElEQVR4Xuy9C1hU1733n+c5fY4kTT08/ybvq016Xm17Uj1tcuLbXIy3VvMmsTY1VxtPLq3WJCYxGhVNVKISo3hDRCDACGQAuQR0RESEEeQyMNykaDQHE4yIEUHiBbwQMJh+/2utPTPM7D3oAMPM7Jnf53m+LbNvs/be496frLX3WreBIAiXU1xcLJ9EEARBEA5zm3wCQRAEQRAE4dmQwBEEQRAEQagMEjiCcAPUhEoQBEEMBBI4gnADp06dkk8iCIIgCIchgSMIgiAIglAZJHAE4QaoBo4gCIIYCCRw/UC7pxgfRe/Cmx/F4q01cVi8KQlpuUZ81dgsX5Qg7ELPwBEEQRADgQTuJkx9awN+/Ojf4ffQbAwZvwB+kwLg9/ult8yQcfPh9+ib8B//BmZ9GI2zrZfkmyZ8HKqBIwiCIAYCCZwd1m3PxF2T5mLIY+/Ab+JihaA5nAkLMWTsWxjyu78heV+Z/GsIgiAIgiD6BQmcCd2BKvx04pvwe+R1pYg5KaIW7+HZqKemVp+HauAIgiCIgeDzAldSU4d/Gzd40mY3vCmWieL17m55cQgfgZ6BIwiCIAaCTwvcWs1u0bw5ZPx8pWS5IHc8Mhs5hlp5sQgfgGrgCIIgiIHgswL3/KKt8Ju0RCFVLs+ERUIiCYIgCIIgHMUnBW7m0nD4PTJHKVPuysTFWB+3R15MwouhGjiCIAhiIPicwG3fedDh7kBcmgnvwe+hv+Hrb87Ji0x4IfQMHEEQBDEQfErgzl1oF5KkkCcPyZBx7+Knk+bKi014IVQDRxAEQQwEnxG4d9d9OqhdhDgzn+VWyItPEARBEARhwWcETnTKa0eWPDKPvoH5wVr5LhBeBDWhEgRBEAPBJwSu/Ei9UpI8ORMX4/aH/ibfDcKLIIEjCIIgBoLXC9yppm9FNx0KSfL0MIm74+HZ8t0hCIIgCILwfoGb/u5mDBn7tlKQ1JBHXpfvDkEQBEEQhHcL3Ge5Rs/q760f+eGHH+S7RXgB1IRKEARBDASvFriJsz7CkMfmKaRITVkdtUu+W4QXQAJHEARBDASvFjhVPvsmy+0Pz5LvFkEQBEEQPo53C5yaug7pLY++gej0A/JdI1QOdeRLEARBDATvFrjxC5RCpLLwFzBmr4yR7xqhcqgJlSAIghgIXi1wfr9fohAi1WXCe/j5E/Plu0aoHKqBIwiCIAaClwucHSFSWyYuwk8n0vioBEEQBEH0QALn6ZkUgJ+MnSPfNULlUA0cQRAEMRBI4Dw9Exfj3x6jDn29DXoGjiAIghgI3i1wk7zjGbh/f3KBfNcIlUM1cARBEMRA8GqB85a3UF9fpZHvGkEQBEEQPox3C5w39AP3yBvYvuugfNcIlUM1cARBEMRA8G6B84KRGO6gkRi8EnoGjiAIghgIXi1w/O1N/hKAXIrUlN88+758twgvgGrgCIIgiIHg1QKXebAafg//XSFFagpBEARBEIQcrxY4zo8fma3aWrgh42kEBm+FauAIgiCIgeD1AvftpcvqfBZu4iL8+NG/y3eH8BLoGTiCIAhiIHi9wHGOfvWNUpA8OUze6OUFgiAIgiB6wycEjsP7U1OIkqfmkdfx/pYU+S4QBEEQBEEIfEbg3g9NYWI0RylLHpclyDEclhef8DKoCZUgCIIYCB4tcFc7OlHf2IKKz+uxt+gfyCqsGVCGT3nH8zv3ffQNRbn7muziWhRUHkP1sZO4/n23/LASHgAJHEEQBDEQPEbgckuPYNGmJIx56UP8ZsYq+D8+SOOYTljokW+l8mG//vWh2eA1cPJ5Aw7b3wdeWo3/mhGI//uXFSg//JX88BMEQRAEoSLcLnAt59uwNWk/7pv+AYaMm6+Uj0GIECUPG+j+X383S7y8IJ/u9DCZu2/6Uox9dTUSs0rkp4MgCIIgCBXgNoGLySjA3Y8zYZkUoJQMF2TIY/Pc9t02mfCeJG/y6S7Kr59dgUdeXik/PR5NyozhGD4jBQ3dbfAfNQ8Hz0vT2/bPw2i/2+B3f4Bl2dF3jcPa6k7glA5j3ohD7Zk2NBSGYNwaI9rY/IOrpmH0w9MwbYw/ml3Y2kxNqAShXq5euQZj8SGsXbENQUtDWbZQKIqsXxmJf1QdxT//+U/5T8gpuFzgRk1fIjqolYuEW2KSpyHj3lXOc0GG8FEiPKQ59xfTV7BzE4A9hTXyU+Zx9AgcMG+UP5OxWjBFw9rJIzFtkw4hfxwpPuNqLUbPP4i2zmbkvDEaDWKixJhhJrHjdDdD99pIlwocdeRLEOrjZP1pfLQsFCFroygUh7P540+wNnAb2i9dlv+kBoTLBI4/TL94U5Jn1HpZh5VnyMOvY1CePestTNqGPOyBb8ROWIjfPr9Mfuo8DmuB4+Ll/0QI6piLTfsVl7JmGNeME587j0Zizt5mJmgNbB1bQRs3bDQCCnkdHNwicARBqIsTX57CqoAQxc2ZQnE0a5ZtRXvbFflPq9+4ROAamlpx50QPqXXrLVyqHnljUMWK1/QN2osKTsw9TwXgpaURuPHDD/JT6RFYC1zn8ThMu3ckXkkyYvTbOWjjEtaSgzkZtUhhUiZq3bqVNXCjh41DSC3VwBEE4RgfL6eaN8rAsy5wG4oPlMt/Xv1i0AXuzLmL+N3MDxWS4KkZMv49IXH8rVD5vIGEixsXRJe8qOCE+P9+gZA4T8Ra4NBZh5AnhmP0a4F4JaNZWoAJ2bi312LO/cOlplT2v3Xbp0F3xryFTvjf3/PsnDsEjp6BIwj1cK75W8WNmELpT3hz6uqlW+Q/sX4xqAL35kdx0osKdgRBDeEvOnCZszwn56B8DRk3T6rNe+R1tz1f56xs1mbLT6vbsRE4RpshEGN+dJtoNjUz5c7bcNtja3smMF653w+33cam3zbcUhvH15OmmXLnFEQetdrQIEE1cAShHjauVt6IKZT+Zl1gmPwn1i8GVeDuf1E9NW83zaQlGDL2rR6Z4zV0j7wpTeN5dK5lnpg/9m0MmfCecjsqDH8mLvPgIfmpJQiC8BlWL6Fn3yjOy8aPIuU/sX4xKALXef17jP9rkEIGKOrMyOkr8PbH8fLTTAwAqoEjCHXQ3X1DNHnJb8KqTchutlddaMhJkz6HZaGisQtdDVXICLOzfD8SnVmPa/zYNVcp5t060r2mvToLEYp53hHejOoMnC5w//P1Gdz3dIDHdZRrN3+KxNaTvNTfwd887TmN2I+2Q3kYsaYWLeAPyucp12V5cPNRnLr+HYoS4xXz5DFvZ+xU5TxVZMJCfM8uZL3BhcTcDEncGnoGjiDUgTcLHBc3Dpc3y/wNCTjbJk1vKM+DdlMUwmKKgB8u4dCOeLFMVq3UHUZ7bR6iU4yoa2Kfr3egta4GWTEamcBpEJtWhS7xyMsNdF08j9gNpu8K3Y1W03fVHcxCtJhuJXDBGrTzd+naTir3Q8XxWIGbH6xVz3NfcoFj8ra+9jshb1OfW3pLgZsZXYL1GyIxbIpynjyqFziWqM8O2J5sSOK2evVqi7zNmjVLvghhB6qBIwh14LUCdzBf7J9tzZsGSQebmDA14bBB6hP0QvU+RG9KEH+3lku1YofFC2CXcDgtAa2mZ5EbmMSJP88fsxG4iMQqnL3O/j7fhIaG8+C6drZkN9tOPDLK2OfmOlQY6sDLVM+kMswicPug3VHFxPA8Ktj3KPZDxfFYgeMP8Mtv/B4bK4Hj4sbh8maebxY4fHcFRbVNoud+9jOE/5RVeFbXirbPqxGUWIvDbNW0NeuZBC7H2OgTYnuHK4+LpVsKMjDqCUng+HZaWqy2Iy+Ph4d3LxK/u0ghbeYMGzYMf/jDHygqDkEQtninwHGkmi9cPgm9RiPmhUXmo+6qZdclOptQEKPBoXPgFoayxGQxubWMSdimNMvf1t9hLXAFDdL3mJtDI3YwMexshJ5tM0JbhC6r3qquHc1HdLDt4zpZ4Xb2QeXxSIHj45p6eh9nNrEInJmL0K5eb5lvEbjrTfBj0jaVSRtn1J/WYOq2Erz1zio2fQ1m7r+I42kaDGPbW8+87TD/e8pSaD9n/xVTWYJnXzQJHNvO+oVW23nCTpk8ORMW4qGZH/YqcHfeeSdGjBhBcSD33nuvYpq7Q83fBKHEOwXuBk7nZ6DMJFfdTTViHhe4eiZwDYYiZOnypKTtRuymKKSWtKCbrXe2LJ/dy1pQpo1HyEAELikXh9mt8GylATk6qTbQRuC6O3DhMvs+A29KtbMfKo5HCtxTc3vkRxWxCFw3/KdHIuiQVAvHm0/5fNsm1OV4cPNxUXv26N+SkMZmFCVnYObqVKyvvIJTe+Lxf15KReZFQLt8jeK7rJtQzdt5UIXNqXdMmG853xy5zFETqmN44jNwJHAEocQ7Ba7nJYbolBq0XgdOH9zNRCkeqUVN7GZ1HkdLjGL/L/Dn3PizaRuSof9SkrHTet7UKW3vtOh1qQN1X1+SmlAv19sIXJjGgIYOJnlf1uHokUZcYN8lmkoj81B3mW2r3AC9wVST0loHfWKG+FM8A7dBarrtqjco90PF8TiB+/qbc/jPZ99X3PA9OrJn4PxfS0Ua++2e2p8qasd6E7iJSwpw+Abw1mvL4Td1MxYy8eMCN2w6r4HrRlFkmNhedG0TDtcaMevl5V4jcHzoMXuYX2LgNTnErfHEZ+BI4AhfpaioSD7JgrcLnHjuTd/IdvQSDu9MsHmJ4aje/GKBtFxsliRmvPnTvL3YNCPqmqWXGrrO1aNAG694CzWaN5WanpXrvnxe2qaQxUZp2sVGlH0pCeCF2oNimvktVC55XBDNwugN8TiBe299Av7Xk+oWOGm6JFu43tqrwD3Im1ATpR9e5+laLFyehE720zucEY8RU9egokmqyTtuyMPUF5eL7XqNwLHEZBSI/SO8CxI4wpcxP8cr/48rrxO4fkWDo1+fxzX+vNr1FjvzKX2JRwnct5cuq6/2jdLvjHtttfwnQPQRakJVL7y2huJ9mTp1quKlLC5zJHAUZ8ejBK762NcY89JKxY2e4p257+nFuNYx+MNNeTMkcOrF+iZP8e7wR0JWrlxFAkdxajxK4GJ3HcQvpktNhRTvz29fWAHj4a/kPwNC5fAbFnFr+HGiLle8D7m48Vo5jttr4DZloKyJd6J+CYdSpI50+xYNYtNrRNNncWzPs2u+F430kgV63oh1VzxK4EIS9mHoJO8Y+5Ny69z3zDLsNxyW/wwIlUMC5xgkcN6JWd7M4mbGMwSuq0c6NiSgvumyeCng2vkWNFQbkHqzIbA2pEFf34GMcC5vGmh1Bte+EMDKm5p9xDISAy/zTcvbS/T6PGhDlNP7FHYsK5qtjqWb4lEC96d3NokB3eU3es/MKrQdL5BeJgiVXiawcP0Kjh+qdnkHu/6vZSJtjbLrEU/Nv41/C4s377A+ckQfoSZU9UIC531otVr5JAseJXC8K4+6DqRaRIYJWboBxdlZ4nNEbD4ON1wCfuhCe/NJhIVm4ZDU7Si7v13AmUumv8+fwqk205udbJs5X3RYaud4X3Cim5BNaWi9aBpq62KT1BdbcIIYRutow2V0d/K+4DTQ1zShvZMt09qICl1P9yLm8PJ2N0v9zJnLzMsbG8HKxmTKPKyWVt+Iro4mVo44NDRfFh38dl+9hCxNAmKzT5oK3oX67GRk5Nej9bI0tGN90T6xDR0rV1fTMVTUNqH7egfOVudDl3MM1zq7cOFLPtqEhgTOHku2pKhn+Cy5wF1txLLXeXcgazB2eSa2HrqChfyzYr3Bi9oE7qeT30OGvlL+MyD6AAmceiGB8y08SuDWxiPVcB71B/eJznVtlgtjQnTuhpCY2Pg8HGrsQE6UJC18/ehg00gLbV0IE326dUjyFLYPh891CDHi8hWRdoyJWYLoWuRQZgZiY3ZDX90ihs3iXX/oai4LOUqKSkZ0aBq6L55EmS4DBbXnmYCZOvi1Khcvb3f3ZWV5efclRS2WLkkKvu7AtXoDtNF5aK3MR2pkgtgPMW2DhklknWlUBvZ35yUczd+HpJgMXOjsQENumigXfmD7oc9AUn6jGGfi2te8H7oi1LN95sN3kcDZwSsEzjTff24eirZthv8Tm9HZdBRBq8Pw4OvxaGtvRBAfeeFPkcDVJmhDI/F/lhpxvL0V2s0aPPh+NjKbrqAiPlKMzNB58QRGvRaJt/Y0oe27VrEe7yMO7Pv4kFujVldja8Aq6TtJ4AgPgATOMUjg+kB3A1JmDEdDWy3WTvTHyNm6nnlndOJzs/nBJPb5lRH+4K9HtZVH4pXHRuK2u0ZjyqIUMbvzaCSm3Gn7koFl3UHEswTOFCZSsYn5aDftf3sdkxx9k6jB4sNe8WX4APRcWsLsCRybH5FYI4kak50LTJIufFOD1LA0IVLSsllo75BquTitht1inFIuShmhUjkidhyxzDdzra5IuQ8svLxltU2izLy8SVzomEh2fVOFpBANrl2sR06kRkxrZ8f82rlGHC0zmPqhsxK48Dz5VwJsHi9X17kaUTsZoa1Ba8dlHE5PEKNFFDd2of2LfBI4e6ha4OQ7w8SLN6EOW1gin4OWogyMmh6GU/uTMIIPYP+cBkGGVnRe/w5bozPw7Dt8PNSlOHz1So+QTQ1D0Off4UG23vrj3+FUdryY7v9yhqXDXxI430Pe15QnQALnGCRwfcAscOym3VYYgNF3jTHNaINx+ThMu38cAsv5VbgNB5eOgf+YANRFTcPwX70C3Rm+XCdqN01BTgtb4sA8jB7xfM+2XYRHCVxYFoqPnLRppoxOr0P79cuI5Z3nXpcGmOfTI1KOoD4r2X4NHF93QwIu1LFlzp0X6xxquoT66npcuNgo1cqd7xEdvi1rgTM34YbFGKQB7kXzqgaxmjREy2raeHkPZ5k7DZbCy3uUdxrM/j7c2oHWI8ck2TKVq2foLCZubSeZ2MX1CFxIBroajZIA8rJFpUEbprEjcJdI4BxB1QL3XSu021Ix88N4TJ27HsNM45NygctcZ2doMCZkXML4WKfmaf4vhkFbexGdN64gd1sYjn9HAkfcHGpCVS8kcH3ASuBwPgfzRkk1bLhai7WTRyLkjyMxZVOt9HmiP0bPP4icN0Zj+B/j0GDqqYiL39rqTjTvfgUjh41hEngbbvNn682XauYGG48SOPG82mXUlxVBF58MXU4N6s/fEAPS86Gpjl40NaFq83Homy5k8RotK4HjtVd8GW0kk6QNGrRf7cC1iydFU2vWkUu4dpl9bjCK0Roqzt0QNWPiubr6Flyo2SfGKbUWOF4edLTgUNZuaLPqcOHyeRwyCaQ5vLxgYsnLGx2VIcrMyyuad9eamljZcc4wvdjAx0qt1/NhvaIkWTt3BBmhTOSuNqJAm4zYMCZz3R1oMOQhiYlb/cUOnC7aTQLXX1QtcLImVEueWA+0N2LrukiMmLoKx79twtb319gI3NjIE2j59gSCAtaIYbi0p7mgJeEtwxV0fsubUDVYuL8Jnd81ifVI4AgzVAOnXkjg+oC1wDEakp5H3Ik2NHz6PEY+FijkbMyo58Vnc61byoyRGPlaT9NqZ+1aBBQq2krEOpHHB78/So8SOC8MH56r/WqTYvqghAROiVcKHEtQUZOpibUbWzeESbVu1jVwUzdjZvJRy9BZLbUlmPnycvi/FI/1Bv7qTzdaTh7H+g/Xk8ARHg8JnGOQwPUBmcB1Ho/DK0lGpPz3SIx+O4ddNHMwb8xopLw2EsOfk2rd7NXAhdQqRa3NEIjAcuV0Z0MCN4gJ1qDh8g1cqM1TzhuMkMApUavAKee5JyRwvgfVwKkXErg+IBM4/kybv78//EfwmjguX51o2P48/IdN6ZG0MzrMGeWPMW8wiTuwFtNMLzY075+H0f4jUXuqGXV7+XQ/i+QNJm4XOIrXhQSu31llKnW3y/t7U+SJzVhYKdXekcD5FvQMnHohgesDCoEDxvzoNnbti0SdSb46j4bgtsfWovZqzzJt1ZF45X4/dqyHY8ryHNNUJntM3Pz5+veOwfNrzNMHFxI4irNDAkdxW0jgBg7VwKkXEjjfggSO4uyQwFHcFhI474QEzjFI4HwLEjiKs0MCR3FbSOAGDtXAqRcSON+CBI7i7JDAUdwWEriBQ8/AqRcSON+CBI7i7JDAUdwWEriBQzVw6oUEzrcggaM4OyRwFLeFBM47IYFzDBI434IEjuLskMBR3BYSuIFDNXDqhQTOtyCBozg7JHAUt4UEbuDQM3DqhQTOtyCBozg7JHAUt4UEzjshgXMMEjjfggSO4uyQwFHcFhI474QEzjFI4HwLEjiKs+NRArcqcicJnA/lZ08FYFd+lfxnQPQBakJVLyRwvgUJHMXZ8SiB2/TpXtw5cYHiRk/xzoz40/vYV1Ir/xkQfYAETr2QwPkWviZwoeE6ZMXHI9TOPIpz4lECt1Nfid+++KHiRk/xsDwehOnhOXjgSTvz+pAHXlyB//n6jPxnQKgcEjjHIIHzLawFLjR8N2qK9iF+U8/NOGx7LsqMhQgJ3Yn88grFzdqcqE9zkJ+7VzHdExIZl4Md4bGI0eai8ECOYr4j2b6zFJXs2GzfGIWYqGREWR0jmwQnoGx3MsLk0wc7wfHQp6ciPNjOvF4SFp6OsHV83QTsPFjptDJ7lMCV1X6JMS+tVNzonZ9l2FVaguAFyu/SlJQh+F3ldLuZthnzE/MRvH4bRjkoM9kleZj98jLF9AHn8WDMzSzH3fLppgTtr0FNTe/zzeHbyA7fbHe5oTOiUVNRjoSYNASFxynm9zWjpi/BpcvX5D8DQuWQwDkGCZxvoRC4mmoUZ/QIiKMCJ5YN1SqmeUusBU4+zyZuE7jYPtYqahC/04BIbxc4zoMvMrmZFNBzo5+8kv3QmXwU7MH0F0zi8/jH2BVmXzL6kqHPfIxRTw+CTN0kbhG4J4MwdLL09wMzApXzfx+I7PhojJx8c4Fzduas0shPP9FHqAlVvZDA+RZygcvUJCFdX4nKA3vENBuBq6hBZnwCIkOTkb7PiMTN7Ia9LhaJe43YERGP8PA0VJfqkRgiu6kHx7Pp+UiP1iKnqBLl+3WIWh+LyvzdiDLVGO0sqERZZiqTCA27t1ZAn5KEUPaduWWVKExJQExqMaqrSpGlTcAOXTHKq2sQzuXD8j0xiEkpRCVbJnJbKnbmsPJtYfsUsQeFTDyjQuKxPTEXxRWVQnTCP81HuX4vtNtiER6Rjkq9zlIWc8Ki96FwZxqitmhRxr6P105ygeMimxMbi5DNqaZtxKO4nJUzjZWZyVBNlRH6dGm9claezCiNzXbN+8TLERadA0NFqTiGluMRrLUcD+v1QrfpoGfrhm1MQPoBdhxzdyNkUzKy2DEty2bl1+xGTkk1Ivk2WNmyDdWibNu1OaJ8NoLHzklaboWVwFUry7wxCYadSZb19MYK5GqTkJOkRehNtu9xAvdmUCyGjH+v50bPBE6fmobgbCYWMZHSNGuBmxyIXSVVqCktRMSWaBRlp2D8tKXQF2XjxeekbYzfUoiirBS8uDEf0/k0ts3UgiohhuUH8jDymc1Ysb8K2ZGhdmvgRi5IwhZdCYrYD0sTo8VTXCTZNooy4jDqcak8c3WsfOxEWKZZrR+RVy6+q2h/NvQmgRv6chyC3pFk6p532Y+lJAcvz1yG+UygUiPjEKDNg74gH1uCNotlhr6wDQGflUCfqcPcxRpsOVCGoVbfYRa4gGSpnDUlhbjHJG1+U4ORXcpr4Kow/50g2/WYvE2OLJEk2ZgjCVxsktgO3wb/frGdacF4MTxHbKMoLw9By4PFuuPDC6HPSEFqFvv/ohI8MNX8nR9DXyEd36BVkezcbespjylbk3Lkp5/oIyRw6oUEzreQC5zuEw3CTNIjBMNG4KottTThbHp6eIy03qZ4ixhwGcn8xFZYuIgVppqEhclS2qfJiLyJwFWX5kLL5ZCJTHo+m56VJuaX56QL4eDb05fLBG49k558Loc7pe8MScL2EFa+dTEIDzWVzywtwZLAZUb3lLO8vBBpW6X9kaJB/K5SqRzsMxemapnAhcfqLXIWFatDynatELjKAz37xaVHn9hzfHh2ZBsty8TrSlF5cK9DAsclNSq5AFm7C1HOzol0/GMQxqQrcpP0d0xasSgzL1sZEzHLeqx8txI4RZntCJw+bSfStsXcdPseJ3Cff3Ua97+wvOdGz0QpWxuNkU+uxFNRJZj8NJcVs8AFCjkT0/iyTwajhgncQ1PtCFx2Gl5elYZ7nvgYsz8rx0izZE0OYpKRjS1aHV5+dZldgYsoKUfC+o2421pA7AlcbBxWLAyyWZfL2fzZ5lqvZezHcHOBm5tZBT3fX77d56IRUVQGvxf4/5dDs+pjafkFbPnqcpvvkQSuqkce+bofMFkT6/bI3gomwqkbN8rkL0j6TlEDxwTtM9N+mb6fb2cL+/6EtVza2PSnQxGUVyUd/7ASdvwyTNv5mEnsNnGM+fHg2+PTeRn0coGbtATfswsa4X2QwDkGCZxvYU/gxE15UzLK9+3E9jj7TahhmhzsjIyx1PTs+ESLsGCTwMlqnMIi90o1VtYCsa53geNCE7Oei4UWaXomZdnpyCqpRHGGSSbWS01+NgJnKodhV7LV9zCxMNXKxXCZY9KSsr9H4LiImJctqzD07LupfDuyKyzli99tlAlcPJOpQqSEWpWBR9aEymvb8nfImpZD0pBjYDKUpIXBWIydETEOChzLxgTU1Ei1ffw7wj7Zi+IqdmwymUAxWeU1lYkhXPTYfpcXKNe3lFMucD1NqOYyh9oRuNxP+Xm8+fY9TuA4WxL29dzozQInbv7LoC/Nx/y5GyWBY/Omx5ZZ1XgFsh9gLwKXlYSH+HNqFvkwr8Ok6oAOT5kk0J7AiTCBfOAdDROnGqk26XE7AhcZKltvGUYF5ljKwaMvvZXAWTVhPhOJLQXluOuvWqSWlliWH/qChpXTnsBZNaGydTWBH+Nnf01CqrFMuT8261oLnPL7+XZSS62OC9vf2RlcgrnAsWObmWSZro+NxD1P8xrN8h5JZGItr4H7JTvexMChobTUCwmcb9GrwLFwqRCtIBW9C1zoVp1UM8fkIVKzB+XVTG7iZLImmlALkK7RIiu/gt3bdjNBi0GlsQApvNZrnQbl7HuEwK2zL3Db0w2oZpKVFZ+AxF3FKD90kybUrclIyzKwbcdCy8WrVC/EJ2V3AQqZ5PFtc4GrLMjBjsh4RH6i66UJNQeFGVKzoqG8RlEDx6Wx8sBeJIbHI7+USdROJm7rHRC4tVINpsFoRH6yVgiSECLT8YhJLrAcD5vyRO5BIVuHP++WmFXKyr8X4fH5oskza3sstifrkX/QKNUkmoSWly0mfq8on3hhwby9dfHYkVOB7SGxoknWrsCxZSrz91jOBRdHSeCibrp9jxS4r04198iFjcAtxezUciYMGTY1cFzYzAJhI3AvSNO55JWbBY7JhKgdMksfk5fyTK3ljUp7AjfyhZWWZ8i4kBVx4XsuEEU6rSRw03qaYK3X4+FyNvdV8zNvVjVwMzWWlyjENktvInCmGjheE8aXv3tuGrIrHBM4sW5JlUWm7nkhCHfLmngdEThRC7nGqgbugLkGzo7ATZWOsUXY2HZsauAmLsav/7xEftqJfkBNqOqFBM63uJnAhYams5s5E7iq3gWO11RpdxmE6FUX5SJlbymqq43IltW4pWUx6aqqQXH2HsTz2jA2LSWzGAaDEWWlbPmCCtFU2pvAhWxKQlq2AZVM3Ir37kWWvAaOh4lNfIpevIhRlp9r2icdcsWjOhXIT0tGlGavkJL4hHxk7SpA2SE+rxo7bJpPTWFlMVTw+TXYudsgXmLgb+haBI4tk3XAKMqkZ6IXKcrsmMBJAlTT02zLBdN0PIpzcizHw7L8xiToeHMyPxZ8v7akI4dL0+Yk0VMGL2PZPh22b0tDDRfBUCbX29JF2WrKS0X5bMvAhDueHauqYuyM2mFf4NjfmfpSlIlzVIr8sgp2T+5pDu5t+x4pcJz7pr8v3exlAsdr2R7amI9syzNwK03Pd9WgiO0YfwaOC9xDq3RIzSvBLpYVsdIzcD2iF8QESFqnvCDfpmbInsCNWpyCiEzp2bLyvGzMNjWJvhiZJ7afqk1DkK5MNB/aiJHIMmjypOftaopysKsozyR0yxCRVYLs/SUICtuD7CJJ7OwJFJevoTMjxXfw/0LbsjEFGt60av09vQicELenN6KIf39NFQIWmqbJypgtnoHLs/v9fDt+z2zGXG2h2IY+aw/mzuUy2YvAiWfmNkrP4rHlU2OSpKZV03H+9ycX4Oy3l+SnnOgHVAOnXkjgfAu19AMXtaMA5WUFSGeCGaXVo6zCqFimL+E1cIrmTwdjLXDOjdQEqu2tixJ3ZF08UnIqUJ6rU87rJR4rcC8sDsOQ8fNlonGL8OfSzM9vyed5UXjza0JJiWK6x2bqRpvn7tZqMuWnm/AiSOAcgwTOt1CLwPFm2B2ZBlSz/6ivLClE9o4k5TJ9yEAE7qb9wA0woVsSbJs63Z4YhIcnIz7ccWH1WIHjBGxOxi+fWaEUApsswy5zbVpRYc9bkGrI5ECMmi29ZXqrDH0mFAEZ/G3WcmTrdKYaMOVyvWXo08EYP8fUBOqK8KZpUevH377NsbwA8sBfVspPMzEAqAZOvZDA+RaqETiKauLRAnem5QL+40+LlXJAUWV4jerT8zbLTzMxAOgZOPVCAudbkMBRnB2PFjgzv37OXuezFDXlgRkfIiajQH5qiQFCNXDqhQTOt/AageMvMCTutLwg4Y6EbtYiPipBMd3XogqBq29swX8+w2twaKB7NeYnkxZQn28+BAmcY5DA+RbeInD5VdKjMTxRvGuNskKUV/G+1pJEdyiWLkKCtZb+5srz9yFdV4DiwlIUZukQYxomi3fHYSivRk1FKXZkFIu3T22+b53Gsox+106xDH87VYzuYJT6RguL1CFbX4qa6goU75NGtRBdrhiNyDlggMFQgfKSgj4Of6WOqELgOFVHT+DnT/TxpQaK2zNk3LsY++pq+ekknATVwKkXEjjfwlsELixqHxMqqTPe8Dg9ymuqod0ai/BN0lBf9gTOPGQXf2nAengrQ1WlNIRWCB8iS+r/TfFdpmW2J+nFMrx/OIvA9TK8FR9Bgg9HlhjKawmlsUjFcGR29kfNUY3AmfnNs+8LKZCLAsXz8se3N6L52zb5KSScCD0Dp15I4HwLrxW48mJpnmmsVnsCZ+lvjk039zcXHmw7QgQf6koucHyEhp5lNGIZG4HjIxXE74W+sMJSKyjGh+2tLz07+6PmqE7gTpw+J8RALgsUD8qkANz/4ofo7PpefvoIJ0M1cOqFBM638F6BK5Tm9UfgDjggcJZllAJnf3irKBK4PuLyK3Z6XgVGTV+CXz1LLzh4TJi4Tf77WpTUHJefLsKHIIFzDBI438JrBI5LU4UROfFaW4EzjdtpHrKLD1OlGLJrrZXArYtCWXUl8tNTEbVJw7bJO7uXNaFqcnqW0eaKZawFrtfhrXoTOCaZWSnJypElVBrVChyHN899sDUVQ8bRs3Huzp0T5+OX0xbhxg8/yE8TMYhQDZx6IYHzLbxF4PhQUzvzq0VzZUy8tcDxeQmWIbv4MFWKIbvW2gpcfBqTPFM/rrq9pXZeYoi1LFOZnyOWsX0GrpfhraJ32Re4YC0qDyjHYlVrVC1w1pTVfoVXl0dh2JMB8JuwUCEYFOfn539cgp9NmYelW1Lkp4NwEfQMnHohgfMtvEbgnBg+YHxOojQigt5YieIM21EfzIPKi2UidotlzOOIUrxI4OQk7CnBgvUJeOzVVXjwLx+Kfsh+OX05/Ma/iyHj5lEcyB0T5uOuxxfhvmdXsGMYiPueXoxlW1PFf/GcbaWxTAn7kMA5Bgmc77FqSYjiJkyh9DebPoqU/8T6hUdfsWvrTmFfSS0Ss0oQkrBPjMVJuXW2JOYg6rMDSN5XhmMnvsHVjk75oSUIBSRwjkEC53sEfxihuAlTKP3Nug+3yX9i/YKu2AThBqgJVb2QwPke3zSeVdyEKZT+ZvWSEPlPrF/QFZsg3AAJnHohgfNN1gaGKW7EFEpfs3ZFGPZnFsp/Xv2CrtgEQQhI4ByDBM43OVp7HB+9H6q4IVMojmb1ki1oOfut/KfVb+iKTRCEgATOMUjgfJdjh49j7YqtihszhXKrrFkeirNnzsl/UgOCrtgE4QaoCVW9kMARzU2t2LsrX9SorAoIobD89S9vY8EbKxTTfTZLQhC0dAsK9UZcbr8i/wk5BbpiE4QboI581QsJHEEo4f8ueDzx2uat0BWbIAgBCZxjkMARhBKzwK1evVo+ixgk6IpNEG7AE/8rlQTOMUjgCMKWESNGWASOriOug440QbgBegZOvZDAEUQPRUVFNvJGzaiug67YBOEGPPECRwLnGCRwBNGDWdruuOMOPPjgg7j33ntJ4lwEXbEJghCQwDkGCRxB9DBr1ixRC/eTn/zE8u+CN6nSs3CDD12xCcINeOJ/nZLAOQYJHEEosRY4wjXQFZsg3AA9A6deSOAIQgkJnOuhKzZBuAGqgVMvJHAEoYQEzvXQFZsgCAEJnGOQwBGEEhI410NXbIJwA1QDp15I4AhCCQmc66ErNkG4AXoGTr2QwBGEEhI410NXbIJwA1QDp15I4AhCCQmc66ErNkEQAhI4xyCBIwglJHCuh67YBOEGqAlVvZDAEYQSEjjXQ1dsgnADJHDqhQSOIJSQwLkeumITBCEggXMMEjiCUEIC53roik0QhIAEzjFI4AhCCQmc66ErNkG4AWpCVS8kcAShhATO9dAVmyDcAAmceiGBIwglJHCuh67YBEEISOAcgwSOIJSQwLkeumIThBugjnzVCwkcQSghgXM9dMUmCDdATajqhQSOIJSQwLkeumIThBugGjj1QgJHEEpI4FwPXbEJghCQwDkGCRxBKCGBcz10xSYIN0A1cOqFBI4glJDAuR66YvcDbWYxPorehTc/isXcNXFYtCkJafuN+PJUs3xRgrALPQOnXkjgCEIJCZzroSv2TRj32kf48SOz4ffQbAwZvwB+kwLg9/ult8yQcfNx+9i5+LfHXsczC0LRdO6ifNOEj0M1cOqFBI4glJDAuR66Yst4b+MO3P7o6/Cb8J5CzAaS2x/+O346cS4SskrkX0kQHgEJnGOQwBGEEhI410NXbBO7DlTBf/ybkrzZETBnRNTiPTwbXzVSU6uvQzVw6oUEjiCUkMC5Hp+/YpccqsNPHpujkK1BzaQAIYrXr3fLi0P4CPQMnHohgSMIJSRwrsenr9iLNydjyO/+Br/x85WS5YLc8fBs7CuplReL8AGoBk69kMARhJJbCdyYu8Yg0NCG5oxXEFLbaZleGzwOfneOs1qyE/6/moOcFv5nA0YP82P/5vwQwtY1U5cagCmj/OH3I38EJtWizUfrQnz2ij1h1sfwm7REIVUuz8RFQiIJwt2QwDkGCRxBKHFU4LiUDX8uDg0mh3v+/nF45b/HodkkYZ0n4vD8pw3A+YOYd78/zKo3Z9RwTAmtQ2d3M0bP1lmW92V88oo95fVg3P6Ii5tNb5aJixEYkSEvJuHFUA2ceiGBIwglDgscr2Eb8Qp0Z6Tpo8fMQ0rSPOh4jRuD19BFHu9EZ20IpgwbbVk/7s/DMfI1Jm4tBzFlfgBeeWw4/Ni/xcC9DRbJ8zV87oodnZ7vcHcgLg1/6/V3f8OJ0+fkRSa8EHoGTr2QwBGEEscFDgh82B+jFx1E2/mDeD6pQdTKjVtlZJ+NCBgj1bq1GQIxZlhP06pu9kgM/3McGr5MwZg1Rou08W2NWW60LOdL+NQV+39Pfgd+4+Yp5cmDwvuPIwh3QALnGCRwBKGkLwLXvH8eRt87BQGLpqD2qjR/3P3PI3D5FAwfM0+awOQu4P7hFlF75VfDMS2qDp1M9kRNnKkJVcjg0oOmpXwLn7liv/R+5KB2EeLMfJZbLi8+QQw6JHCOQQJHEEr6InA4o2NC5gf/u/xhfjUh4OHhGD6MydgbOaYpnagNnoK1+xvQfKYW/qPm9DS7DhuNOduNaDhTx7YxDmvLe15w8CV85ort99g7ClHy1Nz+6BuYyYST8F6oCVW9kMARhJJbCRzhfHziim08/JVCkjw6ExfD76G/yXeD8CJI4NQLCRxBKCGBcz1ef8VuaGqV+nqTS5Knh0kc7yeOIFwFCZxjkMARhBISONfj9VfsCX9bg9sfe1spSCoIf2aPIFwFCZxjkMARhBISONfj1VfstP1Gz+rvrR/p7v5BvluEF0BNqOqFBI4glJDAuR6vvmL/+NG/S8+T2REjteQX0xbJd4vwAqgjX/VCAkcQSkjgXI9XX7FV+eybLLc/NEu+WwQxKJDAOQYJHEEoIYFzPV59xR6ioq5DegvvUiTqswPyXSNUDtXAqRcSOIJQQgLnerz6ij1k/AKFEKkuY9/GzPcj5LtGqBx6Bk69kMARhBISONfj1Vdsv98vUQqR2jLhPdzz/96V7xqhcqgGTr2QwBGEEhI41+PVV2yFDKkxExfh/5v4pnzXCMLpkMA5BgkcQSghgXM9Xn3FVsiQGjMpAD8ZO0e+a4TKoRo49UICRxBKSOBcj1dfsRUypMaIGri58l0jVA49A6deSOAIQgkJnOvx6iu2tzwD9/Mn5st3jVA5VAOnXkjgCEIJCZzr8eortre8hfrXwGj5rhGE0yGBcwwSOIJQQgLnerz6iu3nJf3Abd91UL5rhMqhGjj1QgJHEEpI4FyPV1+xvWEkhjseniXfLcILoGfg1AsJHEEoIYFzPV59xb5z7BzVj4V639MB8t0ivACqgVMvJHAEoYQEzvV49RU7s6Aafg//XSFFagpBuAoSOMcggSMIJSRwrsfrr9j/7831uP2xtxVipIbc/sjr8t0hvARqQlUvJHAEoYQEzvV4/RW79eJldT4LN3ERfvzIbPnuEF4CCZx6IYEjCCUkcK7HJ67Yn391WilInhwmb7fTywuEiyGBcwwSOIJQQgLnenzmiq2mZtTbH30db34UJ98FghhUSOAcgwSOIJSQwLken7liz10TL54pk8uS52UJcgyH5cUnvAxqQlUvJHAEoYQEzvV49BX7akcn6htbUPF5PfYW/QNZhTUDyt2/fwt+nl4T9+gbinL3NdnFtSioPIbqYydx/ftu+WElPAASOPVCAkcQSkjgXI/HXLFzS49g0aYkjHnpQ/xmxir4Pz5I45hOWOiRfcPxYb/+9aHZ8Js0CPvN9veBl1bjv2YE4v/+ZQXKD38lP/wEQQLnICRwBKGEBM71uPWKvW57phio/a4pC5XSMYgZMm4ehnhS/3ATFolB6xXTBzNMZO+dGgBNRgFu/PCD/NR4BG2GQAQa2tCc8QpG3jXOMr02eBz87hyHkNpO05RO1K4Zh5wW/mcDdEunsZusH4Y//IplHVxtwLgRfrjtR/4YOfEVmNd0F9SRr3ohgSMIJSRwrsdtV+wYJg53P87EZVKAUi5ckCGPzXPbd9uEidu//m6WcrqL8utnV+CRl1fKT49HYBY4nErB8/f6W6Qr8o/+TMSGY1pUnTShsw6RT/ijubsTRiZy/vdOQ3NLHVIWjUHKKbZWdzNy3h6Ntbtr0XDCiLhFTP6q3atw1ISqXkjgCEIJCZzrcfkVe9T0JRgyfr5CJNwSkzwNGfeucp4L8q8P/d1jmnN/MX0FOzcB2FN4SH7K3IZF4Ji61YVPge6MNH30mHlISZqHMffPEZ9FDd2waeisDcGUYaMRUMjX4as1YORrOiZ20kczfLmAA6Zl3ATVwKkXEjiCUEIC53pcdsXu+r5bPOPmEbVe1mHlGfIwfzt1EJ496y1M2oY8PEc53d2ZsBC/fX6Z/NS5jR6BY9JVvRbz9jYD3W0YPVuHhhM6vDJqjPjMa9eGTw4Ry48ZNg5rzbVr3c0Y/uc4NFhXtl2tReSfR9pOIwQkcI5BAkcQSkjgXI9LrtgNTa24c+ICpTB4UrhUPfLGoIoVr+kTLyq4Uhb7kXueWoKXlobjxg33PhtnLXDsE/wfC8TBA4GIPMrtS6qVMxauxbhhY8RynUft1MDN7qmBe36EP0b/dySM502bdCNUA6deSOAIQgkJnOsZ9Cv2mZYL+N3MDxWS4KkZMv49IXH8rVD5vIGEixsXRD7KgnyeJ8b/9wuExLkTW4EDRt87BQGLpqD2qvSZ18oFLp+C4WPm4SCXsvMHEXD/cIwLrpUWOKMTz8kJ3TuRgtFvpHhMzRs9A6deSOAIQsL6P0TlAueJ/5HqbQzqFfvNj2KlFxXsCIIawl904DJneU7OQfkSb7ny2rxHXnfb83XOymZttvy0ugy5wKXMGM5uniN7FuhuZp+H45WM5p5p4i3UKeIm6zfG9BbqiThM879NTDNn9KKDcOdTcJ54cSOBcwwSOILogf97uPfee/HjH/8YY8eOxaxZs8S0oqIi+aKEkxm0KzbvSHZQ+jTzhHCRm/CeeBlDygLTywheuL8TFuK+pxfj1Nlv5aeY8DJI4ByDBI4getBqtTb/cUzy5joG5Yrd2fU9xr8WpJQBiiozcvoKvP1xvPw0EwOAauDUCwkcQfTAr2W85s1a4AjX4PQj/cXXZ3DfnwM8uvZt2DsZWJ9hxLApynmUXjJhIb6/ybBc/B8x/eN1HHoGTr2QwBGELfz6/6Mf/Uj82+BNqIRrcPoV+91grYc/97Ucxy9eRG5aqp15lJvlk88OyE+3+Ie7evVqi7zRP17HoBo49UICRxBKqPnU9Tj9iu2p8jbiw2qc4gU8WWKZdvg6+/ztUWzVX0TmhvXwt7PeQLL1JNv+9SYEvbMcfk+swdTEE2i53o3M0DBV1v7d81QA4ncXKaTNnGHDhokbG0WdIYFzDBI4glDCn4UjeXMtTr1it5xvg6c+yH8zgQtKPo60NesV6ww0Dy6Mx8zlkRj1J/b3mhLkGo146501SKusRdDCNYrlPT4TFuKhmR/2KnB33nknRowYQXEg/K0t+TR3hwTOMUjgiKtXrsFYfAhrV2xD0NJQli0UiiLrV0biH1VH8c9//lP+E3IKTr1iPznX+RLkrPQqcIy2liYMe04j1ZgxtsaXIPN0N47r4jHiiTV4dk8r2o7XYv32AqQd/46ZajVmvtizbf+XUtm/6BNY+Ppy+E1ZJbZxONm0PVMNXOZF9veNi8jNyEbLDeBUdhJm6q9IX9jehOhKvgDQ+UWBouyelDsmzJfKbEIuc9SE6hj0DJx6IYHzXU7Wn8ZHy0IRsjaKQnE4mz/+BGsDt6H90mX5T2pAOO2KnbTXgPv/skpxw/eUjFhuVAjccSZSaKmVZGx6j3DxecMCStD5eR4m/S1VyNcyLmdsuv/sTIXA8fBttxkz8Qf2PZ212Rg71boJdU3PgTLz3QnM3M8F7jvkhm6G30tJSOM9dbQfV5Td03LoC5PpyjDLHKFOSOAcgwTON1nNa1RWhytuzhSKo1m7Yiu2rtsu/2n1G6ddsResT8D/elJ5s/eUDHsnT6pxswjScqmH/uMF+MOflvYqcGP/W4Po08DWAElO+XR7AifWbT8BbdFFIWT8eboegVspvqvtUAHeWp2EmTzLI1UrcDEZ+T0nnvAaSOAcgwTON/l4OdW8UQaedYHbUHygXP7z6hdOuWJ/e+kyfvPs+4obvafFf3YqtPXfSYW+/h3Wr5FES8zvTeCmsnnPaaRe+29cQdGearsCxwWxwtQkO+IJaZp1E+qwdzKh/fyiELmWWiNmzV6lWoEb9+pqaUeJfkNNqOqFBM732LvzgOJGTKH0N1zinIFTrthVx77GmJdWKm70XpOpa/Dgc1IT6rCFJcBpI6ZOt7Ocj4SPzHC1w0MGFVUpJHDqhQTO99i4WnkTplD6m3WBYfKfWL9wyhV7+66D+MV0SXC8Mn8KEzVnnM5vmzDWh+WN57cvBKLs8Fc2vwFC/ZDAOQYJnG9x48YN8fyb/CbsnYlHRvVltFdnIUIxz30JizGwm28TCmI0inlqDH+pwRk45YodkpCNn0x6T3Gjp3hn/uOZZdhvOCz/GRAqhwTOMUjgfIvubk8QOA2ONl7CtU7+5h1woaEOZTvT7Cw30PRD4ILjkZpzDF2mgXq6OztQsCMBYbLl2k3Hs6u+SLkNOwmLr8LZzi6xnZsJXFL2ETS0drD5l3H2iypkKZbRIDa9CnVNl4HrHTh7xKDYhqvjUQI37e2NGPLoXMWNnuKdGTr+LSzevEP+MyD6ADWhqhcSON/C3QIXFlOE+qtA+xcGpIZJ05Ky63DhagcyTJ9DQjNw4XKXVGAmKfr4eNO6eTj05Xm0M/HrvsoE54iRraORpEtfzxa+gWvN9aiobMG1unzEbrAVuNg0Jj7NHej+AWitq4IuUi5HZjHrQPQGU3nDsqRytNUjx7R8WFQ+cLURh+t4Nxo3euQuPA/44RIOpcSLZfh+ovs8cr7okLbBaT0CXYIkcGVZRhz9hpWv8Rj0sWwfgxPEIu01+xCRWINWVk7+3Ll1+ZIONoG7JRfHiJQjuMCWyQpXHmdXxqMEbsmWFAwZN19xo/fU+L+ejQr2QynSpeKRD0pw3HpnvruIma+5pjl4vbEJp9q70XnaqJjnyfnp5PeQoa+0PmpEH6GhtNQLCZxv4V6B0yCpqEUISGqIaVrYbhyuOSaiT0xAmMaA051AXXaaJEahXKC60JCbhmt8B5j4FMdqEKGtwln+ol13C5O0S2LfxDY3JEP/ZReuHc1HdLCVwJnlqJrJUXAUyppuMNk6j4pESQ5F2LpiGSZQ1uU+fJ5PvYHT+WlsmTQUfN2F+uxkhDFhO9oGlGlN2+hF4MxlMsueqIHj+5SfIT6L/Wqrg85KxOqlNw3RWp5lUxb+3ebjwY8NL9vhtATZcXZtSOAGEC5wRd/2vG16vL1Vmjd1Pf6wJg9tX+RJXYvYWde5WY6xkSfQcpIEjnA/JHCOQQLnW3iawEkyI3Fan4botGOiFkwfZaodM0nVhcp9Yr3ub4xI2sSmh+8T8sRryyQ5gqmZNB6pZeeVAsfES0kH6jKt5OcWAtfAyhcWaxSCqedNm0wKs2ovo9WwW/ruvgjc9RYhonz7Z/mOXT2JHL7PrMy8RlKUo86AJLPomkICdwu8RuBMabl4AgtnL0da03c4nJEkugXJbPkOFfGRGPbEGnS2NyJ6QyRGrTuKU021mPXycrbNDGiLjOLv4xebsPXD9Ri2MA9FF9l62yMRfbobncdL8OxLy/GsrhVtokNhEjhfhWrg1AsJnG/hXoGzakI9kg8tFzE2LUKTh8PNN4TARWoMaOi0khLRhMmEJcdUA2cSHUsN3HVeAyeNCCC2t0mqIVMInKkG7lpdEWI3REG7Yx+y0rOglQkSb5LkYsdr6cS0TSbxO38MujBTzR3jQuslKef5d0vSJtUWdqA+K1mI6AW+YG8CZ/UMnLXAiX3C5Z7v58uHpSEjZR8ytMlIOigJcFe9QWpm7aYmVBu8SeD8X4pHW20exv5pOVq+PY63TM2pf0hsRAsTsD88t0bU0PH+4Uasrsapq1dQlJHZs/0pa9BSm40Hef9xT6zHW4YraDFkIPrkdziepsEwtsyozcfR0lILEjjfhZ6BUy8kcL6FuwVO1MLlSqPf8OfYuASZKeZNkUy0dLxJtK0JdbV1qPumA93NR5ARyuTpG0merjWdxOmL0t/t7P4mZImJ19m6Ohyta0E7kyCFwLHv5rLDBet0TZWQwe7mGrFd6/Jl1UjluXZRErT2q7yp9RKO6pKFfIltMGm0rGNVaxe9SfoblxtR39olREsInKmmjnPUkI+kT3sRuNh0af0funoEsbkRsVknIeoYz9VYBJjL4AXRncQNG9lzR0jgBpCbCVxPmMA11WLmS7LpXNCMmXjQ1FmvOX8IrWUydxFpayNsBc7IBM7IBe6KqMHjHQeP2nCUCdxR8R0kcL4J1cCpFxI438L9AjcICdYgOkZ6nkzI0hEmhuV9ePOUMqCQwA0gjgncUhRdvIKiRI1oQp2ZWAttNP+7R+D+EH8Cxyul5+XENltaEf3+GqkJdfkajAgoQEX7dyiKDCOBIzweEjjHIIHzLbxR4MzPzR3Nz0dO7jGc7bR6sYAy6CGBG0CsBc69IYHzVagGTr2QwPkW3ihwFPeGBG4Ase5GZJSsKdSVoW5EfBd6Bk69kMD5FiRwFGeHBI7itpDADRyqgVMvJHC+hdsFblOG6U1O05ub8vm3DB+JoMamGw7fjEZ6SQLm7lPcFxI4ittCAuedkMA5Bgmcb+EZAtdlkg6NGFngbK0ROYlp0JedRHu31NWHYj3Z+tH8zcsQ9vc3lxXDXA1meHm7fugS5Y2N3SfKzMurNY3c4GgutNYNvPsPdiwqms3H0n0hgaO4LSRwA4dq4NQLCZxv4VECx/tHq+voGZWBCZ023YDibGn0gYjYfBxuuCS61WhvPomw0CwcajXtyPULOGPugeT8KZxq65BEjm2TD11lrp0Li8wX/cuFbUpD60Wpw9+ui01S1xum7j2ONlxGd2cLyrQa6Gua0N7JlmltRIXONBqEVXh5efcjPdM0oryxEaxsTKZ4H3N8ulbfiK4OPmpEHBqaLzPp492mXEKWJgGx2VI3Krx/Oz6iQ0Z+PVovS92i1BftE9vQsXJ1NR1DRW0TuvmYp9X50OUcw7XOLlz4skoaQowETgkJnG+FBG7g0DNw6oUEzrfwKIHj4eOemvozqys3MsGRmlWjd9ah/folS4e+ETuOiA5yw6xq4Lic1bXxAeI1SMpvEh3t8s5tz547iVbeL9sGDVJLWqS+3kISLP2l8fXOFvFuR+Khq7ksjarAp8cYJNnj5Qrbh8PnuxRDWfHy5lQ2ivJeO9ckymyeJ4YBMw2P1XC5Q8gZ75j4bBnvSNj6OGiYRJpq4EIycO0LPm6rNC/nCyZu3xhFubpNy0TsqEHrdamDYPPxaz+SRwJnDxI43woJ3MChGjj1QgLnW3icwPEExyM2MV80n3L4EFJafZOowTJ3dss7sD1bsrsXgZPErUybwESuERfqDbjwTQ1Sw/ioDB2mZbPQ3iHVcnH48FdmgTN35sslUU5vzbm8vGW1TaLMYsgrPgrEhmQmX1VICtHg2sV65ERqxLT2bi57jThaZmBSyde3Ejg+/JYcNo+Xq+tcjaidjNAygeu4jMPpCWJkiOJGJnBM+kjg7EAC51shgfNOSOAcgwTOt/AogQvLQvGRkzbNlNHpvObtMmIz63HNugYuRaqBs34GzlrgQjYk4EIdW+bcebHOoaZLqK+ux4WLjZbaNLPo8G1ZC5z1uKy8xk1qXtUgVpOGaNNwX+bw8h7OSrOZxst7dKdUzsOtHWg9ckySLVO5emrfmLi1nWRiF2dTA9fVaBrflZctKg3aMI0dgbtEAucIJHC+FRK4gUNNqOqFBM638CiB4wnbjbOtTFZ47RuTlIYaI3QxpmbUHUbUMUERQ0s1HLFZX7zEwOQoiw+7xccpZTJ0+jrbP5MMaXMb0YUbQtTEs3WmAeLRyQRPlyFqxS5U78fef/QIHE9Z3XkxbFV7cyMOZWcoh6li5S2obpTKy2FlNpeXRxqj1Wp4q+B4yzNwnLIUSewaOvinLtHkmlXWiAtiDFSg3pCHWFZ+Erh+QgLnWyGBGzgkcOqFBM638DiB87LEZtWj/WqTYvqghAROCQmcb4UEzjshgXMMEjjfwjMEbiD9wHloTGOwXvu6CqmmZ+oGN9QPnF1I4HwrJHDeCQmcY5DA+RZuFziK18WjBG5VZAYTuHcVN3qKd+ZnTwVgV36V/GdA9AFqQlUvJHC+BQkcxdnxKIHb9Ole3DlxgeJGT/HOjPjT+9hXUiv/GRB9gAROvZDA+RYkcBRnx6MEbqe+Er998UPFjZ7inXngxRX4n6/PyH8GhMohgXMMEjjfggSO4ux4lMA1nbuI+5//QHGjt05wQQ1qDuispi2D/rM4jHpcueytswyjlqZhxbtBGGo9fdpmaFZ9bDvtZnkhGlvy8hEwJ1A5T5aArDIkrAl2fNsOZOjLcUgoKrT7/UNnRCI4uxwJGzfjnsmydZ8MwuQPIvHA1KV4KqoE+sRoxfr8GD3wQQYSsvKhiUmxM7//+d1LK+Q/AaKPUEe+6oUEzrcggaM4Ox4lcJwHX1wGv0kBipu9OUF55SgqKcc9FmEbiMBJeWpxKEY9qZzuaKbH5CFi8zaMdGAbLhW4yYF4aGE0nno5EOMXR2PyC8sU62n2Z+PFF24icM9sxovLt8Fv6sd4armd+QPInFUa+ekn+oinNKH+6le/svxtLXDW0wlg1qxZFum2Fjg+jc8jvBcSOIqz43ECp8kowG9mrFTc7M0J2l+C4AVByM7OwFPP8Gk9AjdyoQ5z/8ok5vEglNdUSaL0dCgilptr2Niy+9l6L2/D+GlMbtbnQc+2I2riPtiD7IIcBMSnYPJflDVwQ2doEHGgUPo8NRgvR+lw9+wkpBblSdMmr8RTMSV44I0kbAnbZlPbxbc7+1UuV4HQm8s1me1DjLTc0Fe1TMDyMX92IBKMVdgVGYmRbH/mZpQjOyoUk8MLoc9Mwfinl2I+m1ZTbStrQuCMNSjKSMPQaRul9SJD8cCaPBQd2IOXZy7D+I3s7zzrmsuluPudDFY2k8DFlKGmogSjpi4TxzG7KIcdx4/xcmIZsrUacUyfiiwUx3zkB9koqigTx2foTHZcCsrYMdmI+boyUe67/xrHptXgqaeV5886hprj8tNP9BFPqYErLS0VQvIv//Iv4v/NIWzh54sfl3vvvVf8/7Bhw+hY+QgkcBRnx+ME7vOvTuP+F5YrbvbmSAK3EnM/K8Ou8FDc87hJ4J5YKWqRuEDw5YIPlNsVuKKSQmi0GRjKhSOrHKnrg6VtTwtFUF4VVnzA1rHThDr0hUhsYduc/upKy3R7ArclJglPWdd0sen6ZI2yXL0JXEkJgt6R5GxyZIlY17rW7u430rCr1I7AsfWC310pat3M64n927gRd/PlntmG4LwSm2NpK3AlKNJppe3NjIOmqNDy/yvmSt9191+TRBm5wOkL9kjbEcexDHeZagGlbS/DA2vzby5wk5bg++/NvekQ3oC1uJGU9A6vafvRj35kc5y0Wq18McLLIIGjODseJ3CcLYn7lDd8U8wCx2uzRA1aVkaPwMXYEbhpXODMMsYELi8Dk7lYyAXuaS5wUq3SzZ+BW4Z75sQhgm3/nr9aCdzjQXgxsQwj5c+Z9SpwK5EdKwnc3XNSsKvEJHBWTaEWgct2QOAs6/UI3K2aa20EzqoJldeq2QjcGyaBm20lcHm85pJt50l2HDO5wHEJdVzgfvn0+/LTTvQDT6mB4/DmUmspmTNnjnwRwgTJm+9BAkdxdjxS4L461ay44ZvTI3Ds8zTebFeOItGEugyjArMx+9VlTKZWosjcVPn4x9gVaWrSfDIYNQdMAmcWQFMT6gNsXX1pvmm7SoG7e04SErJMTZCm5sKhz/FauRKpKXFGNLYU1CgFjjfbFpmaUCcHQl9tKhefnpmEh6YtxfiN+SivKOxV4KbH8tqxJIxny87WlqCmwjGBmxxWiKL9GZg+YxlbJhorZC8hCIFjZXuZzbcncKIJNbkM2fHRQlCnM0GePE1qQpULHK+1XLFfejbxbvZdwfurehe4iYvx6z8vkZ92oh94yjNwHHMzKtW+3Ro6Tr4HCRzF2fFIgePcN/195Y2/D1mRXYaID4IU09WeobzWryAPs1+2fSHBs8JlOgcPTZVPl/LvT85H87eX5Kec6AeeVAPHMUsccXPMz8LRsfIdSOAozo7HCpzhH8fxm+du3qWIIo8HISG7BNkHShCwuLcmUE/KMtw9c+Oty/n0RsyOzMGuvBLs+iwDL/MXNeTL3CzTPrZ6a3fwcver0eLYZx8oREJMnGK+yMTFaDnfLj/dhJP5n9MXsLfiayQfrHN5VoYlK6ZRlNmakq+Y5qrkHmrAqXOX5T8bYhAhgaM4Ox4rcJwlIcn45TMrlBJAUW0emLFSfpqJASCvgfvm2ysY8bc4/OLvibhn1g7c/RqFoszPZ+/AyNla/MecT9H1PR/gnBhsSOAozo5HCxwnbb9RIQEUFWZSAEZNX4LqY1/LTzExAKyfgfv3v++A/+w9FErf8rddTPgTsC6t0uqXRTgblwhccALKdicjTD59rQYxKQUoLzco1/GQxCSz8lXXIHt3LrKSEhC2TrnMrRK2PRfp4TEI3aZDfnmFYr4UDeJ1pag8uNfOPOckcVchig8WQ7slRjHPmfF4geP8+rk+NhlSPC4PzAhETEaB/NQSA8RcAzdn6wHljZlC6UNG/j3J9sdFOBVnCVwhk5yaon0208qMhUgJjbqJwPHEIOrTHMRvkk/3jBTm52JHeCwKD+QgMUQ535GYBS4kOBYxUcmK+VIGX+BCgrVI15ciZqOdeU6MKgSuvrEF//nsUgwZTwPdqzFDJy1A9w1qphksfjErTtSiyG/IFEpf81TgbvnPi3ASThO4slLkZBZiZ6TGMs1G4LL3IjPXiJryUuSmJCOc12SFJGPn3kIYjNUoK9Aj/ZNYxXZDNiUgLasYNdUVKMzaje2bo5C414jK/N3SfCYlOwsqmRwyAdpdivL8fSguZP9vNPaIykatqEWrLi1GdnI6yvamSd9v9T2R2/dCX1SJ6poa6OK0CBXTY6A/yL7rUA30O9MQtV5aNp9tOzdjH/QlbHlDIXTbleUO17DtGSpRWVKArF0Fyho42X5ZBK4oF2VVNWJ6cZbOtoyf5qO8vLhn2qZkGHTJiEksYPtbYJquQWXhXmw3ldWyLlsmZYv0d/yuUrFMXIQO+iTzvpqOqxMEUhUCx6k6egI/f2K+Qg4onp0h497FY6+ulp9Owkl8oisTzzPJb8QUSn/Cn4s7/s1F+c+McALOEzgDMjVJqDywBzEmebAWuJoqI/TpadCmFaK8qhSZURpJGApzsCMiHrr9FUyw9La1XMHxSMnh0/MRFaVDDhOs8v263gVOxwSxpkI0c4aG7kRhSgKTkxjEpBYjS5uAyC0J2KErtitwxRWVKNyVjpjQBJRXsH2J1iA0Yg/0qcmIComX5qfx7TGB44LFypQexcqXyWSIldvmeISkIae0GuW5exAVuxf5ZTW2Amdnv6KCTeU/VIn4rfGIidsnvtMsVyJb0pFb1jMtLDpHHEcuZ/0RuO0b49n52m0R05zSSnHMbPalH1GNwJn5zbPvCymQiwLF8/LHtzei+ds2+SkknMi9L0crbsIUSn/zb3/NwNQPqRZuMHCmwOk+0WB7hgGVZUwWtsbYb0INkSQkf4cWYRE7kZVbyoSOCVENjyR25m2GRe5lElOBnFjbGq7eBc6qCZJNL89OR/jmZGSVWInQ+gSlwK2LRWUBk61g2X4x0SpkUiOVrQaVuTpEsmW4hOXGmcpk2h9r0YpKKkQlEyqx7+xzeHy+jcDZ3y9l+dP0lQrRDI/TI21bjKh9yyqSvrffAseW4cemeCc7N8GxQo75/lmv15+oTuA417/vxn/NCITfxEUKaaC4N7yZ+z+ZZIen5MlPGzEI/Ptf4xQ3YQql/8nEr1/Xyn9mhBNwtsDxv8O358BQYUQZF7mbCFwxWybb1PwYk1KM6mpbgeO1aHpjJQpTpVqh0G3p2Jm2E9pM3tS3R1qOi0xJde8CtyFBCJ5FhNj3l8sFjq1rXfsXv2Mv0mOTkJxdYZG67FIrgauoRnFGktif0PDdKKywfTEhPFYvavF2RvCXBWKwPd1gI3D29mv7JmX57Qkcl01es5eWycT3gCSx4aJptdAyv9qOwPFlUkKllxd2sP0yL8NrGQuNpcjZlY8d/XzGTx5VChwnI68Co6cvwa+epRccPCaTAjBlzloapN6F+KrATd8v9SVYlVGEYXbmU/obErjBYjAEjksEryXjo/PcTOC4CBWmMxFaF4PcAwaUV1cgx1yzxWNpaixA5Cc7kZVfIaQlKlmq4QpZp5HeEq2pYdtQCpAQuHWSQGXFJyBsYzwSdxXbEbgoFFdVoljHm1C1KCtnYhn3KbS7jdjBpWdjAgoN1agukJqHRROqsRC62ASk86bfsnzb48GbUMuqUb6fLR+7VzwrZ78JtWe/YtYry29X4FgMRiNLBfKTteKzVKNnFH+HR+9FjR2B48uYj21hRU3PMvx7cqVaRnvf1Z+oVuCsefmDSPzHn/nzVvSMnMvDpO3HE+bj/dAUnDjdIj81xCDzMx9tQm1k+97+VQPwfTs2r8+Rps8zYPMZNuPGFRw49z3OHf0cj76ZjYyGTnTeAD6vrsOMpdli2V+vPYzYo1fAFsOXXzVjcwR/izcb/xVRh4yvrrDtduLLwyfwxmrTtn0mJHCDhbMETjXZmCRqz2yeLetjuITJm3VVGy6+u5g8O+HlBXO8QuA4ZbVf4dXlURj2ZAD8JixUigbF6fn5H5fgZ1PmYemWFPnpIFyETwrc67x5/gZK0gziGHy+vwz/53U2/e0ibG6QjsuXx5uRlFmBh7eeYDJ2BXv1dehk0zu//gpPLtiDDP6c/pWLbJnPUcIr8zrOY9iyw9grKvY6EPGPDmlDp08ov9+rQwI3WHi/wMUgakcB0kXtIPtbq0eWnbdG+5L+CtzN+4EbeAzlBugi+9bH2/YdetHcnfNpvGJef+M1AicnYU8JFqxPwGOvrsKDf/kQD8z4EL+cvhx+49/FkHHzKA7kjgnzcdfji3DfsyvYMQzEfU8vxrKtqdh5oBJnW2ksU0/A95pQs/Ffsc3oPP4FJr29BxGn+VHoQOy2PCFwaxt4dzXfS82qbx7Eki++lx2xTmTE5IFtwsLe/V/gtY0H2PoHMCPzDD4/b9XlzfftdsrgzSGBGyy8X+Aoro7XCpw1tXWnsK+kFolZJQhJ2Ie1mkyKA9mSmIOozw4geV8Zjp34Blc7eB0G4Un4nMAxKZt/WC5lQGNplZXAdUrLvi0JXGP1F3gjqgqv8URUYFJANoYtLcOS/GaUNFwxbaEDj6acg6iAO9eM1xJOoIr/3EngCCdBAkdxdnxC4AjCW/GtJtRsTEo7L5pCpy8wTQuoQNI5fiQ6MUwucCy/DjkhPpcU1oEv1tnwFVs3W4haZ0MjPoytQtJpqdbuicyLYttoPoPY4x1oF574PR41f5dPhARusCCB63sSk3ZDl2NE9aEajx1Bwp0hgSMIFXPvq9vt3IQplP6GBG6wIIGjODskcAShYnyuCZUyyCGBGyx8TeBCQ9PEcFnVxlLoSyukoaQ2JsGws+fNVL2xArla3o1IqaWGTfSXxl9eiI/F9h25KCytFl1v5PBhwf5/9t49LIor3/f2j3lGc/bsDO/ZMzl4JnsiOXPe4Jk9ubwx8ZKYic4kMWYSc3NPEicTHTVGjQmKRonXKIoXBBQCtEhAFIhoi9AgV7kJNCCD1wMGI2JEkCACKgGD2d93rVXdTVPVaIsN3UX9Ps/zfSJ161UFU/2Z36paa0OoZRqvvXo+qG4RcpL0/T7nqKuGBI4gVAxV4CiODQlcf6ElgRMD6BZ3z5pQWFaCjF2RYmgRhcB9FSHN2iDGkgvFvqwSFByIQ9DGqB4zOYhZITIPiGmwyo6kIWpLqBhbbS/bvjApXtEGLYQEjiBUjLaegaP0f0jg+gtNCVzwQTGFlfnnrOI7CJxvuDQtWEC4mK2Az4/qvznOMrWWJQWplkF4xTywpkF4+UDC8jZoISRwBKFinF2B8/3WPOTGNcU6e/LYtm+Qf5kdo6NZsU47MeBF0wsUtVmFeEixfiBDAtdfaErgTFNYKSpwfkzg9KaZInz5rAxmgZMqbMWZqWLGCLGfX5Q0Abxpiq0A/0iEbA4ngbMKCRxBqBhnPwPn++2POJNjlKTjw3S8GHkWyd/yQXBv4XJ9M170Uu5jnQXHOtD67Td4zduA0aEnsGBT+sBOjcXazNvL3zjl7c3MOnHHNsvj7l2IBbGliuV3nbm5OEMCN2jRksCZp42K/5JJV/BelJWbBG59JEqypGmyuKCVs+VmgQsKS0VBWblpXlN+nHCUlBmRER+HUCZuqflGZMVG9ypwfJ7TxMQUZVsGcUjgCELFOL8C1y1wC8o6xDAdL843rzdgRWQhHpsr/Rxx+po0NMetH+Hrz0Ttk8LuE+lo6/53fQPy46U5TmeXdLB1TVixmo/dVo6Epg7kxx7G7EP1OHH5R7RebkJMTIGYieH9PCZi39Yi5nQ7fH0NcPukAAtymsBlsvXiZaUYfpgp2mzd3tHbTog2B9f8iMsl5XjsQ9Py2MusDakYHX4WmTXt6Gi9hvySb/D+yjRp7DhGcmQm3JkQvhbP5/NizW5tRfJ+I9xmpWIqa9uWvCbR5o6ODkyNrhFj0F1u/xGveUnTe5HADW40JXCy8K5SIXA21pkTEKhHRqE0zyjFvpDAEYSKcfYzcD0qcJ/kYnbGZZxpBy5faELCodOW7R4JrkVEQLrl5zNMYpIjMsX+fBDeR5iAJTT9iNL9XNwMuHyxBlO9DqL0Qj2Ci1pxgn0G72a8XHNWjAE3emWmkDYudcmm/abmsA++dhkLPmey9/kJZDJb5LInPtPLKE25JT8H1mbeXi55vL3vr5TmPnVfadqfiyT/d3MHHmL/zb/GPiulsMcxXkxqZiJZC7f5ueJ8uPiJdUwQZ5e047m5qaJt73tL2z+06Rtx7kIombSZz58EbnBziwROsdyc7V9lobwgA7Hb7m56Kq2HBI4gVIwrVeAsy2elwjevCbU/ArVlJ5jA8ApWExZ/bqo0sXA5Kk0s6EXgDuJEczN8fdNx5tgJvBZ5EWe++QaLT3aIz+LbrihqRu018/N3t3AiqUBIUsdFSfAe2nQWZ6xmxOJcLjtmqqjJwtr7mF+5aC+Ht9lcnWv9phKjYy7j8uWLYtnUFH5etxCTcgKzA3LxyIdWAuddihhe8JMx1UsSOHOl7yHfb6Spv/hnzz2MWnOljwRu0LNqsb/iS5hC6Ws2fxEi/xPrEyRwBOEEXOkZuBVH6hERcbhHV2VtRztigtPxWPjFu6jAHcT7R67hTNlZaZ9PChH8Lfv5slRd49W0MxmS6Dzkz0Ttx26Ba70gdeGKChwTPF51E585y4BHTF25lngVijZbt/eRbbWizdJ6IyIudiC/6ZokXB+mWyp/YlaIhCa0NtXLKnC30FrVXXl8aBmvAJLAERL7Y1MVX8IUSl+zfvk2+Z9YnyCBIwgn4EoVON5diI5rSE45hkeW5WJq9DdAcz1mL+PPr5Wi9dsazPbNxGO+5ehgwvP+EkMPgYu5fIsJjBGjlzBRiq5HbWuH2NdtVroQusunpQns3eYXoJX/e74BEceacYaJGm+DtcCZK2i41szELRWjI2oRbCWQIqYuTt7eqWszRXuT62+JNkvbpDI5a0XHxRq85iV1fZa2su1jC4SsLS7jn3cWz+1nAtd6GY95pUpS92MHnvMy4KG1J5B8uYNdGxI4QuK72kuKL2EKpa9Zvdhf/ifWJ0jgCMIJuNQzcIMuBjwWcRG+a6Xn4vo9JHCagHejbvoiRPFlTKHYm/UrtsFvpWO6TzkkcAThBFypAidfp+rM4m+kViKz+ZZ4zk2xvj9CAqcJTlZU4YvPAhRfyhSKvVm9eCsaLn0v/9PqMyRwBOEEnP0MHGWwhQRuoIjYHot1ywKx1odkjnLnrPUJFF2m+2NT5H9K9wwJHEE4AWd3oVIGW0jgCEJrkMARhBMggaM4NiRwBKE1SOAIwglQFyrFsSGBIwitQQJHEE6ABI7i2JDAEYTWIIEjCCdAXagUx4YEjiC0BgkcQTgBEjiKY0MCRxBagwSOIJwAdaFSHBsSOILQGiRwBOEESOAojg0JHEFoDRI4gnAC1IVKcWxI4AhCa5DAEYQTcPZUWpTBFhI4gtAaJHAE4QSoC5Xi2JDAEYTWIIEjCCdAFTiKY0MCRxBagwSOIJwAPQNHsTsfpiIwLA0PzrSxzhISOILQGiRwBOEEFBW4mQaUlx9FTEgqHrBePjcN5WVGzPdJsvGl3U+ZewhvrcjAwqQy1qZyjPpQvk0y8g7l2Fh+EC99VYwDSbnYdMiIL7dJ5/LA/FRMWJGKh2cpt3ebkYQ89hn8c3je9TZg1Io0PDpXvp0ps1Ix/1AZUqLTlOtk2zwoX25HJoQVIiI6E4/aOLf+T+/XdYKuCDHxh/FqBPtvbBYeVVxLEjiC0BokcAThBBTPwAmBK0cx+wIf91H38oe/yEO5cYAFblaySSKT8OCnKcr1txGNR5eaRO2jFIxamtJTRm+TB7/IR8qRYsVyRfpZ4DwXp9yh0tWf6f263jkkcAShNUjgCMIJ2KrAZepzsDS5FAei06Vln2Zi0+ESHCiQBO7V2BLkpefhLSZGC/eXojinAK8uOMhk5SjKiyT5eXgdE6EiI5OYFLy7vwzFhwvw8OIMLEwswZdbZDI2MxkvfWVkx0jq3o9J26NbC7FwHROxT1Px1s5iLF2VLJOFZJSXleFA/GFMWJSCr4vKELOdV9uSkGksQeD2dIzbmo8DRrY8lB1n4xFkFhTiXS+rYyzIwKaco+KcH12Xg4i8cpSXFuOBxdmIOFKKTesMvZwXlzO2nH3Oo6x9L4UWYekKWftM23wZliG2yWQCLLb56BAORByySOWXBaUI3HwIm7aytrN1C9k+/NpK16sUL/lkYqW+ABO+KmFyXYovt7N9vbIQmCed76iQYhSzY6/czK7TV8XILC3Hwz3kL9myL5dCvq/5OvF9+X6e/BqzfVNiM9i+vV/XPHbu6wLT8NK2AhwoYu2W/y5J4AhCc5DAEYQTUDwDxwQuJSELnl6StD3AJOQDfQm+jkjD1yaBe3BpFhMKIxMSc5ejJCY9KlILMoVgPLg0hwlACdZ9IcnNA17ZSoEzJYUf63C+kEGx7YI0pBw5aunWVHTryipFHySWITM+Ew/PT8OBnWmmylcSxumMQjJtCdyjW4uQZ7Xs4Q1smyK5wCnPi18X+fKIQFn7ZBU4vp/YRi5wReXIyzgiBMmTSStvj+UYTJ5TYjPhOesgkzBj9/ny34vpfFdmlXUf70PpM5UCJ+1rbpf5OvF9LW1m+5oFzvZ1Tbf8Liw5nGf1OTwkcAShNUjgCMIJ2KrACYGbZcBLu4wY5XMYETnFmL802SJw6w4fRV5yLt76PBUPrsjFgaLbCJzPXQhcKReCArz1aZJUuUsoxfz1h+DJu3LnZ9gvcAvS7Re4QJPAfSr97BSB4xW4jQbR1ke3sfYc6Slw5vO+ncB9rRsYgUv5ynxdewsJHEFoDRI4B9N5swvG49UoKK9CTV2jfDVBCGw9AycEjgsAE43y0lJ8uVV6hswscBFFRxETdggPzkxCYJIRmWybTet7Fx0uAMVZBXhwQZrtLlQma2/FlmAUE7UHljJhLCjBA0wmeFcif4j/gUUZWLq/GAe4PMjExKZosHblGUuwaVsaJmwrQIqRidP223Sh5h1F5n52nHU5+JIJTbmxnwVuZgoT4G4RKy8vMwkc+5lJEhfkV5cY8PBSdt5JZXjJVJHsTeDGhTFBZRK9ckMqXt1ZjMwyW12oNgSOXSe+L9/vwY9SpH1vJ3D8uvK/h9B0PLgkC5uySsV17f4cHhI4gtAaJHD3iC4hGy9+uBH/8vQMDHvyAwxlGfbUP6SMmiH9zDJikhf+03sb9mWWyA9BaJBeK3BCANgXdt4RvGWqTpkF7qWdTBhMXWhvLUnFu7Hs59IShdAI0WH/fmBxJtallDIZNCJQl4svN1sLXBI8NzDJKjC/OJDMpKIY7y5KZsvzpW66omIsXZeKlNKjOBBhXQHqTTQO4lVdoajoFecZmcgdEstsChz7/Ie/yEEEk6bygiIsDSvAgYJ+Fjj276WJRqQcLkFKjhEReaU9rsmDPtnSefPn0PS5luW9CRx/W/eDeLaOidvXsTlYaW8Fjm/D9uX78TeP+b4pu28ncAfxUlghDvAu38PF2MREjnftdn8ODwkcQWgNEri7JGBXqiRlYz7CsD8u6VOGPvMJ7hszBw9PXgg9+3/ThPZQPANnd5IwKtSICb0Ns2EOE0JeXctMZvIwy4BXmUi85TUwb7I+uCYP85f27bOsBU6+ztXyaGAhMvMKMfvzZDy6mclwUYliG9tJEvvy/cS/2b4rv7jX8yWBIwitQQJnJ59s3IVfjP4H7hs9SyFkfc3QcR+LSt2/jZ8j/zhikKOowN1FHviUd6Mql8vzwIJ0LE3mY7mVISWlQPYcWz9mbio8+zQUxkEhm7cdB86Vwrugd0lV0bysIqwLPKTcprewfc3VVL6vPb/P24cEjiC0BgncHfhfryxikjVDIV8OD5M5XtkbP32dvAnEIETxDByFck8hgSMIrUEC1wt//nAjhj3rpRStAQgXucVbY+VNIgYRfe9CHcSZlSqebZO/bbkwvaz77Va2zbtfl4rKlXI2Ai2HBI4gtAYJnA3+96uLHdpVetcZv1C8ADFp7mZ504hBAgmcjfQicJ4+aRjnJQ2HwqeUSknJw7vrshARal9XsjZCAkcQWoMETsbwiR8rhcqJeeq9VfImEoMATXShiiFJyrA0oRhfZ5QgM89oeUtzaVIJisuOIvNQAQJzSsUQJ/wN05T4HCzVl4g3NAO3p4ntrStw4wLzEZMjDTK8ia+fdRAv7WLbM6lbGFsshl/5OjZbDI2iaM+gDgkcQWgNEjgrPCYtxH1j5ygkypm57+mZ+NNsP3lTCZWjFYHjU1otXCO9YcmnwxJTWvEH+A8X4IMV0rRVxWVl0hh1fGw2Y4liCqxugeueUoqvN08pxQWOv6gRszMTj36Rgy/zyvB12F28UDAoQgJHEFqDBM7EgLyo0NeMX4Sc0tPyJhMqRhNdqLLx2MxjtvFpvswzRPBEHOkWOOsuVPP4bRaBm2t7SilRgbOMnybNAJF3OF/ZnkEdEjiC0BokcIwz5+ul587k4uRC+dexM+XNJlSMpgXOp+8CZ2tKKS5wxek5GEcCJ/8zIwhiEKN5gZu1ZqdzX1i4m4z6AIa8f8pPgVAhmuhC7UXg+LNufIqvd30MYpqv4nI7BY53oZqmlHp0bpJlSimpC/UoDuzOxqiNefi66KjoQuUzUSzd1T2jwuAOCRxBaA1NC9wzH6zFfWP7PqOCM8KfiSPUz70M5DvYEnOkpEdF7m4jvcSQo/FhRUjgCEJraFrgxJRYzy1WSJJL59lP5adBqBBNdKH2lpkGMcXXSwuSxMwLxXze17uY5uuBxYeF9Jl/JoHjIYEjCK2haYEb9twipSCpIP9jwjz5qRAq47d/09n4EqZQ+pZf/n0f/uyzX/5nRhDEIEazArdt9yGFGKklvHJYU9coPyVCRbz4uZ596SYovogplL7kl+/twRd7jPI/M4IgBjGaFbhhvPvUhhypIs96we2Z2fJTIlRETc15PPT3CLhNP6D4MqZQ7jbPeH8t/xMjCGKQo0mBi0zMVc+bp72EV+HarrfLT41QCXl5eYhIO4GH/rFb8WVModxtCk/Xyf/ECIIY5GhS4P77sx86baJ6R2XouI8x6p2V8lMjVML58+ct/3b/YI/iC5lCuWOmJ2IE+z8AH4fmdP9hEQShGTQpcMNGTVcIkSrz5AfyUyNUSnn1Zfz7+xFSRW7abvxy2h4KRZF/+9tuePwjRnS/X2y6Jv8zIghCQ2hT4J5Wd/epObwblVAn1hU4Mx03u5Bz/AJ2HDqBDV+XDnj+zf3fFcsoyvDrNGrCa4rlA5GozFMwVtXL/3QIgtAgmhS4oWPmKmRIlWEiSqgT/gycK/G73/0OQ4YMwcyZNFD07TBfJx6CIAhnosm70NCx85QypMaMpjdR1YqtCpwzMUvJz372M/kqwgrzdSKBIwjC2WjyLjR07HylDKkxJHCEA7CWEpK420PXiSAIV0GjAjdYKnDUhapWXKkCJxc4qi7Zxrr71BzqciYIwllo8k7NK1cKGVJjRk2XnxqhElzlGTguJW5ubjhy5IhFSH7xi1+QmMgwy5v5OvFrxq8TSRxBEM5CkwInJrGXy5Da8pw3fjH6H/JTI4g+Q5U3+zALHEEQhDPR5B37X56eIQRIIUUqytBnPoHHy17yUyOIPkMCZx8kcARBuAKavGMv2rIb942Zo5AiVeWpfyCn9LT81AiV4CpdqNaQwNkHCRxBEK6AJu/YNXWN6p6N4bnFrP0fyE+LUBEkcOqFBI4gCFdAs3fsv3zsrxQjleS+p2ciKtH1BIBQNyRw9kECRxCEK6DZO/bFy80KMVJL/ttTM+SnQxD3DAmcfZDAEQThCmj6js2fI5PLketnMTpvdslPhVAZ1IWqXkjgCIJwBTR9x05IN2LYqBk2JMlFw9+cpQnsBwWuNJCvGRI4+yCBIwjCFdD8Hdvj5YUYNk4dMzPcN+ZD/GXBVvkpEIRDIIGzDxI4giBcAVXfsW/80Invr7bhWNV51H9/tc95d+mXCllytfDBh2OSCxRtv7u04ErLNfllVB2xU4dj+NRY1LRUwGOGHvXmHuWLekwbMUQsMzNthBsmbq5AB//3WA+4sS/fIb8aiZrr0vr6nBDMfGEk3H42BG/6xKKixbJrv0IVOPVCAkcQhCugqjv2+Uvfw29nEmav3oHnpq/Fwy974eHJC/Hgnxfgty99ek8ZOtq1x4X717GzFG2+24yYJF2vkVMW44XZGzB//VfIKDqBxuY2+aV2aSwC19UCN8/5ONwkLW85NB8jhw3BsD94W7Yd+atx8C1j+nZejydm70TFxRbU5Phj3NoicFcb96vhmMjErehsDd783TCMnG0lhP0IPQOnXkjgCIJwBVz6jh22NwtPvbsCI19fhmHjFyqkxqF5bhF+/uR0DHv2U+U6J2bo2PkY+tRMxXJH5+FXffDIa0vwwod++Omnn+S/CpeiW+CA+Z5uTMakCpvvBA9M3qyH/8se4mdcr8DIBYfR0lGP1NkjUSMWSjzhbhI7K7zHe2CcD9t+AASOKnDqhQSOIAhXwCXv2Je+v4r1OxLxbxM+7X9xs86zXpLEyZc7MT8f9Q9p4F4b6/olTGBHTlmC8IRs3PxxAEymD1gLnP59D7i94I9K5mKTf8elrB5Fa8eJnztOhmBmcj3QVcP28ehRWRvnPhLeOVJ/aX3cNAxnX8pPzI5FpalrVYuQwNkHCRxBEK6AS92xM4tP4vdvr3D6PKVc4oaOW6BYPpAZOnbegFTebhsmtO9+FowT31yQ/6qcirXAdVTtxOQHPTAtpggj56ZK1bOGVMxMqEAskztRdetSVuBGuo+Df0XPClx9wjR4uE9ESFXP5f0BVeDUCwkcQRCugEvcsc9dbMR/TF2pFAgnZ+jTswZeJpk0DR0zV7ncmRm/CI9NXeEy489ZCxxTOFRsGCe+UHeeNYtXBxOx4XBjMmbhovkZuHrUZPpi4gap29XjF8MxeZUeFefrMX+sG9wm+KNiAKpw9AyceiGBIwjCFXD6Hbv4+Df4jzc+U0qDC2TouI9N1bj5inX9ES5uP3fhcelenrsZ3zVckf8KB5yeAge0FCzHEz8bIrpNzUz8xRAMGevbvYAx7Q/DxJfvkCHDLdW4ygO+mDZBegt14gx/pJ7v/+obhypw6oUEjiAIV8Cpd+zf/Pljl3tpoLfw7syhT83C0Gc+Uay7lwhJ5NI2kM/63UN41/I35+vlv0piEEACZx8kcARBuAJOu2MXH69WjbyZM/SZT0W3Kn8+7Z67Vpmwiere6A9VI2/mPP3eSjGmHNF3qAKnXkjgCIJwBZxyx37DK0BUnuRiYMmkLfAquAbcbMaxkpNILKoV+7WUGJTbOiQ+6LjVjDCftcp1r/jheZ8YuE/sudzdOx/HvvLH/3h6tiRi7L9Dx3wkDfvxzCdS2DmKlxHYcr6NtN2H9yx/XJ1aChLg+YJy3d3HB49vqUJDRhxGyM7xdnnkjeVYvn1vz18sYTf0DJx6IYEjCMIVGPA7tq8uEf/x9u1eWPCB5/oKNLBtp7/vY1keVcf3/gHuf41DfDP7Z2uVWO65/qQQGi4zbm/rUNXMH4zqQsPpCrix9e7z0nHsJrDGUIuGH/ghmvH4JKvPe8EP07O7Zyc4fyhWPNx+PjcfLeeK8J9L0mFk+096rXufx7edlcYZ45zLx1+809FRbURg5kU0tJzDL18NwFLDGbbyRzScKsPST5fDfW6aaEdHVZGiHe6zEsTxOhrOIiqBnU+RUs6iTl+Ttqk720PgPD9LR2IVl90fcJ6d8zJvLqE+GLM+H2lV7EK1NiItPs7qPK8h8dwP4lgNVRViWyFwJfkIO9qMlltA2MYghbDaymNTl5uvAnGXUAVOvZDAEQThCgzoHfunn/5LdEPKRaBHePXtqDAcIWDm5Z4bq4S4PPdB7wJnOcYrQfCrAgK9VsFtjiRgHwkZXIVJ8Y04tisE7rLPBMwVOB9xPFRni3Xm/a0Fjh/n+V11luPwbfDDWSyb1S2c1u3ArUbLcaR2d7fjEZNgvvM234eJ145aRXWNSygayizbcPkS27ziBy6rxh1BTNDWmgStq8d1G7FWkmHPSWvxziFJVEWb309AWiuT5L+uFAKH6nzpHCcFSdfiMxvVSBtZsCFKHPNOcGHJzc2VLyZcCBI4+yCBIwjCFRiwO3Z9UwseetGesdV88HxkrZCUMVaVMnOVbMRfYxDFjYQJkyRS0raPzZSEZNm8VUycQuBXDYR5dwucJGDSsavidXcUON6lyNfdVuD2WAnchSLLNrwdon2mdgBWAse2s26H/QJXYbfAvZbQKK7V+UMxFsF93CJwJjFm1zH+eya270kCZ+lCfYFfi2uIWmGfwHEh/9Ps9eLz5HBpk976lEJ0Q12o6oUEjiAIV2DA7th+Ow/igT8vUgiArbjNkGQsMSRE6sqbuArn+UFaz4oK0bITUjfp9I3ZSOMyx3hsdiJyrwOBW+LwUfxZNNwCcnfFYLS3HQInpKULxwyJeH3OBjsEziRaJ/Lx0WdBeGR+T4Hj7cD1Wks7uDSZ2yEXOPfXdPCr6kJVbja8tqQjsa5LIXDD2Db8GMaERHbO6eJ8zdtU8WM2nMT0kDIhgvj+JF4/yEuUTKCyDYg/J4218dGiYLzfDwLH88jry6DPKhWfIz6Xidvq1at7yNvzzz9vWU+QwKkZEjiCIFyBAbtj/2riHbpObWTSei400v4jHPLAvmvG7Q0/jBDVRkkMhUyp7Hx/O2mh+D3JxY2irhB3hl8nEjiCIJzNgN2x+QwD8i/9O8cHjwdIz74Zs8sQuCPGxjb9G9sVOAeGP/NX8gOOGQyiusaFNX69X4/n2NQQPj6cGVsSt2XLFlGZo7huSODsgwSOIAhXYEDu2BsiDiq+8CmDL4lMsuVYyxzRDXWhqhcSOIIgXIEBuWNP+Mc6xZc9ZfDFe8tu+a9ewKs7XOSIbkjg1AsJHEEQrkC/37ENef/Ek++tUXzZUwZfHnvbB+cuSm/AEuqDBM4+SOAIgnAF+v2O/dHanXce+20QJPAcO9mbdVgzz3osOB+MmKXDOysixc/ucxIRVXISI2bEwC+3quebsIMgnm+uxPZY6S1Z4vbwqqSrQQJnHyRwBEG4Av1+x5440xfDxts3fIjLxDRrQeKufMusBV4LzMNq+CC3QRrGJDCDV5ukcdjMAheVUAHc+gFVBekYNrHn2Gt8pohlGXVsfRfOn+DDifAx3rLF8B9+h0wzRdy8Bk/rmSJUlKHPLMBnW2Otf/1EL1AXqnohgSMIwhXo1zt2549dGPGSCqtvJvE6Zhovjs9agOaT0qwF/K3YogQ8/sISfFTEjasLuWEmgWOilrjRDyNWl4nZDx5/pVvgHvJiosbHhKsrEsd/3cBnO+geaHj6X3nlzkeaccJ0fEW7XD3jF2ICE3bizlAFTr2QwBEE4Qr06x37atsNeLzcl+FDnByTwKUFbLEMesunwOKD3vIZGM4bIsWgt9KAuVYCJ7pQV8Hduwh8Bq0xVgL3yApJ6qxJ5MOFyIYpGbG6Ah2n03vMQqGaPLcIT/6V5kdVKyRw9kECRxCEK9Cvd+zvm9vw2xfVW4FTCpwP3GYZgFvNSEsw4BgvwCkEzocJXL5C4Nze0CGQT6vF9n1nbSICC2rxDj+eSeCMBxMxfb0B8Re6uj9XbXnOGyOnLLH+EyB6gSpw6oUETtvsjTFg1WJ/rPs8EFvWfQl/31AKxWY2r/0S65dvw+rFW5F16Ij8T+me6dc79mAUON7Nafxemp4qrEiae9Qugfuj6Rm4bNPUEg1V0jKTwIXlNopn7fBDc89ptNQUEji7oWfg1AsJnHY5V30BXywLUHxRUyi3Cxd9XyZyrVfb5H9S90S/3rFVK3C3idt7cUzUGhG/I0Gae5SJndcs6zdP75BJQWwn6fk3cbz+nulhIEMCZzdUgVMvJHDaZPWSrfBbvV3x5Uyh2BvfzwMRuH6H/E+rz/TrHXswChzlNiGBUzUkcPZBAqc9Ltd/r/gyplD6El6N4/9nwBH06x2bBE5jIYGzG6rAqRdNC1xXDYZPjUVNSwU8ZuhRLz1NAlzUY9qIIWKZmWkj3DBxc4V4NGTaWA+4ses25FcjUXOdr+1A0ZKR4lpa4jYZO8+KB0lcjuR9mYovYgqlr+HPxTmCfr1jk8BpLCRwdkPPwKkXEjgmcEzcRv7qCXjntIjFRT7jMPLlmZj8h3GmDVvg9oQ3ilo6UBk6GfqL5gN0wM1zJlJlr+SP85yMkJOuKW+c1Yv9FV/CFEpfs+mLEPmfWJ/o1zs2CZzGQgJnN1SBUy8kcJLAzfd0w7i1UoXNd4IHJm/Ww/9lD+llrOsVGLngMFo66pE6eyRqrNzsCfdx8C2zWsC2fWIJ27Z7iUtx69Yt0eUl/xKmUPoa3o3qCPr1jq06gRNvn5reAn1hCxqKEk0D6vrAK+EsGn5oRvxaP+V+/ZE3IhF27pq6hhMhgVM1JHD2QQInCVxNzJsY/iDv9myBx9jlKGIG1pLjjdjzHaj56k2p6sa2j53q0d3VyhjnPtJSuUNHDXa+4YEWq/WuRlcXCRzFsSGB64/0KnAsrwTBr+oHnM+IwbBJfnhnTxXON1zD+aqTWOa9VkyJZfy+DvGHziJtSyAe+ywdx6obcayqFmmH0sUx3P4aiTW5dWy/ZlSdqBBy5j4vXexnZNue/54d73SF9HkkcIMaqsCpFxI4SeA6qnZi8oMemBZThJFzUyUJa0jFzIQKxL7vIVXdupQVuJHu4+BfIS3oOLsTb/7uie6VLggJHMXRIYHrj9xG4MYEVOD89WZErfZDYPUPqErQieV8WJFEJnJCxFqbEb96rZC9ZRU/YM3qIIww7c8HADY2s/19pDlV3b3yEei1Cm6m/aw//3E+CwMJ3KCGnoFTLyRwksDx59kqNowT16L75YMOeLgPh5v7xO59LurxxOydqLhYj5pMX0zcIHW7cop8nsDwFxzzPFB/QQJHcXRI4PojtxE463CxMkaG9FgmRKy5EYHe0vhuluXvx8DvxA94boENgfM2CRzbz/rzSeAIZ0ACZx+aFjgNQgJHcXRI4PojdgrcOwcb0XJB6up0n5OIqOz8HgLHq3JRVXWSfPFjGhrx+BtBWFZyDecLEjFs0hZ8lN2M19/uFj/rzyeBI5wBCZx9kMBpCxI4iqNDAtcfsRY4+bqBDgncoIa6UNULCdzgIzc3V77IgnoFToeTtVdxo+OWOI8rNZUo3BePoA3y7e49YYnV6KovRcxm5TpldOg0XdvOmgLL8is/mRY2nbKxj5TgiCwYy04hbKP0mTfY5vZ9pmuFBK4/QgJ3byGBsxsSOPVCAjf44C8VTZ8+3ebLReoUOB2iUvkE3RKdbe2mf93CpcIkG9vfW/oqcOioMy2LNC+5rcBZhwSOBI7iyJDAqRoSOPsggRuc8N8rj7u7ew+ZU6PARSSdE5KUGqpTrBPZuAepJ9uAn9rR+G0tLjXfAlqqpe23p0gXpL0JV0xvm3RWFyA49rilSlZT14ZO09Av5mqYWeD4dui6iuqSUhytbEJXXTniAqw/XxK4zrpaXGHHiGL7B0eV4kat9DMXuLB9lWjlB79eh8rLUgVRXnUjgSOBozgyJHCqhgTOPswCx7vdKIMnkyZNskicWeS4xKlR4GJyG8BdKM7ftCzoAI6Vn5JSVo4gXQEuMDmrNMQjiK8PSGJbd6ImLR5fMTHilbG8CJ0Qq0s32aquBiSUXRV//111pUIAM85IdbSwDVYC5x8NfXkbWstSEMy7av0PMElsgnFXpFX7JIG7caYcJxuBjPBI0d6a4lO4ZBK4iPgiHC07BaMhAWF6SdT4uZDA9aRf79gkcBoLCZzdUBeqeuHXydPTE1FRUZRBlClTpvQQOB4udmoUOHMFLiPcqgK3IRqpJ3lX6i2ExZ8SFa4Mc4WOCRnnSkkK9hU0oeu7IkmMtqfjpBhzud0ibFeKeRdsJBKKJaHrIXBB8ciu6URrZRFS9elI4tmXgpjt1pVAk8CdzEJU7HG0VlfjEpPJmKgiSRaZwKWelrp8b3xbjoyCOrF9QgAJnJx+vWOTwGksJHB2Y+tZG2dDAmcf/Do9//zz8sWEyrGWNmvUKHBckmLSzkntv96GK42SbAnaaoXM6XlFraUOlRWVqPyunQnYcSFJomrGuFF3Dhd41yqjtSJdSJ/UhdqJk5UNaOWyBZnAcbHiXahM+C6UlyKvpJYtL5eOa9U2s8CFbYyUDtJRh6CIboHL/laSxRvVpahpahfVxKNJCdiVTAJnTb/esbnAjXh5ofKLnjI4wwTuD28uk/8ZECqBBM4+SOAGJyNGjFDIG0edAsejQ2W9+eUFoLHmHI7lpiPGLFOb49HYJgkal7LUiO5uzryTTND4828323ChokB6ho1JX8Lhc7jSfgsXTpajsKJJ7CkXOP651exzu7jstV9FXJCyXd0CJ7192llT1EPgwuLLRVWOU5mRgtTCOiGYyWkkcNb06x277foP8HjZS/lFTxmcGb8Io99bKf8zIGxAFTj1QgKnLdQrcI6NudsVN5uQmnZKEqybDYrtKHeOKgTup5/+Cw+9+Inyi54yODN+ISZ9tFH+Z0DYgJ6BUy8kcNqCBM6UjdGIy6hGo7mo91M7anIPKLej3DGqEDjOqx9vEV/sii97yqDLb15ehlVf7pP/CRA2oAqceiGB0xYkcBRHRzUC571lN/7HS58pvuwpgy9/+M/ViDyQK/8TIFQCCZx9kMBpCxI4iqOjGoErKK/Ck+/2nOCdMjjD30BtunpN/idA2IAqcOqFBE5bOF3gNiegsK4TweafN0aj2jSQ7o2mBtSUFdh4UcAqG+ORUd2OBDGUhw5R+gJp7LeBCu96NRw3Dfx7S7T5tu3tJRkZ6Ygyj2vX17Braay3upZOimoEjvPOku2KL3vK4Mv6HYnyXz3RC/QMnHohgdMWLiVwfADdyvbuAXq5kO0tQJ5Bmh6LzxV6rOYq8FMnWuvPISggCUcbTSdy8woumkcTaTqP8y3tksjxWRlOt4uBe/kxgkKycCEjHkH8LdVmaTiPzuY6aWDeDdFIqmjDyZo2dHU0oDBKh4zyOvHGamdjLYx608DAVuHt5UOJdC/TifZGBLO2MZmK2Cgtj8qoRWc7H0B4J2rqmaD+xIdAuYokXTQiDNKQKPxt2WrDHiRkVVveoK3OTRHH0LN2ddadgrGiDl0323GpLAv61FO40dGJK2dKkRCkI4HrCxH7Dyu+7CmDL0cqzsh/9UQvUAVOvZDAaQuXEjjfSMQVNKH6MJMW+fAZQUyILt8SEhMRmY6jte3S1Fim/flwH1zOKls6ESRmUmiX5CkoBccutwsx4vIVHH+KiVk0YphQHU1MQET4AWSUNeBYfDQTuEgx0wKXo5jQPflcsJoAAD8uSURBVAgLiEdX8zkU6hOQXdHEBIxLnfWsC6GivV1dbcr28rHqchssgw1nf9uOG9UFiApLR2NJFuJCosV5iGUbdUwiK5G0Xdqvs+MqTmalICY8AVc62sUMErxd/MWK6owExGTVSkOVfFuKIF0uqtk5X8o/QALXV4Y+o563Ub3DD2JrVALut7FuUOVPaxC3fRs8/mRj3V3ml3/8RP4rJ1QGCZx9kMBpC9cSOFOYSEXsykKraT7S1komORl1ooKVbRKioPBcIS1BtgSOrQ/eVS6JGpOdK0ySrnxXjjg+kwITKWnbJLS2m8eJAxoL2LF8JYEzD8wbvJsP2tuTG5W5ynNg4e0trKgTbebtFeO3MZHs/I5PwaXDjeZqpIboxLJWds1vXK7FycICMVackDazwG1Pl38kwNbxdnVeLhfVyeCocjS2t+HY3mgx3l1ebSdaT2eRwPWV3768SPGlP+yPy/Do2nQUl5fi1+ZlU0KwNT0Ha+Ytt7H9nTMnKgf7o3bi0UnWy5ch41A8JkxWbm87yzFqS5ZdYuOx5CAy0hMUy+8pE1bipdB8ZOwKs7FuOTKOFCP3kB5vv7NMsf7Xfw8R4nn/ezsRnZujWM+zgP0PKU6fhf0JB+06R3vy25c+lf/KidtAFTj1QgKnLVxS4MzZGI2EwgZ03mxCzOGGuxI4XrGrTktCxumruMTkrKaxFnnxuahsbpOemzvTDmPSAUQF6Nh+6WIbs8CZu3C5wFUn7VG263ZhbebtPbpbqtS1tjfBGHsArcfTRRvFNv572HdUAY6ebkDrySxEWFfgmMC1lpvmWrU6rlLgrpLAOYrY1EJ4vu4j++JnArcmFQZ9LDK+jpKky0rgfv1eGNYkMpHJzof3VgMTJT082fYZhng8w2Vs8hZ8bihE9KadiPPbJMRlTUIODJn5MBzKgueUTViQVAzD9q02BW5OeCqiE5nMJGXhvb8zYZywBm9HFeI3E6T10blZ+HxVPOLy83vsJ7WrEPsTU7EhMksI3K9nxCAuNx1z/rZMErDwfCZH0n8Ne9gxDPw8shC8KUCct4cXO2fWzv1x8fCO5Ntatc0scF/HI7esHMVMxMxt+vXfwqTzy8yBbus2q3Yx6VzLrhHbPi5ChyenSwIXnV2KcibIb79nlr1l0LG2GNJ52DV6UbqO0SHxCOZSl14Ib691UvWRtX9/biHbjh0nPAbRvhtsViUfeW0J+x+a+RkFwh7oGTj1QgKnLVxK4MTzam2oLsyFPnIP9KnlqG66BbSdE5J1stnUhRqVhaPfdSKJV7SsBE7Mbcq2iQqJRjCTotbr7bjRfE50tSYdv4obbeznmiIxnZbx8i1RGRPP1VU34AqTpjBTF6rlGTw+h2p7A45y0UuqxJU2Jma8q9Wq/by9uHlVtDcsNEG0mbdXdO/6mrpY2XVOML3YELybnVPGAUnQ/BOYlPEpvpjAXa9FdtQeRATtRGdXO2oK0hETpEN1czsu5B4ggetv/jhjnezLX6rAZeijsIZJhW7Nhh4Ct0DPJClU6uILzi5HeaZtgdOt2YQ1S9bgV2+EQLd2E37NZecvW7A/JAQT1uixYfl6GwK3HBl7dPA0idPW7WHwfEEpcAtmb8DbIfoe7RbtCtmG+6dsY59fKtrVu8AVojw/Vezn4aWHgW1z/zs66JiU3j9hGTyXsmXGcqXA8f2M+fCcxGVPjxm82vbGNmxILxbtu39qmPh3D6H60zrMSCgW1UxRgSsqx2t/X4n7J2+CISRAXJffzGHCOGel2P7Xf98prvn9kzahODEWz0zhbV+O3KRYjJoktXcOF9s/rcFL27MQvVYpcEPHzYfXphj5r5q4A1SBUy8kcNrCpQSOJ+gALjVKb6HyqapqyougD5eqWWG7i1DJBIW/xHCl5niP/YXAbYxGEp8DtekU9NtDceEmO79aaeL6qDT+3Ngt0VUqXo4wVEoXoKMJx/QJolvzStkhJP/TSuBYCiubxPNmrfW1OGpIUFTGeHuzy2pNb6FKbTa3lyc4qhSXbt7q3o9JovklBk5hrCSENWIA4U5cyEpAUmEtrpjmYq1mIsefryOBGwAefu1zKwHoFjguCa+F5+DRd7oFbr9ZiLj8LOUVuAQbAlcsqm9SNS9dWm46fkauAW+/IX2OUuCW4NFFMdjwdQ4yiorx3kwmOooKXA4+N8mOdfZzsfs7b9cyS7t6FTirrlAhbuyY4pzZOYjjWba1+gxZFyrf7/PZq0zdzUxkrfLSFKv95AJn6UKVZNXjJXZ+u7rPT8hawk54/mVTDznLYEL60luybSdtsSlw2/akyX/FhEohgbMPEjht4XICN5iyQYeaNiaGFenKdf0RErh7Y39WKR592yxxVgJn+tnAn+86ki8E7vNDxdi/fRt+w+RmwyFTpWteAgy5qZjx3jL85uN47DeWQrdGquzdzytwazZIz9NNCUBGRIhJQGwIHBNG3aYtUrWO/WxIZ9IyZRlGbcrCKL4dk5tiYw4WzFA+i+fNpFFU4N7Yhs+TpHYNY5+9NTMfW5esEdWxrdm8qqYUMS5w9/89SnTLigrcJ/GIO2KjAqcQuOXiv8G5hVKb2TYTfPWW9kvnxATu69sI3J+kCtyC2aYK3Iwo6JavExU4hcCxa+G53IAZXEjZeUzwS+0pcOMX4neTF8p/vYSdUBeqeiGB0xZOFzjKoItqBY7jqzuAkW9yiZML3BJRASsvlwTO45NYBB8qRG5+IbyDUqWXBZhszIlj2xQVYsOmnfg8kXehbrDsv0bPnw9j+5SXY8Ib3c99KQSOZUGEAbq4dPF82uefrJEe/meSVJybj7ivD0KXnQXvmUqB81ykh6GsHBkGA7y3SM/mceGbsCULuWXFCA6NwZzwHHi8oBQxLnBciJ7xPSjOy8CfgdtlTwVOaof0DFwO9rNzzDAclLVtOZ5hApqbGIvnZ9oWOPEM3CF2jbKLxbNx4hk4mwLH/j15EzLymVCz6xHNzql7m8X4/Zs+4rlGom+QwKkXEjhtQQJHcXRULXCc6+0duG/cxzIB6Zm3I5moROjEyw0z9uSL5+Hk27haeHVN6l5VrrNkyjasScoX1bP7p4ZgAxMqedfk7TJHX2h5aUO+zpH59exYeM9byT5nGX4zL15UPfnyTzbukv86iUEACZx9kMBpCxI4iqOjeoHjPPvBWvzrc72PD8erTZ/vyhJvXUaH75QesrexnUvlxTXw4FUt+fIe4V2nMdLbpOlZ2Op3d2Lq8fctGPXWAFyLP61BNH9jlbczySCE8X++5C3/NRKDBBI4+yCB0xYkcBRHZ1AIHKfzxy7MXx+FYc8tVgoExXUyfiE2f5Us//URfYS6UNULCZy2IIGjODqDRuDM/P6NpRj27KdKcaA4PcMnfYaHJ9FAvY6EBE69kMBpCxI4iqMz6ASOw5+LGzmFjy22QCERlIHPQ39ZhrC9WfJfEzFIIYGzDxI4bUECR3F0BqXAWVPwzyoxPdMv//gpho23NQ0XxeF51gsP/HkhFm3ZjdPfXpT/SggHQgP5qhcSOG1BAkdxdAa9wHEqz9XBb+dBPPrWMvyvKZ8LwVBIB+Ues1h0Xf/+jWUY/8EXCP06U/5rIPoB6kJVLyRw2oIEjuLoaELgbFF26lt8nVaMLVEG/M3nS0yetxljpq3Cc9PXUe6QCTPX49WP/eETFI+gPWk4kF2Grlu35JeYGACoAqdeSOC0BQkcxdHRrMARBNE/kMDZBwmctiCBozg6JHAEoWKoAqdeSOC0BQkcxdEhgSMIFUPPwKkXEjhtQQJHcXRI4AhCxVAFTr2QwGkLEjiecGRlpCF+u87GOsrdhgSOIAiHQgJnHyRw2uKOArc+AruSjciIiUKAedmGKOzNKkEQ+/f2nRkoLs5R7sezZQ/2peYgNSpKuc7ZWa9DjkGPHf5R2LU/B6EbbGxjR/h1KEyOR1BgDCKDI7uvkSxZxUakRUYolt9zTL+f8vLynjFmI3arje3tzYYIhIfugb9fDPQ5JSjYv0e5TS8hgSMIFUMVOPVCAqct7BO4IpQXZmF3QLi0zF6BE9tGIHRbP4iLi8QscPLl8vS3wJUdyULUjrjuhEZjex+ltEdI4AhCW9AzcOqFBE5b2CVwSUXYsTMVBcYiaZlc4MrLEftlJEJC9qH40D6EMHEICD6IjLg9CPWPxI5daciJj1ZUp/KMJcjZvxfhAdEoNhYgMUyHgO0HYNghdWVuj5DkMH5bOLKM5SjLTcMuJpGR+wpQUpDG2hGJ2EMlKCvIwPZt8dBnFKHsaEnP9vNtUo3YGxaF0FA9UnNLELohHKEx2dBHMMnZGo3d+/PEZ/v76hCVWCS1yZ+J546DyNsbI2t3OMpKC5D0VTRCAmJQxs69mAkc368k+6Co5Nk6L9H+whwkRkZjbwpr5xF2Llu6j7tjr3ROUXwZa3N8mlFcy0TW3oJ9MdJ2AfuQUWTseX4mwS7LSe653BTxuYdTEMmOm5RbjnLW9oD1OkTuzUPJkQz4b97DljMJNegRqjuA1Pwy6fe3TS+kkwSOIDQGVeDUCwmctrBX4EL8pP9KgiETuDKT2DG5KclNwY5NfL/w7goQExKz2HUfW8ckJsMiMVG79Ni1/XYCx6QoVurG3b4jDYXFeSahKUHWHqmLVrRFJnABpm3MEhYUvFdqBzufgPWm7fzj2bG5YEoCt8vftJyJTsnhZIT7WbWbnXtxave5pBXJBc72eWUZy5CXECNdM1P79243VTR5O5nw5hUXsXNn7QrUC1FL+yrSToFTdqEWJsUhaD2v/EnXh5//7hQjkzlJ9ILM15D9zoK2RiFkM29LOMLj88TvmASOIAiXgQTOPkjgtIXdAidkJ1xUlPS6GOyz2YXKBC4/FZFMBkJjc5AaG4dw/3BJ4NL0PQWOHddcsbL+vF4FzqoLMkiXyuSjAAEhTHqMXHqk7QMCuHT0FLigkGS2jUx6TFW5fTtjEMJlcwsTuLhugdthEbbw7qqYed/Ne4RQmYVQf7hMdKFaBM7P9nnZav++kG6BE/IUl4fi3FTEHzKKY25n19w+gbtNBc7qc/l2xRl6qzbkIehLdn1KS5CXqGdCK7WBCywJHEFoFKrAqRcSOG1xdwIXir0ZJSg5nAZDtrF3gdsSgd0GY7fEbIlDiVzgzBU4U7Urcncy9u6IRBATh9SdknCE7s5BifE2AmeqrmXsiuxeXnb7ClzAtr3YEbgHSflWVbnQlB4Ct3urSay4ZMorcH7RKDZIcsV/7rUCJzsvW+3vKXCSvGYVHmFhUhohbSvkSS/JUwCX0VLHCpy4xkWmFx5MXdIkcAShYegZOPVCAqct7lbguHjtSCgQz371KnCbuYzoTd15RmTF70EWE52SrIM9jh2yIxkZuSXiWElR0aLLjx8jI6cIhflMYvRZKCySuhptCRD/NxcyLpPlZUeQlpDCPkcmODybmXSVsraUGZFn4G0IR0hkmultzTwkRkQx8StDwb547GIilphyRLSp/KgR4bxCJztefHIBio/ycytDYqZULbN+Bs7Wedlqv1zgeLtC9+QIYZOuBTu/wHgkZhxB4ZEjyEhMZXJnS+CUXajl5SXi8+4kcP6bY7CPSbnodk3RY8e2eJQzoYvTHVAInNin1Nxd3ntI4AiCcCgkcPZBAqct7ihwrhwmL7u5lGQli7ddd+mZeBVmKbezO1IFTt79aU+sBU6+7p7Du6BT9lqqfq4eEjiCIBwKCZx9kMBpC1ULHEuAfxwSs3gFqQSF2RnYp5O6U/uWvgvcncaBu7eEI3JbRD8d2/EhgSMIFUNdqOqFBE5bqF3gKK4XEjiCUDEkcOqFBE5bkMBRHB0SOIIgHAoJnH2QwGkLEjiKo0MCRxCEQyGBsw8SOG1BAkdxdEjgCELFUBeqeiGB0xa3SOAoDg4JHEGoGBrIV72QwGmPDSuCFV/CFEpfs37FNvmfWJ+gOzZBEAISOPsggdMe+2NTFV/CFEpfs345CRxBqBaqwKkXEjht4rs8SPFFTKHcbXw/D8KhxBz5n1efoDs2QTgBegZOvZDAaZNVi/2x6YsQxRcyhWJveNep38oQ+Z9Wn6E7NkE4AarAqRcSOO1y6lgVfD8PVHwxUyh3ylqfAFy6eFn+J3VP0B2bIAgBCZx9kMBpm4jtsVi3LFB8Icu/pCkUedb6BGL1Yn/sj02R/yndM3THJggnQBU49UICRxCEK0B3bIJwAvQMnHohgSMIwhWgOzZBOAGqwKkXEjiCIFwBumMTBCEggbMPEjiCIFwBumMThBOgCpx6IYEjCMIVoDs2QTgBegZOvZDAEQThCtAdmyCcAFXg1AsJHEEQrgDdsQmCEJDA2QcJHEEQrgDdsQnCCVAXqnohgSMIwhWgOzZBOAESOPVCAkcQhCtAd2yCIAQkcPZBAkcQhCtAd2yCIAQkcPZBAkcQhCtAd2yCcALUhapeSOAIgnAF6I5NEE6ABE69kMARBOEK0B2bIAgBCZx9kMARBOEK0B2bIJwADeSrXkjgCIJwBeiOTRBOgLpQ1QsJHEEQrgDdsQnCCVAFTr2QwBEE4QrQHZsgCAEJnH2QwBEE4QrQHZsgnABV4NQLCRxBEK4A3bEJwgnQM3DqhQSOIAhXgO7YDiAutQj/8eZSPPD8XPxi9D8w7MkPRO57ajr+dcxMDJ84Hws2RCHtyDH5roRGoQqceiGBIwjCFaA79l3S0taOf2GSdt9TTNTGL8SwPy65+4z5CMNGTcectZHywxOE0yCBsw8SOIIgXAG6Y9vJqerv4DnlMwzl1bW+ipss9435UFTq/jhjnfzjiEEOVeDUCwkcQRCuAN2x78D0lTqpS9SGgDky942ZIyp7uoRseROIQQg9A6deSOAIgnAF6I59G4ZP/Bj3jZ6FYeMXKYSrX/Lspxg2aoa8GcQghCpw6oUEjiAIV4Du2DZ4d+mXUlepXLAGKuM+FlW/Hftz5E0jiH6DBM4+SOAIgnAF6I5tA/GCwnPeSrEayDz7qZBIYnBCFTj1QgJHEIQrQHdsK16Z74/7nv6HUqacGC5xGyOT5U0lVA49A6deSOAIgnAF6I5tQnq7dICedbvLDH3mE3lzCcLhkMDZBwkcQRCuAN2xTQx9ZoFCnFwp//7ip/ImE4RDIYGzDxI4giBcAc3fsXcnF4hBdeXC5HLh1cEnP0Bzy3X5KRAqhLpQ1QsJHEEQroDm79j3j50luigVwuSKGTsPv/uLt/wUCBVCAqdeSOAIgnAFNH3H/m9PzXDYrAoDlnEfy0+DIBwCCZx9kMARBOEKaPqOfd/o2UpBUkFySk/LT4Ug7hkSOPsggSMIwhXQ7B07OfefCjFSS2h8OPVDXajqhQSOIAhXQLN37PvU8OJCL+HP7LlPmC8/JUJF0EC+6oUEjiAIV0CTd+yMwhMYxmdbsCFHaglV4QhHQwJnHyRwhJmTx6pwtPg4ymThyygaj/EE/u/JavmfjEPR5B3bfeJ8aeJ4G2Kkmoydhxc+9JOfGqESqAKnXkjgtM0qb3+s9QmAv28ohXLHbF4bgnU+gVi9ZKv8T+me0eQde9goPlH9YqUUqSlMQN0nzJOfGqES6Bk49UICp1126fYpvqApFHuy6YsQZBgce9/X5B172NMzlUKkwlA3qnqhCpx6IYHTJuuXb1N8KVMod5V1oVizZCvqvmuQ/3n1CU3esYeN/lAhQ6rMUzPkp0YQfYYEzj5I4LQJr6AovpAplLvM+hVBCN26S/7n1Sc0ecceOnaeUobUmNGz5adGqASqwKkXEjjtsWNbrOKLmELpa75YFiD/E+sTmrxjDx07XylDagwJnGqhZ+DUCwmc9uDdXvIvYQqlr/FbvV3+J9YnNHnHHjQVuKdJ4NQKVeDUCwmctujquiXeIJR/CQ/abE5gZ92OysRo5TpXzeZ41uZO1KTFI8g3UvzeWsuSECzfzkWyZd2XPf7G+oom79iD5hm4UfQMHOE4SODsgwROW7iEwAUldTfoZrvlnxk6nXLbe01fBM6qfV11pd3L/Q9AiFVqfI/tkyquSht3XEXlmTpcYafUVVuEmM1s/cY9wE9XYdwdqfyc3tJD4Gysd7GQwN0D9BYq4WyoAqdeSOC0hdMFbkMkEgqbmOw0wLhPEpSg7Ukw1rbhmMEsLDpU1rWhs4u3+Baq81MQsVFaHhFfKtbx5Z3NTWKdOK5/Am7c5CfYiStnjov1FzLY8awFLiABGWVcsPi+dezzEhC8QdnGsL2n0PndKZy8fIsdr6l7XS8Cd7KZt5N/xh7xc3BUAarLCxCnS8ExsU7ixvFM8FPqrM5l20UirqBJLA/jbfCPR2pZg6n9p6TPsVGBS8iqxIWmdnGc1su1OJrYsy3OCAncPSCm0XpO/ePADZ9I02mpFXoGTr2QwGkLpwvc9nScbAGqkyTZ4VJ2rPyUyNHcdET5R0JfdhVd9eWIC5DWd/KGN50Sy8U5sHV8eVRarViX8GUCCutv4UpZiiRD7DMsAmQlcBe44HXUIVvHRDCxGjfYjzcqs3q2LyQdlcwP8yJ0CN5djis/seMHmdb1InBhu0tx4bp0fTubG1Bz8jjChHCa2mKpwOlsC5y/1H4unUJgrdtvLXDi84Er5eni+Eknucii+7OcFBK4e+B//unjQTETw8vzNstPjVAJVIFTLyRw2sJlBM5UreIiY6GZSVpIPLJrOnGluPuZLy5R6KgVyzl8HV9uFqyM3WnimCf3mbpJrbsgrQSutfuTLHTVW3WRskQknRNiJ7o/A5Jw9DJwbK/puL0IHE9QUAJSc4/jwmWpOtZVfxz67Tr7BG5biqmK16Zsv5XAhYZkiW3M5xlzuE4cT7RV1p6BDAncPZBbVqn6uVCHUfcp4WBI4OyDBE5bOF3geBdqMe9CrUPhbpMYbYxGQtY5SeC2SxW4zpoCRAkxMVXgGo9bKnB8nbwCZ6y/hUv5B6QuWSE6SoETFbifmmDcFYmg7QnQ70uHPrLns3E1HdJ1utJ4VUoL+4S2aiRtD+1V4C603UJXczUywqVn+IJCpc8XVUaTwB01CZw4F15BZJKW/a0kpGEBB0T7zRU48/5ygZMqcLfQWHBAyG2quQJnoxt4IEMCd4/c99R0pRSpJEOf+URUEQn1QhU49UICpy2cLnA821NMrelEa9NV3BDPujFHK08Xz7oF6QrEusYzlTh5vBZcwKqZNPHlNeKdh06x/AoXMraOS05cfgOTwiZUH69EZS0XG6XAZZ+RXpjoajyHSv58Gz+uwVrGpAoZLh+XtbVdyFhQLwJnrOPH4jBp+7YBrbxdzZVICtGZpA+48V01jIYDuGR6rs9YwbYzyWLYRl6NaxCfLdpfw0XVhsCx9okq4s2rqGHbCf1jIqy4vgMcErh7JMt4SiFGqglV31QPPQOnXkjgtIVLCFx/ZHM0YkJNb3oG8LdIu7saKf0bEjgHcN/oWUo5UkFKTp6VnwpB3DMkcPZBAqctBq3ABSSIZ9fMGPdGq2IIjsEQEjgH8C+j/4Fhz3opBMmlM466TmOnDsfwqbGoaamAxww96k3dCbiox7QRQ8QyM9NGuGHi5grwyvu0sR5wY1++Q341EjWmN6AsdFRiyIPToHfMHMOqhATOPkjgtMWgFTiK00IC5yD+n2c/xNBnFihFyQVz39i5+D9vLJWfguawCBwTt5G/egLeOS1ieZHPOIx8eSYm/2GcacsWuD3hjaKWDlSGTob+ovkIHXDznIlUk6x1nI3FNM+R8PAcOIGjLlT1QgKnLUjgKI4OCZyDSDxchmGjPlDIkstl/ELx7FvXT/z9cG1jLXDzPd0wbq1UYfOd4IHJm/Xwf9lD/IzrFRi54DBaOuqROnuk5W0pzhPu4+BbxhZ01CD2/ZEY+e5OjCSBky8ibEACpy2cLnCbE1AoHvq/iqOxdzE7gSU6ROwtB242iLHalOu1EtMLFwxnT7GlWYHLNp6Cbl82VgYn4OW5mzDub2vwf15fgsfe9rmnDB3n2hPc/8vomYo2323+v/9cjmc/+AJz10VibbgeUQfzcKVV3pfo+lgLXE3Mmxj+4GTsPNsCj7HLUdQCtOR4I/Z8B2q+elOqunUxSZvq0d3VyhjnPlJU7mb+gUlfaKUQvoEUOFeEBM4+SOC0hWsIXKdJOnRiLLNLFUVI3RWPjMJzaO3ig+vycdJs7Gu1vzR7Afv3d20D+qwbb2/nT52ivRERKaLNvL1RdzmY7pXGSmloEhvr7M5mPnyK+Vo6L5oSuM6bP+LzbV/j2b+vwah3V+P3U1dh+KSlUlVq/CLpOTb+33vIz5/8AOJ4NuTJ2Rk6boGivfeSoc98in9/ZRke/c9VGPnaYkz6yA9H/nlGftldFmuB66jaickPemBaTBFGzk1FC5e0hlTMTKhA7PseUtWtS1mBG+k+Dv5Hz8PjVX9UmByWBE4VtwOnQwKnLVxK4DbuQUZlO+L8zet1iNpbgDyDaaDeiCwc40NqMGFqrT+HID6wbqPpRG5ewUXTFKRoOo/zLXw4EemYqafbLdU5PiacNKVWPBqbpXHX+DRaYgqtDdFIqmjDyZo2dHU0oDBKh4zyOjG8R2djLYx65VykvL3STBDdbebtjQhmbWMyJU35FYqojFp0ttexduxETX0bkz527a9fRZIuGhGGc6aGd6LasAcJWdVobJOGIqnOlaYN07N2ddadgrGiDl0323GpLAv61FO40cGn2ipFQpCOBG6gSC2owEOTFjJ5+RjDnvNWSE1/hH/Wz0e51gC/P39y+sC9aMHk7pd//BQfLA+D8US1/FfiMlgLHH+erWLDOLi5uWHnWbOhdcDDfTjc3Cd273RRjydm70TFxXrUZPpi4gap29WagRQ46kJVL5oWuK4aB75A1IGZE0bC7WdD8KZPLCqkR1ldDpcSOJ6ABFwRN69bqCwuYoIjdauG7atE682rOBYvDQUSvPu4NBabVQWOy1llSyeTLB1isuqgD2Lb7SrHpcvn0FiegrCNOjE+XAKfkss/2jLvKd/vUm6CGGNNX97WPQBveIEke7xdQSk41tSJRtOsD5aw9qaW1Ir23rhcJ9psXsfHqbuQxY8bipo2PsbcHoSwZZcKk2RzruqYRJoqcHwO19NZFvFLPc3E7bsi0a4u0zZ8xonGm9JYdObr13o8nQSuP6n/vgX/8eYyMVCtQi4GMD8fNUOqVtlYN1Dh10DIm411AxUutFuiDPjpv/5L/qsi7hEayFe9kMA55gUi/viD+f8w8f8TNlxsb97OdXA5gbMOn5GhsAGdN5sQc7hBVLCyLXKVK820YFPg2L5BSahOS0LG6au4VHAANY21yIvPRWVzGztuPDLOtMOYdABRATq2X7rYxixw5gqgWRIV7bpdWJt5e6WZFkLR2t4EY+wBIViWGRL89yBOX4CjpxvQepLLmpXAbU9HK5PNnoIXKtrVeblctC04iglc+1VpSq/N8cirZQLHpI8Erp9IzC4Tz7LJJcIZ4W+lOlOeho6dL32+C3Tp/mHqSrwwe4NLV+QIx0ACZx8kcI55gYg//jA/oUZsz/d7Ym5qj+dUXQWXEjgmXXnHz/XopgzbyytvbdJk89YVuFiTXPUmcEykrlSybS43iX2O1l1FdVk1rjTXWqppZtHhx+LTUckFjlfgeMVN6l7VIUIXjzDZPKO8vceSes7EwNtrHjT4WGM7Go+f6p4/dWN35U9U3lrOITVkZ48KXGdtkWU+0+DQeEQF6UjgnMHVthuYtixEIQ6ukKGj52DoUzMx7NmBESlXqLr1mvGLsCpkn/zXR/QRqsCpFxI4x7xA1JLpjWmbU1Fxvh7eE4Zj+Mv+qHTBd6pcSuB4gg7gUiOTFX5NmaTUlBdBH27qRt1dhEomKPwZuCs1pumtrF9iYHKUxOdHbeJzqIaKuU67TDIkzZMqzRsqnq0zVEoXoIMJnj4Brew6XCk7hOR/dgscT2Flk5iiqrW+FkcNCYrKGG9vdlmt1F4Oa7O5vTzBUaW4dPNW934bIi3PwHEKYyWxM08JxrtckwrN04IB1QXpiNhMFbgBp7a+Cc9NX4v/PnFgBKkvEVI1ikvVYsU6R2bo07NNsjhAz7v1Ib+dvAQzVurkv0aiD9AzcOqFBM4BLxBVNODwgpGoNC1vOTSfLZ8I/5PyJ1Odj8sJ3CBLRFI1Wq8P0PykJHCOobG5TXpBwYYouGSeW4yhY+Y69KUCLm38eTtXH8JEnukrwuW/TuIuoQqceiGBc8wLRPXJ8zEzThrCx/9Vts8EX8sb4a6EawjcvYwD56Lhb7Qeb8ONb0sRx1+akK93eGgcOIfx1sJAhRioJbxSJl50ePZTxTp7wrtmuQg66mUN93npCFzhBzcb6/ojv315MVaFJMh/pYTKIYGzDxI4s8ABLQXL8cTPhlgqaZyJvxiCIWN9uxcwpv1hmLhuQ4YM767GdbXgTf52Ktt/4gx/pFok0LVwusBRBl1UK3C7DUfw2NTlCim4m4z4LB/HbrKbx7mzSMw9idxzPwA3GxHGJEa+rUPy1xi0VBjw+CT5Oh+MmKXDO8sjRHVu6OgPJbn782YEfgusmsGfoZslPUvHZY0Ph/KGDvGRkfB8Owhp+jjlMa0/6zUdO686rJnno/hcTx8D/EJi2PFC8FFkurLN/Z3xi/DIa4vlv17CTqgCp140LXAahASO4uioVuD4ALIKGbiLuM1Jh5E/vNh8ssfyxGa27FYdnt9VJ0ryVfE6DHslBH785clbjaJKZWSeh+u1CDx6jf2jC+5MhB7fUgX+5nruoWz4GWrB32r3mmElTK9swes7qtBxrgxeK0Lg+VfpGbCOuiq8M3cz3jnEj/VDz+oXE6/Ac0ww684ibFc+Ei90oUofiREvrMKk+Dq0nC7DmrB01pazWDbnzp/Fj8OPwRHH8SlCFb8GrUzu9FU4f4u1eZaP5dqcLymC354KHLsOxK/1g9trIeJ8qwrysWZXmXTMggR4vqC8vnebTZFJ4nj2kJubK1+kWegZOPVCAjf4uN29iQSO4uioUuD2Z5UqBOBuM+KzIpznB7tQ1GM5FybgWq8C1+MYayuEqHm+0C1wY3jFa1IQ1pzoQthna3tuz4Spw7oqxj4ncaMfhk1ce1uB49vw5SNWl6HjKNv/b5GIYh/sN28VeBWthUnVsciQHvsqP+sHcRx+DN5mfpzpuZKAGncEYdgLazE9+xqM7DjuJoH76H0uhVwWG3FsVwgeYfKKhgq88zb/DB9xfRwlcLwKd+KbC/zi9wq/OdIXXk+oAqdeSOAGH/x/j9OnT7f5v0sSOIqjozqB+yoxD//vFHlX4N3H7a9xiP+eH7G5x3LepcorWmN21ApBOW+I7N6WCdykBGk+kfOHYuC5/qSQtsetBG7ERHacF7bAq+QHRK24g8CZuzXvIHDmrk9373x0nEjHGJPARYXE4Z3VMXhnRQwmzVp7e4EzfRY/RhX7JH4c2wIXZBG4Sa/xY/ng+chaIbL9KXA8nlM+Q2HFN+L6mjFLm/TcyxCMGDGix3rC9SCBsw8SuMGJ+V7l7u7eQ+ZI4CiOjuoEjk+m7pCBaSeussjYO+9JguT210jxc9XBGIxYUSZV6BpOwutgrZAzLnCvH+R9rEzgsg2IPyd1R37ktQWj7RA4Lk9orsKa9To8/u49CNxrfmz7Zhw7ZMD01XE4VlUFP1m1r7fPshY4SxcqO8fpIWVCXj+a0d2FKhc4d1HJ60JVbja8tqSLc3ekwPG5Wt9byrtpJazFzZwPPvhASB1FSnx8vGKZs0MCZx9mgZNfP4q6M2nSpB73LC5yXOJI4CiOjuoEzlFvXHbHB156k6BdP2tjPcU6Y+YFYYR4YUKqwDVkxGGEgwSO5xfjF1h+17zaJhe4mTNnIioqimLKsmXLFMtcIcSdkV8zyuDIlClTFPctLnYkcBRHR1UCV13boPjCd0jekCpdnKiD2fBa0LOa1e/prQJ3h/Bn03hF7G72uadM2iI+75jBgOkbeQXuGuLXO3jYkfGLun/h/PfBbojWIjdmzJge67WOrWdtCIJwHtbixu9dXN44JHAUR0dVAvemV4DyC58y6PJFmF7+qxeYZY4gCMJVsZY2a0jgKI6OagQup/T/4sl3Vyu+7CmDL79//TNcvtIq/xMgbOCKw4gQBKGEBI7i6KhG4ELiMvD7qXzYDOUXPmVwZRQT9ZzS0/I/AcIGJHAEoQ5I4CiOjmoE7pV5mx3z9ulARDzT1iy9nfnCFjQUJeJx8aC/D7wSzqLhh2YxMK5iv/7IG5EIO3fNsc+p9XOGT1qKFcF75X8CBEEQqoUEjuLoqEbgHn1rqTSFlI0vfJdLrwLH8koQ/Kp+wPmMGAyb5Id39lThfMM1nK86iWXea+E+LxvG7+sQf+gs0rYE4rHP0nGsuhHHqmqRdkia6ooPd7Imt47t14yqExVCzsQMEWw/I9v2/PfseKcrpM9TocDxuWFponuCIAYTJHAUR0cVAtd6vR0eL3spv+hdNbcRuDEBFTh/vRlRq/0QWP0DqhJ0Yrnbe3FIZCInRKy1GfGr1wrZW1bxA9asDrIM1eE2ywBjM9vfR3pT1t0rH4Feq+Bm2s/688UgvmoUuPGL8NS7K+R/BoQNqAuVINSBQwRuQzQKD+xBkHw5y/awZOQUGRFgY50rJCiUta+4DBkHUmHYtxehfspt7pSgHWnYuz0c/n4x0OeU2LwO/r46ROqPoORwso11/ZvtuhTkGY29tOv2CY/NQUl5OcoL0hTreosqBO77q20YMUm9AmdNy4WziNoWIoRMmgmiJw9xEWtuRJi36Xm/14KQywSsg0mfMSNdGoi3tQ5+XtJ6LnR8wGAhcM2mqb7ULnDPeeM/3lgqvzSEDUjgCEId2CtwibnsS7w0r8eyjEIjUndG3FbgeIKC9dgbHK5Y7uwEBO5DanYOEiMikcb+qw/VKbaxJxaBWx+OkJA9ivVS+lvgwhEbEqFYHhCwF4bsPBi+iuq5bkMEInftU2wvT14+uz5fxWNvcoHdcqsOgWtuw29f/FT5Re+quU0FzjrvHGxkQid1dbrPSURUdr5FxAKZwPGqXFRVnSRf/JiGRjz+RhCWlVzD+YJEMS7bR9nNeP3tJYNO4EZOWSL/MyAIglAtdgtcjhE5SWnI2B1lqab1EDhDMhLTilBefARp/397ZxvTVpbe8Y87UqVIVYtWWiq1WXWV7LTly0at1GSyYrMbsplMmDTJ7CzdjRalEVJmyCQh7JJQGAsSZwjg8OIhNuAYCNiDsQPO5c3YsTHYxnjc7n6oVmqrbqudbvd9tiPttp2d1fx7zrn3+uXagMEBbOb5SY8Cl3OPj8+15F+ec+95xkbRc4e10Vsw7PDCvxRFdMkP9/BQRr9CJMY8iMdjCC3MYKzHDOOwD5GwT2nDxMe5jH4mDz0WLyIhH7xPlxBir/3oviKFd8xYisQQX1mGxzmBaGAalnvpr2PsfwJPIIpYPA7XoPweuowuSJ5lRFbjWJyegrVT7s8bDmPOMQ1PkLVn43b1Z4pRj5n1x99X0Ae305eZgbs3BLt7EfEYn7fH8vvgAheYQ4i9Hj++6Hal9WnofgxvJCVbeWcAUR8b14gPY51qOzOi/idiPhLnitdlffJMGfubGL/Lg0U2Jz0dNkhsnH5bcu4N3S54+RhY+9CkDSbNfCf7N2GOXXc+Z/GVMEyaOV0rSOC2I1IFTvu3nQ4SuD0NbeRLEMXBZgTOO2Zl/0aZrI3DqE8XuOjCY/SxYx2dE/CEV+AZtjCxGIDx/gAMXOY67JhZjqYvpd61YsIbRWRWzgQZOkbwaGR8bYEb9DDZWlaOm4So9bfJf7e2q30OIS6Op47fjNiyB8NKG+uwC8NMFLs6rTDek6XNZF9kkjkn+vGuxOC3D4mxcqnyM6lKnYueAXkcrrd5xs6E/vGlNIHrMfA5SEpTVy+fLy5wYcTCXrkfvRXj7L0L0U30bULfIx8eKbLG3+94t0nMx7oCx4PNL78+fMx8/IuOEVkk2zMFToypb5pJ75L4WTvfcv9svBPLKSJsYvLsTYxtvSCB244ggcsvSOByhpZQCaI42KzA9fTPYGklDImJW9Yl1I5xzIWi8PJMXccoxt1+hHh2jGdx4rF0gRNyEcOSM33ZUSsUaQIX8SvHmcAFZ2BpH8AjaUWWR6V9TCtwSiYr2UaOPssTeNQME48Qk7yOPpEFm+PvK+X9pI67b8SPKBvfmEH+nWcGUwXOaHwi7jmbGUjN3GmWUJnA2T1agePLui7MPbSIMQ8/CYsxb1rg+Ph5H/z4VgXuLTav01Hluinx7hJcxo2XwkngKAovSOByhjJwBFEcbFbg+M/8vqq5UAzeUHhdgXMHo1iaGJGXK7kwxDQCp2TgokoGji87jtmn0PPQmxS1O7KgrSlw9xTBU4WNiVGGwKkZuA75d8ujJxjvt8oSpojR2Gw0KXApGSxDz2P4V7Jk4FaWMCHu69s4A2foHkc/H2cOAscjsuSBfdSL0LIsVXw+xgzqcvEAYrkInEWRxxwETjvfcv9yBi4142bsyO0eQRI4isILEjiCIPYYWxE4sdQ34kP83fUzcK6nMUTnXOLm98nZRXGfWpdmyVA85bi6DOP9UdjdS4iGvOgSGaywaCOeYl2JryNwTEbMM/CO29DHJKnPOpdlCbUPi6tRLLrGYTJYEYqEIQ0MiGVQN7+/TT8A79MwYhEf7PdN8v1hYT9cA0MYn11BLKQse6rBl4OZwEZmp2AaeCLulUu7B05vwdgMO48JmPHtCbi9KzBxIcpR4OaWVxBi0hWaHhe/8/kQ86zMB7/PLUPgmKgtOW0wtg/kJnBvy3Pc027OmG+1f94mJD2GxWCG4d4IG8+EWDrXjlcbJHAUhRckcDlDGTiCKA5yFbiiCb5cuqDcj6f9W47BBSh9+ZNiM0ECR1F4QQKXM3QPHEEUB3tB4LqMU5gZHhLZva7ex8kb+LcYWxa4dfeByy/UJc9c7kF7ptE2Ih5c4UvhGX9bI0jgKAovSOByhjJwBFEc7AWBoyisIIGjKLwggSMIYo9BAkfxrIMEjqLwggQuZygDRxDFwSdJ4NIfgkgPq3NJbCcS821XpYRPTpDAURRekMDlDN0DRxDFAQkcDxP61A1r9QPo2cQDEBMLYXhHNWWqPuFBAkdReEEClzOUgSOI4mAvCpy25BYv0SWOC4FbxGKYbywcS5biYgLneRpG9N04YpHlRM1P3o/LPif3w/pItlfi7khik1ux7YZSmkuUyUopzWW4b0c0xjfCjSL01JMx3r0WJHAUhRckcARB7DH2pMBpSm71T8gb/YrjMXm/s2Qprj5RhD6RddNbRGkvvt8Zby+Xy+oTfSTap7wWLw8m749nSinNZUqU5uoy89qn6ljkvdVm1D3a9miQwFEUXpDA5Qxl4AiiONizApey4S+vlMA3/NUeVzcC5tLmX06WjeKbD6sCxzf25e15H4n2Ka+VKnBqaa5E6amQB8YRn6j4kDinc1xsqptWkWKPBQkcReEFCVzO0D1wBFEcfOIFTltLtd22JYHre6TUR+Wlp3glBqU0l1r4Xm3P93NTqyrs1SCBoyi8IIEjCGKP8YkXuHu83qlLyZqtwGsfhTccR9Q7BcvDjQXO6lwW51ruj2DCI2fxQtMu9Hfb4X4aFTVM+b1xcjH4KJbmpuVzeSmthWheFSMKNYpX4E51Q+9jF2rBlXK8AZ53BnHwWBYp2DAacLDejluv67Av9fjJdpibW9OPZQ12fuMMyk8mj502euF8x56l7dajpNqKXsmLTl27fOy4DmUnNO1OtKHOHcphzOtFIyrON2Q5Xo99rw5iaEVJXYdnUMXa7b/qgC0YQV1NU0b7TQcJHEEQe4y9KHAUuxtFLXC62SA6W0agu6JKQ1Lgyu9KcAZCkOb90DGZGbqtx75TBvTelAVt/00JnnkXqttmcJrJwnPHdChvk1j7IJwOF/Zfn4KH/S+g6puGrAJXUvUAHl8Qklvup6IyReDKG3Go2YEIE5zA/DxKy+uFCHKp6nX5IS2vIiBNodPhhRSIoOpCY4bElF4ahM3thW1yHocrZZHad7YbUphLUwi2UTv73cjeWwQeaQZ1l1PESRE4/WRIHsPsTGL8Ogcb84Ic5WcUQTuhZ3O1inhsFbVcYI+3osoSRMTnRe/tNpTw8SvnV1v88ATYHLGxOQN+1F2Ux14z4BV98rmrvsjHwq7F7BRumWbY+/DDNjCIQ4rc6iaDYu7qOtW5S3/vJHC5Q0uoBFEcfPzxx2i+0ZHxJUyx1TDB0m3e0/e4bRRFIXDf/7f/xB995Ur6l7wicPorOkiSQ5GApMBJvhnUcDFiYhaJr2KoJYvAzbLzqrpx+CQTrrvzTIQcoo+D35lC9WUj6ixjKH8lSwaOCVKtK4T97HVKLgyKLGDFqaTAlVwag3M5iNKTTTh004XaCw2yVEmrssRUsrHPx1HBBepkGyRTtyx5av/H9ahxKRk0JoP6Zj1K2PuoGg6h/HwTSs8b2OtHxDkllx04d1YjQOK14qi9ws473oTyLj8OnWACeMYIc4siZKfa4bE+YO+hAWUt80y6dCip1DPZs8sSeuYB9K9rsmlsLJ7JMRw+xX4+1sqETxE49rNkNePg8XpUGP1MWuXrEVgJofOmPHe9PvZzvU6MzdnXLeauV8mgVvD+Ul/nhWs48NIN7ceAyAIJHEEUDzrKwFE8w3jrzV7tR2xLbKvAffjbj/AnFdkzcPorTUyirBjyeXHrsk4WuApdmhTVSaHsArcwhdNconhf8yGYG1sTAuRsb5MFKssSaslFJmiB+cTvHi4sKQL33PFWnG6TEk/I8DGmLWsqMlYizmdSNGoWQpP2/k60ope1DzARLD8rZ8pKLw4iwPe4Ufot4wK5lsClLKGWXp8SGcIy3TyT1WQ7j09i75+LnQEentlTlkRFf9kEjs0TnyO13yElA8fnQ0jqF+XlVXMwCN3lRmVe5La1k3IW9DOsbc035Lb7v8MzcMk2iWACd+zv7mg/BgRBEEXNaui7GV/CFBRbjds3u7UfsS2xrQLHeZ5n2I7eSJMJVeC4BIkMmtshC9xXmuAZ5tklua1+ISIL3EkucLKA8KwTzxSVc3ngGTV3BLa7eqXvlGXTLAK3r8oq5EX+vQGBtAxcQ0o2r14Woa0InPpaTK4CDivKvmaEnkmmvJzJXqPdv0mBqxfLwmK5WBk3l6fyl1tRNRoS2TN+XAqsI3CsX7EUrfzuDMoCx6Xt1iV5KbWkegS2gBe11dkF7g/Z3KnLrmW3vcrcacZ/5Cr+tsGo/QgQBEEUNXwZ9V7L2xlfxBQUmw19Uze69APaj9iW2HaBe+32Q3zqcMoyaprAycf40mXEIS+hVpm88AQjCARYGzUDx6TFGY4zafCi5q4EaVYROH4+k6qKNomds4r4SlCRq/qsAsflZ/+VMQSCISZqahYpZQn1ohXmwCqc7nl0tpkRYVJUe7lzEwLH+n+d9fGOF04mbedebRDLlKdNfjglL2w2B6qbHXCaHuDA1x4gHksuVYrz1xA4/rPexe9/CyEQV5Zw2euXNU+xufDD5pLQubCKwKQdFef1iMfZe+gzpi3vimXPlQg8bA6HfCn3wFnke+DiPgk14h44NTMpn6cKHL8GvbMhMXd1XTNZM3CfP9cEo92j/QgQWaAlVIIoLgZ7bWhpuJ/xhUxBkWvcaezGnNuv/WhtmW0XuNnl7+ELX38z7Yt+vRianxc39nNhsC3MoLoq+xOVWwomYOcsfvnpT/4AQJ/mHrYijIM6JlNSHk/M8jlhUrrhPLB2zgGzmLvq0WDWuSs724D/+NHPtR8BIgu0kS9BFCdc4u40dmV8OVNQrBUtNw1oruvQfpTyZtsF7r9+9j6ef/nbmUKwRpS3uDAkyU9b1l3XZtDyj5JvPFCe5vQnnhIt5thXqcfhC7qM47lHA0qrlK1NNohbw3K2bsg0mHXu/qqqSXv5CYIg9hQ//PcfYdBoF1/ILQ0GtN6koMgMLm2tN+/jzRsdcIxI+NX7H2g/Snmz7QLHabdKGV/2FHsvpoP/qL30xBpQBo4gCILIhx0RuH/4/g8yvuwp9lgcvYHf/O+H2ktPrAHdA0cQBEHkw44IHOfTX76W+aVfCHGsFdXvBHNfquVPdIoHK7TH9ai2BhFYjiQ2vk2NkgtGnKuRt0JRt/HIaFM9iM5JL2zDDtReefbLx9sZf3zimvaSE+tAGTiCIAgiH3ZM4PafeAPPvXA944t/d6MBB5unMGSxZvnbGrGGwJVeZIJ2uRUlxxpw+iJ/CCP973yjXFtnu3iCNavA8YoSN81i77iyq2aczlLloVCDP2V8vOYt7SUnCIIgCGKb2DGBe/+DX+NzL+6WwDXCI7lQdakVpWfbxfYfB19Obg4sl49Stiap7Iaty4iyykb0BiJpG+CKYALHt9zg1RJ4pYSAe0xUS7AF/dBd5f01yPusKfurqVHtiMCpChzfEsVhx76TbahhxyWjAYduy3vQVZyVK0p4lr1C8obCq3AajSLDJ9r2GbD/qitRsaKixysqVmiFcaeCy9tLr7drLzexAZSBIwiCIPJhxwROJW1PuJ0KTSUC+dgaAlfeCPNsRNQi5RUOpC5ZuhLnpWTg+D5tHr6h7VldosqCGgEmialjSBO4RAauEeXGoBBKtaKEGI+6QXFbW9a2fNuPRMWKE+2iYsVuCVx9x6j2EhM5QPfAEQRBEPmw4wL3Z3xLkdTKDDsRTIh4tQZVcg5Xt6JECJwqdQ2J6g4lNXbUXpI3tBXSlYvAnUmvIJEtNhI4taKEGA8bmxC65tasbStMweTrVXaLihW7InBHruLHP/+V9hITOUAZOIIgCCIfdlzgOBdu9eH3jtRmCsE2RkX7DKRlOTtWVcWFKFndYWjYnqjusI8JUSQQhNPtRVXnPAIrQXQ2K6W6eGQTuMp6HLwyhl6+f928H9LoCA4nSl/JcbiNL3Wy15scyyplakUJJ6+KwF+zUS/Kb2Vte7ItUbFiqG9EVKzYaYF7/m8acds8qb20BEEQBEHsALsicD/5xX/jL7+uqddJsbU42Y5bTOAyjm9j/MGXrgkJJ7YOZeAIgiCIfNgVgVP5zJde25174rYrjjWh7GJb5vFnHfyJVbVihVsSFSsy2mxTfOqvX8N7P/ml9lISm4TugSMIgiDyYVcFLvzdf8Znv3qVSdzOLqdSbC1+v/wqjn6rVXsZiS1AGTiCIAgiH3ZV4FR++ssPUPZKE547WpchDRQFEC9cQ9m5W9rLRhAEQRDELlEQAqcS+d6/4C/O/70QhgyJoNj5OPIGXrv9ED9476faS0XkCS2hEgRBEPlQUALHefg4gM+fvoHSih3eaoQiGUeu4sDLDTj6rRbt5SGeESRwBEEQRD4UnMClMjodwpcv6XGQb8nBpCJDNCieUdzAgTO38KcvXscrN3q0l4EgCIIgiAKjoAVO5Z/+9T1UXunEgZfq8Ofnm/Hpim8rQkdZui3F0eti/kpfbMAXXm3CZ7/6BqyTi/jhj3+hnXqCIAiCIAqQohC49fjwtx/hZ+9/gF//z/9RbBC/YfHR736nnUJiF6AlVIIgCCIfil7gCKIYIYEjCIIg8oEEjiAIgiAIosgggSOIXYA28iUIgiDygQSOIHYBWkIlCIIg8oEEjiB2AcrAEQRBEPnw/8gSik7o4vhjAAAAAElFTkSuQmCC>
 
-### NFR-E18 Hạn mức chi phí và chống tác vụ chạy vô hạn — P1, đề xuất
-
-Nguồn: AI generation, MED upload, GOV export và rủi ro R-05/06. Mỗi tác vụ có timeout/cancel state và giới hạn input/output; retry có ngân sách; inference có quota token/job theo tenant và giới hạn đồng thời. Đo cost theo loại task/tenant bằng định danh không lộ dữ liệu; không đưa cost cap vào logic quyết định tuyển dụng.
-
-Owner: Platform/AI/MED/GOV. Nghiệm thu: retry storm hoặc prompt quá lớn bị chặn trong giới hạn tài nguyên đã cấu hình, không tạo task vô hạn; job cancel không commit kết quả mới sau điểm hủy được owner xác nhận. Ngân sách thiết kế và hạn mức AI đã chốt tại §7.9; quota provider thực cấp và người có thẩm quyền tăng hạn mức phải được xác nhận trước bật dịch vụ trả phí. Không tự nâng trần khi vượt ngân sách.
-
-### NFR-E19 Thời gian, audit và khả năng truy nguyên — P0/P1
-
-Nguồn: hạn ứng tuyển UC-JOB07/JA03, verification ORG-11 và thay đổi stage JA09. Server owner quyết định deadline bằng UTC, client chỉ hiển thị theo múi giờ; clock phía client không quyết định chấp nhận hồ sơ. Event có occurredAt và receivedAt, không dùng timestamp thay cho aggregate version trong xử lý thứ tự. Audit phải liên kết trước/sau và người quyết định, không cho sửa bằng API người dùng.
-
-Owner: Platform + REC/ORG/GOV. P0 nghiệm thu: không có đơn hợp lệ bị đánh giá chỉ từ đồng hồ client, có audit cho mọi thay đổi nhạy cảm. Mục tiêu P1 sai lệch đồng hồ node ≤1 giây và cảnh báo khi vượt; thử boundary trước/đúng/sau deadline, đổi múi giờ và reorder event. Chốt semantics đúng thời điểm deadline trong contract REC theo SRS, không tự kéo dài hạn vì eventual consistency.
-
-### NFR-E20 Nhất quán phân trang và hợp đồng lỗi — P1, đề xuất
-
-Nguồn: nhóm JOB/JA/FE/MSG và ADR-04/08. Danh sách dùng pagination có giới hạn và thứ tự ổn định theo timestamp + ID hoặc snapshot cursor; dữ liệu thay đổi phải có semantics refresh rõ ràng. Lỗi gồm code ổn định, correlationId và thông điệp phù hợp, không trả stack trace hoặc gợi lộ resource không được phép đọc. Client phân biệt conflict, validation, throttling và lỗi tạm thời để tránh gửi lại lệnh không an toàn.
-
-Owner: API owners + Frontend. Nghiệm thu: đọc nhiều trang khi có insert/delete song song không lặp ID trong một cursor snapshot theo contract đã chọn; cursor khác tenant bị từ chối, page size quá lớn bị giới hạn. Kiểm retry sau timeout nộp đơn trả cùng kết quả hoặc conflict có hướng dẫn, không tạo bản ghi mới.
-
-Nghiệm thu NFR được quản lý theo từng NFR-E và QS, kèm nguồn UC/NFR-C, owner, môi trường, kết quả đo, trạng thái đạt/chưa đạt và người chấp nhận. Trước production: PO xác nhận baseline tải/SLO và UX; Tech Lead xác nhận test/contracts/scale; Platform xác nhận HA/backup/alerts/budget; Security và data owners xác nhận quyền/retention. Các vai trò này là trách nhiệm đề xuất, một người trong nhóm có thể đảm nhiệm nhiều vai trò. Đây là tiêu chí bàn giao thiết kế, không phải tuyên bố đã chạy hay đã đạt những kiểm thử này.
-
-# 11 Risks and Technical Debts
-
-## 11.1 Assumptions dùng trong thiết kế
-
-| **Mã** | **Phương án tạm chọn**                                                           | **Giới hạn xác nhận**                                                                                                        |
-|--------|----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| AS-01  | Web dùng cookie refresh HttpOnly/Secure và token ngắn; live session verification | SRS nhắc token/cookie và local storage; TTL, OAuth provider/Terms flow phải chốt OI-09                                       |
-| AS-02  | Một primary CV; AI draft/version tách; đơn giữ CV version đã nộp                 | Chưa chốt lịch sử bản gốc, xóa usage và 30 ngày OI-01/10                                                                     |
-| AS-03  | REC có create draft job trước UC-JA01/02                                         | Có mục tiêu và hình đăng tuyển; chưa có UC tạo tin đầy đủ OI-06                                                              |
-| AS-04  | Saga lifecycle với Closing/fence/resume                                          | Cần test concurrency; các điều kiện hủy/khôi phục còn OI-05/10                                                               |
-| AS-05  | FE có authorType member/company; ORG xác thực đại diện trang                     | UC-ORG02/10 hàm ý bài trang, flow xuất bản thay mặt trang chưa chi tiết                                                      |
-| AS-06  | MSG sở hữu transcript và mode hỗ trợ doanh nghiệp; AI sở hữu tri thức            | Hợp nhất UC-AI10–12 với MSG; rules reopen/retention TBD                                                                      |
-| AS-07  | AI model được gọi qua adapter, có thể chạy riêng hoặc provider ngoài             | Chưa chọn nhà cung cấp, vùng dữ liệu hoặc cho phép dùng CV để huấn luyện                                                     |
-| AS-08  | NOT có inbox và tùy chọn kênh toàn cục; MSG giữ mute từng hội thoại              | Bộ UC thông báo còn thiếu; không tắt cảnh báo bảo mật vì mute chat                                                           |
-| AS-09  | GOV gộp KPI/export cơ bản, worker riêng                                          | Sơ đồ vu có dashboard/export; loại chỉ số/format/quyền cần OI-08                                                             |
-| AS-10  | Idempotency, optimistic version và immutable usage hỗ trợ nghiệp vụ              | Retention keys, retry budget và timeout là cấu hình được duyệt, chưa lấy từ SRS                                              |
-| AS-11  | kind cho demo; Kubernetes staging và production mục tiêu                         | Một node demo không HA; cấu hình production cần benchmark                                                                    |
-| AS-12  | Java Spring Boot/gRPC và Python AI, Keycloak trong IAM                           | Baseline đã chốt §4.4; khóa phiên bản tương thích và kiểm năng lực nhóm trước code                                           |
-| AS-13  | Azure AKS/PostgreSQL/Blob/ACR/Key Vault; ACS Email theo ADR-16                   | Tài khoản triển khai, dự toán SKU, quota và phê duyệt dữ liệu thật còn phải kiểm chứng; vùng/ngân sách thiết kế đã chốt §7.9 |
-| AS-14  | WSS dùng vé một lần từ endpoint REST đã xác thực                                 | Chốt TTL, Origin, revoke, CSRF và chống replay trước release                                                                 |
-| AS-15  | Deadline, batch, replica/resource khởi điểm §7.7/8.8                             | Không lấy từ SRS; đo và điều chỉnh theo AS-QA và ngân sách                                                                   |
-
-## 11.2 Open Issues và quyết định cần xác nhận
-
-### OI-01 CV và phiên bản
-
-**Bằng chứng và thiếu hụt**
-
-S1 UC-PRO-14 chỉ một CV/ghi đè không khôi phục; UC-AI05 lưu mới và giữ gốc; hình SRS cũ có danh sách/default CV.
-
-**Xử lý tạm và điều cần chốt**
-
-Tạm giữ một primary và AI draft/usage riêng AS-02; chốt cách tải bản nháp, lịch sử và xóa.
-
-**Owner và thời điểm**
-
-PO + Profile + AI; trước schema CV
-
-### OI-02 Mã FR và cấu trúc SRS
-
-**Bằng chứng và thiếu hụt**
-
-UC-ORG04 dùng FR-ORG-003 giống slug; ORG-06/11 chưa có FR; FR-FE-006/018 và các số không liên tục.
-
-**Xử lý tạm và điều cần chốt**
-
-Trace theo UC + tên, không tự gán FR mới; kiểm lại danh mục FR gốc và mục lục.
-
-**Owner và thời điểm**
-
-Chủ SRS; trước baseline requirement
-
-### OI-03 Quyền hiển thị khác giữa các nguồn
-
-**Bằng chứng và thiếu hụt**
-
-SRS PRO11: public/kết nối/ẩn; page vinh: recruiter/mọi thành viên/ẩn. PRO15 có recruiter-only. FE02 còn nhóm Tùy chỉnh dù groups ngoài scope.
-
-**Xử lý tạm và điều cần chốt**
-
-Ưu tiên policy SRS; tách field privacy và job-seeking privacy; ẩn custom groups. Chốt guest access, độ tức thời khi quyền đổi và tab đã tải.
-
-**Owner và thời điểm**
-
-PO + Security; trước API profile/feed
-
-### OI-04 Nợ phí quảng cáo ngoài phạm vi
-
-**Bằng chứng và thiếu hụt**
-
-A13 và ORG10 còn điều kiện nợ phí/quảng cáo dù SRS loại ví/payment và không đặc tả ads.
-
-**Xử lý tạm và điều cần chốt**
-
-Không thêm Billing/Ads; yêu cầu bỏ hoặc thay điều kiện này trong SRS.
-
-**Owner và thời điểm**
-
-PO; trước lifecycle
-
-### OI-05 Vô hiệu hóa trang
-
-**Bằng chứng và thiếu hụt**
-
-ORG10 nhắc admin duyệt hoặc tự động; chưa rõ trạng thái job, bài, liên kết nhân viên.
-
-**Xử lý tạm và điều cần chốt**
-
-Saga có guard và fence AS-04; giữ tên nghề nghiệp, ẩn logo theo PRO09; chốt transition và actor duyệt.
-
-**Owner và thời điểm**
-
-PO + Organization + Recruitment
-
-### OI-06 Tạo tin rút đơn và nộp lại
-
-**Bằng chứng và thiếu hụt**
-
-Hình SRS có đăng tuyển/rút hồ sơ; JA02 bắt đầu khi tin đã có; JA03 chỉ một đơn/tin; JA08 nhắc đơn đã rút.
-
-**Xử lý tạm và điều cần chốt**
-
-Create draft AS-03; giữ hook withdraw nhưng không chốt thời hạn, quyền xóa hay cho nộp lại.
-
-**Owner và thời điểm**
-
-PO + Recruitment; trước flow đầy đủ
-
-### OI-07 Chặn và policy nhắn tin
-
-**Bằng chứng và thiếu hụt**
-
-MSG/NET/FE dựa BlockEdge nhưng chưa có UC tạo/bỏ chặn; chưa rõ matrix direct/request/deny và thời hạn sửa/thu hồi.
-
-**Xử lý tạm và điều cần chốt**
-
-NET sở hữu block; MSG policy mặc định an toàn. Chốt semantics lịch sử, file và mute trước triển khai.
-
-**Owner và thời điểm**
-
-PO + Network + Messaging
-
-### OI-08 Admin Notification và Reporting
-
-**Bằng chứng và thiếu hụt**
-
-SRS hiện hành đã có UC-ADM-01–09 và FR-ADM-001–009; phạm vi catalog/config/support, công thức KPI và một số policy automation vẫn thiếu. Xem delta §5.4.10 và SFS §15.1/18.2.
-
-**Xử lý tạm và điều cần chốt**
-
-Chỉ thiết kế supporting component, không tự thêm chỉ số/format/quyền/bộ lọc.
-
-**Owner và thời điểm**
-
-PO + Governance + Notification
-
-### OI-09 Auth và thông báo bảo mật
-
-**Bằng chứng và thiếu hụt**
-
-A02 lockout quá5 lần; A10 ví dụ5 lần/3phút; A12 trước thay email nhưng luồng sau; OAuth bỏ Terms; SMS nhắc chưa nhất quán.
-
-**Xử lý tạm và điều cần chốt**
-
-Tham số cấu hình; lưu địa chỉ cũ và lệnh thông báo trong transaction; không bỏ Terms. Chốt provider, TTL, cooldown, kênh và ordering.
-
-**Owner và thời điểm**
-
-Identity + PO + Security
-
-### OI-10 Retention và AI data governance
-
-**Bằng chứng và thiếu hụt**
-
-A13 30 ngày; ORG10 tối thiểu30; chưa có retention application/chat/evidence/audit/backup, vị trí xử lý CV và nguồn AI.
-
-**Xử lý tạm và điều cần chốt**
-
-Không hứa xóa vĩnh viễn/tuân thủ pháp lý cụ thể; lập retention matrix, policy restore, consent/provider và hạn dùng dữ liệu.
-
-**Owner và thời điểm**
-
-PO + Security + Operations; trước dữ liệu thật
-
-### OI-11 Actor và hình cũ
-
-**Bằng chứng và thiếu hụt**
-
-ACT-04 thay recruiter riêng; JOB07/JA05 ghi Hệ thống bên ngoài; 4/7 hình SRS là quản lý sách/nhân viên/thanh toán.
-
-**Xử lý tạm và điều cần chốt**
-
-Checks nằm REC; dùng actor catalogue mới; giữ bất đồng dưới dạng lỗi tài liệu, không tạo domain sách/lương.
-
-**Owner và thời điểm**
-
-Chủ SRS; trước review diagram
-
-### OI-12 Phạm vi tìm kiếm toàn cục
-
-**Bằng chứng và thiếu hụt**
-
-Ảnh service nêu người/công ty/nội dung; SRS đặc tả rõ tìm job, tổ chức, kết nối cá nhân, tin nhắn.
-
-**Xử lý tạm và điều cần chốt**
-
-Chỉ mở endpoint có bằng chứng; profile/post search toàn cục cần chốt trước index dữ liệu cá nhân.
-
-**Owner và thời điểm**
-
-PO + Search + Privacy
-
-### OI-13 AI criteria và chức năng phụ
-
-**Bằng chứng và thiếu hụt**
-
-AI07 dùng default criteria dù AI06 cần must-have; chưa có quality threshold/model; endorsement, profile view mode thiếu UC chi tiết.
-
-**Xử lý tạm và điều cần chốt**
-
-Không tự đặt tiêu chí tuyển; lưu version/evidence, chốt fallback, fairness/evaluation và quy tắc endorsement trước release.
-
-**Owner và thời điểm**
-
-PO + AI + Profile
-
-### OI-14 Stack tải và vận hành
-
-**Bằng chứng và thiếu hụt**
-
-Không thấy framework, DB/broker product, cloud, concurrent users, SLA, budget hoặc tên owner service.
-
-**Xử lý tạm và điều cần chốt**
-
-Baseline 2.1 đã chốt stack, packaging, frontend, Azure region, provider/model AI và trần ngân sách tại §4.4/7.9, ADR-16–21. OI-14 đóng phần lựa chọn công nghệ; còn mở việc khóa patch/digest triển khai, cấp quota, dự toán SKU, benchmark tải, diễn tập HA/restore và phân công cá nhân. Không coi quyết định thiết kế là kiểm chứng đã hoàn tất.
-
-**Owner và thời điểm**
-
-Tech Lead + Operations + PO
-
-## 11.3 Risks và technical debt
-
-| **Mã và mức**   | **Tác động**                                            | **Giảm thiểu và tín hiệu theo dõi**                                                             |
-|-----------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| R-01 Cao        | SRS mâu thuẫn gây code sai quyền/CV                     | Đóng OI-01/03 trước triển khai phần dữ liệu; test trace theo UC cụ thể                          |
-| R-02 Cao        | Fan-out IAM/NET/PRO làm giảm availability của FE/MSG    | Endpoint facts thuần, batch/deadline, không recursive call; đo p95 và error budget              |
-| R-03 Cao        | Stale projection/URL làm lộ dữ liệu                     | Owner authorization trước serialize/download; kiểm revocation khi index và cache cố tình trễ    |
-| R-04 Cao        | Broker/event duplicate tạo email, KPI hoặc action lặp   | Transaction outbox/inbox, unique dedup, actionId; provider idempotency nếu có                   |
-| R-05 Cao        | Chi phí vận hành 12 service cho nhóm nhỏ                | Monorepo được phép, CI templates dùng chung, compose demo, không thêm service từ actor/page     |
-| R-06 Cao        | AI hallucination hoặc dữ liệu tenant bị trộn            | Scoped retrieval, evidence/model version, human approval, kiểm adversarial sources              |
-| R-07 Cao        | Xóa account làm mất CV đơn hoặc giữ dữ liệu trái policy | Usage model và deletion ledger; chốt retention theo loại; diễn tập restore + reapply tombstones |
-| R-08 Trung bình | GOV reporting và FE module tạo coupling tăng dần        | Queue/resource riêng; contract nội bộ; chỉ tách khi load/ownership khác rõ                      |
-| R-09 Trung bình | DB/schema dùng chung vật lý thành phụ thuộc triển khai  | Separate DB role, cấm cross-schema, migration riêng, kiểm privilege trong CI                    |
-| R-10 Cao        | Gateway đơn/máy demo đơn bị hiểu nhầm là HA             | Ghi giới hạn môi trường; staging failure test; chốt budget/SLO trước production                 |
-
-## 11.4 Kết quả tự review và bước triển khai
-
-Phần 10 bổ sung 20 NFR-E có owner và phương pháp nghiệm thu. Ngưỡng tải/SLO/latency/backup là đề xuất, tách khỏi 5 NFR-C gốc; không sửa nội dung SRS. 8 QS minh họa các rủi ro xuyên service, còn tiêu chí trải nghiệm/AI/chi phí được mở rộng riêng để không bị bỏ sót.
-
-Ma trận gốc §5.4 có 110 UC; delta §5.4.10 thêm 9 UC-ADM theo SRS hiện hành ngày 18 09 2026, tổng 119 UC có owner thiết kế. Đây không phải kết quả test thực thi hoặc xác nhận SRS đã hoàn chỉnh. Cụm ORG verification ở cuối SRS đã được đưa vào Company, không bị bỏ sót vì sai vị trí. Chín UC-ADM đã có bảng UC/FR riêng. Notification, support/catalog và một số thao tác tạo/rút đơn còn OI; không dùng phạm vi cũ 110 UC để loại nhóm quản trị hiện hành.
-
-Ranh giới nhất quán giữa hình và mô tả: 12 service IDs duy nhất; REC giữ job/application, ORG giữ verification, NET giữ follow/block, MSG giữ handoff, AI không cập nhật stage. Source Mermaid của sơ đồ đi kèm trong diagrams; sơ đồ tổng quan rút gọn không thay thế bảng interface. Không có Billing, Learning, Groups hoặc service theo tên vu/vinh/thanh.
-
-Thứ tự triển khai đề xuất: hoàn tất OI về quyền/CV/lifecycle → dựng IAM/ORG/PRO/MED và nền tảng contract/telemetry → REC với test race và thông báo → NET/FE/MSG → SRCH/AI và governance workflows → kiểm thử tải/phục hồi trước production. Mỗi bước có thể deploy service riêng; không coi toàn bộ hệ thống đã sẵn sàng chỉ vì healthcheck xanh.
-
-## 11.5 Sổ nợ kỹ thuật của baseline công nghệ 2.1
-
-Trade-off là hệ quả được cân nhắc khi chọn giải pháp; nợ kỹ thuật dưới đây là phần việc còn phải hoàn tất hoặc tối ưu có điều kiện. Không coi việc chưa viết code là bằng chứng hệ thống đã có các cơ chế outbox, mTLS, HA hay budget guard. Owner là vai trò chịu trách nhiệm, tên cá nhân sẽ được phân công khi khởi tạo dự án.
-
-| **Mã và mức**      | **Nợ và tác động**                                                                                                          | **Owner và điều kiện hoàn tất**                                                                                                                                                                                              |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| TD-01 Cao          | Baseline version chưa được khóa thành dependency graph/image thực; nguy cơ lệch Java/Python, Netty, protobuf và hết hỗ trợ. | Tech Lead/Platform: khóa effective POM, uv/pnpm lock, chart/image digest và SBOM trước release đầu. Review RabbitMQ trước 30 11 2026; AKS trước 03 2027. Hoàn tất khi CI compatibility và security gate xanh.                |
-| TD-02 Có điều kiện | JVM có thể tốn RAM; native build chưa có benchmark và AOT hints. Không mặc định cần trả nợ bằng native.                     | Owner service: chỉ mở spike khi RAM/cold start vi phạm mục tiêu. So sánh cùng tải, đo RSS/startup/p95 và khả năng giảm node; giữ JVM nếu native không có lợi rõ.                                                             |
-| TD-03 Cao          | GPT-4.1 mini Legacy; chất lượng tiếng Việt, quota Japan East và model replacement chưa được thử.                            | AI Lead: eval trước dữ liệu thật; review model trước 15 01 2027; migrate trước lịch retirement 14 04 2027 hoặc lịch mới của Azure. Lưu evidence và kết quả regression.                                                       |
-| TD-04 Cao          | Self-host RabbitMQ/OpenSearch và telemetry cần người trực, backup và nâng cấp; quorum không thay DR.                        | Platform: runbook, dashboard, alert owner, kill-node/consumer test, snapshot/reindex và restore drill trước pilot HA. Review managed service nếu công vận hành vượt nguồn lực.                                               |
-| TD-05 Cao          | Database vật lý chung có noisy neighbor; fan-out IAM/ORG/NET tăng độ trễ và giảm availability.                              | Backend/Platform: đo pool, lock wait, p95 và truy vấn batch; tách server IAM/REC khi budget/số đo yêu cầu. Không giải quyết bằng cache quyền quá hạn.                                                                        |
-| TD-06 Cao          | Outbox/inbox, saga, version guard, watermark và deletion ledger chưa được hiện thực/kiểm thử.                               | Owner nghiệp vụ: fault/race tests cho commit-before-publish, duplicate ACK, reserve/commit file, đóng tin và restore. Hoàn tất trước chạy dữ liệu nghiệp vụ thật.                                                            |
-| TD-07 Cao          | IAM/Keycloak có hai kho dữ liệu; email OTP theo SRS và session gate cần flow cụ thể.                                        | Identity Lead: operation log, reconciliation, custom flow cần thiết, revoke/reset race tests. Không lưu hash mật khẩu ở IAM adapter; không đánh dấu Active khi provisioning chưa xong.                                       |
-| TD-08 Cao          | Ngân sách là trần thiết kế, chưa có quote/quota hoặc dữ liệu tải; alert billing có độ trễ.                                  | Platform/PO: xuất Calculator estimate, đặt cost tag, budget alert, max replica và AI ledger trước cấp tài nguyên. Benchmark/forecast hàng tuần trong pilot; thay ADR nếu vượt trần.                                          |
-| TD-09 Cao          | CV xử lý Japan East, email có geography riêng; retention, restore/xóa và consent còn OI-10.                                 | Privacy/PO/Platform: matrix dữ liệu và mục đích, retention từng loại, xóa embedding/blob version/backup theo policy; chỉ mở dữ liệu thật khi kiểm quyền và policy được nghiệm thu.                                           |
-| TD-10 Trung bình   | SSR cache, tìm kiếm tiếng Việt và parser/OCR có thể cho kết quả thiếu hoặc lộ dữ liệu khi cấu hình sai.                     | Frontend/SRCH/MED: test no-store/cross-user, phân tích có dấu/không dấu, file độc hại và PDF scan; trả insufficient data khi chưa OCR, không bịa nội dung.                                                                   |
-| TD-11 Trung bình   | SFS 2.0 và source sơ đồ ngoài Google Docs có thể còn tên provider hoặc packaging cũ.                                        | Documentation owner: đồng bộ các artifact ngoài phạm vi lần cập nhật này trước release review. Trong arc42, §4.4/7.9 và ADR-16–21 là baseline công nghệ 2.1; nhãn cloud cũ trên hình là legacy, không là chỉ dẫn triển khai. |
-
-Điều kiện nghiệm thu công nghệ: build có thể tái lập; REST/gRPC/event tương thích; không đọc chéo DB; kiểm quyền fail-closed; broker/provider outage không làm mất nghiệp vụ đã commit; WebSocket reconnect không mất tin; AI không đổi stage/handoff trái quyền; restore khôi phục được usage và không hồi sinh dữ liệu đã xóa. Cấu hình demo không được dùng làm bằng chứng cho HA của pilot.
-
-# 12 Glossary
-
-| **Term**              | **Definition**                                                                                 |
-|-----------------------|------------------------------------------------------------------------------------------------|
-| Bounded Context       | Ranh giới mô hình nghiệp vụ có từ vựng và quy tắc riêng; không đồng nhất với actor hay page.   |
-| Service owner         | Nhóm chịu trách nhiệm code, dữ liệu, hợp đồng, migration và vận hành một service.              |
-| Aggregate             | Tập dữ liệu có invariant được bảo vệ bằng một transaction trong owner.                         |
-| Primary CV            | CV hiện hành duy nhất gắn hồ sơ tại PRO; không phải mọi tài liệu nháp/đơn đã nộp.              |
-| Application CV        | Version CV được ứng viên chủ động nộp, usage do REC sở hữu.                                    |
-| PageMembership        | Quyền của thành viên đối với một trang cụ thể; khác platform role của IAM.                     |
-| Projection            | Bản dữ liệu phục vụ đọc có thể tái tạo từ owner, có thể chậm so với dữ liệu gốc.               |
-| Outbox và Inbox       | Bản ghi gửi cùng transaction nguồn và bản ghi dedup ở consumer.                                |
-| Idempotency           | Lặp một command cùng khóa không tạo thêm hiệu ứng nghiệp vụ.                                   |
-| Saga                  | Quy trình bền vững qua nhiều owner, có retry và bước bù khi cần.                               |
-| Fence                 | Trạng thái/phiên bản chặn thao tác cạnh tranh trong một quy trình lifecycle.                   |
-| Tombstone             | Bản ghi đối tượng đã xóa/thu hồi để chặn tái xuất hiện khi replay.                             |
-| Fail closed           | Không cho phép truy cập/thao tác khi không đủ dữ liệu chứng minh quyền.                        |
-| Handoff               | Chuyển quyền trả lời hội thoại từ bot sang con người; MSG quản lý mode.                        |
-| SLO và SLA            | Mục tiêu vận hành nội bộ và cam kết dịch vụ; bản này chưa có SLA đã duyệt.                     |
-| RPO và RTO            | Mục mất dữ liệu tối đa theo thời gian và thời gian phục hồi mục tiêu.                          |
-| FR UC BR              | Yêu cầu chức năng, use case và quy tắc nghiệp vụ từ SRS.                                       |
-| ADR AS OI QS          | Quyết định kiến trúc, giả định, vấn đề mở và kịch bản chất lượng do tài liệu này đặt mã.       |
-| gRPC và Protobuf      | RPC trên HTTP/2 với hợp đồng có kiểu, sinh mã client/server; deadline do caller cấu hình.      |
-| Service discovery     | Tìm endpoint pod qua Service, EndpointSlice và CoreDNS; khác với registry lưu container image. |
-| Kubernetes Deployment | Controller duy trì replica và rollout pod stateless; không đồng nhất với bounded context.      |
-| HPA và KEDA           | Scale số pod theo resource/custom/event metrics; không tự scale database.                      |
-| Quorum queue          | Queue RabbitMQ có sao chép theo đa số; vẫn cần publisher confirm và consumer ACK.              |
-| GitOps                | Git là nguồn khai báo trạng thái triển khai, Argo CD đối chiếu và đồng bộ cluster.             |
-| mTLS                  | Hai bên xác minh chứng thư TLS của nhau; không thay thế quyền trên tài nguyên nghiệp vụ.       |
-
-## 12.2 Nguồn và bằng chứng đối chiếu
-
-S1 — TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM.docx trong /home/vupfiev/document_aresa. SHA256 6b1688385b974a2a598e4eac2db40bf7cc5640cdf282d3a47ee61f95766aa909. Đã đọc body và 112 bảng, trong đó 110 bảng use case, cùng 7 hình nhúng. Mã bảng dùng làm locator khi mục lục chưa cập nhật; không dùng số trang mục lục cũ làm chứng cứ.
-
-S2 — arc42-template-EN.docx tại Document_Template (tên thư mục thực tế có một dấu cách cuối), version 9.0 EN, July 2025. SHA256 e44603a379709fccea7920bf34aedcabc368055ddddb631ab7292f18f31cd2c5. Giữ cấu trúc 12 phần, hệ thống Heading/Body/Definition/Table và logo/attribution của template; nội dung mới bằng tiếng Việt.
-
-S3 — pbl6.drawio trên diagrams.net, truy cập 08 09 2026. URL https://app.diagrams.net/#G1CFmLFwTz3JNuziCe4xh_99KaD_5ZUIbe . Page vu: -N0gSBXHbFMTzw8RUGau; vinh: rJ2WyQLADFW6Jz4O50LD; thanh: K8AznaTmmgBbdCMex8P-. Đã đọc nội dung hiển thị cả ba page; không chỉnh sửa sơ đồ. Vu chứa AUTH/AI/ORG/JOB/JA/admin; vinh chứa PRO; thanh chứa MSG/NET/FE, gồm FE-17.
-
-S4 — Ảnh service đề xuất người dùng đính kèm ngày 08 09 2026, 11 service. Đây là tham khảo boundary, không thay thế SRS; khác biệt chính là tách NET/FE và xác định rõ ai sở hữu verification/criteria/transcript.
-
-T1 — Microsoft Azure Architecture Center, Use domain analysis to model microservices. https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis . Tham khảo phương pháp domain/BC; quyết định 12 service là phân tích của tài liệu này.
-
-T2 — Chris Richardson, Transactional outbox. https://microservices.io/patterns/data/transactional-outbox.html . Tham khảo mẫu commit DB cùng outbox và khả năng relay gửi trùng.
-
-T3 — OWASP Authorization Cheat Sheet. https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html . Tham khảo deny by default và kiểm quyền trên request.
-
-T4 — OpenTelemetry Concepts Signals. https://opentelemetry.io/docs/concepts/signals/ . Tham khảo phân loại logs/metrics/traces. T1–T4 được kiểm tra ngày 08 09 2026, chỉ hỗ trợ rationale kỹ thuật, không là nguồn bổ sung yêu cầu nghiệp vụ.
-
-T5 — Envoy Gateway JWT authentication. https://gateway.envoyproxy.io/docs/tasks/security/jwt-authentication/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T6 — Kubernetes Service. https://kubernetes.io/docs/concepts/services-networking/service/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T7 — gRPC Service Config và cân bằng tải. https://grpc.io/docs/guides/service-config/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T8 — gRPC Deadlines. https://grpc.io/docs/guides/deadlines/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T9 — RabbitMQ Quorum Queues. https://www.rabbitmq.com/docs/quorum-queues . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T10 — Spring gRPC Reference. https://docs.spring.io/spring-grpc/reference/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T11 — Keycloak Guides. https://www.keycloak.org/guides . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T12 — Kubernetes ConfigMaps. https://kubernetes.io/docs/concepts/configuration/configmap/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T13 — Kubernetes Secrets. https://kubernetes.io/docs/concepts/configuration/secret/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T14 — External Secrets Operator Azure Key Vault. https://external-secrets.io/latest/provider/azure-key-vault/ . Kiểm tra ngày 15 09 2026; thay nguồn AWS của baseline cũ.
-
-T15 — Kubernetes HorizontalPodAutoscaler v2. https://kubernetes.io/docs/reference/kubernetes-api/autoscaling/horizontal-pod-autoscaler-v2/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T16 — Kubernetes Disruptions. https://kubernetes.io/docs/concepts/workloads/pods/disruptions/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T17 — Azure Kubernetes Service và vòng đời phiên bản. https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions . Kiểm tra ngày 15 09 2026; thay nguồn EKS của baseline cũ.
-
-T18 — Argo CD. https://argo-cd.readthedocs.io/en/stable/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T19 — PostgreSQL standby và log shipping. https://www.postgresql.org/docs/current/warm-standby.html . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T20 — KEDA Scaling Deployments. https://keda.sh/docs/2.20/concepts/scaling-deployments/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T21 — cert-manager Certificate. https://cert-manager.io/docs/usage/certificate/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T22 — pgvector. https://github.com/pgvector/pgvector . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T23 — OpenSearch Index Document API. https://docs.opensearch.org/latest/api-reference/document-apis/index-document/ . Tra cứu ngày 08 09 2026; tham khảo kỹ thuật, không là requirement SRS.
-
-T24 — Azure CNI powered by Cilium. https://learn.microsoft.com/en-us/azure/aks/azure-cni-powered-by-cilium . Kiểm tra ngày 15 09 2026; nguồn cho NetworkPolicy trên AKS.
-
-T25 — PostgreSQL Flexible Server backup và restore. https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore . Kiểm tra ngày 15 09 2026; nguồn cho PITR trên Azure.
-
-S1b — SRS Google Docs hiện tại, xuất read-only ngày 14 09 2026: https://docs.google.com/document/d/1SraZf-F62qzeRQxkC9O8IU30EvxgLMục 2ldi8I59VTk/edit. Bản tham chiếu tại ../service-functional-specification/sources/SRS_2026-09-14_reference.docx; SHA-256 d393766f4b8eb48b5b9e62b60c7fd620e7c8f611803185ef399bf240c3ae37b9.
-
-Đối chiếu 110 bảng UC: A07 bổ sung OTP 6 chữ số; ORG-06 đổi tên hiển thị. SRS §3.3.10.1–9 bổ sung căn cứ cho admin read/lock/unlock/moderation/report/export, không tự tạo service boundary mới. OI-08 vẫn mở ở hợp đồng quyền, AI moderation và export; SFS §17.4 mô tả khoảng trống và trách nhiệm. §5.9 là danh mục dependency bổ sung; provider được chốt trong baseline 2.1 tại §4.4/7.9, không phải xác nhận đã triển khai.
-
-### 12.2.1 Nguồn công nghệ bổ sung cho baseline 2.1
-
-Các nguồn dưới đây được kiểm tra ngày 15 09 2026. Chúng hỗ trợ đặc tính và vòng đời công nghệ; việc chọn stack, region, seed capacity và trần ngân sách là quyết định của dự án. Availability công bố không bảo đảm subscription đã có quota.
-
-T26 — Spring Boot system requirements và gRPC tích hợp: [<u>System requirements</u>](https://docs.spring.io/spring-boot/system-requirements.html); [<u>gRPC reference</u>](https://docs.spring.io/spring-boot/reference/io/grpc.html). Căn cứ chọn Boot 4.1.1 và BOM/starter tích hợp.
-
-T27 — [<u>Spring Boot và GraalVM native images</u>](https://docs.spring.io/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images.html). Căn cứ phân biệt JVM/native, AOT và runtime hints.
-
-T28 — [<u>Next.js 16.3</u>](https://nextjs.org/blog/next-16-3). Baseline frontend; không bật tính năng experimental cho luồng riêng tư.
-
-T29 — [<u>FastAPI release history</u>](https://pypi.org/project/fastapi/); [<u>grpcio release history</u>](https://pypi.org/project/grpcio/). Chọn FastAPI 0.141.1 và grpcio 1.83.1; generated code/runtime được khóa và test cùng nhau.
-
-T30 — [<u>RabbitMQ release information</u>](https://www.rabbitmq.com/release-information); [<u>Keycloak 26.7 release</u>](https://www.keycloak.org/2026/07/keycloak-2670-released). Căn cứ dòng phiên bản và lịch review nâng cấp.
-
-T31 — [<u>Azure model region availability</u>](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability?pivots=standard), phần Standard/Regional. Căn cứ Japan East cho GPT-4.1 mini và text-embedding-3-small; không suy từ Global Standard.
-
-T32 — [<u>GPT-4.1 mini model</u>](https://developers.openai.com/api/docs/models/gpt-4.1-mini). Căn cứ model snapshot và structured outputs; giá/quota OpenAI trực tiếp không dùng thay Azure.
-
-T33 — [<u>Azure model retirement schedule</u>](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule). Theo dõi Legacy và retirement, bắt buộc review trước lịch ngừng model.
-
-T34 — [<u>Azure Storage user delegation SAS</u>](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-user-delegation-sas-create-dotnet). Căn cứ upload quyền giới hạn; đây là nguồn cơ chế, implementation MED dùng Azure SDK Java.
-
-T35 — [<u>Azure regions list</u>](https://learn.microsoft.com/en-us/azure/reliability/regions-list). Southeast Asia tại Singapore và Japan East tại Nhật; hỗ trợ zone của từng dịch vụ vẫn kiểm riêng.
-
-T36 — [<u>ACS data residency and privacy</u>](https://learn.microsoft.com/en-us/azure/communication-services/concepts/privacy). Phân biệt geography, xử lý email và global provider events.
-
-T37 — [<u>Azure Managed Redis</u>](https://learn.microsoft.com/en-us/azure/redis/overview); [<u>Azure Cache for Redis retirement</u>](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq). Chọn Managed Redis cho triển khai mới.
-
-T38 — [<u>Azure Cost Management budgets</u>](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets). Budget alert không tự dừng tài nguyên; dự toán SKU phải lập riêng.
-
-T39 — [<u>Microsoft Entra Workload ID trên AKS</u>](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview). Nguồn cho workload identity federation; khác Keycloak user identity.
-
-T40 — [<u>PostgreSQL Flexible Server extensions</u>](https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-by-engine). Kiểm engine/extension pgvector theo môi trường, không mặc định mọi phiên bản có cùng extension.
-
-## 12.3 Cách duy trì tài liệu
-
-Khi SRS thay đổi, cập nhật traceability trước, đánh giá ảnh hưởng owner/invariant và ghi ADR thay thế; không sửa mã UC gốc để che mâu thuẫn. Mọi thay đổi diagram phải đồng thời cập nhật API/event/runtime tương ứng. File diagrams/\*.mmd là source Mermaid có thể chỉnh sửa; \*.dot và script dựng ảnh được giữ cùng để tái tạo hình trong Word. Các file nguồn chỉ hỗ trợ tài liệu, chưa triển khai API hoặc cơ sở dữ liệu.
-
-**Phân công**
-
-<img src="assets/arc42_Kien_truc_Mang_xa_hoi_nghe_nghiep/media/image2.png" style="width:4.07292in;height:2.40625in" />
-
-**Thẻ 3**
-
-Không bật GraalVM native image mặc định. JVM thuận lợi cho JPA, reflection, thư viện gRPC, SDK cloud, telemetry và chẩn đoán; đổi lại footprint nền và thời gian warm-up lớn hơn. Native image chỉ được thử ở NOT worker hoặc API stateless sau khi xác định vấn đề RAM/cold start. Dùng toolchain GraalVM phù hợp Spring Boot, kiểm AOT, reflection/resource hints, TLS và observability; chỉ chuyển khi giảm ít nhất 30% RSS hoặc đạt mục tiêu startup cần thiết mà không làm p95 giảm chất lượng quá 10%. Các ngưỡng là tiêu chí đánh giá nội bộ, chưa là kết quả benchmark \[T27\].
+[image3]: <data:image/png;base64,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0kmu9UUXxa82bKEwAlfB8eGHH8aXDIYKj88//zy+VGJ88sknbsWKFfHlgsCUyVNc1apV3YsTR7mFP36ac/l85RfuncULXJ16deNXG/KM2nXrut633urct9+61V4Hcy0QuMtbt3YtTj89frVhC4URuAoGjFOI8847z91///3rXSstPmV0lwUPPfRQfMlgKBZfffWVW7x4cXw5g1iHFevWrXNLly51P/zwg3v11Vfjn7OC94W499573fnnn18mEvetN8LZcPXVV7s1a9bEl0uEzYnAvffee27EiBHx5Zxj7Nix7u23344vu1GjRmX+fuGFF9xhhx3mFi5c+J8byhmFQOCWLFmy3v/R048//ni9a6UFZbpy5Ur5e/bs2W7atGlu9erV0V0paPl/9tln67Whp556KvP3xoLwg7J+i+LLL790d999t/Q5FRlG4AoEdIbPPfdcfDmD0aNHu7vuuksCWVG6tWvXuv79+7tOnTq54cOHb7RBAQ0aNIgvCV555RV33HHHuddeey3+yVBB8dJLL0kHnA3oU4jHH39cCFVp0LZtW/fvf/87vpzBkUceGV8SdO7c2TVp0sTdcccd8n8IGO/Phnnz5rkBAwa4gw46KGMspk+f7i699FIZeMTGrDS47bbb4ksCiCmB6t27d5c2WFpsTgTu6aefdieddFJ8OeeoV6+eu+WWW+LL7swzz8z83bJlS3f77be7yy67LLijfFEIBI42FOL77793NWrUWO9aaXHIIYe4yZMny9+0z9P9+0855ZToLift4fDDD5e/Tz31VCFI4M033xQ78vzzz4e3bxBXXnmlhBwo3n33Xbf//vsHd5QMgwYNcr/++qv8TR4fe+wx0duhQ4e6X375Jbq7YsEIXAIgLBiRur5BTpw4UQwSCnjMMcdk7mHF0fHHHy8di3Yud955Z2ZEirLiCQAvv/yya9SokRiWZcuWyTX+Jk3SYHRz9NFHu2222UYMaGwYRo4c6c4++2w3cOBAd8ABB8g1vGYXXXSRdFw6Ou3atat7+OGH3WmnnSaGTXHJJZfIu6666ipR3hj169eXtMhDaLjw7DVu3Ng9+OCDwd2GjcEXHy1z15z0onvx4Xfc90tK5hlixHnNNddI3Wng8pQpU9a7p2/fvvIvBIb7kNdff106JvThkUceEcKkdbjDDju4atWqubPOOitMRtCvXz/XrFmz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>
