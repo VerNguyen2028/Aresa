@@ -1,0 +1,11 @@
+package com.aresa.gov.repository;
+
+import com.aresa.gov.domain.AdminAudit;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AdminAuditRepository extends JpaRepository<AdminAudit, UUID> {
+    Page<AdminAudit> findAllByOrderByCreatedAtDesc(Pageable pageable);
+}

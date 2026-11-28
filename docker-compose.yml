@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: aresa-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aresa
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aresa -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gov:
+    image: aresa/gov-service:latest
+    container_name: aresa-gov
+    platform: linux/arm64
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/govdb
+      POSTGRES_USERNAME: aresa
+      POSTGRES_PASSWORD: change-me
+      IAM_SERVICE_URL: http://host.docker.internal:8087
+
+  med:
+    image: aresa/med-service:latest
+    container_name: aresa-med
+    platform: linux/arm64
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/meddb
+      POSTGRES_USERNAME: aresa
+      POSTGRES_PASSWORD: change-me
+
+volumes:
+  pgdata:

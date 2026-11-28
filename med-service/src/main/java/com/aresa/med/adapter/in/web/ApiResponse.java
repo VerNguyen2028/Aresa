@@ -1,0 +1,26 @@
+package com.aresa.med.adapter.in.web;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/** Khuôn phản hồi chung của API (khác với mô hình nghiệp vụ nên nằm ở adapter web). */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ApiResponse<T> {
+    private String code;
+    private String message;
+    private T data;
+    private String correlationId;
+
+    public static <T> ApiResponse<T> ok(T data) {
+        return ApiResponse.<T>builder().code("SUCCESS").message("OK").data(data).build();
+    }
+
+    public static <T> ApiResponse<T> created(T data) {
+        return ApiResponse.<T>builder().code("SUCCESS").message("Created").data(data).build();
+    }
+}
