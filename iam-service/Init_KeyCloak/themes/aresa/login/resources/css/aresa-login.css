@@ -1,0 +1,190 @@
+@font-face {
+  font-family: Inter;
+  src: url("../font/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html.login-pf:has(.aresa-visual),
+.login-pf body:has(.aresa-visual) {
+  background: radial-gradient(ellipse at 100% 0%, #e3f4ff 0, transparent 56%), #fbfdff;
+  color: #17233b;
+  font: 16px/1.5 Inter, Arial, sans-serif;
+}
+
+body:has(.aresa-visual) .login-pf-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  margin-left: 51%;
+  padding: 32px;
+}
+
+body:has(.aresa-visual) #kc-header {
+  display: none;
+}
+
+body:has(.aresa-visual) .card-pf {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.aresa-visual {
+  position: fixed;
+  inset: 16px 51% 16px 16px;
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(32px, 3.4vw, 56px);
+  color: #fff;
+  background: linear-gradient(160deg, #193c8fc7, #0e4c91d9),
+    #2157a5 url("../img/aresa-visual.jpg") center / cover no-repeat;
+}
+
+.aresa-visual-brand,
+.aresa-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -.06em;
+}
+
+.aresa-visual-brand {
+  position: absolute;
+  top: clamp(32px, 4vw, 56px);
+}
+
+.aresa-mobile-brand {
+  display: none;
+}
+
+.aresa-story {
+  max-width: 470px;
+}
+
+.aresa-visual .aresa-story > p {
+  color: #fff;
+}
+
+.aresa-story-title {
+  margin: 0 0 24px;
+  font-size: clamp(36px, 3.5vw, 56px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.17;
+}
+
+.aresa-story > p + p {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+body:has(.aresa-visual) #kc-page-title {
+  margin: 0 0 28px;
+  color: #17233b;
+  text-align: left;
+  font: 700 clamp(28px, 2.8vw, 38px)/1.2 Inter, Arial, sans-serif;
+  letter-spacing: -.035em;
+}
+
+body:has(.aresa-visual) #kc-form-login label {
+  color: #17233b;
+  font: 600 15px/1.5 Inter, Arial, sans-serif;
+  margin-bottom: 7px;
+}
+
+body:has(.aresa-visual) :is(#username, #password) {
+  box-sizing: border-box;
+  height: 52px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid #ccd9e9;
+  border-radius: 14px;
+  background: #fff;
+  color: #17233b;
+  font: inherit;
+}
+
+body:has(.aresa-visual) #kc-form-login .pf-c-input-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50px;
+  align-items: stretch;
+  border: 1px solid #ccd9e9;
+  border-radius: 14px;
+  background: #fff;
+}
+
+body:has(.aresa-visual) #password {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 14px 0 0 14px;
+}
+
+body:has(.aresa-visual) [data-password-toggle] {
+  margin: 3px;
+  background: transparent;
+  color: #415c7e;
+  border: 0;
+  border-radius: 10px;
+}
+
+body:has(.aresa-visual) [data-password-toggle]::after {
+  border: 0;
+}
+
+body:has(.aresa-visual) #kc-login {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #0b6bcb;
+  color: #fff;
+  font: 700 16px/1.5 Inter, Arial, sans-serif;
+}
+
+body:has(.aresa-visual) #kc-login:hover {
+  background: #0755a4;
+}
+
+body:has(.aresa-visual) :is(input, button, a):focus-visible {
+  outline: 2px solid #176ac9;
+  outline-offset: 2px;
+}
+
+body:has(.aresa-visual) #password:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 900px) {
+  body:has(.aresa-visual) .login-pf-page {
+    margin-left: 0;
+    padding: 28px 20px;
+  }
+
+  body:has(.aresa-visual) .card-pf {
+    padding-top: 68px;
+  }
+
+  .aresa-visual {
+    display: none;
+  }
+
+  .aresa-mobile-brand {
+    display: flex;
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+}

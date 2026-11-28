@@ -1,0 +1,28 @@
+%% ERD MSG-service — Messaging (msgdb, port 8082)
+%% Doi chieu 5 entity: Conversation, Participant, Message, HandoffAssignment, MessageRequest.
+%% Ten bang = @Table(name=...). Xem bang mermaid.live hoac file msg-erd.drawio.
+flowchart TB
+  TITLE["SERVICE MSG"]
+  CONVERSATIONS["CONVERSATIONS<br/>PK id<br/>type (DIRECT|SUPPORT)<br/>mode (BOT|HANDOFF_PENDING|HUMAN|CLOSED)<br/>mode_version (CAS)<br/>company_id (ORG ref) / application_id (REC ref)<br/>version (optimistic lock)<br/>created_at"]
+
+  subgraph ROW[" "]
+    direction LR
+    PARTICIPANTS["PARTICIPANTS<br/>PK id<br/>FK conversation_id<br/>FK account_id (IAM ref)<br/>role (default MEMBER)<br/>archived / muted / unread_reminder<br/>last_read_seq (monotonic)<br/>UNIQUE(conversation_id, account_id)"]
+    MESSAGES["MESSAGES<br/>PK id<br/>FK conversation_id<br/>FK sender_id (IAM ref)<br/>client_message_id (idempotency key)<br/>sequence (monotonic per conversation)<br/>body (4000) / attachment_refs (2048, MED ref)<br/>edited / recalled (tombstone)<br/>mode_version / created_at<br/>UNIQUE(conversation_id, sender_id, client_message_id)"]
+    HANDOFF_ASSIGNMENTS["HANDOFF_ASSIGNMENTS<br/>PK id<br/>FK conversation_id<br/>assignee_id (ORG admin ref)<br/>status (PENDING|ACTIVE|RETURNED)<br/>claimed_at"]
+    MESSAGE_REQUESTS["MESSAGE_REQUESTS<br/>PK id<br/>from_id / to_id (IAM ref)<br/>intro (500)<br/>status (PENDING|ACCEPTED|REJECTED|WITHDRAWN)<br/>created_at (accept moi sinh conversation)"]
+  end
+
+  TITLE --> CONVERSATIONS
+  CONVERSATIONS -. "1 : 0..N" .-> PARTICIPANTS
+  CONVERSATIONS -. "1 : 0..N" .-> MESSAGES
+  CONVERSATIONS -. "1 : 0..N" .-> HANDOFF_ASSIGNMENTS
+
+  linkStyle 0 stroke:transparent,fill:none;
+  linkStyle 1,2,3 stroke:#000,stroke-width:1px,stroke-dasharray:8 5;
+  classDef entity fill:#E8EEF7,stroke:#6C8EBF,stroke-width:1.5px,color:#000,rx:15px,ry:15px,font-family:Arial,font-size:12px;
+  classDef title fill:transparent,stroke:transparent,color:#FFD35F,font-size:42px,font-family:Arial,font-weight:400;
+  classDef rowStyle fill:transparent,stroke:transparent;
+  class TITLE title;
+  class CONVERSATIONS,PARTICIPANTS,MESSAGES,HANDOFF_ASSIGNMENTS,MESSAGE_REQUESTS entity;
+  class ROW rowStyle;

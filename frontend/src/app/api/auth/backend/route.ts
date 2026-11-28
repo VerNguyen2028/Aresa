@@ -3,6 +3,7 @@ import {
   accessCookie,
   apiProblem,
   BodyLimitError,
+  iamOidcSession,
   noStore,
   readLimitedText,
   upstreamUrl,
@@ -93,12 +94,7 @@ async function currentUser(token: string) {
   return identity(JSON.parse(await readLimitedText(response, 32768)));
 }
 async function currentOidcUser(token: string) {
-  const response = await iam("/session", {
-    headers: {
-      Cookie: `${accessCookie}=${token}`,
-      Accept: "application/json",
-    },
-  });
+  const response = await iamOidcSession(token);
   if (!response.ok) return response;
   return oidcIdentity(JSON.parse(await readLimitedText(response, 32768)));
 }

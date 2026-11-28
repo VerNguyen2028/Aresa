@@ -15,6 +15,12 @@
 /*
 !/frontend
 !/app_mobile
+!/job-search-service
+!/iam-service
+!/org-service
+!/rec-service
+!/docs
+!/test-web
 !/jobs
 !/.gitignore
 !/*.xml

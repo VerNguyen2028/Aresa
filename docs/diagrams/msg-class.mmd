@@ -1,0 +1,55 @@
+﻿%% C4 Level 4 (Code) â€” MSG-service / Messaging
+%% Chi giu 4 tang loi: Controller -> Service -> Repository -> Entity.
+flowchart TB
+  subgraph L1["Controller"]
+    MessagingController["<b>MessagingController</b><br/>+open() Mono<br/>+send() Mono<br/>+history() Mono<br/>+search() Flux<br/>+edit() Mono<br/>+recall() Mono<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    PolicyController["<b>PolicyController</b><br/>+create() Mono<br/>+pending() Mono<br/>+decide() Mono<br/>+preferences() Mono<br/>+handoff() Mono<br/>+claim() Mono<br/>+returnToBot() Mono<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L2["Service"]
+    MessagingService["<b>MessagingService</b><br/>+openConversation()<br/>+sendMessage()<br/>+history()<br/>+search()<br/>+edit()<br/>+recall()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ConversationPolicyService["<b>ConversationPolicyService</b><br/>+createRequest()<br/>+pendingFor()<br/>+decide()<br/>+updatePreference()<br/>+handoff()<br/>+claim()<br/>+returnToBot()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L3["Repository"]
+    ConversationRepository["<b>ConversationRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ParticipantRepository["<b>ParticipantRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    MessageRepository["<b>MessageRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    MessageRequestRepository["<b>MessageRequestRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    HandoffAssignmentRepository["<b>HandoffAssignmentRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L4["Entity"]
+    Conversation["<b>Conversation</b><br/>id / type / mode<br/>modeVersion / version<br/>companyId / applicationId<br/>createdAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    Participant["<b>Participant</b><br/>id / conversationId<br/>accountId / role<br/>archived / muted<br/>unreadReminder / lastReadSeq<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    Message["<b>Message</b><br/>id / conversationId<br/>senderId / clientMessageId<br/>sequence / body<br/>attachmentRefs<br/>edited / recalled / modeVersion<br/>createdAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    MessageRequest["<b>MessageRequest</b><br/>id / fromId / toId<br/>intro / status<br/>createdAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    HandoffAssignment["<b>HandoffAssignment</b><br/>id / conversationId<br/>assigneeId / status<br/>claimedAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  MessagingController -.-> MessagingService
+  PolicyController -.-> ConversationPolicyService
+
+  MessagingService -.-> ConversationRepository
+  MessagingService -.-> ParticipantRepository
+  MessagingService -.-> MessageRepository
+  ConversationPolicyService -.-> MessageRequestRepository
+  ConversationPolicyService -.-> ParticipantRepository
+  ConversationPolicyService -.-> ConversationRepository
+  ConversationPolicyService -.-> HandoffAssignmentRepository
+
+  ConversationRepository -.-> Conversation
+  ParticipantRepository -.-> Participant
+  MessageRepository -.-> Message
+  MessageRequestRepository -.-> MessageRequest
+  HandoffAssignmentRepository -.-> HandoffAssignment
+
+  linkStyle default stroke:#37474F,stroke-width:1.2px,stroke-dasharray:6 4;
+  classDef ctrl fill:#EDE7F6,stroke:#7E57C2,stroke-width:1.5px,color:#000;
+  classDef svc fill:#E3F2FD,stroke:#42A5F5,stroke-width:1.5px,color:#000;
+  classDef repo fill:#FFF8E1,stroke:#FFB300,stroke-width:1.5px,color:#000;
+  classDef ent fill:#E8F5E9,stroke:#66BB6A,stroke-width:1.5px,color:#000;
+  class MessagingController,PolicyController ctrl;
+  class MessagingService,ConversationPolicyService svc;
+  class ConversationRepository,ParticipantRepository,MessageRepository,MessageRequestRepository,HandoffAssignmentRepository repo;
+  class Conversation,Participant,Message,MessageRequest,HandoffAssignment ent;

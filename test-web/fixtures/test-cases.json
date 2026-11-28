@@ -1,0 +1,582 @@
+[
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-01",
+    "feature": "Đăng ký",
+    "description": "Đăng ký ứng viên hợp lệ",
+    "steps": [
+      "Mở Đăng ký, chọn Cá nhân.",
+      "Nhập họ tên, email mới, mật khẩu hợp lệ và chấp nhận điều khoản.",
+      "Gửi đăng ký."
+    ],
+    "expected": "Tạo tài khoản ứng viên đúng vai trò và chuyển đến bước xác minh email.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Email mới."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-02",
+    "feature": "Đăng ký",
+    "description": "Đăng ký doanh nghiệp chuyển đến xác minh",
+    "steps": [
+      "Chọn Doanh nghiệp khi đăng ký.",
+      "Nhập đủ dữ liệu hợp lệ và gửi."
+    ],
+    "expected": "Tài khoản vai trò company, chuyển đến trang xác minh.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Email doanh nghiệp mới."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-03",
+    "feature": "Đăng ký",
+    "description": "Email sai định dạng không tạo tài khoản",
+    "steps": [
+      "Nhập vinh@ và các trường khác hợp lệ.",
+      "Gửi đăng ký."
+    ],
+    "expected": "Trình duyệt báo email không hợp lệ; không tạo phiên.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-04",
+    "feature": "Đăng ký",
+    "description": "Mật khẩu xác nhận khác nhau bị từ chối",
+    "steps": [
+      "Nhập mật khẩu và xác nhận khác nhau.",
+      "Gửi đăng ký."
+    ],
+    "expected": "Báo mật khẩu xác nhận chưa khớp; không tạo phiên.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-05",
+    "feature": "Đăng ký",
+    "description": "Email đã tồn tại không tạo tài khoản trùng",
+    "steps": [
+      "Đăng ký bằng email member@aresa.demo."
+    ],
+    "expected": "Báo email đã có tài khoản; không tạo thêm tài khoản.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Có tài khoản member@aresa.demo."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-06",
+    "feature": "Đăng ký",
+    "description": "Họ tên chỉ chứa khoảng trắng phải bị từ chối",
+    "steps": [
+      "Nhập họ tên gồm 3 khoảng trắng.",
+      "Nhập các trường còn lại hợp lệ và gửi."
+    ],
+    "expected": "Không tạo tài khoản không có họ tên; vẫn ở trang đăng ký và báo lỗi.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Email mới."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-07",
+    "feature": "Đăng nhập",
+    "description": "Đăng nhập đúng tài khoản ứng viên",
+    "steps": [
+      "Nhập email và mật khẩu ứng viên đúng.",
+      "Nhấn Đăng nhập."
+    ],
+    "expected": "Vào giao diện ứng viên, phiên có vai trò member.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Có tài khoản ứng viên đang hoạt động."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-08",
+    "feature": "Đăng nhập",
+    "description": "Sai mật khẩu không tạo phiên",
+    "steps": [
+      "Nhập email hợp lệ và mật khẩu sai.",
+      "Nhấn Đăng nhập."
+    ],
+    "expected": "Hiển thị lỗi; không tạo phiên đăng nhập.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-09",
+    "feature": "Đăng nhập",
+    "description": "Ứng viên không đăng nhập được trang admin",
+    "steps": [
+      "Mở /admin.",
+      "Nhập tài khoản ứng viên hợp lệ và đăng nhập."
+    ],
+    "expected": "Báo không có quyền quản trị; không tạo phiên admin.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-10",
+    "feature": "Đăng xuất",
+    "description": "Đăng xuất và tải lại không khôi phục phiên",
+    "steps": [
+      "Đăng nhập ứng viên.",
+      "Đăng xuất và tải lại trang."
+    ],
+    "expected": "Session bị xóa, menu tài khoản không xuất hiện sau reload.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-11",
+    "feature": "Đăng xuất",
+    "description": "Trang cá nhân được bảo vệ sau đăng xuất",
+    "steps": [
+      "Đăng nhập rồi đăng xuất.",
+      "Mở trực tiếp trang /cv."
+    ],
+    "expected": "Không truy cập được dữ liệu CV cá nhân; yêu cầu đăng nhập.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context."
+  },
+  {
+    "suite": "Test wed 01 — Đăng ký, đăng nhập, đăng xuất",
+    "id": "WEB01-12",
+    "feature": "Đăng nhập",
+    "description": "Khôi phục mật khẩu qua email",
+    "steps": [
+      "Mở Quên mật khẩu.",
+      "Kiểm tra điều kiện gửi email khôi phục."
+    ],
+    "expected": "Gửi được email khôi phục và cho phép đặt mật khẩu mới.",
+    "preconditions": "Cần dịch vụ IAM/email và tài khoản thử có hộp thư nhận được email."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-01",
+    "feature": "Chọn công việc và CV",
+    "description": "Mở luồng ứng tuyển đúng công việc",
+    "steps": [
+      "Đăng nhập ứng viên.",
+      "Mở /jobs/apply?id=j1."
+    ],
+    "expected": "Hiển thị đúng tên công việc và bước chọn CV.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-02",
+    "feature": "Chọn công việc và CV",
+    "description": "Không cho tiếp tục khi không có CV",
+    "steps": [
+      "Chuẩn bị tài khoản không có CV trong hồ sơ.",
+      "Mở ứng tuyển và nhấn Tiếp tục."
+    ],
+    "expected": "Báo vui lòng chọn CV; vẫn ở bước chọn CV.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Xóa CV trong fixture của tài khoản kiểm thử."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-03",
+    "feature": "Chọn công việc và CV",
+    "description": "Tệp CV sai định dạng bị từ chối",
+    "steps": [
+      "Chọn tệp cv.exe."
+    ],
+    "expected": "Báo lỗi định dạng; không chọn tệp này làm CV.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-04",
+    "feature": "Chọn công việc và CV",
+    "description": "Tệp CV lớn hơn 5 MB bị từ chối",
+    "steps": [
+      "Chọn tệp cv-lon.pdf dung lượng 5 MB + 1 byte."
+    ],
+    "expected": "Báo lỗi dung lượng; không chọn tệp vượt giới hạn.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-05",
+    "feature": "Thông tin ứng tuyển",
+    "description": "Số điện thoại sai định dạng bị chặn",
+    "steps": [
+      "Điền các trường hợp lệ.",
+      "Thay số điện thoại bằng abcdefghi.",
+      "Nhấn Tiếp tục."
+    ],
+    "expected": "Không qua bước kiểm tra; báo lỗi số điện thoại.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-06",
+    "feature": "Thông tin ứng tuyển",
+    "description": "Chỉ cho chọn tối đa 3 địa điểm khác nhau",
+    "steps": [
+      "Chọn Hà Nội, Đà Nẵng và TP. Hồ Chí Minh.",
+      "Kiểm tra khả năng chọn địa điểm thứ tư."
+    ],
+    "expected": "Hiển thị 3/3, khóa chọn bổ sung và không cho chọn trùng.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-07",
+    "feature": "Thông tin ứng tuyển",
+    "description": "Ngoại ngữ chưa chọn trình độ bị chặn",
+    "steps": [
+      "Điền thông tin hợp lệ.",
+      "Bỏ chọn Không có ngoại ngữ; chọn Tiếng Anh nhưng chưa chọn trình độ.",
+      "Nhấn Tiếp tục."
+    ],
+    "expected": "Không qua bước tiếp theo, yêu cầu chọn trình độ ngoại ngữ.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-08",
+    "feature": "Kiểm tra và gửi hồ sơ",
+    "description": "Chưa đồng ý điều khoản không gửi hồ sơ",
+    "steps": [
+      "Điền đầy đủ và đến bước kiểm tra.",
+      "Không tích đồng ý; nhấn Gửi hồ sơ."
+    ],
+    "expected": "Không tạo hồ sơ ứng tuyển; vẫn ở bước kiểm tra.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-09",
+    "feature": "Kiểm tra và gửi hồ sơ",
+    "description": "Gửi hồ sơ hợp lệ và lưu đúng dữ liệu cục bộ",
+    "steps": [
+      "Hoàn thành thông tin và câu trả lời.",
+      "Đồng ý điều khoản và gửi hồ sơ.",
+      "Kiểm tra hồ sơ đã lưu."
+    ],
+    "expected": "Thông báo lưu hồ sơ; dữ liệu công việc, CV và thông tin ứng viên chính xác.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-10",
+    "feature": "Kiểm tra và gửi hồ sơ",
+    "description": "Chặn ứng tuyển trùng cùng công việc",
+    "steps": [
+      "Gửi hồ sơ hợp lệ.",
+      "Mở lại /jobs/apply?id=j1."
+    ],
+    "expected": "Thông báo đã ứng tuyển; không mở biểu mẫu gửi lần hai.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-11",
+    "feature": "Kiểm tra và gửi hồ sơ",
+    "description": "Quay lại bước trước giữ thông tin đã điền",
+    "steps": [
+      "Hoàn thành thông tin đến bước kiểm tra.",
+      "Nhấn Quay lại."
+    ],
+    "expected": "Các thông tin đã nhập được giữ nguyên.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Ứng viên hoạt động; j1 đang tuyển; có CV trong hồ sơ."
+  },
+  {
+    "suite": "Test wed 02 — Ứng tuyển công việc",
+    "id": "WEB02-12",
+    "feature": "Lưu hồ sơ đầu cuối",
+    "description": "Tải nội dung CV lên máy chủ khi ứng tuyển",
+    "steps": [
+      "Mở chọn CV.",
+      "Kiểm tra khả năng lưu nội dung CV lên máy chủ."
+    ],
+    "expected": "Tệp CV được lưu trên máy chủ và gắn với hồ sơ ứng tuyển.",
+    "preconditions": "Cần dịch vụ lưu tệp và REC/IAM hoạt động để kiểm thử đầu cuối."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-01",
+    "feature": "Quyền đăng tuyển",
+    "description": "Doanh nghiệp chưa duyệt không được tạo tin",
+    "steps": [
+      "Đăng nhập doanh nghiệp đang chờ duyệt.",
+      "Mở trực tiếp /company/jobs/new."
+    ],
+    "expected": "Hiển thị chờ xét duyệt, không hiển thị biểu mẫu tạo tin.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Doanh nghiệp chưa được duyệt."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-02",
+    "feature": "Quyền đăng tuyển",
+    "description": "Doanh nghiệp đã duyệt được mở biểu mẫu",
+    "steps": [
+      "Đăng nhập doanh nghiệp đã duyệt.",
+      "Mở tạo tin."
+    ],
+    "expected": "Hiển thị biểu mẫu tạo tin với chức danh, lương, mô tả và hạn nhận hồ sơ.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-03",
+    "feature": "Dữ liệu biểu mẫu",
+    "description": "Bỏ trống chức danh bị chặn",
+    "steps": [
+      "Điền biểu mẫu hợp lệ rồi xóa chức danh.",
+      "Nhấn Đăng tin tuyển dụng."
+    ],
+    "expected": "Yêu cầu nhập chức danh; không tạo tin.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-04",
+    "feature": "Dữ liệu biểu mẫu",
+    "description": "Hạn nhận hồ sơ trong quá khứ bị chặn",
+    "steps": [
+      "Điền biểu mẫu với hạn 01/01/2020.",
+      "Nhấn đăng tin."
+    ],
+    "expected": "Báo hạn phải từ hôm nay trở đi; không tạo tin.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-05",
+    "feature": "Dữ liệu biểu mẫu",
+    "description": "Chức danh chỉ chứa khoảng trắng phải bị từ chối",
+    "steps": [
+      "Điền chức danh gồm 3 khoảng trắng và các trường khác hợp lệ.",
+      "Nhấn đăng tin."
+    ],
+    "expected": "Không tạo tin không có chức danh có nghĩa; báo lỗi bắt buộc.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-06",
+    "feature": "Lưu và đăng tin",
+    "description": "Lưu tin hợp lệ dưới dạng nháp",
+    "steps": [
+      "Điền biểu mẫu hợp lệ.",
+      "Nhấn Lưu nháp."
+    ],
+    "expected": "Tạo đúng một tin với trạng thái Nháp.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-07",
+    "feature": "Lưu và đăng tin",
+    "description": "Đăng tin hợp lệ thành công",
+    "steps": [
+      "Điền đầy đủ biểu mẫu.",
+      "Nhấn Đăng tin tuyển dụng."
+    ],
+    "expected": "Có tin Đang tuyển đúng doanh nghiệp và dữ liệu nhập.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-08",
+    "feature": "Lưu và đăng tin",
+    "description": "Tin đã đăng được giữ sau khi tải lại",
+    "steps": [
+      "Đăng tin hợp lệ.",
+      "Tải lại danh sách tin."
+    ],
+    "expected": "Tin vẫn hiển thị và giữ dữ liệu.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-09",
+    "feature": "Lưu và đăng tin",
+    "description": "Chỉnh sửa tin của doanh nghiệp",
+    "steps": [
+      "Đăng tin mới.",
+      "Mở URL chỉnh sửa tin vừa tạo, đổi chức danh và lưu."
+    ],
+    "expected": "Cập nhật tin cũ, không tạo thêm bản sao.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-10",
+    "feature": "Quyền đăng tuyển",
+    "description": "Không chỉnh sửa tin của doanh nghiệp khác",
+    "steps": [
+      "Đăng nhập doanh nghiệp đã duyệt.",
+      "Mở URL chỉnh sửa tin j-mb-demo của MB Bank."
+    ],
+    "expected": "Không hiển thị biểu mẫu chỉnh sửa tin của doanh nghiệp khác.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh. Có tin j-mb-demo thuộc MB Bank."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-11",
+    "feature": "Lưu và đăng tin",
+    "description": "Ứng viên xem được tin vừa đăng trong cùng dữ liệu",
+    "steps": [
+      "Doanh nghiệp đăng tin hợp lệ.",
+      "Đăng xuất và đăng nhập ứng viên cùng trình duyệt.",
+      "Mở chi tiết tin mới."
+    ],
+    "expected": "Ứng viên xem đúng chức danh và thông tin tin vừa đăng.",
+    "preconditions": "Frontend-local, dữ liệu kiểm thử độc lập trong browser context. Tài khoản doanh nghiệp hoạt động; fixture doanh nghiệp đã duyệt xác minh."
+  },
+  {
+    "suite": "Test wed 03 — Doanh nghiệp đăng tuyển",
+    "id": "WEB03-12",
+    "feature": "Đăng tuyển đầu cuối",
+    "description": "Tin đăng được chia sẻ đến ứng viên ở trình duyệt khác",
+    "steps": [
+      "Kiểm tra chế độ và kết nối REC/IAM của môi trường đăng tuyển."
+    ],
+    "expected": "Tin đã đăng lưu trên máy chủ và người dùng khác truy vấn được.",
+    "preconditions": "Cần IAM, REC, database và cấu hình API thực tế."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-01",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Khách chưa đăng nhập không được mở trang xét duyệt",
+    "steps": [
+      "Mở trực tiếp /admin/requests/detail?id=req1 khi chưa đăng nhập."
+    ],
+    "expected": "Chuyển đến trang đăng nhập quản trị; không hiển thị nội dung hồ sơ.",
+    "preconditions": "Chưa đăng nhập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-02",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Tìm yêu cầu xác minh theo tên doanh nghiệp",
+    "steps": [
+      "Đăng nhập admin.",
+      "Mở danh sách yêu cầu và tìm Lumi Technology."
+    ],
+    "expected": "Danh sách chỉ còn yêu cầu của Lumi Technology.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-03",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Hiển thị đầy đủ dữ liệu hồ sơ đã gửi",
+    "steps": [
+      "Chuẩn bị req1 với thông tin pháp lý và liên hệ đầy đủ.",
+      "Đăng nhập admin và mở chi tiết yêu cầu."
+    ],
+    "expected": "Hiển thị đúng dữ liệu pháp lý, địa chỉ, ngành nghề, liên hệ và tài liệu của hồ sơ.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập. Fixture req1 có businessInfo đầy đủ."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-04",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Hồ sơ cũ thiếu thông tin được hiển thị trung thực",
+    "steps": [
+      "Mở req1 gốc chưa có businessInfo.",
+      "Xem thông tin pháp lý và liên hệ."
+    ],
+    "expected": "Trường còn thiếu hiển thị Chưa cung cấp; không lấy dữ liệu hiện tại để điền thay.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập. Req1 gốc không có businessInfo."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-05",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Không xác nhận quyết định khi thiếu lý do",
+    "steps": [
+      "Mở hộp phê duyệt.",
+      "Để trống lý do; tiếp tục thử chỉ nhập khoảng trắng."
+    ],
+    "expected": "Nút Xác nhận bị khóa; trạng thái yêu cầu không đổi.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-06",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Hủy quyết định không thay đổi hồ sơ",
+    "steps": [
+      "Mở hộp từ chối, nhập lý do.",
+      "Nhấn Hủy."
+    ],
+    "expected": "Đóng hộp thoại; hồ sơ vẫn chờ xét duyệt và không phát sinh lịch sử xử lý.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-07",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Phê duyệt và lưu kết quả qua tải lại trang",
+    "steps": [
+      "Mở hồ sơ chờ duyệt.",
+      "Nhập lý do và xác nhận phê duyệt.",
+      "Tải lại trang."
+    ],
+    "expected": "Hồ sơ được phê duyệt; lưu người duyệt, thời gian, lý do và trạng thái xác minh doanh nghiệp.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-08",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Từ chối và lưu lý do xử lý",
+    "steps": [
+      "Mở hồ sơ chờ duyệt.",
+      "Nhập lý do và xác nhận từ chối.",
+      "Tải lại trang."
+    ],
+    "expected": "Hồ sơ bị từ chối; lý do còn hiển thị và doanh nghiệp chưa được xác minh.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-09",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Yêu cầu đã xử lý không còn nút duyệt lại",
+    "steps": [
+      "Phê duyệt req1.",
+      "Tải lại chi tiết hồ sơ."
+    ],
+    "expected": "Hiển thị yêu cầu đã xử lý; không còn nút phê duyệt hoặc từ chối.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-10",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Phê duyệt mở quyền đăng tuyển cho doanh nghiệp trong cùng dữ liệu",
+    "steps": [
+      "Admin phê duyệt req1.",
+      "Đăng xuất admin.",
+      "Đăng nhập doanh nghiệp và mở tạo tin tuyển dụng."
+    ],
+    "expected": "Doanh nghiệp được mở biểu mẫu đăng tuyển sau khi duyệt.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-11",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Lỗi lưu trình duyệt không được báo phê duyệt thành công",
+    "steps": [
+      "Mở hồ sơ và chuẩn bị phê duyệt.",
+      "Giả lập trình duyệt từ chối ghi dữ liệu.",
+      "Xác nhận phê duyệt."
+    ],
+    "expected": "Báo lỗi lưu; hồ sơ không được ghi thành Đã phê duyệt.",
+    "preconditions": "Frontend chạy chế độ local; có tài khoản admin hoạt động và hồ sơ req1 chờ xét duyệt trong dữ liệu kiểm thử độc lập. Giả lập Storage.setItem báo QuotaExceededError sau đăng nhập."
+  },
+  {
+    "suite": "Test wed 04 — Admin duyệt xác minh",
+    "id": "WEB04-12",
+    "feature": "Duyệt yêu cầu xác minh doanh nghiệp",
+    "description": "Xem nội dung giấy đăng ký đã đính kèm",
+    "steps": [
+      "Mở chi tiết hồ sơ có tên tài liệu.",
+      "Kiểm tra khả năng mở/xem tài liệu."
+    ],
+    "expected": "Admin mở và đọc được nội dung tài liệu đã gửi.",
+    "preconditions": "Cần dịch vụ lưu trữ tệp và nội dung tài liệu đã được tải lên máy chủ."
+  }
+]

@@ -1,0 +1,73 @@
+entity,column,sql_type,nullable,default,pk_uk_fk,check,owner_external,index,note
+profiles,account_id,UUID,NOT NULL,,PK,IAM ref (logic) owner PRO row,,PK lookup by accountId,1 row per user SFS PRO-01/02
+profiles,display_name,VARCHAR(100),NOT NULL,,,"len<=100, non-blank on update",PRO,,luon tra ve ke ca khi field khac bi an BR-PRO-01
+profiles,headline,VARCHAR(220),NULL,,,"len<=220",PRO,,visibility PUBLIC default loc bi an neu SELF
+profiles,location,VARCHAR(255),NULL,,,"len<=255",PRO,,visibility PUBLIC default
+profiles,contact_email,VARCHAR(255),NULL,,,"doi email can emailProof OTP IAM",PRO PII,,visibility CONNECTIONS default BR-PRO-03
+profiles,avatar_file_id,UUID,NULL,,,MED ref (logic) verify READY JPG/PNG/GIF 8MB+scan,PRO,,swap giu anh cu khi loi PRO-03
+profiles,cover_file_id,UUID,NULL,,,MED ref (logic) 8MB,PRO,,PRO-04
+profiles,active,BOOLEAN,NOT NULL,true,,,"PRO",,inactive -> 404 Ho so khong kha dung
+profiles,version,BIGINT,NULL,,optimistic @Version,expectedVersion mismatch -> 409,PRO,,chong ghi de dong thoi
+profiles,updatedAt,TIMESTAMPTZ,NULL,now(),,,PRO,,touch PrePersist/PreUpdate
+experiences,id,UUID,NOT NULL,gen,PK,,,,"PK, SFS PRO-05"
+experiences,account_id,UUID,NOT NULL,,FK logic -> profiles.account_id,owner check 403,PRO,idx(account_id) sort start_date desc,khong FK vat ly
+experiences,title,VARCHAR(255),NOT NULL,,,"NOT BLANK len<=255",PRO,,bat buoc
+experiences,company_text,VARCHAR(255),NULL,,,,"PRO",,nhap tay hoac kem organization
+experiences,organization_id,UUID,NULL,,,ORG ref (logic) max 1/muc active check TODO,PRO,,giam sat boi ORG
+experiences,start_date,DATE,NULL,,,,PRO,,list orderBy startDate desc
+experiences,end_date,DATE,NULL,,,"end>=start neu !current",PRO,,current=true -> end=null
+experiences,is_current,BOOLEAN,NULL,false,,,PRO,,,
+experiences,description,VARCHAR(2000),NULL,,,"len<=2000",PRO,,400 neu qua
+experiences,createdAt,TIMESTAMPTZ,NULL,now(),,,PRO,,,
+education,id,UUID,NOT NULL,gen,PK,,,,"PK PRO-06"
+education,account_id,UUID,NOT NULL,,FK logic,owner check,PRO,idx(account_id),
+education,school_text,VARCHAR(255),NULL,,UK(account school degree),,PRO,,
+education,organization_id,UUID,NULL,,,ORG ref (logic),PRO,,
+education,degree,VARCHAR(255),NULL,,UK part,,PRO,,
+education,major,VARCHAR(255),NULL,,,,PRO,,
+education,start_year,INT,NULL,,,"end>=start",PRO,,
+education,end_year,INT,NULL,,,"end>=start",PRO,,
+education,description,VARCHAR(3000),NULL,,,"len<=3000",PRO,,
+skills,id,UUID,NOT NULL,gen,PK,,,,"PK PRO-07"
+skills,account_id,UUID,NOT NULL,,FK logic + UK(account name_norm),cap 50 -> 409,PRO,idx(account_id sort_order),sort_order keo-tha
+skills,name,VARCHAR(255),NOT NULL,,,"non-blank",PRO,,
+skills,name_norm,VARCHAR(255),NOT NULL,,"UK(account name_norm) lower+trim",trung -> 409 Ky nang da ton tai,PRO,,chong race 2 req song song 1 thang
+skills,sort_order,INT,NULL,0,,,PRO,order by sortOrder,
+skills,endorse_count,INT,NULL,0,,,PRO,,PRO-X01 chua mo endpoint
+certificates,id,UUID,NOT NULL,gen,PK,,,,"PK PRO-08 het han van hien nhan"
+certificates,account_id,UUID,NOT NULL,,FK logic,owner check,PRO,idx(account_id),
+certificates,name,VARCHAR(200),NOT NULL,,,"len 1..200",PRO,,
+certificates,issuer,VARCHAR(255),NULL,,,,PRO,,
+certificates,issue_date,DATE,NULL,,,,PRO,,
+certificates,expiry_date,DATE,NULL,,,,PRO,,
+certificates,no_expiry,BOOLEAN,NULL,false,,,PRO,,
+certificates,credential_id,VARCHAR(255),NULL,,,,PRO,,
+certificates,verify_url,VARCHAR(1024),NULL,,,"bad URL = warning van luu",PRO,,
+featured,id,UUID,NOT NULL,gen,PK,,,,"PK PRO-10 reference-only khong copy content"
+featured,account_id,UUID,NOT NULL,,FK logic,cap 10 -> 409 muc 11,PRO,idx(account_id sort_order),
+featured,type,VARCHAR(16),NOT NULL,,,"POST|LINK|FILE",PRO,,
+featured,post_id,UUID,NULL,,,FE ref bai goc mat quyen -> an content,PRO,,
+featured,url,VARCHAR(2048),NULL,,,"link chet = warning",PRO,,
+featured,file_id,UUID,NULL,,,MED ref <=100MB TODO,PRO,release usage sau commit
+featured,sort_order,INT,NULL,0,,,PRO,,
+field_visibility,id,UUID,NOT NULL,gen,PK,,,,"PK PRO-11"
+field_visibility,account_id,UUID,NOT NULL,,FK logic + UK(account field),,PRO,idx(account_id),
+field_visibility,field_name,VARCHAR(64),NOT NULL,,UK part,,PRO,,
+field_visibility,level,VARCHAR(16),NOT NULL,,,"PUBLIC|CONNECTIONS|SELF else 400",PRO,,display/avatar -> SELF bi 403 BR-PRO-13
+field_visibility,visibility_version,BIGINT,NULL,1,,,PRO,,tang moi lan doi ap dung ngay
+job_seeking_preferences,account_id,UUID,NOT NULL,,PK+FK -> profiles 1:0.1,,PRO,PK,PRO-15 luong recruiter-only
+job_seeking_preferences,enabled,BOOLEAN,NULL,false,,,PRO,,
+job_seeking_preferences,desired_role,VARCHAR(255),NULL,,,,PRO,,
+job_seeking_preferences,expected_salary,VARCHAR(64),NULL,,,PII recruiter-only,PRO,,
+job_seeking_preferences,location,VARCHAR(255),NULL,,,,PRO,,
+job_seeking_preferences,work_mode,VARCHAR(32),NULL,,,,PRO,,
+job_seeking_preferences,available_from,DATE,NULL,,,,PRO,,
+job_seeking_preferences,audience,VARCHAR(16),NULL,RECRUITERS,"RECRUITERS|PUBLIC|HIDDEN",BR-PRO-17 recruiter an nhan voi connection thuong,PRO,,
+primary_cv_references,account_id,UUID,NOT NULL,,PK+FK -> profiles 1:0.1 1 CV duy nhat,,PRO,PK,PRO-14 doi primary khong doi CV don cu REC
+primary_cv_references,file_id,UUID,NOT NULL,,,"MED GetFileState READY PDF/DOCX 5MB + ownership TODO",MED ref PRO,,swap nguyen tu
+primary_cv_references,file_version,VARCHAR,NOT NULL,,,,PRO,,
+primary_cv_references,status,VARCHAR(16),NULL,READY,,,PRO,,
+primary_cv_references,version,BIGINT,NULL,,optimistic stale -> 409,PRO,,giong APPLICATION_CV PK+FK
+primary_cv_references,updatedAt,TIMESTAMPTZ,NULL,now(),,,PRO,,
+profile_change_preferences,account_id,UUID,NOT NULL,,PK+FK -> profiles 1:0.1,,PRO,PK,PRO-13 tat van sync index nhung khong fan-out
+profile_change_preferences,notify_enabled,BOOLEAN,NULL,true,,,PRO,,

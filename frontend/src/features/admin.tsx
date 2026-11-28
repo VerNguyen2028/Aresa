@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -23,6 +23,7 @@ import {
   FormActions,
   Modal,
   PageHeading,
+  Skeleton,
   TextArea,
 } from "@/components/ui";
 import { useApp } from "@/components/provider";
@@ -33,6 +34,12 @@ import {
   adminStatusCounts,
 } from "@/components/admin-display";
 import { service } from "@/services/aresa-service";
+import {
+  adminAccountsApi,
+  type AccountPage,
+  type ManagedAccount,
+} from "@/services/admin-accounts-api";
+import { ApiError, apiMode } from "@/services/backend-api";
 import type { Account } from "@/types";
 import {
   getCompanyAccountSlug,
@@ -40,7 +47,8 @@ import {
 } from "@/lib/company-workspaces";
 import { VerificationInfoDetails } from "./verification-info";
 export default function Admin({ mode }: { mode?: string }) {
-  const { data, run, busy } = useApp();
+  const { data, run, busy: localBusy, toast } = useApp();
+  const router = useRouter();
   const params = useSearchParams();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("Tất cả");
@@ -50,11 +58,61 @@ export default function Admin({ mode }: { mode?: string }) {
     params.get("type") === "company" ? "Quản trị doanh nghiệp" : "Thành viên",
   );
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+  const [page, setPage] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [remote, setRemote] = useState<
+    { value: AccountPage | ManagedAccount } | { error: string } | null
+  >(null);
+  const busy = localBusy || saving;
   const id = params.get("id");
-  const account = data.accounts.find((a) => a.id === (id ?? "acc1"));
+  const accountDecision = mode === "account" || mode === "accounts";
+  const remoteAccounts = apiMode && accountDecision;
+  const remoteValue = remote && "value" in remote ? remote.value : undefined;
+  const remotePage =
+    remoteValue && "items" in remoteValue ? remoteValue : undefined;
+  const account = remoteAccounts
+    ? remoteValue && "id" in remoteValue
+      ? remoteValue
+      : undefined
+    : data.accounts.find((a) => a.id === (id ?? "acc1"));
   const report = data.reports.find((r) => r.id === (id ?? "r1"));
   const request = data.requests.find((r) => r.id === (id ?? "req1"));
-  const accountDecision = mode === "account" || mode === "accounts";
+
+  useEffect(() => {
+    if (!remoteAccounts || (mode === "account" && !id)) return;
+    const controller = new AbortController();
+    setRemote(null);
+    const request =
+      mode === "account" && id
+        ? adminAccountsApi.detail(id, controller.signal)
+        : adminAccountsApi.list(
+            accountType,
+            tab,
+            search,
+            page,
+            controller.signal,
+          );
+    request.then(
+      (value) => {
+        if (!controller.signal.aborted) setRemote({ value });
+      },
+      (error: unknown) => {
+        if (controller.signal.aborted) return;
+        setRemote({
+          error:
+            error instanceof ApiError && error.status === 404
+              ? "Không tìm thấy tài khoản"
+              : error instanceof Error
+                ? error.message
+                : "Không thể tải tài khoản từ IAM.",
+        });
+      },
+    );
+    return () => controller.abort();
+  }, [remoteAccounts, mode, id, accountType, tab, search, page, revision]);
+
+  const refreshAccounts = () => setRevision((value) => value + 1);
   const targetAccount = mode === "accounts" ? selectedAccount : account;
   const decisionLabel = accountDecision
     ? decision === "Đang hoạt động"
@@ -98,6 +156,62 @@ export default function Admin({ mode }: { mode?: string }) {
           <Button
             disabled={busy || !reason.trim()}
             onClick={async () => {
+              if (
+                remoteAccounts &&
+                targetAccount &&
+                "version" in targetAccount &&
+                typeof targetAccount.version === "number"
+              ) {
+                setSaving(true);
+                try {
+                  await adminAccountsApi.decide(
+                    targetAccount as ManagedAccount,
+                    decision,
+                    reason,
+                  );
+                  setDecision(null);
+                  setReason("");
+                  toast("Đã lưu quyết định");
+                  if (mode === "account" && decision === "Đã xóa") {
+                    router.replace(
+                      targetAccount.role === "Quản trị doanh nghiệp"
+                        ? "/admin/accounts?type=company"
+                        : "/admin/accounts",
+                    );
+                  } else if (
+                    page > 0 &&
+                    remotePage?.items.length === 1 &&
+                    (decision === "Đã xóa" || tab !== "Tất cả")
+                  ) {
+                    setPage(page - 1);
+                  } else {
+                    refreshAccounts();
+                  }
+                } catch (error) {
+                  if (
+                    error instanceof ApiError &&
+                    [404, 409].includes(error.status)
+                  ) {
+                    toast(
+                      "Trạng thái tài khoản đã thay đổi. Danh sách đang được cập nhật.",
+                      true,
+                    );
+                    setDecision(null);
+                    refreshAccounts();
+                  } else {
+                    toast(
+                      error instanceof Error
+                        ? error.message
+                        : "Chưa thể lưu quyết định.",
+                      true,
+                    );
+                  }
+                } finally {
+                  setSaving(false);
+                }
+                return;
+              }
+              if (remoteAccounts) return;
               const kind = accountDecision
                 ? "account"
                 : mode === "report"
@@ -127,6 +241,14 @@ export default function Admin({ mode }: { mode?: string }) {
     </Modal>
   );
   if (mode === "account") {
+    if (remoteAccounts && id && !remote) return <Skeleton />;
+    if (remoteAccounts && remote && "error" in remote)
+      return (
+        <Empty
+          title={remote.error}
+          action={<Button onClick={refreshAccounts}>Thử lại</Button>}
+        />
+      );
     if (!account || account.status === "Đã xóa")
       return <Empty title="Không tìm thấy tài khoản" />;
     return (
@@ -179,7 +301,11 @@ export default function Admin({ mode }: { mode?: string }) {
             <Button
               className="full space-top"
               variant={account.status === "Đã khóa" ? "secondary" : "danger"}
-              disabled={busy || account.role === "Quản trị hệ thống"}
+              disabled={
+                busy ||
+                account.role === "Quản trị hệ thống" ||
+                account.status === "Ngừng hoạt động"
+              }
               onClick={() =>
                 manageAccount(
                   account,
@@ -379,13 +505,19 @@ export default function Admin({ mode }: { mode?: string }) {
     );
   }
   if (mode === "accounts") {
-    const accounts = data.accounts.filter((a) => a.status !== "Đã xóa");
+    const accounts = remoteAccounts
+      ? []
+      : data.accounts.filter((a) => a.status !== "Đã xóa");
     const groupAccounts = accounts.filter((a) => a.role === accountType);
-    const items = groupAccounts.filter(
-      (a) =>
-        `${a.name} ${a.email}`.toLowerCase().includes(search.toLowerCase()) &&
-        (tab === "Tất cả" || a.status === tab),
-    );
+    const items = remoteAccounts
+      ? (remotePage?.items ?? [])
+      : groupAccounts.filter(
+          (a) =>
+            `${a.name} ${a.email}`
+              .toLowerCase()
+              .includes(search.toLowerCase()) &&
+            (tab === "Tất cả" || a.status === tab),
+        );
     return (
       <>
         <PageHeading
@@ -418,6 +550,7 @@ export default function Admin({ mode }: { mode?: string }) {
                 setAccountType(value);
                 setTab("Tất cả");
                 setSearch("");
+                setPage(0);
               }}
             >
               <span className="admin-type-icon" aria-hidden="true">
@@ -425,9 +558,11 @@ export default function Admin({ mode }: { mode?: string }) {
               </span>
               <span>
                 <strong>{label}</strong>
-                <small aria-hidden="true">
-                  {accounts.filter((a) => a.role === value).length} tài khoản
-                </small>
+                {!remoteAccounts && (
+                  <small aria-hidden="true">
+                    {accounts.filter((a) => a.role === value).length} tài khoản
+                  </small>
+                )}
               </span>
             </button>
           ))}
@@ -438,91 +573,133 @@ export default function Admin({ mode }: { mode?: string }) {
             : "Quản lý tài khoản doanh nghiệp"}
         </h2>
         <AdminFilters
-          statuses={["Tất cả", "Đang hoạt động", "Đã khóa"]}
-          counts={adminStatusCounts(groupAccounts)}
+          statuses={
+            remoteAccounts
+              ? ["Tất cả", "Đang hoạt động", "Đã khóa", "Ngừng hoạt động"]
+              : ["Tất cả", "Đang hoạt động", "Đã khóa"]
+          }
+          counts={remoteAccounts ? undefined : adminStatusCounts(groupAccounts)}
           value={tab}
-          onChange={setTab}
+          onChange={(value) => {
+            setTab(value);
+            setPage(0);
+          }}
           search={search}
-          onSearch={setSearch}
+          onSearch={(value) => {
+            setSearch(remoteAccounts ? value.slice(0, 120) : value);
+            setPage(0);
+          }}
           placeholder="Tên hoặc email tài khoản"
         />
-        <Card className="no-padding admin-table">
-          <div
-            className="table-scroll"
-            role="region"
-            aria-label="Danh sách tài khoản"
-            tabIndex={0}
-          >
-            <table
-              className="data-table account-management-table admin-responsive-table"
-              role="table"
+        {remoteAccounts && !remote ? (
+          <Skeleton />
+        ) : remoteAccounts && remote && "error" in remote ? (
+          <Empty
+            title={remote.error}
+            action={<Button onClick={refreshAccounts}>Thử lại</Button>}
+          />
+        ) : (
+          <Card className="no-padding admin-table">
+            <div
+              className="table-scroll"
+              role="region"
+              aria-label="Danh sách tài khoản"
+              tabIndex={0}
             >
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader">Tài khoản</th>
-                  {accountType === "Quản trị doanh nghiệp" && (
-                    <th role="columnheader">Doanh nghiệp</th>
-                  )}
-                  <th role="columnheader">Trạng thái</th>
-                  <th role="columnheader">Ngày tham gia</th>
-                  <th role="columnheader">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {items.map((a) => (
-                  <tr key={a.id} role="row">
-                    <td role="cell" className="admin-account-name">
-                      <AdminIdentity name={a.name} detail={a.email} />
-                    </td>
-                    {accountType === "Quản trị doanh nghiệp" && (
-                      <td role="cell" className="admin-account-company">
-                        {getCompanyProfile(data, getCompanyAccountSlug(a) ?? "")
-                          ?.name ?? "Chưa có trang doanh nghiệp"}
-                      </td>
-                    )}
-                    <td role="cell" className="admin-account-status">
-                      <AdminStatus value={a.status} />
-                    </td>
-                    <td role="cell" className="admin-account-date">
-                      <span>Tham gia </span>
-                      {a.joined}
-                    </td>
-                    <td role="cell" className="admin-account-actions">
-                      <div className="row">
-                        <Link href={`/admin/accounts/detail?id=${a.id}`}>
-                          Chi tiết
-                        </Link>
-                        <Button
-                          variant="secondary"
-                          disabled={busy}
-                          onClick={() =>
-                            manageAccount(
-                              a,
-                              a.status === "Đã khóa"
-                                ? "Đang hoạt động"
-                                : "Đã khóa",
-                            )
-                          }
-                        >
-                          {a.status === "Đã khóa" ? "Mở khóa" : "Khóa"}
-                        </Button>
-                        <Button
-                          variant="danger"
-                          disabled={busy}
-                          onClick={() => manageAccount(a, "Đã xóa")}
-                        >
-                          Xóa
-                        </Button>
-                      </div>
-                    </td>
+              <table
+                className="data-table account-management-table admin-responsive-table"
+                role="table"
+              >
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader">Tài khoản</th>
+                    {accountType === "Quản trị doanh nghiệp" &&
+                      !remoteAccounts && (
+                        <th role="columnheader">Doanh nghiệp</th>
+                      )}
+                    <th role="columnheader">Trạng thái</th>
+                    <th role="columnheader">Ngày tham gia</th>
+                    <th role="columnheader">Thao tác</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody role="rowgroup">
+                  {items.map((a) => (
+                    <tr key={a.id} role="row">
+                      <td role="cell" className="admin-account-name">
+                        <AdminIdentity name={a.name} detail={a.email} />
+                      </td>
+                      {accountType === "Quản trị doanh nghiệp" &&
+                        !remoteAccounts && (
+                          <td role="cell" className="admin-account-company">
+                            {getCompanyProfile(
+                              data,
+                              getCompanyAccountSlug(a) ?? "",
+                            )?.name ?? "Chưa có trang doanh nghiệp"}
+                          </td>
+                        )}
+                      <td role="cell" className="admin-account-status">
+                        <AdminStatus value={a.status} />
+                      </td>
+                      <td role="cell" className="admin-account-date">
+                        <span>Tham gia </span>
+                        {a.joined}
+                      </td>
+                      <td role="cell" className="admin-account-actions">
+                        <div className="row">
+                          <Link href={`/admin/accounts/detail?id=${a.id}`}>
+                            Chi tiết
+                          </Link>
+                          <Button
+                            variant="secondary"
+                            disabled={busy || a.status === "Ngừng hoạt động"}
+                            onClick={() =>
+                              manageAccount(
+                                a,
+                                a.status === "Đã khóa"
+                                  ? "Đang hoạt động"
+                                  : "Đã khóa",
+                              )
+                            }
+                          >
+                            {a.status === "Đã khóa" ? "Mở khóa" : "Khóa"}
+                          </Button>
+                          <Button
+                            variant="danger"
+                            disabled={busy}
+                            onClick={() => manageAccount(a, "Đã xóa")}
+                          >
+                            Xóa
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!items.length && <Empty title="Không có tài khoản phù hợp" />}
+            <div className="table-caption">{items.length} tài khoản</div>
+          </Card>
+        )}
+        {remoteAccounts && remotePage && (page > 0 || remotePage.hasNext) && (
+          <div className="row">
+            <Button
+              variant="secondary"
+              disabled={busy || page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              Trang trước
+            </Button>
+            <span>Trang {page + 1}</span>
+            <Button
+              variant="secondary"
+              disabled={busy || !remotePage.hasNext}
+              onClick={() => setPage(page + 1)}
+            >
+              Trang sau
+            </Button>
           </div>
-          {!items.length && <Empty title="Không có tài khoản phù hợp" />}
-          <div className="table-caption">{items.length} tài khoản</div>
-        </Card>
+        )}
         {decisionModal}
       </>
     );

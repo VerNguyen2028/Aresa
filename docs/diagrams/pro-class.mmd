@@ -1,0 +1,80 @@
+﻿%% C4 Level 4 (Code) â€” PRO-service / Member Profile
+%% Chi giu 4 tang loi: Controller -> Service -> Repository -> Entity.
+flowchart TB
+  subgraph L1["Controller"]
+    ProfileController["<b>ProfileController</b><br/>+view()<br/>+update()<br/>+visibility()<br/>+preview()<br/>+changePreference()<br/>+jobSeeking()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    CatalogController["<b>CatalogController</b><br/>+listExp() +createExp()<br/>+updateExp() +deleteExp()<br/>+listSkills() +addSkill() +removeSkill()<br/>+listEdu() +addEdu()<br/>+listCerts() +addCert()<br/>+listFeatured() +addFeatured() +removeFeatured()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    CvController["<b>CvController</b><br/>+get() +swap() +delete()<br/>+fromDraft()<br/>+members()<br/>+visibleBatch() +grant()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    AvatarController["<b>AvatarController</b><br/>+avatar()<br/>+cover()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L2["Service"]
+    ProfileService["<b>ProfileService</b><br/>+viewProfile()<br/>+preview()<br/>+updateOwnProfile()<br/>+updateVisibility()<br/>+updateChangePreference()<br/>+updateJobSeeking()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ExperienceService["<b>ExperienceService</b><br/>+list()<br/>+create()<br/>+update()<br/>+delete()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    CatalogService["<b>CatalogService</b><br/>+listSkills() +addSkill()<br/>+removeSkill()<br/>+listEducation() +addEducation()<br/>+listCertificates() +addCertificate()<br/>+listFeatured() +addFeatured()<br/>+removeFeatured()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    CvService["<b>CvService</b><br/>+get()<br/>+swap()<br/>+delete()<br/>+saveFromDraft()<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L3["Repository"]
+    ProfileRepository["<b>ProfileRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ExperienceRepository["<b>ExperienceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    SkillRepository["<b>SkillRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    EducationRepository["<b>EducationRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    CertificateRepository["<b>CertificateRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    FeaturedRepository["<b>FeaturedRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    FieldVisibilityRepository["<b>FieldVisibilityRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    JobSeekingPreferenceRepository["<b>JobSeekingPreferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    PrimaryCvReferenceRepository["<b>PrimaryCvReferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ProfileChangePreferenceRepository["<b>ProfileChangePreferenceRepository</b><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  subgraph L4["Entity"]
+    Profile["<b>Profile</b><br/>accountId / displayName<br/>headline / location<br/>contactEmail (PII)<br/>avatarFileId / coverFileId<br/>active / version / updatedAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    Experience["<b>Experience</b><br/>id / accountId<br/>title / companyText<br/>organizationId<br/>startDate / endDate<br/>current / description<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    Skill["<b>Skill</b><br/>id / accountId<br/>name / nameNorm<br/>sortOrder / endorseCount<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    Education["<b>Education</b><br/>id / accountId<br/>schoolText / organizationId<br/>degree / major<br/>startYear / endYear<br/>description<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    Certificate["<b>Certificate</b><br/>id / accountId<br/>name / issuer<br/>issueDate / expiryDate<br/>noExpiry / credentialId<br/>verifyUrl<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    FeaturedReference["<b>FeaturedReference</b><br/>id / accountId<br/>type / postId<br/>url / fileId / sortOrder<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    FieldVisibility["<b>FieldVisibility</b><br/>id / accountId<br/>fieldName / level<br/>visibilityVersion<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    JobSeekingPreference["<b>JobSeekingPreference</b><br/>accountId / enabled<br/>desiredRole / expectedSalary<br/>location / workMode<br/>availableFrom / audience<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    PrimaryCvReference["<b>PrimaryCvReference</b><br/>accountId / fileId<br/>fileVersion / status<br/>version / updatedAt<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    ProfileChangePreference["<b>ProfileChangePreference</b><br/>accountId<br/>notifyEnabled<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+  end
+
+  ProfileController -.-> ProfileService
+  CatalogController -.-> ExperienceService
+  CatalogController -.-> CatalogService
+  CvController -.-> CvService
+  AvatarController -.-> ProfileService
+
+  ProfileService -.-> ProfileRepository
+  ProfileService -.-> FieldVisibilityRepository
+  ProfileService -.-> JobSeekingPreferenceRepository
+  ProfileService -.-> ProfileChangePreferenceRepository
+  ExperienceService -.-> ExperienceRepository
+  CatalogService -.-> SkillRepository
+  CatalogService -.-> EducationRepository
+  CatalogService -.-> CertificateRepository
+  CatalogService -.-> FeaturedRepository
+  CvService -.-> PrimaryCvReferenceRepository
+
+  ProfileRepository -.-> Profile
+  ExperienceRepository -.-> Experience
+  SkillRepository -.-> Skill
+  EducationRepository -.-> Education
+  CertificateRepository -.-> Certificate
+  FeaturedRepository -.-> FeaturedReference
+  FieldVisibilityRepository -.-> FieldVisibility
+  JobSeekingPreferenceRepository -.-> JobSeekingPreference
+  PrimaryCvReferenceRepository -.-> PrimaryCvReference
+  ProfileChangePreferenceRepository -.-> ProfileChangePreference
+
+  linkStyle default stroke:#37474F,stroke-width:1.2px,stroke-dasharray:6 4;
+  classDef ctrl fill:#EDE7F6,stroke:#7E57C2,stroke-width:1.5px,color:#000;
+  classDef svc fill:#E3F2FD,stroke:#42A5F5,stroke-width:1.5px,color:#000;
+  classDef repo fill:#FFF8E1,stroke:#FFB300,stroke-width:1.5px,color:#000;
+  classDef ent fill:#E8F5E9,stroke:#66BB6A,stroke-width:1.5px,color:#000;
+  class ProfileController,CatalogController,CvController,AvatarController ctrl;
+  class ProfileService,ExperienceService,CatalogService,CvService svc;
+  class ProfileRepository,ExperienceRepository,SkillRepository,EducationRepository,CertificateRepository,FeaturedRepository,FieldVisibilityRepository,JobSeekingPreferenceRepository,PrimaryCvReferenceRepository,ProfileChangePreferenceRepository repo;
+  class Profile,Experience,Skill,Education,Certificate,FeaturedReference,FieldVisibility,JobSeekingPreference,PrimaryCvReference,ProfileChangePreference ent;

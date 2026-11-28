@@ -1,0 +1,14 @@
+{
+  "project": "Aresa",
+  "reportingDate": "2026-11-04",
+  "timezone": "Asia/Bangkok (UTC+7)",
+  "os": "Microsoft Windows 10 Pro",
+  "chrome": "156.0.8078.80",
+  "node": "v24.18.0",
+  "playwright": "1.63.0",
+  "next": "16.3.5",
+  "baseURL": "http://127.0.0.1:3000",
+  "mode": "Next.js development, dữ liệu lưu trong trình duyệt",
+  "retries": 0,
+  "workers": 1
+}

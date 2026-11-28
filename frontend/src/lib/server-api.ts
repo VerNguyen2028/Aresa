@@ -58,6 +58,17 @@ export function upstreamUrl(base: string, path: string) {
   return url;
 }
 
+export async function iamOidcSession(token: string) {
+  const base = process.env.IAM_API_URL;
+  if (!base) return apiProblem(503, "IAM chưa được cấu hình.");
+  return fetch(upstreamUrl(base, "/api/v1/auth/session"), {
+    headers: { Cookie: `${accessCookie}=${token}`, Accept: "application/json" },
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+}
+
 export async function forwardJson(url: URL, init: RequestInit) {
   const upstream = await fetch(url, {
     ...init,

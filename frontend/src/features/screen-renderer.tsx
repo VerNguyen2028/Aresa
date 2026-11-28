@@ -103,7 +103,10 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
       ? ApiCompanyVerification
       : CompanyVerification,
     recruitment: apiMode ? ApiRecruitment : Recruitment,
-    admin: apiMode ? ApiOrganizationAdmin : Admin,
+    admin:
+      apiMode && screen.mode !== "accounts" && screen.mode !== "account"
+        ? ApiOrganizationAdmin
+        : Admin,
   };
   const Component = components[screen.feature];
   return (

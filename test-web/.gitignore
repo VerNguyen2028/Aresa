@@ -1,0 +1,7 @@
+node_modules/
+playwright-report/
+runs/
+reports/
+index.html
+latest.json
+fixtures/initial-state.json

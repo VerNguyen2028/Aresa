@@ -1,0 +1,14 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+###
+POST http://localhost:8080/api/v1/auth/authorization
+Content-Type: application/json
+
+{
+  "intent": "REGISTER",
+  "codeChallenge": "NguyenanvaN02jjj2_0nnhsdsncndhsdstetxxxxxxx",
+  "redirectUri": "http://localhost:3030/xxx",
+  "providerAlias": "google"
+}

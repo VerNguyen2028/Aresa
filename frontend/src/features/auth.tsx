@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  useEffect,
   useState,
   type FormEvent,
   type InputHTMLAttributes,
@@ -94,6 +95,12 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const companyRegistration = mode === "register" && companyAccount;
   const entryMode = mode === "login" || mode === "register";
   const oidcEntry = apiMode && (entryMode || adminLogin);
+  const localKeycloak =
+    process.env.NEXT_PUBLIC_IAM_LOGIN_PROVIDER === "keycloak";
+  useEffect(() => {
+    if (adminLogin && oidcEntry && localKeycloak)
+      window.location.replace("/api/auth/iam/google");
+  }, [adminLogin, oidcEntry, localKeycloak]);
   const registrationReturnTo =
     !companyAccount && companyReturnTo ? null : returnTo;
   const authHref = (path: "/login" | "/register") => {
@@ -345,7 +352,9 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           {(!entryMode || returnTo || oidcEntry) && (
             <p className="bluebird-intro">
               {oidcEntry
-                ? "Aresa sử dụng IAM và Keycloak để bảo vệ tài khoản. Bạn sẽ đăng nhập bằng Google rồi quay lại ứng dụng."
+                ? localKeycloak
+                  ? "Đăng nhập bằng tài khoản Keycloak cục bộ để vào Aresa."
+                  : "Bạn sẽ đăng nhập bằng Google qua Keycloak rồi quay lại Aresa."
                 : mode === "login" && returnTo
                   ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
                   : titles[mode]?.[1]}
@@ -355,12 +364,11 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
             <div className="stack bluebird-service-note">
               <LockKeyhole size={36} aria-hidden="true" />
               <h2>Đăng nhập qua IAM</h2>
-              <p>
-                Tài khoản mới sẽ được tạo tự động sau lần đăng nhập Google đầu
-                tiên. Quyền doanh nghiệp hoặc quản trị do hệ thống IAM cấp.
-              </p>
+              <p>Quyền doanh nghiệp hoặc quản trị do hệ thống IAM cấp.</p>
               <a className="btn btn-primary full" href="/api/auth/iam/google">
-                Tiếp tục với Google qua IAM
+                {localKeycloak
+                  ? "Đăng nhập bằng Keycloak"
+                  : "Tiếp tục với Google qua IAM"}
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
             </div>

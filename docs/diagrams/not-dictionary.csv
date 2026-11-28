@@ -1,0 +1,28 @@
+entity,column,sql_type,nullable,default,pk_uk_fk,check,owner_external,index,note
+notifications,id,UUID,NOT NULL,gen,PK,,,PK,NOT-X01 inbox per-user khong copy CV/note noi bo
+notifications,event_id,UUID,NOT NULL,,UK(event recip channel tpl) idempotent,,NOT,idx(event_id),
+notifications,recipient_id,UUID,NOT NULL,,FK IAM ref inbox owner UK part cross-user 403,NOT,idx(recip created desc),
+notifications,channel,VARCHAR(16),NOT NULL,,UK part EMAIL|INAPP,,NOT,,
+notifications,template_version,VARCHAR(32),NULL,v1,UK part,,NOT,,
+notifications,type,VARCHAR(64),NULL,,,vd AccountSecurityChanged / eventType,NOT,,
+notifications,resource_id,UUID,NULL,,,deep-link owner re-check permission NOT khong cap quyen,NOT,,
+notifications,title,VARCHAR(500),NULL,,,"len<=500",NOT,,
+notifications,status,VARCHAR(24),NULL,QUEUED,"QUEUED|PROVIDER_ACCEPTED|FAILED|READ",NOT,,QUEUED->READ khi markRead goi lai no-op
+notifications,createdAt,TIMESTAMPTZ,NULL,now(),,,NOT,order desc,
+notifications,readAt,TIMESTAMPTZ,NULL,,,,NOT,,
+delivery_attempts,id,UUID,NOT NULL,gen,PK,,,PK,NOT-X02 provider reconcile timeout != proof unsent
+delivery_attempts,notification_id,UUID,NOT NULL,,FK logic -> notifications,,NOT,idx(notif attempt desc),
+delivery_attempts,provider_message_id,VARCHAR(255),NULL,,,,NOT,,
+delivery_attempts,status,VARCHAR(24),NULL,QUEUED,"QUEUED|PROVIDER_ACCEPTED|FAILED|UNKNOWN",NOT,,
+delivery_attempts,attempt_no,INT,NULL,1,,next>5 -> 400 chuyen DLQ,NOT,,
+delivery_attempts,next_attempt_at,TIMESTAMPTZ,NULL,,,"backoff now+30s*n",NOT,,
+delivery_attempts,lastError,VARCHAR(1024),NULL,,,,NOT,,
+delivery_attempts,createdAt,TIMESTAMPTZ,NULL,now(),,,NOT,,
+channel_preferences,id,UUID,NOT NULL,gen,PK,,,PK,NOT-X03 config kenh theo nhom
+channel_preferences,account_id,UUID,NOT NULL,,FK IAM ref + UK(account group),,NOT,idx(account_id),
+channel_preferences,group_name,VARCHAR(64),NOT NULL,,UK part blank -> 400,NOT,,
+channel_preferences,enabled,BOOLEAN,NULL,true,,"security !enabled -> 403 Canh bao bao mat khong duoc tat",NOT,,
+channel_preferences,version,BIGINT,NULL,,optimistic @Version,,NOT,,
+processed_events,event_id,UUID,NOT NULL,,PK dedupe at-least-once,,NOT,PK,nhan lai khong tao inbox thu 2
+processed_events,event_type,VARCHAR(128),NULL,,,,NOT,,
+processed_events,processedAt,TIMESTAMPTZ,NULL,now(),,,NOT,,

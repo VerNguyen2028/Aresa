@@ -1,0 +1,50 @@
+%% ERD PRO-service — Member Profile (prodb, port 8081)
+%% Doi chieu 10 entity: com.aresa.entity (Profile, Experience, Education, Skill,
+%% Certificate, FeaturedReference, FieldVisibility, JobSeekingPreference,
+%% PrimaryCvReference, ProfileChangePreference). Ten bang = @Table(name=...).
+%% Xem bang mermaid.live hoac file pro-erd.drawio.
+flowchart TB
+  TITLE["SERVICE PRO"]
+  PROFILES["PROFILES<br/>PK account_id (IAM ref)<br/>display_name (100 NOT NULL)<br/>headline (220) / location (255)<br/>contact_email (255, PII)<br/>avatar_file_id / cover_file_id (MED ref)<br/>active (default true)<br/>version (optimistic lock) / updated_at"]
+
+  subgraph ROW[" "]
+    direction LR
+    EXPERIENCES["EXPERIENCES<br/>PK id<br/>FK account_id<br/>title (255 NOT NULL) / company_text (255)<br/>organization_id (ORG ref)<br/>start_date / end_date / is_current<br/>description (2000)<br/>created_at"]
+    EDUCATION["EDUCATION<br/>PK id<br/>FK account_id<br/>school_text (255) / organization_id (ORG ref)<br/>degree (255) / major (255)<br/>start_year / end_year<br/>description (3000)<br/>UNIQUE(account_id, school_text, degree)"]
+    SKILLS["SKILLS<br/>PK id<br/>FK account_id<br/>name (255 NOT NULL)<br/>name_norm (255 NOT NULL, UK, cap 50)<br/>sort_order / endorse_count<br/>UNIQUE(account_id, name_norm)"]
+    CERTIFICATES["CERTIFICATES<br/>PK id<br/>FK account_id<br/>name (200 NOT NULL)<br/>issuer (255)<br/>issue_date / expiry_date / no_expiry<br/>credential_id (255)<br/>verify_url (1024)"]
+    FEATURED["FEATURED<br/>PK id<br/>FK account_id<br/>type (POST|LINK|FILE, cap 10)<br/>post_id (FE ref) / url (2048)<br/>file_id (MED ref) / sort_order"]
+    FIELD_VISIBILITY["FIELD_VISIBILITY<br/>PK id<br/>FK account_id<br/>field_name (64 NOT NULL)<br/>level (PUBLIC|CONNECTIONS|SELF)<br/>visibility_version<br/>UNIQUE(account_id, field_name)"]
+    JOB_SEEKING_PREFERENCES["JOB_SEEKING_PREFERENCES<br/>PK + FK account_id<br/>enabled (default false)<br/>desired_role (255) / expected_salary (64)<br/>location (255) / work_mode (32)<br/>available_from<br/>audience (RECRUITERS|PUBLIC|HIDDEN)"]
+    PRIMARY_CV_REFERENCES["PRIMARY_CV_REFERENCES<br/>PK + FK account_id (single)<br/>file_id (MED ref) NOT NULL<br/>file_version NOT NULL<br/>status (READY)<br/>version (CAS) / updated_at"]
+    PROFILE_CHANGE_PREFERENCES["PROFILE_CHANGE_PREFERENCES<br/>PK + FK account_id<br/>notify_enabled (default true)"]
+    EXPERIENCES ~~~ EDUCATION
+    EDUCATION ~~~ SKILLS
+    SKILLS ~~~ CERTIFICATES
+    CERTIFICATES ~~~ FEATURED
+    FEATURED ~~~ FIELD_VISIBILITY
+    FIELD_VISIBILITY ~~~ JOB_SEEKING_PREFERENCES
+    JOB_SEEKING_PREFERENCES ~~~ PRIMARY_CV_REFERENCES
+    PRIMARY_CV_REFERENCES ~~~ PROFILE_CHANGE_PREFERENCES
+  end
+
+  TITLE --> PROFILES
+  PROFILES -. "1 : 0..N" .-> EXPERIENCES
+  PROFILES -. "1 : 0..N" .-> EDUCATION
+  PROFILES -. "1 : 0..N" .-> SKILLS
+  PROFILES -. "1 : 0..N" .-> CERTIFICATES
+  PROFILES -. "1 : 0..N" .-> FEATURED
+  PROFILES -. "1 : 0..N" .-> FIELD_VISIBILITY
+  PROFILES -- "1 : 0..1" --> JOB_SEEKING_PREFERENCES
+  PROFILES -- "1 : 0..1" --> PRIMARY_CV_REFERENCES
+  PROFILES -- "1 : 0..1" --> PROFILE_CHANGE_PREFERENCES
+  linkStyle 0,1,2,3,4,5,6,7 stroke:transparent,fill:none;
+  linkStyle 8 stroke:transparent,fill:none;
+  linkStyle 9,10,11,12,13,14 stroke:#000,stroke-width:1px,stroke-dasharray:8 5;
+  linkStyle 15,16,17 stroke:#000,stroke-width:1px;
+  classDef entity fill:#E8EEF7,stroke:#6C8EBF,stroke-width:1.5px,color:#000,rx:15px,ry:15px,font-family:Arial,font-size:12px;
+  classDef title fill:transparent,stroke:transparent,color:#FFD35F,font-size:42px,font-family:Arial,font-weight:400;
+  classDef rowStyle fill:transparent,stroke:transparent;
+  class TITLE title;
+  class PROFILES,EXPERIENCES,EDUCATION,SKILLS,CERTIFICATES,FEATURED,FIELD_VISIBILITY,JOB_SEEKING_PREFERENCES,PRIMARY_CV_REFERENCES,PROFILE_CHANGE_PREFERENCES entity;
+  class ROW rowStyle;

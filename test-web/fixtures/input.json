@@ -1,0 +1,50 @@
+{
+  "scope": "Frontend-local: dữ liệu hư cấu dùng riêng cho 48 case giao diện; không phải tài khoản IAM.",
+  "accounts": {
+    "member": {
+      "email": "member@aresa.demo",
+      "password": "Aresa123!"
+    },
+    "company": {
+      "email": "company@aresa.demo",
+      "password": "Aresa123!"
+    },
+    "admin": {
+      "email": "admin@aresa.demo",
+      "password": "Aresa123!"
+    }
+  },
+  "registration": {
+    "name": "Nguyễn Kiểm Thử",
+    "emailPrefix": "qa-web",
+    "password": "Testing123!",
+    "companyName": "Công ty Kiểm thử Web"
+  },
+  "application": {
+    "phone": "0901234567",
+    "location": "Đà Nẵng",
+    "experience": "3–5 năm",
+    "coverLetter": "Tôi có kinh nghiệm phù hợp và muốn ứng tuyển vào vị trí này.",
+    "reactExperience": "3 năm",
+    "hybridAnswer": "Có"
+  },
+  "job": {
+    "title": "QA Engineer kiểm thử",
+    "salary": "15–25 triệu",
+    "description": "Kiểm thử ứng dụng web của công ty.",
+    "requirements": "Có kinh nghiệm kiểm thử phần mềm.",
+    "deadline": "2027-12-31"
+  },
+  "verification": {
+    "legalName": "Lumi Technology",
+    "taxId": "0401234567",
+    "registeredAddress": "52 Nguyễn Văn Linh, Hải Châu",
+    "province": "Đà Nẵng",
+    "industry": "Phát triển phần mềm",
+    "contactEmail": "xacthuc@lumi.example",
+    "contactPhone": "0901234567",
+    "companySize": "11–50 nhân viên",
+    "website": "https://lumi.example",
+    "description": "Doanh nghiệp phục vụ kiểm thử xác minh."
+  }
+}

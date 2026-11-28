@@ -4,6 +4,7 @@ import {
   apiProblem,
   BodyLimitError,
   forwardJson,
+  iamOidcSession,
   readLimitedText,
   upstreamUrl,
   validWriteOrigin,
@@ -55,6 +56,14 @@ async function proxy(request: NextRequest, context: Context) {
     if (key) headers.set("Idempotency-Key", key);
   }
   try {
+    if (token && process.env.IAM_AUTH_MODE === "oidc" && service !== "search") {
+      const session = await iamOidcSession(token);
+      if (session.body) await session.body.cancel();
+      if (session.status === 401 || session.status === 403)
+        return apiProblem(401, "Phiên đăng nhập đã hết hiệu lực.");
+      if (!session.ok)
+        return apiProblem(503, "Không thể xác minh phiên đăng nhập với IAM.");
+    }
     const url = upstreamUrl(
       config[service as keyof typeof config],
       `/api/v1/${path.join("/")}`,

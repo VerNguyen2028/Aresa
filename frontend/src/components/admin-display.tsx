@@ -14,6 +14,7 @@ const tones: Record<string, Tone> = {
   "Chờ duyệt": "warning",
   "Cần bổ sung": "danger",
   "Đã khóa": "danger",
+  "Ngừng hoạt động": "warning",
   "Đã từ chối": "danger",
   "Đã gỡ": "danger",
   "Đã xóa": "danger",
@@ -52,7 +53,7 @@ export function AdminFilters({
   placeholder,
 }: {
   statuses: string[];
-  counts: Record<string, number>;
+  counts?: Record<string, number>;
   value: string;
   onChange: (value: string) => void;
   search: string;
@@ -71,7 +72,7 @@ export function AdminFilters({
             onClick={() => onChange(status)}
           >
             {status}
-            <span aria-hidden="true">{counts[status] ?? 0}</span>
+            {counts && <span aria-hidden="true">{counts[status] ?? 0}</span>}
           </button>
         ))}
       </div>

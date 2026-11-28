@@ -1,0 +1,2689 @@
+{
+  "config": {
+    "argv": [
+      "D:\\Node.js\\node.exe",
+      "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--reporter=list,json,html",
+      "--output",
+      "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts",
+      "--retries=0"
+    ],
+    "configFile": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\playwright.config.ts",
+    "rootDir": "D:/PROJECT_LAP_TRINH/projectPBL5/Aresa/frontend/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/PROJECT_LAP_TRINH/projectPBL5/Aresa/docs/testing/2026-11-04-run-01/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/PROJECT_LAP_TRINH/projectPBL5/Aresa/frontend/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ],
+      [
+        "html"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "\"D:\\Node.js\\node.exe\" node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3000",
+      "url": "http://127.0.0.1:3000",
+      "reuseExistingServer": true,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "application-info.spec.ts",
+      "file": "application-info.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "preferred work locations allow three unique choices and can be replaced",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9086,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:41:33.404Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1521108e42d02603de0-9e113c32e22fb17173ac",
+          "file": "application-info.spec.ts",
+          "line": 32,
+          "column": 5
+        },
+        {
+          "title": "foreign languages keep their draft when toggled and require complete rows",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9068,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:41:43.200Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1521108e42d02603de0-cb49f7df7a5ddd0d7032",
+          "file": "application-info.spec.ts",
+          "line": 68,
+          "column": 5
+        },
+        {
+          "title": "phone validation and the cover letter limit prevent invalid information",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7745,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:41:52.314Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1521108e42d02603de0-361076b3db2b589dd0fc",
+          "file": "application-info.spec.ts",
+          "line": 139,
+          "column": 5
+        },
+        {
+          "title": "review preserves edits and consent is required before saving the complete application",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6567,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:00.095Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b1521108e42d02603de0-cb3b0c0a08f2606bff72",
+          "file": "application-info.spec.ts",
+          "line": 172,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "auth-scene.spec.ts",
+      "file": "auth-scene.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "career scene renders in WebGL and animates automatically without controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3796,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:06.712Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "711b356e09f5618bd8a9-fb649b8bd681330467dd",
+          "file": "auth-scene.spec.ts",
+          "line": 3,
+          "column": 5
+        },
+        {
+          "title": "WebGL fallback leaves the login form usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2442,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:10.536Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "711b356e09f5618bd8a9-4e8e0c03a6472aad83e0",
+          "file": "auth-scene.spec.ts",
+          "line": 39,
+          "column": 5
+        },
+        {
+          "title": "reduced motion has a still scene and compact screens do not allocate a canvas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2836,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:13.012Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "711b356e09f5618bd8a9-e9666ba55f304772a085",
+          "file": "auth-scene.spec.ts",
+          "line": 65,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "company-posts.spec.ts",
+      "file": "company-posts.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "an employer publishes a photo post, members interact, and edits and deletion reach the member feed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 30472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:15.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cab1f371b281d34295e2-db452d2a693cecfeb417",
+          "file": "company-posts.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "the employer editor handles photo removal and empty validation without mobile overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5856,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:46.403Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cab1f371b281d34295e2-fd24d229b4d9d3792589",
+          "file": "company-posts.spec.ts",
+          "line": 197,
+          "column": 5
+        },
+        {
+          "title": "employers cannot edit another company post and members cannot enter the employer editor",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12401,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:42:52.306Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cab1f371b281d34295e2-a0dad5109caa68f1d0c2",
+          "file": "company-posts.spec.ts",
+          "line": 246,
+          "column": 5
+        },
+        {
+          "title": "a failed browser save preserves the employer draft and a retry publishes only once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13401,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:43:04.751Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cab1f371b281d34295e2-cb59adeb5b7a7cb38505",
+          "file": "company-posts.spec.ts",
+          "line": 276,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "company-registration.spec.ts",
+      "file": "company-registration.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a new employer follows verification and keeps its workspace separate from the demo company",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 45710,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:43:18.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3fb477df57fb0703c1-a10b7fb53ab07ded13c7",
+          "file": "company-registration.spec.ts",
+          "line": 55,
+          "column": 5
+        },
+        {
+          "title": "mobile role selection creates a distinct unverified company even when an approved company has the same name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5664,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:03.956Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3fb477df57fb0703c1-bfa16195b9333df4c86a",
+          "file": "company-registration.spec.ts",
+          "line": 284,
+          "column": 5
+        },
+        {
+          "title": "admin approval targets the requested company and direct service calls cannot cross company workspaces",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 185,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:09.645Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3fb477df57fb0703c1-92cf3ef02d58151a4b29",
+          "file": "company-registration.spec.ts",
+          "line": 331,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "company-verification-policy.spec.ts",
+      "file": "company-verification-policy.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "pending employer service calls cannot mutate business data or grant their own approval",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:09.853Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f29cec1aec7889f94c61-17043ebf8805ad5d70d0",
+          "file": "company-verification-policy.spec.ts",
+          "line": 78,
+          "column": 5
+        },
+        {
+          "title": "only the latest employer verification approval unlocks service writes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:09.878Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f29cec1aec7889f94c61-3313b0c38b87814288ce",
+          "file": "company-verification-policy.spec.ts",
+          "line": 149,
+          "column": 5
+        },
+        {
+          "title": "a failed review save keeps the request pending and a retry stores one decision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:09.901Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f29cec1aec7889f94c61-1c67dba1253ac08e4b60",
+          "file": "company-verification-policy.spec.ts",
+          "line": 236,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "company-verification.spec.ts",
+      "file": "company-verification.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "pending employers can complete their profile but private tools unlock only after admin approval",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20072,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:09.934Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2ace303934235a2d6308-3915ad3c101582ff3d36",
+          "file": "company-verification.spec.ts",
+          "line": 45,
+          "column": 5
+        },
+        {
+          "title": "an unsubmitted employer submits one verification request and cannot duplicate a pending request",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4384,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:30.036Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2ace303934235a2d6308-b4c5b053370c3d96fd67",
+          "file": "company-verification.spec.ts",
+          "line": 128,
+          "column": 5
+        },
+        {
+          "title": "a rejected employer sees the reason and a resubmission stays locked until the new request is approved",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13560,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:34.473Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2ace303934235a2d6308-7ede36cf9a0e068fb537",
+          "file": "company-verification.spec.ts",
+          "line": 180,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "cv-match-demo.spec.ts",
+      "file": "cv-match-demo.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CV match demo runs on demand and labels its score as an illustration",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4668,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:48.083Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a34daca851067e01135b-3732d3b16bf690ed8e97",
+          "file": "cv-match-demo.spec.ts",
+          "line": 27,
+          "column": 5
+        },
+        {
+          "title": "selecting another PDF or DOCX clears the old result, including the same filename",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6187,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:52.784Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a34daca851067e01135b-db98996571a06c8b4c7d",
+          "file": "cv-match-demo.spec.ts",
+          "line": 50,
+          "column": 5
+        },
+        {
+          "title": "analysis requires a selected CV and stays optional in the application wizard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4669,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:44:58.997Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a34daca851067e01135b-76558ae5ae1e9ea6ccff",
+          "file": "cv-match-demo.spec.ts",
+          "line": 71,
+          "column": 5
+        },
+        {
+          "title": "pending results cannot follow a replacement CV or another job",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3838,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:03.689Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a34daca851067e01135b-ca3f46bb0a20b9022378",
+          "file": "cv-match-demo.spec.ts",
+          "line": 100,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "feed-media.spec.ts",
+      "file": "feed-media.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "mixed company and member posts show real photos and an accessible gallery on desktop and mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8614,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:07.565Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "975ea53a4536f0d3da55-7bc0deb06e89b1c19f81",
+          "file": "feed-media.spec.ts",
+          "line": 7,
+          "column": 5
+        },
+        {
+          "title": "older feeds gain demo photos once while custom posts and all saved interactions survive",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4577,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:16.202Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "975ea53a4536f0d3da55-6987db53e552589cef20",
+          "file": "feed-media.spec.ts",
+          "line": 113,
+          "column": 5
+        },
+        {
+          "title": "guest storage stays unchanged until login upgrades the older feed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4709,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:20.796Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "975ea53a4536f0d3da55-d37472bec37db239f065",
+          "file": "feed-media.spec.ts",
+          "line": 204,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "flows.spec.ts",
+      "file": "flows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "demo portraits load, MB logo appears and old saved data is preserved",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6996,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:25.545Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-b653d8a09947a3cb8856",
+          "file": "flows.spec.ts",
+          "line": 5,
+          "column": 5
+        },
+        {
+          "title": "member can post, comment, save and persist",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7627,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:32.563Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-f4c9b552dca1f49a5302",
+          "file": "flows.spec.ts",
+          "line": 62,
+          "column": 5
+        },
+        {
+          "title": "application wizard validates and prevents duplicate applications",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5695,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:40.216Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-8cc6ff3e596d1a0ce271",
+          "file": "flows.spec.ts",
+          "line": 95,
+          "column": 5
+        },
+        {
+          "title": "avatar keyboard, role guard and admin moderation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12109,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:45.942Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-e057876e39900f92b21e",
+          "file": "flows.spec.ts",
+          "line": 119,
+          "column": 5
+        },
+        {
+          "title": "company can publish a job and update a candidate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8354,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:45:58.073Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-048684c219bd55cce5d8",
+          "file": "flows.spec.ts",
+          "line": 152,
+          "column": 5
+        },
+        {
+          "title": "connections and messages work on mobile without page overflow",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6314,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:46:06.454Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-ee5a953bd4cb85213ea7",
+          "file": "flows.spec.ts",
+          "line": 179,
+          "column": 5
+        },
+        {
+          "title": "network cards open the right profile and keep connection actions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9719,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:46:12.790Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-5eb0261e572a5e75d296",
+          "file": "flows.spec.ts",
+          "line": 210,
+          "column": 5
+        },
+        {
+          "title": "all 44 screens render for the appropriate role without runtime errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 52416,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:46:22.530Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-e0f9426d64ad7c5a7a2b",
+          "file": "flows.spec.ts",
+          "line": 259,
+          "column": 5
+        },
+        {
+          "title": "new demo member can sign in again with their chosen password",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6855,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:14.973Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "86d6a544053f1eb9f224-016cf7817995a58c4928",
+          "file": "flows.spec.ts",
+          "line": 292,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "google-auth.spec.ts",
+      "file": "google-auth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Google has a truthful unavailable state without configuration",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1978,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:21.883Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3ca349c8f6183eda662c-c179535df9200b81d0b8",
+          "file": "google-auth.spec.ts",
+          "line": 48,
+          "column": 5
+        },
+        {
+          "title": "verified Google identity enters member demo, persists, and rejects default password",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8020,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:23.878Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3ca349c8f6183eda662c-9627dfb673164e8463c7",
+          "file": "google-auth.spec.ts",
+          "line": 64,
+          "column": 5
+        },
+        {
+          "title": "Google failures and duplicate admin email cannot create an elevated session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4062,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:31.924Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3ca349c8f6183eda662c-538a42b498c8740b8614",
+          "file": "google-auth.spec.ts",
+          "line": 121,
+          "column": 5
+        },
+        {
+          "title": "Google registration requires acceptance and handles script failure",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4106,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:36.019Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3ca349c8f6183eda662c-33db6d4426db2c62ee45",
+          "file": "google-auth.spec.ts",
+          "line": 142,
+          "column": 5
+        },
+        {
+          "title": "Google sign-in returns to the requested job application",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2502,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:40.155Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3ca349c8f6183eda662c-1fc9ad1805aba1d33467",
+          "file": "google-auth.spec.ts",
+          "line": 167,
+          "column": 5
+        },
+        {
+          "title": "real Google endpoint rejects cross-origin and unverified requests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 107,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:42.681Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3ca349c8f6183eda662c-847b6d34b49a2343426a",
+          "file": "google-auth.spec.ts",
+          "line": 177,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "guest-browsing.spec.ts",
+      "file": "guest-browsing.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "guests see the introduction without company or featured job lists",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3002,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:42.828Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-3a4cbc92e8ac9e1db2cf",
+          "file": "guest-browsing.spec.ts",
+          "line": 43,
+          "column": 5
+        },
+        {
+          "title": "all application and account-setup routes redirect guests before private UI mounts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 107423,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:47:45.850Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-cce644347c3194095b8a",
+          "file": "guest-browsing.spec.ts",
+          "line": 82,
+          "column": 5
+        },
+        {
+          "title": "a demo job prompts login and resumes the exact job detail without guest mutations",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5637,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:49:33.301Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-4dff838a050fac19f144",
+          "file": "guest-browsing.spec.ts",
+          "line": 146,
+          "column": 5
+        },
+        {
+          "title": "marketing login, session reload, logout and browser back use the correct pages",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10332,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:49:38.986Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-2a38ce9b1b25897da034",
+          "file": "guest-browsing.spec.ts",
+          "line": 172,
+          "column": 5
+        },
+        {
+          "title": "introduction does not expose persisted profile, social or recruitment data",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 13200,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true })\u001b[22m\n\u001b[2m    24 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true })\u001b[22m\n\u001b[2m    24 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\guest-browsing.spec.ts:246:57",
+                    "location": {
+                      "file": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\guest-browsing.spec.ts",
+                      "column": 57,
+                      "line": 246
+                    },
+                    "snippet": "  244 |     \"Công ty trong tài khoản\",\n  245 |   ])\n> 246 |     await expect(page.getByText(text, { exact: true })).toHaveCount(0);\n      |                                                         ^\n  247 |   await expect(\n  248 |     page.locator(\".landing-job-card, .landing-company-card\"),\n  249 |   ).toHaveCount(0);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\guest-browsing.spec.ts",
+                        "column": 57,
+                        "line": 246
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Tin riêng đã đăng không đưa vào quảng cáo', { exact: true })\u001b[22m\n\u001b[2m    24 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  244 |     \"Công ty trong tài khoản\",\n  245 |   ])\n> 246 |     await expect(page.getByText(text, { exact: true })).toHaveCount(0);\n      |                                                         ^\n  247 |   await expect(\n  248 |     page.locator(\".landing-job-card, .landing-company-card\"),\n  249 |   ).toHaveCount(0);\n    at D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\guest-browsing.spec.ts:246:57"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:49:49.348Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts\\guest-browsing-introductio-196d2--social-or-recruitment-data\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts\\guest-browsing-introductio-196d2--social-or-recruitment-data\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts\\guest-browsing-introductio-196d2--social-or-recruitment-data\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\guest-browsing.spec.ts",
+                    "column": 57,
+                    "line": 246
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-8915ec510501bd899299",
+          "file": "guest-browsing.spec.ts",
+          "line": 204,
+          "column": 5
+        },
+        {
+          "title": "registration and onboarding preserve the selected demo job",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6732,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:50:14.320Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-f77b667284cde681c03e",
+          "file": "guest-browsing.spec.ts",
+          "line": 261,
+          "column": 5
+        },
+        {
+          "title": "unsafe return URLs are rejected and signed-in root visits follow the account role",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24224,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:50:21.533Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "be700ef9a3eed8081d62-703268e6383029b55dd3",
+          "file": "guest-browsing.spec.ts",
+          "line": 305,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "identity-consistency.spec.ts",
+      "file": "identity-consistency.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "legacy member names repair on reload without replacing saved profile or activity",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3459,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:50:45.803Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "07711c6bc39536adf593-81c78c972b8ffb39ad02",
+          "file": "identity-consistency.spec.ts",
+          "line": 46,
+          "column": 5
+        },
+        {
+          "title": "edited member name survives logout, password login and business role switches",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17316,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:50:49.294Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "07711c6bc39536adf593-73943dcb94c792cdfa98",
+          "file": "identity-consistency.spec.ts",
+          "line": 88,
+          "column": 5
+        },
+        {
+          "title": "switching members uses the selected account name rather than another member name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13938,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:06.649Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "07711c6bc39536adf593-b1f7238da92bc1afc020",
+          "file": "identity-consistency.spec.ts",
+          "line": 119,
+          "column": 5
+        },
+        {
+          "title": "legacy name repair remains usable when browser storage cannot be written",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2724,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:20.620Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "07711c6bc39536adf593-293d052106911fba2ca9",
+          "file": "identity-consistency.spec.ts",
+          "line": 153,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "landing-discovery.spec.ts",
+      "file": "landing-discovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "landing search resumes the jobs page with keyword and location after login",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4031,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:23.390Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "953e9045311e3ebee9e9-f0a8069e0a35bf8407cb",
+          "file": "landing-discovery.spec.ts",
+          "line": 10,
+          "column": 5
+        },
+        {
+          "title": "landing categories and quick searches lead to login instead of removed lists",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13997,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:27.440Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "953e9045311e3ebee9e9-2599cc399e4a2f82f190",
+          "file": "landing-discovery.spec.ts",
+          "line": 47,
+          "column": 5
+        },
+        {
+          "title": "career tools and employer CTAs require login with the requested destination",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:41.473Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "953e9045311e3ebee9e9-cc1ebafb5376a7e33be7",
+          "file": "landing-discovery.spec.ts",
+          "line": 92,
+          "column": 5
+        },
+        {
+          "title": "landing discovery sections fit mobile, tablet and desktop without runtime errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4587,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:49.987Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "953e9045311e3ebee9e9-1a4f7a3f5033b6a7e9ea",
+          "file": "landing-discovery.spec.ts",
+          "line": 134,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "landing-intent.spec.ts",
+      "file": "landing-intent.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "hero intents preserve form drafts and carry a recruitment draft through company login",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5955,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:51:54.641Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "287edb37829a16b7fb91-409137f098177aecbc56",
+          "file": "landing-intent.spec.ts",
+          "line": 7,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "landing-market.spec.ts",
+      "file": "landing-market.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "market charts switch groups and support keyboard exploration without guest writes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2611,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:00.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c57a77ac1d8c2066024b-7e89cb8b918301bde228",
+          "file": "landing-market.spec.ts",
+          "line": 3,
+          "column": 5
+        },
+        {
+          "title": "latest market jobs preserve the requested job when asking guests to log in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2541,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:03.269Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c57a77ac1d8c2066024b-73915893b4d9b14bdbf1",
+          "file": "landing-market.spec.ts",
+          "line": 54,
+          "column": 5
+        },
+        {
+          "title": "market panel fits desktop, tablet and phone widths and respects reduced motion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:05.830Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c57a77ac1d8c2066024b-541d9081b0abc01ccf23",
+          "file": "landing-market.spec.ts",
+          "line": 71,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "network-demo.spec.ts",
+      "file": "network-demo.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "older networks gain the new people once without replacing saved activity",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2437,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  0\u001b[39m\n\u001b[31m+ Received  + 44\u001b[39m\n\n\u001b[33m@@ -7,10 +7,11 @@\u001b[39m\n\u001b[2m        \"name\": \"Nguyễn Minh Anh\",\u001b[22m\n\u001b[2m        \"role\": \"Thành viên\",\u001b[22m\n\u001b[2m        \"status\": \"Đang hoạt động\",\u001b[22m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"email\": \"company@aresa.demo\",\u001b[22m\n\u001b[2m        \"id\": \"acc2\",\u001b[22m\n\u001b[2m        \"joined\": \"12/09/2026\",\u001b[22m\n\u001b[2m        \"name\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"role\": \"Quản trị doanh nghiệp\",\u001b[22m\n\u001b[33m@@ -63,10 +64,11 @@\u001b[39m\n\u001b[2m          \"3 năm\",\u001b[22m\n\u001b[2m          \"Có\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Pham-Hoang-Nam.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"19/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"nam@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"Frontend Developer · 3 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -89,10 +91,11 @@\u001b[39m\n\u001b[2m          \"2 năm\",\u001b[22m\n\u001b[2m          \"Có\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Chưa phân công\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Do-Thao-Vy.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"21/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"vy@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"React Developer · 2 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -111,10 +114,11 @@\u001b[39m\n\u001b[2m        \"answers\": Array [\u001b[22m\n\u001b[2m          \"Có, 3 năm\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Le-Quoc-Bao.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"20/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"bao@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"Java Developer · 3 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -133,10 +137,44 @@\u001b[39m\n\u001b[2m    \"audit\": Array [\u001b[22m\n\u001b[2m      \"21/09 · Tiếp nhận yêu cầu xác minh Lumi Technology\",\u001b[22m\n\u001b[2m      \"20/09 · Khóa tài khoản Văn Thành vì spam\",\u001b[22m\n\u001b[2m    ],\u001b[22m\n\u001b[2m    \"company\": Object {\u001b[22m\n\u001b[31m+     \"about\": \"Chúng mình xây dựng những sản phẩm số đơn giản, hữu ích và dễ tiếp cận. Tại Lumi, mỗi ý tưởng đều được lắng nghe và mỗi thành viên đều có cơ hội phát triển.\",\u001b[39m\n\u001b[31m+     \"admins\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"email\": \"company@aresa.demo\",\u001b[39m\n\u001b[31m+         \"id\": \"ca1\",\u001b[39m\n\u001b[31m+         \"name\": \"Trần Mai\",\u001b[39m\n\u001b[31m+         \"role\": \"Quản trị viên chính\",\u001b[39m\n\u001b[31m+         \"status\": \"Đang hoạt động\",\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"email\": \"hai@example.com\",\u001b[39m\n\u001b[31m+         \"id\": \"ca2\",\u001b[39m\n\u001b[31m+         \"name\": \"Nguyễn Hải\",\u001b[39m\n\u001b[31m+         \"role\": \"Biên tập viên\",\u001b[39m\n\u001b[31m+         \"status\": \"Đang hoạt động\",\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+     \"botSources\": Array [\u001b[39m\n\u001b[31m+       \"Giới thiệu doanh nghiệp.pdf\",\u001b[39m\n\u001b[31m+       \"Câu hỏi tuyển dụng thường gặp\",\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+     \"chatbot\": true,\u001b[39m\n\u001b[31m+     \"following\": false,\u001b[39m\n\u001b[31m+     \"handoffRule\": \"Chuyển khi ứng viên yêu cầu hoặc chưa có câu trả lời trong tài liệu.\",\u001b[39m\n\u001b[31m+     \"industry\": \"Công nghệ thông tin\",\u001b[39m\n\u001b[31m+     \"location\": \"Đà Nẵng, Việt Nam\",\u001b[39m\n\u001b[31m+     \"name\": \"Lumi Technology\",\u001b[39m\n\u001b[31m+     \"size\": \"51–200 nhân viên\",\u001b[39m\n\u001b[31m+     \"slug\": \"lumi\",\u001b[39m\n\u001b[31m+     \"verified\": false,\u001b[39m\n\u001b[31m+     \"website\": \"https://example.com\",\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   \"companyProfiles\": Array [\u001b[39m\n\u001b[31m+     Object {\u001b[39m\n\u001b[2m        \"about\": \"Chúng mình xây dựng những sản phẩm số đơn giản, hữu ích và dễ tiếp cận. Tại Lumi, mỗi ý tưởng đều được lắng nghe và mỗi thành viên đều có cơ hội phát triển.\",\u001b[22m\n\u001b[2m        \"admins\": Array [\u001b[22m\n\u001b[2m          Object {\u001b[22m\n\u001b[2m            \"email\": \"company@aresa.demo\",\u001b[22m\n\u001b[2m            \"id\": \"ca1\",\u001b[22m\n\u001b[33m@@ -165,10 +203,11 @@\u001b[39m\n\u001b[2m        \"size\": \"51–200 nhân viên\",\u001b[22m\n\u001b[2m        \"slug\": \"lumi\",\u001b[22m\n\u001b[2m        \"verified\": false,\u001b[22m\n\u001b[2m        \"website\": \"https://example.com\",\u001b[22m\n\u001b[2m      },\u001b[22m\n\u001b[31m+   ],\u001b[39m\n\u001b[2m    \"conversations\": Array [\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"archived\": false,\u001b[22m\n\u001b[2m        \"business\": false,\u001b[22m\n\u001b[2m        \"color\": \"peach\",\u001b[22m\n\u001b[33m@@ -245,10 +284,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"archived\": false,\u001b[22m\n\u001b[2m        \"business\": true,\u001b[22m\n\u001b[2m        \"color\": \"pink\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"handoff\": true,\u001b[22m\n\u001b[2m        \"headline\": \"Ứng viên · Frontend Developer\",\u001b[22m\n\u001b[2m        \"id\": \"m4\",\u001b[22m\n\u001b[2m        \"initials\": \"TV\",\u001b[22m\n\u001b[2m        \"messages\": Array [\u001b[22m\n\u001b[33m@@ -308,10 +348,11 @@\u001b[39m\n\u001b[2m        \"benefits\": \"Lịch làm việc linh hoạt, 3 ngày tại văn phòng.\u001b[22m\n\u001b[2m  Ngân sách học tập và thiết bị làm việc.\u001b[22m\n\u001b[2m  Đội ngũ cởi mở, hỗ trợ phát triển nghề nghiệp.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"React, TypeScript; ưu tiên Next.js và kinh nghiệm làm sản phẩm\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-31\",\u001b[22m\n\u001b[2m        \"description\": \"Cùng đội ngũ sản phẩm xây dựng các ứng dụng web hữu ích. Bạn sẽ phát triển giao diện bằng React và Next.js, làm việc với designer và phối hợp cùng nhóm backend.\",\u001b[22m\n\u001b[2m        \"featured\": true,\u001b[22m\n\u001b[2m        \"id\": \"j1\",\u001b[22m\n\u001b[33m@@ -402,10 +443,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"benefits\": \"Thiết bị làm việc và ngân sách học tập.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"Java và Spring Boot\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-15\",\u001b[22m\n\u001b[2m        \"description\": \"Xây dựng các dịch vụ backend đáng tin cậy cho nền tảng của chúng mình.\",\u001b[22m\n\u001b[2m        \"id\": \"j4\",\u001b[22m\n\u001b[2m        \"initials\": \"L\",\u001b[22m\n\u001b[33m@@ -431,10 +473,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"benefits\": \"Được hướng dẫn bởi designer nhiều kinh nghiệm.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"Figma\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-30\",\u001b[22m\n\u001b[2m        \"description\": \"Cơ hội thực tập cho những bạn yêu thích thiết kế sản phẩm.\",\u001b[22m\n\u001b[2m        \"id\": \"j5\",\u001b[22m\n\u001b[2m        \"initials\": \"L\",\u001b[22m\n\u001b[33m@@ -1090,10 +1133,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m    ],\u001b[22m\n\u001b[2m    \"requests\": Array [\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"date\": \"21/09/2026\",\u001b[22m\n\u001b[2m        \"evidence\": \"Giay-dang-ky-doanh-nghiep.pdf\",\u001b[22m\n\u001b[2m        \"id\": \"req1\",\u001b[22m\n\u001b[2m        \"kind\": \"Xác minh\",\u001b[22m\n\u001b[2m        \"sender\": \"Trần Mai\",\u001b[22m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  0\u001b[39m\n\u001b[31m+ Received  + 44\u001b[39m\n\n\u001b[33m@@ -7,10 +7,11 @@\u001b[39m\n\u001b[2m        \"name\": \"Nguyễn Minh Anh\",\u001b[22m\n\u001b[2m        \"role\": \"Thành viên\",\u001b[22m\n\u001b[2m        \"status\": \"Đang hoạt động\",\u001b[22m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"email\": \"company@aresa.demo\",\u001b[22m\n\u001b[2m        \"id\": \"acc2\",\u001b[22m\n\u001b[2m        \"joined\": \"12/09/2026\",\u001b[22m\n\u001b[2m        \"name\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"role\": \"Quản trị doanh nghiệp\",\u001b[22m\n\u001b[33m@@ -63,10 +64,11 @@\u001b[39m\n\u001b[2m          \"3 năm\",\u001b[22m\n\u001b[2m          \"Có\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Pham-Hoang-Nam.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"19/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"nam@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"Frontend Developer · 3 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -89,10 +91,11 @@\u001b[39m\n\u001b[2m          \"2 năm\",\u001b[22m\n\u001b[2m          \"Có\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Chưa phân công\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Do-Thao-Vy.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"21/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"vy@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"React Developer · 2 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -111,10 +114,11 @@\u001b[39m\n\u001b[2m        \"answers\": Array [\u001b[22m\n\u001b[2m          \"Có, 3 năm\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Le-Quoc-Bao.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"20/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"bao@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"Java Developer · 3 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -133,10 +137,44 @@\u001b[39m\n\u001b[2m    \"audit\": Array [\u001b[22m\n\u001b[2m      \"21/09 · Tiếp nhận yêu cầu xác minh Lumi Technology\",\u001b[22m\n\u001b[2m      \"20/09 · Khóa tài khoản Văn Thành vì spam\",\u001b[22m\n\u001b[2m    ],\u001b[22m\n\u001b[2m    \"company\": Object {\u001b[22m\n\u001b[31m+     \"about\": \"Chúng mình xây dựng những sản phẩm số đơn giản, hữu ích và dễ tiếp cận. Tại Lumi, mỗi ý tưởng đều được lắng nghe và mỗi thành viên đều có cơ hội phát triển.\",\u001b[39m\n\u001b[31m+     \"admins\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"email\": \"company@aresa.demo\",\u001b[39m\n\u001b[31m+         \"id\": \"ca1\",\u001b[39m\n\u001b[31m+         \"name\": \"Trần Mai\",\u001b[39m\n\u001b[31m+         \"role\": \"Quản trị viên chính\",\u001b[39m\n\u001b[31m+         \"status\": \"Đang hoạt động\",\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"email\": \"hai@example.com\",\u001b[39m\n\u001b[31m+         \"id\": \"ca2\",\u001b[39m\n\u001b[31m+         \"name\": \"Nguyễn Hải\",\u001b[39m\n\u001b[31m+         \"role\": \"Biên tập viên\",\u001b[39m\n\u001b[31m+         \"status\": \"Đang hoạt động\",\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+     \"botSources\": Array [\u001b[39m\n\u001b[31m+       \"Giới thiệu doanh nghiệp.pdf\",\u001b[39m\n\u001b[31m+       \"Câu hỏi tuyển dụng thường gặp\",\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+     \"chatbot\": true,\u001b[39m\n\u001b[31m+     \"following\": false,\u001b[39m\n\u001b[31m+     \"handoffRule\": \"Chuyển khi ứng viên yêu cầu hoặc chưa có câu trả lời trong tài liệu.\",\u001b[39m\n\u001b[31m+     \"industry\": \"Công nghệ thông tin\",\u001b[39m\n\u001b[31m+     \"location\": \"Đà Nẵng, Việt Nam\",\u001b[39m\n\u001b[31m+     \"name\": \"Lumi Technology\",\u001b[39m\n\u001b[31m+     \"size\": \"51–200 nhân viên\",\u001b[39m\n\u001b[31m+     \"slug\": \"lumi\",\u001b[39m\n\u001b[31m+     \"verified\": false,\u001b[39m\n\u001b[31m+     \"website\": \"https://example.com\",\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   \"companyProfiles\": Array [\u001b[39m\n\u001b[31m+     Object {\u001b[39m\n\u001b[2m        \"about\": \"Chúng mình xây dựng những sản phẩm số đơn giản, hữu ích và dễ tiếp cận. Tại Lumi, mỗi ý tưởng đều được lắng nghe và mỗi thành viên đều có cơ hội phát triển.\",\u001b[22m\n\u001b[2m        \"admins\": Array [\u001b[22m\n\u001b[2m          Object {\u001b[22m\n\u001b[2m            \"email\": \"company@aresa.demo\",\u001b[22m\n\u001b[2m            \"id\": \"ca1\",\u001b[22m\n\u001b[33m@@ -165,10 +203,11 @@\u001b[39m\n\u001b[2m        \"size\": \"51–200 nhân viên\",\u001b[22m\n\u001b[2m        \"slug\": \"lumi\",\u001b[22m\n\u001b[2m        \"verified\": false,\u001b[22m\n\u001b[2m        \"website\": \"https://example.com\",\u001b[22m\n\u001b[2m      },\u001b[22m\n\u001b[31m+   ],\u001b[39m\n\u001b[2m    \"conversations\": Array [\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"archived\": false,\u001b[22m\n\u001b[2m        \"business\": false,\u001b[22m\n\u001b[2m        \"color\": \"peach\",\u001b[22m\n\u001b[33m@@ -245,10 +284,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"archived\": false,\u001b[22m\n\u001b[2m        \"business\": true,\u001b[22m\n\u001b[2m        \"color\": \"pink\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"handoff\": true,\u001b[22m\n\u001b[2m        \"headline\": \"Ứng viên · Frontend Developer\",\u001b[22m\n\u001b[2m        \"id\": \"m4\",\u001b[22m\n\u001b[2m        \"initials\": \"TV\",\u001b[22m\n\u001b[2m        \"messages\": Array [\u001b[22m\n\u001b[33m@@ -308,10 +348,11 @@\u001b[39m\n\u001b[2m        \"benefits\": \"Lịch làm việc linh hoạt, 3 ngày tại văn phòng.\u001b[22m\n\u001b[2m  Ngân sách học tập và thiết bị làm việc.\u001b[22m\n\u001b[2m  Đội ngũ cởi mở, hỗ trợ phát triển nghề nghiệp.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"React, TypeScript; ưu tiên Next.js và kinh nghiệm làm sản phẩm\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-31\",\u001b[22m\n\u001b[2m        \"description\": \"Cùng đội ngũ sản phẩm xây dựng các ứng dụng web hữu ích. Bạn sẽ phát triển giao diện bằng React và Next.js, làm việc với designer và phối hợp cùng nhóm backend.\",\u001b[22m\n\u001b[2m        \"featured\": true,\u001b[22m\n\u001b[2m        \"id\": \"j1\",\u001b[22m\n\u001b[33m@@ -402,10 +443,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"benefits\": \"Thiết bị làm việc và ngân sách học tập.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"Java và Spring Boot\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-15\",\u001b[22m\n\u001b[2m        \"description\": \"Xây dựng các dịch vụ backend đáng tin cậy cho nền tảng của chúng mình.\",\u001b[22m\n\u001b[2m        \"id\": \"j4\",\u001b[22m\n\u001b[2m        \"initials\": \"L\",\u001b[22m\n\u001b[33m@@ -431,10 +473,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"benefits\": \"Được hướng dẫn bởi designer nhiều kinh nghiệm.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"Figma\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-30\",\u001b[22m\n\u001b[2m        \"description\": \"Cơ hội thực tập cho những bạn yêu thích thiết kế sản phẩm.\",\u001b[22m\n\u001b[2m        \"id\": \"j5\",\u001b[22m\n\u001b[2m        \"initials\": \"L\",\u001b[22m\n\u001b[33m@@ -1090,10 +1133,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m    ],\u001b[22m\n\u001b[2m    \"requests\": Array [\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"date\": \"21/09/2026\",\u001b[22m\n\u001b[2m        \"evidence\": \"Giay-dang-ky-doanh-nghiep.pdf\",\u001b[22m\n\u001b[2m        \"id\": \"req1\",\u001b[22m\n\u001b[2m        \"kind\": \"Xác minh\",\u001b[22m\n\u001b[2m        \"sender\": \"Trần Mai\",\u001b[22m\n    at D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\network-demo.spec.ts:42:17",
+                    "location": {
+                      "file": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\network-demo.spec.ts",
+                      "column": 17,
+                      "line": 42
+                    },
+                    "snippet": "  40 |     storageKey,\n  41 |   );\n> 42 |   expect(saved).toEqual({\n     |                 ^\n  43 |     ...legacy,\n  44 |     people: [...legacy.people, ...extraNetworkDemoPeople],\n  45 |   });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\network-demo.spec.ts",
+                        "column": 17,
+                        "line": 42
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  0\u001b[39m\n\u001b[31m+ Received  + 44\u001b[39m\n\n\u001b[33m@@ -7,10 +7,11 @@\u001b[39m\n\u001b[2m        \"name\": \"Nguyễn Minh Anh\",\u001b[22m\n\u001b[2m        \"role\": \"Thành viên\",\u001b[22m\n\u001b[2m        \"status\": \"Đang hoạt động\",\u001b[22m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"email\": \"company@aresa.demo\",\u001b[22m\n\u001b[2m        \"id\": \"acc2\",\u001b[22m\n\u001b[2m        \"joined\": \"12/09/2026\",\u001b[22m\n\u001b[2m        \"name\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"role\": \"Quản trị doanh nghiệp\",\u001b[22m\n\u001b[33m@@ -63,10 +64,11 @@\u001b[39m\n\u001b[2m          \"3 năm\",\u001b[22m\n\u001b[2m          \"Có\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Pham-Hoang-Nam.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"19/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"nam@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"Frontend Developer · 3 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -89,10 +91,11 @@\u001b[39m\n\u001b[2m          \"2 năm\",\u001b[22m\n\u001b[2m          \"Có\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Chưa phân công\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Do-Thao-Vy.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"21/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"vy@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"React Developer · 2 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -111,10 +114,11 @@\u001b[39m\n\u001b[2m        \"answers\": Array [\u001b[22m\n\u001b[2m          \"Có, 3 năm\",\u001b[22m\n\u001b[2m        ],\u001b[22m\n\u001b[2m        \"assignee\": \"Trần Mai\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"cv\": \"Le-Quoc-Bao.pdf\",\u001b[22m\n\u001b[2m        \"date\": \"20/09/2026\",\u001b[22m\n\u001b[2m        \"email\": \"bao@example.com\",\u001b[22m\n\u001b[2m        \"headline\": \"Java Developer · 3 năm kinh nghiệm\",\u001b[22m\n\u001b[2m        \"history\": Array [\u001b[22m\n\u001b[33m@@ -133,10 +137,44 @@\u001b[39m\n\u001b[2m    \"audit\": Array [\u001b[22m\n\u001b[2m      \"21/09 · Tiếp nhận yêu cầu xác minh Lumi Technology\",\u001b[22m\n\u001b[2m      \"20/09 · Khóa tài khoản Văn Thành vì spam\",\u001b[22m\n\u001b[2m    ],\u001b[22m\n\u001b[2m    \"company\": Object {\u001b[22m\n\u001b[31m+     \"about\": \"Chúng mình xây dựng những sản phẩm số đơn giản, hữu ích và dễ tiếp cận. Tại Lumi, mỗi ý tưởng đều được lắng nghe và mỗi thành viên đều có cơ hội phát triển.\",\u001b[39m\n\u001b[31m+     \"admins\": Array [\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"email\": \"company@aresa.demo\",\u001b[39m\n\u001b[31m+         \"id\": \"ca1\",\u001b[39m\n\u001b[31m+         \"name\": \"Trần Mai\",\u001b[39m\n\u001b[31m+         \"role\": \"Quản trị viên chính\",\u001b[39m\n\u001b[31m+         \"status\": \"Đang hoạt động\",\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+       Object {\u001b[39m\n\u001b[31m+         \"email\": \"hai@example.com\",\u001b[39m\n\u001b[31m+         \"id\": \"ca2\",\u001b[39m\n\u001b[31m+         \"name\": \"Nguyễn Hải\",\u001b[39m\n\u001b[31m+         \"role\": \"Biên tập viên\",\u001b[39m\n\u001b[31m+         \"status\": \"Đang hoạt động\",\u001b[39m\n\u001b[31m+       },\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+     \"botSources\": Array [\u001b[39m\n\u001b[31m+       \"Giới thiệu doanh nghiệp.pdf\",\u001b[39m\n\u001b[31m+       \"Câu hỏi tuyển dụng thường gặp\",\u001b[39m\n\u001b[31m+     ],\u001b[39m\n\u001b[31m+     \"chatbot\": true,\u001b[39m\n\u001b[31m+     \"following\": false,\u001b[39m\n\u001b[31m+     \"handoffRule\": \"Chuyển khi ứng viên yêu cầu hoặc chưa có câu trả lời trong tài liệu.\",\u001b[39m\n\u001b[31m+     \"industry\": \"Công nghệ thông tin\",\u001b[39m\n\u001b[31m+     \"location\": \"Đà Nẵng, Việt Nam\",\u001b[39m\n\u001b[31m+     \"name\": \"Lumi Technology\",\u001b[39m\n\u001b[31m+     \"size\": \"51–200 nhân viên\",\u001b[39m\n\u001b[31m+     \"slug\": \"lumi\",\u001b[39m\n\u001b[31m+     \"verified\": false,\u001b[39m\n\u001b[31m+     \"website\": \"https://example.com\",\u001b[39m\n\u001b[31m+   },\u001b[39m\n\u001b[31m+   \"companyProfiles\": Array [\u001b[39m\n\u001b[31m+     Object {\u001b[39m\n\u001b[2m        \"about\": \"Chúng mình xây dựng những sản phẩm số đơn giản, hữu ích và dễ tiếp cận. Tại Lumi, mỗi ý tưởng đều được lắng nghe và mỗi thành viên đều có cơ hội phát triển.\",\u001b[22m\n\u001b[2m        \"admins\": Array [\u001b[22m\n\u001b[2m          Object {\u001b[22m\n\u001b[2m            \"email\": \"company@aresa.demo\",\u001b[22m\n\u001b[2m            \"id\": \"ca1\",\u001b[22m\n\u001b[33m@@ -165,10 +203,11 @@\u001b[39m\n\u001b[2m        \"size\": \"51–200 nhân viên\",\u001b[22m\n\u001b[2m        \"slug\": \"lumi\",\u001b[22m\n\u001b[2m        \"verified\": false,\u001b[22m\n\u001b[2m        \"website\": \"https://example.com\",\u001b[22m\n\u001b[2m      },\u001b[22m\n\u001b[31m+   ],\u001b[39m\n\u001b[2m    \"conversations\": Array [\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"archived\": false,\u001b[22m\n\u001b[2m        \"business\": false,\u001b[22m\n\u001b[2m        \"color\": \"peach\",\u001b[22m\n\u001b[33m@@ -245,10 +284,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"archived\": false,\u001b[22m\n\u001b[2m        \"business\": true,\u001b[22m\n\u001b[2m        \"color\": \"pink\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"handoff\": true,\u001b[22m\n\u001b[2m        \"headline\": \"Ứng viên · Frontend Developer\",\u001b[22m\n\u001b[2m        \"id\": \"m4\",\u001b[22m\n\u001b[2m        \"initials\": \"TV\",\u001b[22m\n\u001b[2m        \"messages\": Array [\u001b[22m\n\u001b[33m@@ -308,10 +348,11 @@\u001b[39m\n\u001b[2m        \"benefits\": \"Lịch làm việc linh hoạt, 3 ngày tại văn phòng.\u001b[22m\n\u001b[2m  Ngân sách học tập và thiết bị làm việc.\u001b[22m\n\u001b[2m  Đội ngũ cởi mở, hỗ trợ phát triển nghề nghiệp.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"React, TypeScript; ưu tiên Next.js và kinh nghiệm làm sản phẩm\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-31\",\u001b[22m\n\u001b[2m        \"description\": \"Cùng đội ngũ sản phẩm xây dựng các ứng dụng web hữu ích. Bạn sẽ phát triển giao diện bằng React và Next.js, làm việc với designer và phối hợp cùng nhóm backend.\",\u001b[22m\n\u001b[2m        \"featured\": true,\u001b[22m\n\u001b[2m        \"id\": \"j1\",\u001b[22m\n\u001b[33m@@ -402,10 +443,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"benefits\": \"Thiết bị làm việc và ngân sách học tập.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"Java và Spring Boot\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-15\",\u001b[22m\n\u001b[2m        \"description\": \"Xây dựng các dịch vụ backend đáng tin cậy cho nền tảng của chúng mình.\",\u001b[22m\n\u001b[2m        \"id\": \"j4\",\u001b[22m\n\u001b[2m        \"initials\": \"L\",\u001b[22m\n\u001b[33m@@ -431,10 +473,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"benefits\": \"Được hướng dẫn bởi designer nhiều kinh nghiệm.\",\u001b[22m\n\u001b[2m        \"color\": \"blue\",\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"criteria\": \"Figma\",\u001b[22m\n\u001b[2m        \"deadline\": \"2026-12-30\",\u001b[22m\n\u001b[2m        \"description\": \"Cơ hội thực tập cho những bạn yêu thích thiết kế sản phẩm.\",\u001b[22m\n\u001b[2m        \"id\": \"j5\",\u001b[22m\n\u001b[2m        \"initials\": \"L\",\u001b[22m\n\u001b[33m@@ -1090,10 +1133,11 @@\u001b[39m\n\u001b[2m      },\u001b[22m\n\u001b[2m    ],\u001b[22m\n\u001b[2m    \"requests\": Array [\u001b[22m\n\u001b[2m      Object {\u001b[22m\n\u001b[2m        \"company\": \"Lumi Technology\",\u001b[22m\n\u001b[31m+       \"companySlug\": \"lumi\",\u001b[39m\n\u001b[2m        \"date\": \"21/09/2026\",\u001b[22m\n\u001b[2m        \"evidence\": \"Giay-dang-ky-doanh-nghiep.pdf\",\u001b[22m\n\u001b[2m        \"id\": \"req1\",\u001b[22m\n\u001b[2m        \"kind\": \"Xác minh\",\u001b[22m\n\u001b[2m        \"sender\": \"Trần Mai\",\u001b[22m\n\n  40 |     storageKey,\n  41 |   );\n> 42 |   expect(saved).toEqual({\n     |                 ^\n  43 |     ...legacy,\n  44 |     people: [...legacy.people, ...extraNetworkDemoPeople],\n  45 |   });\n    at D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\network-demo.spec.ts:42:17"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:12.276Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts\\network-demo-older-network-e5fda-ut-replacing-saved-activity\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts\\network-demo-older-network-e5fda-ut-replacing-saved-activity\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\docs\\testing\\2026-11-04-run-01\\artifacts\\network-demo-older-network-e5fda-ut-replacing-saved-activity\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\PROJECT_LAP_TRINH\\projectPBL5\\Aresa\\frontend\\tests\\network-demo.spec.ts",
+                    "column": 17,
+                    "line": 42
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "196bde875dbbe2d5a2cf-e3c6cf1c00b1b8eb9c2e",
+          "file": "network-demo.spec.ts",
+          "line": 7,
+          "column": 5
+        },
+        {
+          "title": "new demo people appear after login with photos, searchable roles and individual profiles",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6243,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:16.861Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "196bde875dbbe2d5a2cf-3ad03b8e55469274b6f7",
+          "file": "network-demo.spec.ts",
+          "line": 76,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "network-layout.spec.ts",
+      "file": "network-layout.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "network layout keeps its own overview and preserves navigation on other pages and mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:23.503Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "34b8cc485a8a93ed618d-97817114ff07a803c507",
+          "file": "network-layout.spec.ts",
+          "line": 12,
+          "column": 5
+        },
+        {
+          "title": "network overview opens the right lists and updates after following and sending invitations",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6471,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:29.945Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "34b8cc485a8a93ed618d-03e2af88064157157e6f",
+          "file": "network-layout.spec.ts",
+          "line": 59,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "role-workspaces.spec.ts",
+      "file": "role-workspaces.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "member has its own navigation, account menu and blocked foreign screens",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13853,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:36.474Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4b1afc737ce83c83842a-c7350cf62b31c21dffc4",
+          "file": "role-workspaces.spec.ts",
+          "line": 37,
+          "column": 7
+        },
+        {
+          "title": "company has its own navigation, account menu and blocked foreign screens",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17457,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:52:50.349Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4b1afc737ce83c83842a-f6e421747b212abb208c",
+          "file": "role-workspaces.spec.ts",
+          "line": 37,
+          "column": 7
+        },
+        {
+          "title": "admin has its own navigation, account menu and blocked foreign screens",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18936,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:53:07.837Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4b1afc737ce83c83842a-2d08f0608f0742de365a",
+          "file": "role-workspaces.spec.ts",
+          "line": 37,
+          "column": 7
+        },
+        {
+          "title": "login preserves matching destinations and ignores another role's destination",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26619,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:53:26.802Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4b1afc737ce83c83842a-4c93dc9c7fbe6ee6d467",
+          "file": "role-workspaces.spec.ts",
+          "line": 98,
+          "column": 5
+        },
+        {
+          "title": "company preview keeps management actions and candidate inbox isolated",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5596,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-04T08:53:53.458Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4b1afc737ce83c83842a-17af476c29dace4dd071",
+          "file": "role-workspaces.spec.ts",
+          "line": 116,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-04T08:41:31.624Z",
+    "duration": 748517.867,
+    "expected": 68,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}
