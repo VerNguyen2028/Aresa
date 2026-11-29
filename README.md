@@ -11,7 +11,7 @@ Tài liệu kiến trúc: arc42 v1.1 · Đặc tả chức năng: Service Functi
 | Cường | PRO, MSG, NOT | `services/pro-service`, `services/msg-service`, `services/not-service` |
 | Vinh | ORG, REC | `services/org-service`, `services/rec-service` |
 | Hiếu | GOV, MED | `services/gov-service`, `services/med-service` |
-| Thạnh | FE, NET | `services/fe-service`, `services/net-service` |
+| Thạnh | FE, NET | `fe-service`, `net-service` |
 
 > Phần của Thạnh phát triển trên nhánh riêng của Thạnh. Các thành viên khác làm trên nhánh riêng của mình.
 
@@ -55,8 +55,8 @@ Application/domain không phụ thuộc trực tiếp vào adapter; các framewo
 2. Trong mỗi thư mục service, copy file mẫu `.env.example` thành `.env`:
 
    ```bash
-   cp services/net-service/.env.example services/net-service/.env
-   cp services/fe-service/.env.example services/fe-service/.env
+   cp net-service/.env.example net-service/.env
+   cp fe-service/.env.example fe-service/.env
    ```
 
 3. Mở từng file `.env` và điền mật khẩu PostgreSQL của máy bạn:
@@ -76,12 +76,12 @@ Thư viện `spring-dotenv` tự đọc file `.env` theo **thư mục làm việ
 Mở 2 tab terminal riêng, chạy NET trước:
 
 ```bash
-cd services/net-service
+cd net-service
 mvn spring-boot:run
 ```
 
 ```bash
-cd services/fe-service
+cd fe-service
 mvn spring-boot:run
 ```
 

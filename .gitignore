@@ -17,12 +17,16 @@
 !/.gitignore
 !/*.xml
 !/services
+!/fe-service
+!/net-service
 
 # Bao cao docs (nhanh cuong: PRO/MSG/NOT)
 !/docs
 
 # Build output + local env (nhanh cuong: PRO/MSG/NOT)
 services/*/target/
+fe-service/target/
+net-service/target/
 **/.env
 
 # Ignore all files in jobs subdirectories except for folders.
