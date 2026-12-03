@@ -9,18 +9,19 @@ com.aresa.rec
 ├── adapter/in/web/         Controller, ánh xạ JWT và lỗi HTTP
 ├── adapter/in/scheduling/  JobExpiryScheduler
 ├── adapter/out/persistence/ Spring Data JPA, khóa và phân trang
+│   └── entity/            Ánh xạ JPA và chuyển đổi sang thực thể nghiệp vụ
+├── adapter/in/web/dto/     Kiểm tra dữ liệu yêu cầu HTTP
+├── application/dto/       Dữ liệu đầu vào, đầu ra chung cho các use case
+├── domain/model/          Thực thể, trạng thái và quy tắc nghiệp vụ
 ├── adapter/out/org/        OrgClient, adapter HTTP sang ORG
 ├── application/           RecruitmentService và transaction nghiệp vụ
 │   └── port/               in/RecruitmentUseCases, out/Jobs, Applicants, JobApplications, RecruitmentAccess
-├── entity/       JobEntity, ApplicantEntity, JobApplicationEntity
-├── dto/          Request/response records và PageResponse
-├── model/        JobStatus, ApplicationStatus, ReapplyPolicy
 ├── security/     Actor chứa danh tính và vai trò đã xác thực
 ├── config/       SecurityConfig
 └── exception/    BusinessException
 ```
 
-HTTP và lịch tự đóng tin cùng gọi inbound port `RecruitmentUseCases`. Nghiệp vụ dùng các outbound port cho lưu trữ và xác nhận quyền tuyển dụng. Spring Data JPA và `OrgClient` triển khai các port này. Entity giữ ánh xạ JPA để bảo toàn transaction, khóa và version. Xem [kiến trúc chung](../docs/architecture.md).
+HTTP và lịch tự đóng tin cùng gọi inbound port `RecruitmentUseCases`. Nghiệp vụ dùng các outbound port cho lưu trữ và xác nhận quyền tuyển dụng. Spring Data JPA và `OrgClient` triển khai các port này. Các cổng lưu trữ dùng mô hình domain. Adapter persistence giữ ánh xạ JPA, cơ chế khóa và cột version. Xem [kiến trúc chung](../docs/architecture.md).
 
 ## Database và cấu hình
 

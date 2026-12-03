@@ -372,6 +372,10 @@ small,
 .avatar-square {
   border-radius: 8px;
 }
+.avatar.avatar-initial {
+  background: #b94700;
+  color: #fff;
+}
 .avatar.avatar-with-image {
   overflow: hidden;
   background: #fff;

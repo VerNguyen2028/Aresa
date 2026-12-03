@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿%% C4 Level 4 (Code) â€” MSG-service / Messaging
 %% Chi giu 4 tang loi: Controller -> Service -> Repository -> Entity.
 flowchart TB
@@ -53,3 +54,83 @@ flowchart TB
   class MessagingService,ConversationPolicyService svc;
   class ConversationRepository,ParticipantRepository,MessageRepository,MessageRequestRepository,HandoffAssignmentRepository repo;
   class Conversation,Participant,Message,MessageRequest,HandoffAssignment ent;
+=======
+%% MSG · C4 Level 4 (Code) / Nhắn tin và hội thoại / Hexagonal Architecture
+flowchart TB
+  subgraph G_entry["Adapter đầu vào · adapter.inbound"]
+    direction LR
+    MessagingController["<b>MessagingController</b><br/>REST Controller<br/>+open()<br/>+send()<br/>…"]
+    PolicyController["<b>PolicyController</b><br/>REST Controller<br/>+create()<br/>+pending()<br/>…"]
+    MessagingSocketHandler["<b>MessagingSocketHandler</b><br/>WebSocket · stub<br/>+handle()"]
+  end
+  subgraph Core["Lõi nghiệp vụ"]
+    subgraph G_in["Port đầu vào · core.port.in"]
+      direction LR
+      MessagingUseCase["<b>MessagingUseCase</b><br/>interface<br/>+openConversation()<br/>+sendMessage()<br/>+history()<br/>+search()<br/>…"]
+      ConversationPolicyUseCase["<b>ConversationPolicyUseCase</b><br/>interface<br/>+createRequest()<br/>+decide()<br/>+updatePreference()<br/>+handoff()<br/>…"]
+    end
+    subgraph G_app["Nghiệp vụ ứng dụng · core.application"]
+      direction LR
+      MessagingService["<b>MessagingService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+      ConversationPolicyService["<b>ConversationPolicyService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+    end
+    subgraph G_out["Port đầu ra · core.port.out"]
+      direction LR
+      MessageStore["<b>MessageStore</b><br/>interface<br/>+save()<br/>+findById()<br/>+countByConversationId()<br/>…"]
+      ConversationStore["<b>ConversationStore</b><br/>interface<br/>+save()<br/>+findById()"]
+      ParticipantStore["<b>ParticipantStore</b><br/>interface<br/>+save()<br/>+findByConversationId()<br/>+findByAccountId()<br/>+findByConversationIdAndAccountId()<br/>…"]
+      MessageRequestStore["<b>MessageRequestStore</b><br/>interface<br/>+save()<br/>+findById()<br/>+findByToIdAndStatus()<br/>+findByFromIdAndToIdAndStatus()"]
+      HandoffAssignmentStore["<b>HandoffAssignmentStore</b><br/>interface<br/>+save()"]
+    end
+    subgraph G_model["Mô hình nghiệp vụ · core.model"]
+      direction LR
+      Message["<b>Message</b><br/>class<br/>-id: UUID<br/>-conversationId: UUID<br/>-senderId: UUID"]
+      Conversation["<b>Conversation</b><br/>class<br/>-id: UUID<br/>-type: String<br/>-mode: String"]
+      Participant["<b>Participant</b><br/>class<br/>-id: UUID<br/>-conversationId: UUID<br/>-accountId: UUID"]
+      MessageRequest["<b>MessageRequest</b><br/>class<br/>-id: UUID<br/>-fromId: UUID<br/>-toId: UUID"]
+      HandoffAssignment["<b>HandoffAssignment</b><br/>class<br/>-id: UUID<br/>-conversationId: UUID<br/>-assigneeId: UUID"]
+    end
+  end
+  subgraph G_repo["Adapter lưu trữ · adapter.outbound.persistence"]
+    direction LR
+    MessageRepository["<b>MessageRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    ConversationRepository["<b>ConversationRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    ParticipantRepository["<b>ParticipantRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    MessageRequestRepository["<b>MessageRequestRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    HandoffAssignmentRepository["<b>HandoffAssignmentRepository</b><br/>Spring Data JPA<br/>«interface»"]
+  end
+  ConversationPolicyService -.->|Hiện thực interface| ConversationPolicyUseCase
+  ConversationPolicyService -.->|Gọi hoặc sử dụng| MessageRequestStore
+  ConversationPolicyService -.->|Gọi hoặc sử dụng| ParticipantStore
+  ConversationPolicyService -.->|Gọi hoặc sử dụng| ConversationStore
+  ConversationPolicyService -.->|Gọi hoặc sử dụng| HandoffAssignmentStore
+  MessagingService -.->|Hiện thực interface| MessagingUseCase
+  MessagingService -.->|Gọi hoặc sử dụng| ConversationStore
+  MessagingService -.->|Gọi hoặc sử dụng| ParticipantStore
+  MessagingService -.->|Gọi hoặc sử dụng| MessageStore
+  MessagingController -.->|Gọi hoặc sử dụng| MessagingUseCase
+  PolicyController -.->|Gọi hoặc sử dụng| ConversationPolicyUseCase
+  MessageRepository -->|Kế thừa interface| MessageStore
+  MessageStore -.->|Dùng kiểu model| Message
+  ConversationRepository -->|Kế thừa interface| ConversationStore
+  ConversationStore -.->|Dùng kiểu model| Conversation
+  ParticipantRepository -->|Kế thừa interface| ParticipantStore
+  ParticipantStore -.->|Dùng kiểu model| Participant
+  MessageRequestRepository -->|Kế thừa interface| MessageRequestStore
+  MessageRequestStore -.->|Dùng kiểu model| MessageRequest
+  HandoffAssignmentRepository -->|Kế thừa interface| HandoffAssignmentStore
+  HandoffAssignmentStore -.->|Dùng kiểu model| HandoffAssignment
+  style Core fill:#F6FAFF,stroke:#93AFCD
+  classDef entryStyle fill:#F4EEFC,stroke:#6D43A3,color:#132338
+  class MessagingController,PolicyController,MessagingSocketHandler entryStyle
+  classDef inStyle fill:#E9F2FF,stroke:#2663AC,color:#132338
+  class ConversationPolicyUseCase,MessagingUseCase inStyle
+  classDef appStyle fill:#E9F2FF,stroke:#2663AC,color:#132338
+  class ConversationPolicyService,MessagingService appStyle
+  classDef outStyle fill:#E6F6F3,stroke:#147C71,color:#132338
+  class MessageStore,ConversationStore,ParticipantStore,MessageRequestStore,HandoffAssignmentStore outStyle
+  classDef modelStyle fill:#EFF6E5,stroke:#527529,color:#132338
+  class Message,Conversation,Participant,MessageRequest,HandoffAssignment modelStyle
+  classDef repoStyle fill:#FFF2E1,stroke:#96602C,color:#132338
+  class MessageRepository,ConversationRepository,ParticipantRepository,MessageRequestRepository,HandoffAssignmentRepository repoStyle
+>>>>>>> origin/cuong

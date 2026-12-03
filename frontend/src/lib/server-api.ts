@@ -92,8 +92,8 @@ export async function forwardJson(url: URL, init: RequestInit) {
   }
   if (!upstream.ok) {
     const problem = body as
-      { detail?: string; title?: string; error?: string } | undefined;
-    const message = problem?.detail || problem?.title || problem?.error;
+      { detail?: string; title?: string; error?: string; message?: string } | undefined;
+    const message = problem?.detail || problem?.error || problem?.message || problem?.title;
     return apiProblem(
       upstream.status,
       typeof message === "string"

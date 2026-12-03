@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface IdentityProvider {
     record Identity(String issuer, String subject, String email, boolean emailVerified,
-                    String displayName, String sessionId, Instant authTime) {}
+                    String displayName, String sessionId, Instant authTime, String providerAlias) {}
     record Tokens(String accessToken, String refreshToken, String idToken, long expiresIn, Identity identity) {
         @Override public String toString() {
             return "Tokens[redacted]"; 

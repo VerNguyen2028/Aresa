@@ -1,6 +1,10 @@
 package com.aresa.rec.adapter.in.web;
 
-import com.aresa.rec.dto.*;
+import com.aresa.rec.application.dto.*;
+import com.aresa.rec.adapter.in.web.dto.ApplicationStatusRequest;
+import com.aresa.rec.adapter.in.web.dto.ApplyRequest;
+import com.aresa.rec.adapter.in.web.dto.ShortlistRequest;
+import com.aresa.rec.adapter.in.web.dto.WithdrawRequest;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -18,7 +22,7 @@ public class ApplicationController {
     @PostMapping("/jobs/{jobId}/applications")
     public ApplicationResponse apply(@PathVariable UUID jobId, @RequestHeader("Idempotency-Key") String key,
             @Valid @RequestBody ApplyRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.apply(jobId, key, request, JwtActor.from(jwt));
+        return service.apply(jobId, key, request.toInput(), JwtActor.from(jwt));
     }
 
     @GetMapping("/jobs/{jobId}/applications")
@@ -43,18 +47,18 @@ public class ApplicationController {
     @PostMapping("/applications/{id}/withdraw")
     public ApplicationResponse withdraw(@PathVariable UUID id, @Valid @RequestBody WithdrawRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.withdraw(id, request, JwtActor.from(jwt));
+        return service.withdraw(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PatchMapping("/applications/{id}/shortlist")
     public ApplicationResponse shortlist(@PathVariable UUID id, @Valid @RequestBody ShortlistRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.shortlist(id, request, JwtActor.from(jwt));
+        return service.shortlist(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PatchMapping("/applications/{id}/status")
     public ApplicationResponse status(@PathVariable UUID id, @Valid @RequestBody ApplicationStatusRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.applicationStatus(id, request, JwtActor.from(jwt));
+        return service.applicationStatus(id, request.toInput(), JwtActor.from(jwt));
     }
 }

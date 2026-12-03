@@ -80,6 +80,9 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
   const router = useRouter();
   const params = useSearchParams();
+  const authError = params.has("auth_error");
+  const googleUnavailable = params.get("auth_error") === "AUTH_GOOGLE_UNCONFIGURED";
+  const googleRegistrationRequired = params.get("auth_error") === "AUTH_GOOGLE_REGISTRATION_REQUIRED";
   const returnTo = safeReturnTo(params.get("next"));
   const companyReturnTo =
     returnTo !== null &&
@@ -97,10 +100,18 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const oidcEntry = apiMode && (entryMode || adminLogin);
   const localKeycloak =
     process.env.NEXT_PUBLIC_IAM_LOGIN_PROVIDER === "keycloak";
+  const authEntry = adminLogin ? "admin"
+    : companyRegistration ? "company"
+    : companyAccount && loginMode ? "company-login"
+    : mode;
+  const iamHref = localKeycloak
+    ? "/api/auth/iam/google?entry=" + encodeURIComponent(authEntry)
+    : "/api/auth/iam/google?entry=" +
+      (companyRegistration ? "google-company-register" : mode === "register" ? "google-register" : "google");
+  const forwarding = oidcEntry && localKeycloak && !authError;
   useEffect(() => {
-    if (adminLogin && oidcEntry && localKeycloak)
-      window.location.replace("/api/auth/iam/google");
-  }, [adminLogin, oidcEntry, localKeycloak]);
+    if (forwarding) window.location.replace(iamHref);
+  }, [forwarding, iamHref]);
   const registrationReturnTo =
     !companyAccount && companyReturnTo ? null : returnTo;
   const authHref = (path: "/login" | "/register") => {
@@ -119,6 +130,11 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const [accepted, setAccepted] = useState(false);
   const [location, setLocation] = useState(data.profile.location);
   const [headline, setHeadline] = useState(data.profile.headline);
+
+  if (forwarding) {
+    return <p className="bluebird-sr-only" role="status">Đang mở biểu mẫu Aresa…</p>;
+  }
+
   const titles: Record<string, [string, string]> = {
     admin: [
       "Đăng nhập quản trị",
@@ -351,10 +367,16 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           </h1>
           {(!entryMode || returnTo || oidcEntry) && (
             <p className="bluebird-intro">
-              {oidcEntry
+              {googleRegistrationRequired
+                ? "Tài khoản Google này chưa đăng ký Aresa. Vui lòng đăng ký trước khi đăng nhập."
+                : oidcEntry
                 ? localKeycloak
-                  ? "Đăng nhập bằng tài khoản Keycloak cục bộ để vào Aresa."
-                  : "Bạn sẽ đăng nhập bằng Google qua Keycloak rồi quay lại Aresa."
+                  ? authError
+                    ? googleUnavailable
+                      ? "Đăng nhập Google chưa được cấu hình trên máy này. Bạn có thể tiếp tục bằng tên tài khoản và mật khẩu."
+                      : "Không thể đăng nhập. Vui lòng kiểm tra tài khoản và thử lại."
+                    : "Đang mở biểu mẫu Aresa…"
+                  : "Sử dụng tài khoản Google để tiếp tục vào Aresa."
                 : mode === "login" && returnTo
                   ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
                   : titles[mode]?.[1]}
@@ -362,13 +384,13 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           )}
           {oidcEntry ? (
             <div className="stack bluebird-service-note">
-              <LockKeyhole size={36} aria-hidden="true" />
-              <h2>Đăng nhập qua IAM</h2>
-              <p>Quyền doanh nghiệp hoặc quản trị do hệ thống IAM cấp.</p>
-              <a className="btn btn-primary full" href="/api/auth/iam/google">
+              {googleRegistrationRequired && (
+                <a className="btn btn-secondary full" href="/register">Đăng ký tài khoản</a>
+              )}
+              <a className="btn btn-primary full" href={iamHref}>
                 {localKeycloak
-                  ? "Đăng nhập bằng Keycloak"
-                  : "Tiếp tục với Google qua IAM"}
+                  ? mode === "register" ? "Đăng ký" : "Đăng nhập"
+                  : "Tiếp tục với Google"}
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
             </div>

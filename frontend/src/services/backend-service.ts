@@ -1,6 +1,7 @@
 import { initialData } from "@/lib/seed";
 import { jsonRequest } from "./backend-api";
 import type { DemoData, Role } from "@/types";
+import { profileApi, type OwnProfile } from "./profile-api";
 import type { LocalService } from "./aresa-service";
 
 type Identity = { id: string; name: string; email: string; roles: Role[] };
@@ -57,8 +58,24 @@ function emptyData(): DemoData {
 }
 
 let state = emptyData();
+let profileVersion = -1;
+
+function receiveProfile(profile: OwnProfile | null) {
+  profileVersion = profile?.version ?? -1;
+  state.profile.name = profile?.displayName ?? state.session?.name ?? "";
+  state.profile.headline = profile?.headline ?? "";
+  state.profile.location = profile?.location ?? "";
+  return structuredClone(state);
+}
+
+export async function loadBackendProfile() {
+  const current = state;
+  const profile = await profileApi.get();
+  return state === current ? receiveProfile(profile) : structuredClone(state);
+}
 function receive(user: Identity | null): DemoData {
   state = emptyData();
+  profileVersion = -1;
   if (user) {
     const role = user.roles.includes("admin")
       ? "admin"
@@ -126,7 +143,16 @@ export function createBackendService(local: LocalService): LocalService {
       await jsonRequest("/api/auth/backend", { method: "DELETE" });
       return receive(null);
     },
-    saveProfile: unavailable,
+    async saveProfile(profile) {
+      const current = state;
+      const saved = await profileApi.save({
+        displayName: profile.name?.trim() ?? "",
+        headline: profile.headline?.trim() || null,
+        location: profile.location?.trim() || null,
+        expectedVersion: profileVersion,
+      });
+      return state === current ? receiveProfile(saved) : structuredClone(state);
+    },
     saveCompanyProfile: unavailable,
     submitCompanyVerification: unavailable,
     saveJob: unavailable,

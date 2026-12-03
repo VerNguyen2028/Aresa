@@ -37,6 +37,16 @@ public class AuthService {
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final int MAX_STATE_LENGTH = 256;
     private static final int MAX_CODE_LENGTH = 4096;
+    private static final String ADMIN_ENTRY = "app:admin";
+    private static final String COMPANY_REGISTRATION = "app:company-registration";
+    private static final String REGISTER_MEMBER_AFTER_LOGOUT = "aresa-register-member";
+    private static final String REGISTER_COMPANY_AFTER_LOGOUT = "aresa-register-company";
+    private static final String GOOGLE_LOGIN = "app:google-login";
+    private static final String GOOGLE_REGISTER = "app:google-register";
+    private static final String GOOGLE_COMPANY_REGISTER = "app:google-company-register";
+    private static final String GOOGLE_AFTER_LOGOUT = "aresa-google";
+    private static final String GOOGLE_REGISTER_AFTER_LOGOUT = "aresa-google-register";
+    private static final String GOOGLE_COMPANY_AFTER_LOGOUT = "aresa-google-company";
 
     public record LoginStart(URI location, ResponseCookie transactionCookie) {}
 
@@ -85,23 +95,91 @@ public class AuthService {
     // ---------------------------------------------------------------- Phase A: initiate
 
     public LoginStart startGoogleLogin() {
+        return startGoogleLogin("login");
+    }
+
+    public LoginStart startGoogleLogin(String entry) {
         URI callback = callbackUri();
-        frontendUrl(); // fail before redirecting the user if the post-login destination is not configured
+        boolean hostedLocally = isLocalHostedLogin();
+        boolean register = hostedLocally && ("register".equals(entry) || "company".equals(entry));
+        boolean admin = hostedLocally && "admin".equals(entry);
 
         String state = CryptoSupport.randomToken();
         String verifier = CryptoSupport.randomToken(); // 32 random bytes -> 43 base64url chars (RFC 7636)
         String nonce = CryptoSupport.randomToken();
         String binding = CryptoSupport.randomToken();
         String challenge = CryptoSupport.s256CodeChallenge(verifier);
-        String alias = googleAlias();
+        String alias = !hostedLocally || usesGoogle(entry) ? googleAlias() : null;
         Duration ttl = props.duration("oidc-transaction-ttl", Duration.ofMinutes(5));
 
+        String transactionEntry = switch (entry) {
+            case "google-register" -> GOOGLE_REGISTER;
+            case "google-company-register" -> GOOGLE_COMPANY_REGISTER;
+            default -> admin ? ADMIN_ENTRY
+                    : register && "company".equals(entry) ? COMPANY_REGISTRATION
+                    : alias != null ? GOOGLE_LOGIN : null;
+        };
         OidcTransaction tx = auth.create(CryptoSupport.sha256(state), CryptoSupport.sha256(binding),
-                CryptoSupport.sha256(nonce), verifier, callback.toString(), alias, ttl);
+                CryptoSupport.sha256(nonce), verifier, callback.toString(), transactionEntry, ttl);
 
-        URI location = provider.authorizationUri(callback.toString(), state, nonce, challenge, alias, false);
+        URI location = provider.authorizationUri(callback.toString(), state, nonce, challenge, alias,
+                hostedLocally && !register);
+        if (register) {
+            location = UriComponentsBuilder.fromUri(location).queryParam("prompt", "create").build(true).toUri();
+        }
         log.info("OIDC login transaction {} started", tx.id());
         return new LoginStart(location, cookies.transactionCookie(binding, ttl, callbackPath(callback)));
+    }
+
+
+    private boolean isLocalHostedLogin() {
+        return "127.0.0.1".equals(frontendUrl().getHost())
+                && "127.0.0.1".equals(URI.create(KeycloakIdentityProvider.issuer(props)).getHost());
+    }
+
+    private static boolean usesGoogle(String entry) {
+        return "google".equals(entry) || "google-register".equals(entry) || "google-company-register".equals(entry);
+    }
+
+    public Optional<URI> googleConfigurationError(String entry) {
+        if (!usesGoogle(entry) || googleAlias() != null) return Optional.empty();
+        return Optional.of(errorRedirect(AuthError.AUTH_GOOGLE_UNCONFIGURED));
+    }
+
+    public Optional<URI> signOutBeforeAccountEntry(String entry) {
+        if (!isLocalHostedLogin()) return Optional.empty();
+        String state = switch (entry) {
+            case "register" -> REGISTER_MEMBER_AFTER_LOGOUT;
+            case "company" -> REGISTER_COMPANY_AFTER_LOGOUT;
+            case "google" -> GOOGLE_AFTER_LOGOUT;
+            case "google-register" -> GOOGLE_REGISTER_AFTER_LOGOUT;
+            case "google-company-register" -> GOOGLE_COMPANY_AFTER_LOGOUT;
+            default -> null;
+        };
+        if (state == null) return Optional.empty();
+        return Optional.of(UriComponentsBuilder
+                .fromUriString(KeycloakIdentityProvider.issuer(props))
+                .path("/protocol/openid-connect/logout")
+                .queryParam("client_id", props.get("keycloak-client-id", "aresa-iam"))
+                .queryParam("post_logout_redirect_uri", callbackUri())
+                .queryParam("state", state)
+                .build().encode().toUri());
+    }
+
+    public Optional<LoginStart> resumeAccountEntry(String state) {
+        // These markers only open a new registration form. Login still validates a fresh OIDC state and binding cookie.
+        if (REGISTER_MEMBER_AFTER_LOGOUT.equals(state) && isLocalHostedLogin()) {
+            return Optional.of(startGoogleLogin("register"));
+        }
+        if (REGISTER_COMPANY_AFTER_LOGOUT.equals(state) && isLocalHostedLogin()) {
+            return Optional.of(startGoogleLogin("company"));
+        }
+        if (googleAlias() != null && isLocalHostedLogin()) {
+            if (GOOGLE_AFTER_LOGOUT.equals(state)) return Optional.of(startGoogleLogin("google"));
+            if (GOOGLE_REGISTER_AFTER_LOGOUT.equals(state)) return Optional.of(startGoogleLogin("google-register"));
+            if (GOOGLE_COMPANY_AFTER_LOGOUT.equals(state)) return Optional.of(startGoogleLogin("google-company-register"));
+        }
+        return Optional.empty();
     }
 
     // ---------------------------------------------------------------- Phases C-E: callback
@@ -120,11 +198,22 @@ public class AuthService {
             IdentityProvider.Tokens kcTokens = exchange(request.code(), tx);
             IdentityProvider.Identity identity = kcTokens.identity();
 
-            AccountProvisioningService.ProvisionedAccount provisioned = provision(identity);
+            String entry = tx.providerAlias();
+            boolean admin = ADMIN_ENTRY.equals(entry);
+            boolean company = COMPANY_REGISTRATION.equals(entry) || GOOGLE_COMPANY_REGISTER.equals(entry);
+            if (admin && identity.providerAlias() != null) {
+                throw new AuthFlowException(AuthError.AUTH_ACCOUNT_DISABLED, "administrator requires local authentication");
+            }
+            AccountProvisioningService.ProvisionedAccount provisioned = provision(identity, entry, company);
+            if (admin && !provisioned.roles().contains("ADMIN")) {
+                throw new AuthFlowException(AuthError.AUTH_ACCOUNT_DISABLED, "admin role required");
+            }
             out.add(issueSession(provisioned, identity, request));
 
             log.info("OIDC login transaction {} completed for account {}", txId, provisioned.account().id());
-            return new CallbackResult(frontend, out, null);
+            URI destination = admin ? frontend.resolve("/admin")
+                    : company && provisioned.roles().contains("COMPANY") ? frontend.resolve("/company/settings") : frontend;
+            return new CallbackResult(destination, out, null);
         } catch (AuthFlowException e) {
             log.warn("OIDC login transaction {} failed: {} ({})", txId == null ? "-" : txId, e.error, e.getMessage());
             return new CallbackResult(errorRedirect(e.error), out, e.error);
@@ -191,10 +280,26 @@ public class AuthService {
         }
     }
 
-    private AccountProvisioningService.ProvisionedAccount provision(IdentityProvider.Identity identity) {
+    private AccountProvisioningService.ProvisionedAccount provision(IdentityProvider.Identity identity,
+                                                                    String entry, boolean company) {
+        String alias = googleAlias();
+        boolean registration = GOOGLE_REGISTER.equals(entry) || GOOGLE_COMPANY_REGISTER.equals(entry);
+        boolean googleRoute = registration || GOOGLE_LOGIN.equals(entry) || (alias != null && alias.equals(entry));
+        boolean googleIdentity = alias != null && alias.equals(identity.providerAlias());
         try {
-            return provisioning.provision(identity);
+            if (googleRoute || identity.providerAlias() != null) {
+                if (!googleIdentity || !identity.emailVerified()) {
+                    throw new AuthFlowException(AuthError.AUTH_GOOGLE_IDENTITY_REQUIRED, "verified Google login required");
+                }
+                return registration
+                        ? provisioning.registerGoogle(identity, alias, company)
+                        : provisioning.loginGoogle(identity, alias);
+            }
+            return company ? provisioning.provisionCompany(identity) : provisioning.provision(identity);
         } catch (IamException e) {
+            if ("IAM_GOOGLE_NOT_REGISTERED".equals(e.code())) {
+                throw new AuthFlowException(AuthError.AUTH_GOOGLE_REGISTRATION_REQUIRED, e.code());
+            }
             if ("IAM_ACCOUNT_DISABLED".equals(e.code())) {
                 throw new AuthFlowException(AuthError.AUTH_ACCOUNT_DISABLED, e.code());
             }

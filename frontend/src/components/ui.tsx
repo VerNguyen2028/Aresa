@@ -13,6 +13,7 @@ import {
 } from "react";
 import { ArrowLeft, ChevronRight, Search, X, Inbox, Check } from "lucide-react";
 import { getDemoAvatar } from "@/lib/demo-avatars";
+import { apiMode } from "@/services/backend-api";
 
 export function Avatar({
   name,
@@ -27,11 +28,12 @@ export function Avatar({
   square?: boolean;
   src?: string;
 }) {
-  const asset = getDemoAvatar(name);
+  const asset = apiMode ? undefined : getDemoAvatar(name);
   const imageSrc = src ?? asset?.src;
   const isCompany = square || asset?.kind === "company";
   const [failedSrc, setFailedSrc] = useState<string>();
   const showImage = imageSrc && failedSrc !== imageSrc;
+  const initialAvatar = apiMode && !isCompany && !showImage;
   const initials =
     name.length <= 3
       ? name
@@ -43,7 +45,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`avatar avatar-${size} tone-${color} ${isCompany ? "avatar-square" : ""} ${showImage ? `avatar-with-image ${isCompany ? "avatar-logo" : "avatar-photo"}` : ""}`}
+      className={`avatar avatar-${size} tone-${color} ${isCompany ? "avatar-square" : ""} ${initialAvatar ? "avatar-initial" : ""} ${showImage ? `avatar-with-image ${isCompany ? "avatar-logo" : "avatar-photo"}` : ""}`}
     >
       {showImage ? (
         <img
@@ -54,6 +56,8 @@ export function Avatar({
           decoding="async"
           onError={() => setFailedSrc(imageSrc)}
         />
+      ) : initialAvatar ? (
+        Array.from(name.trim())[0]?.toLocaleUpperCase("vi") || "?"
       ) : (
         initials
       )}

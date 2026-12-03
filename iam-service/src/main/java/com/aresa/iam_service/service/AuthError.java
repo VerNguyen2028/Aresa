@@ -4,6 +4,9 @@ package com.aresa.iam_service.service;
  * Non-sensitive error codes returned to the frontend (as {@code ?auth_error=CODE}) when the login callback fails.
  */
 public enum AuthError {
+    AUTH_GOOGLE_UNCONFIGURED,
+    AUTH_GOOGLE_IDENTITY_REQUIRED,
+    AUTH_GOOGLE_REGISTRATION_REQUIRED,
     AUTH_CANCELLED,             // user cancelled at Google/Keycloak (OAuth error=access_denied)
     AUTH_PROVIDER_ERROR,        // Keycloak/Google returned another OAuth error
     AUTH_STATE_INVALID,         // missing/unknown state or browser binding mismatch (login CSRF)

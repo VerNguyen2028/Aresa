@@ -1,6 +1,6 @@
 package com.aresa.rec.adapter.out.persistence;
 
-import com.aresa.rec.dto.PageResponse;
+import com.aresa.rec.application.dto.PageResponse;
 import org.springframework.data.domain.Page;
 
 final class JpaPages {

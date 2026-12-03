@@ -8,17 +8,18 @@ Spring Boot 4.1.2 / Java 21+, PostgreSQL. Quản lý trang doanh nghiệp và x�
 com.aresa.org
 ├── adapter/in/web/         Controller, ánh xạ JWT và lỗi HTTP
 ├── adapter/out/persistence/ Spring Data JPA, khóa và phân trang
+│   └── entity/            Ánh xạ JPA và chuyển đổi sang thực thể nghiệp vụ
+├── adapter/in/web/dto/     Kiểm tra dữ liệu yêu cầu HTTP
+├── application/dto/       Dữ liệu đầu vào, đầu ra chung cho các use case
+├── domain/model/          Thực thể, trạng thái và quy tắc nghiệp vụ
 ├── application/           CompanyService và transaction nghiệp vụ
 │   └── port/               in/CompanyUseCases, out/CompanyPages, out/VerificationRequests
-├── dto/          Request/Response records và PageResponse
-├── entity/       CompanyPageEntity, PageVerificationRequestEntity
-├── model/        CompanyProfile, CompanyStatus, VerificationStatus
 ├── security/     Actor chứa danh tính và vai trò đã xác thực
 ├── config/       SecurityConfig
 └── exception/    OrgException
 ```
 
-HTTP gọi inbound port `CompanyUseCases`. `CompanyService` triển khai port này và truy cập dữ liệu qua `CompanyPages` và `VerificationRequests`. Adapter JPA triển khai hai outbound port và giữ các truy vấn, khóa và thứ tự phân trang. Entity giữ ánh xạ JPA để bảo toàn hành vi transaction và version. Xem [kiến trúc chung](../docs/architecture.md).
+HTTP gọi inbound port `CompanyUseCases`. `CompanyService` triển khai port này và truy cập dữ liệu qua `CompanyPages` và `VerificationRequests`. Adapter JPA triển khai hai outbound port và giữ các truy vấn, khóa và thứ tự phân trang. Các cổng lưu trữ dùng mô hình domain. Adapter persistence giữ ánh xạ JPA, cơ chế khóa và cột version. Xem [kiến trúc chung](../docs/architecture.md).
 
 Theo lựa chọn tối giản của bạn, ORG có **đúng hai bảng** nhìn thấy trong ảnh. Giữ khóa chính `company_page.account_id`; `company_id` là UUID duy nhất để REC tham chiếu. Cả hai UUID do ORG tạo, còn `created_by_user_id` được lấy từ tài khoản đã xác thực. Không suy diễn `account_id` là khóa ngoại IAM khi ảnh chưa quy định. `page_verification_request.company_id` vừa là PK vừa là FK đến `company_page.company_id`, tương ứng một trang có tối đa một yêu cầu xác minh hiện tại. Không thêm bảng thành viên hoặc lịch sử.
 

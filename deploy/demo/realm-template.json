@@ -1,0 +1,39 @@
+{
+  "realm": "aresa-iam",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "clients": [
+    {
+      "clientId": "aresa-bff",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://aresa.localhost:3080/api/v1/auth/google/callback"],
+      "webOrigins": ["http://aresa.localhost:3080"],
+      "attributes": {"pkce.code.challenge.method": "S256"}
+    }
+  ],
+  "users": [
+    {
+      "id": "e810fb34-e468-46ba-9682-6ffcfcb04001",
+      "username": "demo-admin",
+      "email": "demo-admin@aresa.example",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "Admin"
+    },
+    {
+      "id": "e810fb34-e468-46ba-9682-6ffcfcb04002",
+      "username": "demo-candidate",
+      "email": "demo-candidate@aresa.example",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "Candidate"
+    }
+  ]
+}

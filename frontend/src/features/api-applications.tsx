@@ -25,6 +25,8 @@ import {
   type RecJob,
 } from "@/services/rec-api";
 import ApplicationInfoFields from "./application-info-fields";
+import { ApplicationCv, CvPicker } from "./api-cv";
+import type { SavedCv } from "@/services/cv-api";
 import { deadlineExpired } from "@/lib/job-deadline";
 import { useDeadlineClock } from "@/components/use-deadline-clock";
 
@@ -156,6 +158,8 @@ function ApplyForm() {
     coverLetter: "",
   });
   const [consent, setConsent] = useState(false);
+  const [cv, setCv] = useState<SavedCv | null>(null);
+  const [cvUploading, setCvUploading] = useState(false);
   const [answers, setAnswers] = useState<string[]>([]);
   const attempt = useRef<{ body: string; key: string } | null>(null);
   const submitting = useRef(false);
@@ -188,7 +192,7 @@ function ApplyForm() {
   }, [jobId, revision]);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!job || submitting.current) return;
+    if (!job || submitting.current || cvUploading) return;
     if (
       job.status !== "PUBLISHED" ||
       deadlineExpired(job.applicationDeadline)
@@ -207,6 +211,13 @@ function ApplyForm() {
       return;
     }
     const payload = {
+      ...(cv && {
+        cvFileId: cv.cvFileId,
+        cvFileVersion: cv.cvFileVersion,
+        cvFileName: cv.cvFileName,
+        cvMimeType: cv.cvMimeType,
+        cvSizeBytes: cv.cvSizeBytes,
+      }),
       answers: {
         applicationDetails: details,
         screeningAnswers: job.screeningQuestions.map((question, index) => ({
@@ -241,6 +252,7 @@ function ApplyForm() {
         <p>{job?.title}</p>
         <p>Mã hồ sơ: {sent.id}</p>
         <p>Trạng thái: {applicationLabels[sent.status]}</p>
+        <ApplicationCv application={sent} />
         <ButtonLink href="/applications">Theo dõi hồ sơ</ButtonLink>
       </Card>
     );
@@ -268,7 +280,8 @@ function ApplyForm() {
         />
       ) : (
         <Card>
-          <form onSubmit={submit}>
+          <form onSubmit={submit} className="stack">
+            <CvPicker selected={cv} onSelect={setCv} onUploading={setCvUploading} disabled={busy} />
             <ApplicationInfoFields
               value={information}
               onChange={setInformation}
@@ -294,10 +307,6 @@ function ApplyForm() {
                 ))}
               </section>
             )}
-            <p>
-              Chức năng tải CV chưa sẵn sàng. Bạn có thể nộp các thông tin trên;
-              hồ sơ này chưa kèm tệp CV.
-            </p>
             <label className="check-line">
               <input
                 type="checkbox"
@@ -310,7 +319,7 @@ function ApplyForm() {
             </label>
             {error && <p role="alert">{error}</p>}
             <FormActions>
-              <Button type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy || cvUploading}>
                 {busy ? "Đang gửi…" : "Gửi hồ sơ ứng tuyển"}
               </Button>
               <ButtonLink href="/applications" variant="ghost">
@@ -471,7 +480,7 @@ function MyApplications() {
             <Badge>{applicationLabels[selected.status]}</Badge> ·{" "}
             {formatDate(selected.submittedAt)}
           </p>
-          <p>CV: {selected.cvFileName || "Không đính kèm"}</p>
+          <ApplicationCv application={selected} />
           <h3>Thông tin đã gửi</h3>
           <ApplicationAnswers answers={selected.answers} />
           {selected.withdrawReason && (

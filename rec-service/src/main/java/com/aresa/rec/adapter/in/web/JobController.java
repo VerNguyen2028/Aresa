@@ -1,6 +1,9 @@
 package com.aresa.rec.adapter.in.web;
 
-import com.aresa.rec.dto.*;
+import com.aresa.rec.application.dto.*;
+import com.aresa.rec.adapter.in.web.dto.JobContentRequest;
+import com.aresa.rec.adapter.in.web.dto.JobDeadlineRequest;
+import com.aresa.rec.adapter.in.web.dto.VersionRequest;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -36,44 +39,44 @@ public class JobController {
     @ResponseStatus(HttpStatus.CREATED)
     public JobResponse create(@PathVariable UUID companyId, @Valid @RequestBody JobContentRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.createJob(companyId, request, JwtActor.from(jwt));
+        return service.createJob(companyId, request.toInput(), JwtActor.from(jwt));
     }
 
     @PutMapping("/jobs/{id}")
     public JobResponse update(@PathVariable UUID id, @Valid @RequestBody JobContentRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.updateDraft(id, request, JwtActor.from(jwt));
+        return service.updateDraft(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PostMapping("/jobs/{id}/publish")
     public JobResponse publish(@PathVariable UUID id, @Valid @RequestBody VersionRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.publish(id, request, JwtActor.from(jwt));
+        return service.publish(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PostMapping("/jobs/{id}/close")
     public JobResponse close(@PathVariable UUID id, @Valid @RequestBody VersionRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.close(id, request, JwtActor.from(jwt));
+        return service.close(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PostMapping("/jobs/{id}/renew")
     public JobResponse renew(@PathVariable UUID id, @Valid @RequestBody JobDeadlineRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.renew(id, request, JwtActor.from(jwt));
+        return service.renew(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PostMapping("/jobs/{id}/repost")
     @ResponseStatus(HttpStatus.CREATED)
     public JobResponse repost(@PathVariable UUID id, @Valid @RequestBody JobDeadlineRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.repost(id, request, JwtActor.from(jwt));
+        return service.repost(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @DeleteMapping("/jobs/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id, @Valid @RequestBody VersionRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        service.deleteJob(id, request, JwtActor.from(jwt));
+        service.deleteJob(id, request.toInput(), JwtActor.from(jwt));
     }
 }

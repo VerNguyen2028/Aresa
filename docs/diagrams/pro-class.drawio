@@ -1,4 +1,5 @@
 <mxfile host="app.diagrams.net">
+<<<<<<< HEAD
   <diagram name="C4-L4" id="pro-class.drawio">
     <mxGraphModel dx="3576" dy="1707" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3536" pageHeight="1848" math="0" shadow="0">
       <root>
@@ -177,6 +178,471 @@
         </mxCell>
         <mxCell id="e62" edge="1" parent="1" source="n27" style="html=1;endArrow=block;endFill=1;dashed=1;dashPattern=6 4;strokeColor=#37474F;strokeWidth=1.2;edgeStyle=none;rounded=0;exitX=0.500;exitY=1;exitDx=0;exitDy=0;entryX=0.500;entryY=0;entryDx=0;entryDy=0;" target="n37">
           <mxGeometry relative="1" as="geometry" />
+=======
+  <diagram name="PRO C4 Level 4" id="pro-class">
+    <mxGraphModel dx="2954" dy="1292" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2954" pageHeight="1292" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=28;fontStyle=1;fontColor=#17283F;" value="PRO · C4 Level 4 (Code)">
+          <mxGeometry as="geometry" x="37" y="18" width="2880" height="41" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#4C5F74;" value="Hồ sơ nghề nghiệp / Hexagonal Architecture">
+          <mxGeometry as="geometry" x="38" y="51" width="2878" height="30" />
+        </mxCell>
+        <mxCell id="entry-panel" parent="1" vertex="1" style="rounded=1;arcSize=12;html=1;fillColor=#FBF8FF;strokeColor=#C1AFDC;pointerEvents=0;connectable=0;" value="">
+          <mxGeometry as="geometry" x="22" y="92" width="2910" height="171" />
+        </mxCell>
+        <mxCell id="core-panel" parent="1" vertex="1" style="rounded=1;arcSize=12;html=1;fillColor=#F7FAFF;strokeColor=#9CB6D3;pointerEvents=0;connectable=0;" value="">
+          <mxGeometry as="geometry" x="22" y="280" width="2910" height="731" />
+        </mxCell>
+        <mxCell id="repo-panel" parent="1" vertex="1" style="rounded=1;arcSize=12;html=1;fillColor=#FFFAF1;strokeColor=#E4C6A0;pointerEvents=0;connectable=0;" value="">
+          <mxGeometry as="geometry" x="22" y="1044" width="2910" height="150" />
+        </mxCell>
+        <mxCell id="core-caption" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#416587;fontFamily=Segoe UI;fontSize=13;fontStyle=1;" value="LÕI NGHIỆP VỤ">
+          <mxGeometry as="geometry" x="38" y="286" width="250" height="24" />
+        </mxCell>
+        <mxCell id="caption-entry" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#6D43A3;fontFamily=Segoe UI;fontSize=14;fontStyle=1;" value="Adapter đầu vào · adapter.inbound">
+          <mxGeometry as="geometry" x="39" y="106" width="350" height="24" />
+        </mxCell>
+        <mxCell id="caption-in" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#2663AC;fontFamily=Segoe UI;fontSize=14;fontStyle=1;" value="Port đầu vào · core.port.in">
+          <mxGeometry as="geometry" x="39" y="316" width="350" height="24" />
+        </mxCell>
+        <mxCell id="caption-app" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#2663AC;fontFamily=Segoe UI;fontSize=14;fontStyle=1;" value="Nghiệp vụ ứng dụng · core.application">
+          <mxGeometry as="geometry" x="39" y="490" width="350" height="24" />
+        </mxCell>
+        <mxCell id="caption-out" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#147C71;fontFamily=Segoe UI;fontSize=14;fontStyle=1;" value="Port đầu ra">
+          <mxGeometry as="geometry" x="39" y="674" width="350" height="24" />
+        </mxCell>
+        <mxCell id="caption-model" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#527529;fontFamily=Segoe UI;fontSize=14;fontStyle=1;" value="Mô hình nghiệp vụ">
+          <mxGeometry as="geometry" x="39" y="851" width="350" height="24" />
+        </mxCell>
+        <mxCell id="caption-repo" parent="1" vertex="1" style="text;html=1;align=left;fontColor=#96602C;fontFamily=Segoe UI;fontSize=14;fontStyle=1;" value="Adapter lưu trữ">
+          <mxGeometry as="geometry" x="39" y="1064" width="350" height="24" />
+        </mxCell>
+        <mxCell id="CatalogUseCase" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CatalogUseCase&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+listSkills()&lt;br/&gt;+addSkill()&lt;br/&gt;+removeSkill()&lt;br/&gt;+listEducation()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2212.5" y="346" width="263" height="124" />
+        </mxCell>
+        <mxCell id="CatalogService" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CatalogService&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;Spring Service&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;Ranh giới giao dịch Spring&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2212.5" y="523" width="263" height="85" />
+        </mxCell>
+        <mxCell id="CvUseCase" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CvUseCase&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+get()&lt;br/&gt;+swap()&lt;br/&gt;+delete()&lt;br/&gt;+saveFromDraft()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1490.0" y="346" width="263" height="124" />
+        </mxCell>
+        <mxCell id="CvService" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CvService&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;Spring Service&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;Ranh giới giao dịch Spring&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1490.0" y="523" width="263" height="85" />
+        </mxCell>
+        <mxCell id="ExperienceUseCase" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ExperienceUseCase&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+list()&lt;br/&gt;+create()&lt;br/&gt;+update()&lt;br/&gt;+delete()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1201.0" y="346" width="263" height="124" />
+        </mxCell>
+        <mxCell id="ExperienceService" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ExperienceService&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;Spring Service&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;Ranh giới giao dịch Spring&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1201.0" y="523" width="263" height="85" />
+        </mxCell>
+        <mxCell id="ProfileUseCase" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileUseCase&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+viewProfile()&lt;br/&gt;+preview()&lt;br/&gt;+updateOwnProfile()&lt;br/&gt;+updateVisibility()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="478.5" y="346" width="263" height="124" />
+        </mxCell>
+        <mxCell id="ProfileService" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E9F2FF;strokeColor=#2663AC;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileService&lt;/div&gt;&lt;div style=&quot;color:#2663AC;font-size:12px;line-height:17px&quot;&gt;Spring Service&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #2663AC55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;Ranh giới giao dịch Spring&lt;/div&gt;">
+          <mxGeometry as="geometry" x="478.5" y="523" width="263" height="85" />
+        </mxCell>
+        <mxCell id="AvatarController" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#F4EEFC;strokeColor=#6D43A3;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;AvatarController&lt;/div&gt;&lt;div style=&quot;color:#6D43A3;font-size:12px;line-height:17px&quot;&gt;REST Controller&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #6D43A355;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+avatar()&lt;br/&gt;+cover()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="45.0" y="142" width="263" height="99" />
+        </mxCell>
+        <mxCell id="ProfileController" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#F4EEFC;strokeColor=#6D43A3;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileController&lt;/div&gt;&lt;div style=&quot;color:#6D43A3;font-size:12px;line-height:17px&quot;&gt;REST Controller&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #6D43A355;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+view()&lt;br/&gt;+update()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="334.0" y="142" width="263" height="99" />
+        </mxCell>
+        <mxCell id="CvController" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#F4EEFC;strokeColor=#6D43A3;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CvController&lt;/div&gt;&lt;div style=&quot;color:#6D43A3;font-size:12px;line-height:17px&quot;&gt;REST Controller&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #6D43A355;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+get()&lt;br/&gt;+swap()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1345.5" y="142" width="263" height="99" />
+        </mxCell>
+        <mxCell id="CatalogController" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#F4EEFC;strokeColor=#6D43A3;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CatalogController&lt;/div&gt;&lt;div style=&quot;color:#6D43A3;font-size:12px;line-height:17px&quot;&gt;REST Controller&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #6D43A355;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+listExp()&lt;br/&gt;+createExp()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2357.0" y="142" width="263" height="99" />
+        </mxCell>
+        <mxCell id="ProfileStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="45.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="Profile" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;Profile&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-accountId: UUID&lt;br/&gt;-displayName: String&lt;br/&gt;-headline: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="45.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="ProfileRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="45.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="FieldVisibilityStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;FieldVisibilityStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findByAccountId()&lt;br/&gt;+findByAccountIdAndFieldName()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="334.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="FieldVisibility" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;FieldVisibility&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-id: UUID&lt;br/&gt;-accountId: UUID&lt;br/&gt;-fieldName: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="334.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="FieldVisibilityRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;FieldVisibilityRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="334.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="JobSeekingPreferenceStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;JobSeekingPreferenceStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="623.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="JobSeekingPreference" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;JobSeekingPreference&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-accountId: UUID&lt;br/&gt;-enabled: boolean&lt;br/&gt;-desiredRole: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="623.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="JobSeekingPreferenceRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;JobSeekingPreferenceRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="623.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="ProfileChangePreferenceStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileChangePreferenceStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="912.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="ProfileChangePreference" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileChangePreference&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-accountId: UUID&lt;br/&gt;-notifyEnabled: boolean&lt;/div&gt;">
+          <mxGeometry as="geometry" x="912.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="ProfileChangePreferenceRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ProfileChangePreferenceRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="912.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="ExperienceStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ExperienceStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;br/&gt;+delete()&lt;br/&gt;+findByAccountIdOrderByStartDateDesc()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1201.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="Experience" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;Experience&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-id: UUID&lt;br/&gt;-accountId: UUID&lt;br/&gt;-title: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1201.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="ExperienceRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;ExperienceRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1201.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="PrimaryCvReferenceStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;PrimaryCvReferenceStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;br/&gt;+delete()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1490.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="PrimaryCvReference" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;PrimaryCvReference&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-accountId: UUID&lt;br/&gt;-fileId: UUID&lt;br/&gt;-fileVersion: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1490.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="PrimaryCvReferenceRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;PrimaryCvReferenceRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1490.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="SkillStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;SkillStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;br/&gt;+delete()&lt;br/&gt;+findByAccountIdOrderBySortOrderAsc()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1779.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="Skill" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;Skill&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-id: UUID&lt;br/&gt;-accountId: UUID&lt;br/&gt;-name: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1779.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="SkillRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;SkillRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="1779.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="EducationStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;EducationStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findByAccountId()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2068.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="Education" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;Education&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-id: UUID&lt;br/&gt;-accountId: UUID&lt;br/&gt;-schoolText: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2068.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="EducationRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;EducationRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2068.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="CertificateStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CertificateStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findByAccountId()&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2357.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="Certificate" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;Certificate&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-id: UUID&lt;br/&gt;-accountId: UUID&lt;br/&gt;-name: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2357.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="CertificateRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;CertificateRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2357.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="FeaturedStore" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#E6F6F3;strokeColor=#147C71;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;FeaturedStore&lt;/div&gt;&lt;div style=&quot;color:#147C71;font-size:12px;line-height:17px&quot;&gt;interface&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #147C7155;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;+save()&lt;br/&gt;+findById()&lt;br/&gt;+delete()&lt;br/&gt;+findByAccountIdOrderBySortOrderAsc()&lt;br/&gt;…&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2646.0" y="707" width="263" height="124" />
+        </mxCell>
+        <mxCell id="FeaturedReference" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#EFF6E5;strokeColor=#527529;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;FeaturedReference&lt;/div&gt;&lt;div style=&quot;color:#527529;font-size:12px;line-height:17px&quot;&gt;class&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #52752955;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;-id: UUID&lt;br/&gt;-accountId: UUID&lt;br/&gt;-type: String&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2646.0" y="884" width="263" height="102" />
+        </mxCell>
+        <mxCell id="FeaturedRepository" parent="1" vertex="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fillColor=#FFF2E1;strokeColor=#96602C;strokeWidth=1.3;align=center;verticalAlign=top;spacingTop=9;spacingLeft=12;spacingRight=12;fontFamily=Segoe UI;" value="&lt;div style=&quot;font-weight:bold;font-size:15px;line-height:19px&quot;&gt;FeaturedRepository&lt;/div&gt;&lt;div style=&quot;color:#96602C;font-size:12px;line-height:17px&quot;&gt;Spring Data JPA&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #96602C55;margin-top:3px;padding-top:1px;text-align:left;font-size:11px;line-height:13px&quot;&gt;«interface»&lt;/div&gt;">
+          <mxGeometry as="geometry" x="2646.0" y="1100" width="263" height="72" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="CatalogService" target="CatalogUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#245C9A;endSize=10;endFill=0;endArrow=block;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=0.00000;entryX=0.50000;entryY=1.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="CatalogService" target="SkillStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.36882;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2309.5" y="635" />
+              <mxPoint x="1910.5" y="635" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="CatalogService" target="EducationStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.45627;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2332.5" y="642" />
+              <mxPoint x="2199.5" y="642" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="CatalogService" target="CertificateStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.54373;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2355.5" y="649" />
+              <mxPoint x="2488.5" y="649" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="CatalogService" target="FeaturedStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.63118;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2378.5" y="656" />
+              <mxPoint x="2777.5" y="656" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" source="CvService" target="CvUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#245C9A;endSize=10;endFill=0;endArrow=block;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=0.00000;entryX=0.50000;entryY=1.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" source="CvService" target="PrimaryCvReferenceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1621.5" y="642" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" source="ExperienceService" target="ExperienceUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#245C9A;endSize=10;endFill=0;endArrow=block;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=0.00000;entryX=0.50000;entryY=1.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="ExperienceService" target="ExperienceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1332.5" y="649" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="ProfileService" target="ProfileUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#245C9A;endSize=10;endFill=0;endArrow=block;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=0.00000;entryX=0.50000;entryY=1.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" source="ProfileService" target="ProfileStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.36882;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="575.5" y="656" />
+              <mxPoint x="176.5" y="656" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" parent="1" edge="1" source="ProfileService" target="FieldVisibilityStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.45627;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="598.5" y="663" />
+              <mxPoint x="465.5" y="663" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" parent="1" edge="1" source="ProfileService" target="JobSeekingPreferenceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.54373;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="621.5" y="670" />
+              <mxPoint x="754.5" y="670" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" parent="1" edge="1" source="ProfileService" target="ProfileChangePreferenceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.63118;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="644.5" y="677" />
+              <mxPoint x="1043.5" y="677" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" parent="1" edge="1" source="AvatarController" target="ProfileUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=1.00000;entryX=0.45627;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="176.5" y="270" />
+              <mxPoint x="598.5" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" parent="1" edge="1" source="ProfileController" target="ProfileUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.50000;exitY=1.00000;entryX=0.54373;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="465.5" y="279" />
+              <mxPoint x="621.5" y="279" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" parent="1" edge="1" source="CvController" target="CvUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.54373;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1488.5" y="288" />
+              <mxPoint x="1621.5" y="288" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" parent="1" edge="1" source="CvController" target="ExperienceUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.45627;exitY=1.00000;entryX=0.45627;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1465.5" y="288" />
+              <mxPoint x="1321.0" y="288" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" parent="1" edge="1" source="CatalogController" target="ExperienceUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.45627;exitY=1.00000;entryX=0.54373;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2477.0" y="297" />
+              <mxPoint x="1344.0" y="297" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20" parent="1" edge="1" source="CatalogController" target="CatalogUseCase" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#414F64;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;exitX=0.54373;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2500.0" y="297" />
+              <mxPoint x="2344.0" y="297" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21" parent="1" edge="1" source="ProfileRepository" target="ProfileStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="293.0" y="1080" />
+              <mxPoint x="316.0" y="1080" />
+              <mxPoint x="316.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e22" parent="1" edge="1" source="ProfileStore" target="Profile" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e23" parent="1" edge="1" source="FieldVisibilityRepository" target="FieldVisibilityStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="582.0" y="1080" />
+              <mxPoint x="605.0" y="1080" />
+              <mxPoint x="605.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" parent="1" edge="1" source="FieldVisibilityStore" target="FieldVisibility" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e25" parent="1" edge="1" source="JobSeekingPreferenceRepository" target="JobSeekingPreferenceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="871.0" y="1080" />
+              <mxPoint x="894.0" y="1080" />
+              <mxPoint x="894.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" parent="1" edge="1" source="JobSeekingPreferenceStore" target="JobSeekingPreference" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e27" parent="1" edge="1" source="ProfileChangePreferenceRepository" target="ProfileChangePreferenceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1160.0" y="1080" />
+              <mxPoint x="1183.0" y="1080" />
+              <mxPoint x="1183.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e28" parent="1" edge="1" source="ProfileChangePreferenceStore" target="ProfileChangePreference" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e29" parent="1" edge="1" source="ExperienceRepository" target="ExperienceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1449.0" y="1080" />
+              <mxPoint x="1472.0" y="1080" />
+              <mxPoint x="1472.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e30" parent="1" edge="1" source="ExperienceStore" target="Experience" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e31" parent="1" edge="1" source="PrimaryCvReferenceRepository" target="PrimaryCvReferenceStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1738.0" y="1080" />
+              <mxPoint x="1761.0" y="1080" />
+              <mxPoint x="1761.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e32" parent="1" edge="1" source="PrimaryCvReferenceStore" target="PrimaryCvReference" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e33" parent="1" edge="1" source="SkillRepository" target="SkillStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2027.0" y="1080" />
+              <mxPoint x="2050.0" y="1080" />
+              <mxPoint x="2050.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e34" parent="1" edge="1" source="SkillStore" target="Skill" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e35" parent="1" edge="1" source="EducationRepository" target="EducationStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2316.0" y="1080" />
+              <mxPoint x="2339.0" y="1080" />
+              <mxPoint x="2339.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e36" parent="1" edge="1" source="EducationStore" target="Education" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e37" parent="1" edge="1" source="CertificateRepository" target="CertificateStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2605.0" y="1080" />
+              <mxPoint x="2628.0" y="1080" />
+              <mxPoint x="2628.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e38" parent="1" edge="1" source="CertificateStore" target="Certificate" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e39" parent="1" edge="1" source="FeaturedRepository" target="FeaturedStore" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#9B5922;endSize=10;endFill=0;endArrow=block;exitX=0.94297;exitY=0.00000;entryX=1.00000;entryY=0.88710;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2894.0" y="1080" />
+              <mxPoint x="2917.0" y="1080" />
+              <mxPoint x="2917.0" y="817" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e40" parent="1" edge="1" source="FeaturedStore" target="FeaturedReference" style="edgeStyle=none;orthogonal=0;rounded=0;html=1;strokeWidth=1.6;strokeColor=#57753D;endSize=10;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;exitX=0.50000;exitY=1.00000;entryX=0.50000;entryY=0.00000;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="legend-edge-uses" parent="1" edge="1" style="edgeStyle=none;strokeColor=#414F64;strokeWidth=1.6;endFill=0;endArrow=open;dashed=1;dashPattern=6 4;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="43" y="1223" />
+            <mxPoint as="targetPoint" x="74" y="1223" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text-uses" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#34475D;fontSize=12;fontFamily=Segoe UI;" value="Gọi / sử dụng">
+          <mxGeometry as="geometry" x="81" y="1209" width="183" height="28" />
+        </mxCell>
+        <mxCell id="legend-edge-implements" parent="1" edge="1" style="edgeStyle=none;strokeColor=#245C9A;strokeWidth=1.6;endFill=0;endArrow=block;dashed=1;dashPattern=6 4;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="268" y="1223" />
+            <mxPoint as="targetPoint" x="299" y="1223" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text-implements" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#34475D;fontSize=12;fontFamily=Segoe UI;" value="Hiện thực interface">
+          <mxGeometry as="geometry" x="306" y="1209" width="183" height="28" />
+        </mxCell>
+        <mxCell id="legend-edge-extends" parent="1" edge="1" style="edgeStyle=none;strokeColor=#9B5922;strokeWidth=1.6;endFill=0;endArrow=block;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="493" y="1223" />
+            <mxPoint as="targetPoint" x="524" y="1223" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text-extends" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#34475D;fontSize=12;fontFamily=Segoe UI;" value="Kế thừa interface">
+          <mxGeometry as="geometry" x="531" y="1209" width="183" height="28" />
+        </mxCell>
+        <mxCell id="legend-edge-model" parent="1" edge="1" style="edgeStyle=none;strokeColor=#57753D;strokeWidth=1.6;endFill=0;endArrow=open;dashed=1;dashPattern=2 4;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="718" y="1223" />
+            <mxPoint as="targetPoint" x="749" y="1223" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-text-model" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#34475D;fontSize=12;fontFamily=Segoe UI;" value="Dùng kiểu model">
+          <mxGeometry as="geometry" x="756" y="1209" width="183" height="28" />
+        </mxCell>
+        <mxCell id="footnote" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#50637A;fontSize=12;fontFamily=Segoe UI;" value="Các ô liệt kê phương thức và thuộc tính tiêu biểu.">
+          <mxGeometry as="geometry" x="41" y="1240" width="480" height="28" />
+>>>>>>> origin/cuong
         </mxCell>
       </root>
     </mxGraphModel>

@@ -1,4 +1,5 @@
 "use client";
+import { ApplicationCv } from "./api-cv";
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -806,10 +807,9 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
           <p>
             <Badge>{applicationLabels[selected.status]}</Badge>
           </p>
-          <p>CV: {selected.cvFileName || "Không đính kèm"}</p>
+          <ApplicationCv application={selected} />
           <h3>Thông tin ứng tuyển</h3>
           <ApplicationAnswers answers={selected.answers} />
-          <p>Thông tin hồ sơ cá nhân và tải nội dung CV chưa được kết nối.</p>
           {nextApplicationStatuses[selected.status].length > 0 && (
             <FormActions>
               <Button

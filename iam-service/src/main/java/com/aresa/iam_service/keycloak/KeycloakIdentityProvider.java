@@ -188,7 +188,8 @@ public class KeycloakIdentityProvider implements IdentityProvider {
                 Boolean.TRUE.equals(id.getClaimAsBoolean("email_verified")),
                 displayName(id),
                 id.getClaimAsString("sid"),
-                id.getClaimAsInstant("auth_time"));
+                id.getClaimAsInstant("auth_time"),
+                id.getClaimAsString("identity_provider"));
 
         return new Tokens(access, optional(value, "refresh_token"), idToken, expiresIn, identity);
     }

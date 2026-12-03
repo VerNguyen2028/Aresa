@@ -1,7 +1,7 @@
 package com.aresa.org.application.port.in;
 
-import com.aresa.org.dto.*;
-import com.aresa.org.model.VerificationStatus;
+import com.aresa.org.application.dto.*;
+import com.aresa.org.domain.model.VerificationStatus;
 import com.aresa.org.security.Actor;
 import java.util.UUID;
 

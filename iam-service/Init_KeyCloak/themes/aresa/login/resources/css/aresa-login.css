@@ -188,3 +188,228 @@ body:has(.aresa-visual) #password:focus-visible {
     inset: 0 auto auto 0;
   }
 }
+
+body:has(.aresa-visual) #kc-register-form label {
+  color: #17233b;
+  font-weight: 600;
+}
+
+body:has(.aresa-visual) #kc-register-form input:not([type="checkbox"], [type="hidden"], [type="submit"]) {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #ccd9e9;
+  border-radius: 12px;
+  padding: 0 14px;
+  font: inherit;
+}
+
+body:has(.aresa-visual) #kc-register-form input[type="submit"] {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #0b6bcb;
+  color: #fff;
+  font: 700 16px/1.5 Inter, Arial, sans-serif;
+}
+
+body:has(.aresa-visual) .aresa-auth-controls {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.aresa-auth-controls .aresa-account-types,
+.aresa-auth-controls .aresa-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.aresa-auth-controls .aresa-account-types a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 8px 11px;
+  border: 1px solid #d4e1ef;
+  border-radius: 14px;
+  background: #fff;
+  color: #263d59;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.aresa-auth-controls .aresa-account-types a[aria-current="page"] {
+  border-color: #176ac9;
+  background: #e9f4ff;
+  color: #075cb5;
+}
+
+.aresa-account-icon {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf3fa;
+  color: #526b88;
+}
+
+[aria-current="page"] > .aresa-account-icon {
+  background: linear-gradient(140deg, #166dda, #0b97d4);
+  color: #fff;
+}
+
+.aresa-auth-controls .aresa-mode-tabs {
+  padding: 4px;
+  border-radius: 12px;
+  background: #e9f0f8;
+}
+
+.aresa-auth-controls .aresa-mode-tabs a {
+  border-radius: 10px;
+  padding: 9px 4px;
+  color: #405976;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.aresa-auth-controls .aresa-mode-tabs a[aria-current="page"] {
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(26 61 102 / 10%);
+  color: #075cb5;
+}
+
+.aresa-story-card {
+  display: grid;
+  gap: 4px;
+  width: fit-content;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid rgb(255 255 255 / 23%);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.aresa-story-card span {
+  color: #eaf4ff;
+}
+
+html.aresa-admin-entry .aresa-auth-controls,
+html.aresa-admin-entry #kc-registration-container,
+html.aresa-admin-entry .aresa-story-card {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  body:has(.aresa-visual) .aresa-auth-controls .aresa-account-types a {
+    gap: 7px;
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+
+  body:has(.aresa-visual) .aresa-account-icon {
+    flex-basis: 28px;
+    height: 28px;
+  }
+}
+
+body:has(.aresa-visual) #kc-info-wrapper {
+  background: transparent;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+body:has(.aresa-visual) .aresa-visual {
+  view-transition-name: aresa-auth-visual;
+}
+
+body:has(.aresa-visual) .card-pf {
+  view-transition-name: aresa-auth-form;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(aresa-auth-visual),
+::view-transition-new(aresa-auth-visual) {
+  animation: none;
+}
+
+::view-transition-group(aresa-auth-form) {
+  animation-duration: 160ms;
+}
+
+::view-transition-old(aresa-auth-form) {
+  animation: 90ms ease-out both aresa-auth-form-out;
+}
+
+::view-transition-new(aresa-auth-form) {
+  animation: 160ms ease-out both aresa-auth-form-in;
+}
+
+@keyframes aresa-auth-form-out {
+  to { opacity: 0; }
+}
+
+@keyframes aresa-auth-form-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+.aresa-company-signup:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 15px 16px;
+  min-width: 0;
+  border: 1px solid #d4e1ef;
+  border-radius: 14px;
+}
+
+.aresa-company-signup legend {
+  width: auto;
+  margin: 0;
+  padding: 0 5px;
+  border: 0;
+  color: #17233b;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.aresa-company-signup label:not(:first-of-type) {
+  margin-top: 3px;
+}
+
+.aresa-company-signup label span {
+  color: #b91c1c;
+}
+
+.aresa-company-signup p {
+  margin: 4px 0 0;
+  color: #405976;
+  font-size: 13px;
+}
+
+.aresa-auth-controls .aresa-google-link {
+  display: block;
+  margin-top: 12px;
+  padding: 11px 16px;
+  text-align: center;
+  border: 1px solid #b9d3f1;
+  border-radius: 9px;
+  background: #fff;
+  color: #124f91;
+  font-weight: 600;
+}
+.aresa-auth-controls .aresa-google-link:hover,
+.aresa-auth-controls .aresa-google-link:focus-visible {
+  background: #edf5ff;
+}

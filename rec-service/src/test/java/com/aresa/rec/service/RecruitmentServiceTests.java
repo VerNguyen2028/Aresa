@@ -2,10 +2,10 @@ package com.aresa.rec.service;
 
 import com.aresa.rec.application.RecruitmentService;
 import com.aresa.rec.application.port.out.*;
-import com.aresa.rec.dto.*;
-import com.aresa.rec.entity.*;
+import com.aresa.rec.application.dto.*;
+import com.aresa.rec.domain.model.*;
 import com.aresa.rec.exception.BusinessException;
-import com.aresa.rec.model.*;
+import com.aresa.rec.domain.model.*;
 import com.aresa.rec.security.Actor;
 import java.time.Instant;
 import java.util.*;
@@ -25,19 +25,20 @@ class RecruitmentServiceTests {
     private final JobApplications applications = mock(JobApplications.class);
     private final RecruitmentAccess org = mock(RecruitmentAccess.class);
     private final JsonMapper mapper = JsonMapper.builder().build();
-    private final RecruitmentService service = new RecruitmentService(jobs, applicants, applications, org, mapper);
+    private final RecruitmentService service = new RecruitmentService(jobs, applicants, applications, org, mapper,
+            mock(com.aresa.rec.application.port.out.CandidateCvStore.class));
     private final UUID companyId = UUID.randomUUID();
     private final Actor candidate = new Actor(UUID.randomUUID(), Set.of("member"), "candidate-token");
     private final Actor recruiter = new Actor(UUID.randomUUID(), Set.of("company"), "company-token");
-    private ApplicantEntity applicant;
-    private JobEntity job;
+    private Applicant applicant;
+    private Job job;
 
     @BeforeEach
     void fixture() {
-        applicant = BeanUtils.instantiateClass(ApplicantEntity.class);
+        applicant = BeanUtils.instantiateClass(Applicant.class);
         ReflectionTestUtils.setField(applicant, "id", UUID.randomUUID());
         ReflectionTestUtils.setField(applicant, "candidateUserId", candidate.userId());
-        job = JobEntity.draft(companyId, recruiter.userId(), Instant.now());
+        job = Job.draft(companyId, recruiter.userId(), Instant.now());
         job.content("Java Developer", "Phát triển API", null, "Đà Nẵng", "Full-time", "Hybrid",
                 new String[]{"Java", "Spring Boot"}, Instant.now().plusSeconds(3600), ReapplyPolicy.NEVER, "[]", Instant.now());
         ReflectionTestUtils.setField(job, "version", 2L);
@@ -53,9 +54,10 @@ class RecruitmentServiceTests {
     }
 
     @Test
-    void draftIsNotAvailableThroughPublicDetail() {
-        when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
+    void publicDetailReturnsNotFoundWhenPublicQueryHasNoResult() {
+        when(jobs.findPublicDetail(job.getJobId())).thenReturn(Optional.empty());
         assertEquals(404, assertThrows(BusinessException.class, () -> service.publishedJob(job.getJobId())).status());
+        verify(jobs, never()).load(job.getJobId());
     }
 
     @Test
@@ -123,7 +125,7 @@ class RecruitmentServiceTests {
         job.publish(Instant.now());
         when(org.requirePublicRecruiting(companyId)).thenReturn(new RecruitmentAccess.CompanyAccess(companyId, "Aresa", true, true));
         when(applications.store(any())).thenAnswer(invocation -> {
-            var application = invocation.getArgument(0, JobApplicationEntity.class);
+            var application = invocation.getArgument(0, JobApplication.class);
             ReflectionTestUtils.setField(application, "version", 0L);
             return application;
         });
@@ -218,7 +220,7 @@ class RecruitmentServiceTests {
         job.publish(Instant.now().minusSeconds(7200));
         var deadline = Instant.now().minusSeconds(1);
         ReflectionTestUtils.setField(job, "applicationDeadline", deadline);
-        when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
+        when(jobs.findPublicDetail(job.getJobId())).thenReturn(Optional.of(job));
         var response = service.publishedJob(job.getJobId());
         assertEquals(JobStatus.CLOSED, response.status());
         assertEquals(deadline, response.closedAt());
@@ -329,8 +331,8 @@ class RecruitmentServiceTests {
 
     private ApplyRequest apply() { return new ApplyRequest(mapper.createObjectNode(), null, null, null, null, null); }
 
-    private JobApplicationEntity application() {
-        var application = JobApplicationEntity.submit(job, applicant, "key-1", "{}", "{}", null, null, null, null, null, Instant.now());
+    private JobApplication application() {
+        var application = JobApplication.submit(job, applicant, "key-1", "{}", "{}", null, null, null, null, null, Instant.now());
         ReflectionTestUtils.setField(application, "version", 0L);
         return application;
     }

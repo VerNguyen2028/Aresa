@@ -156,6 +156,7 @@ public final class StubKeycloak {
                 .claim("sid", "kc-session-" + issued.subject())
                 .claim("email", issued.email())
                 .claim("email_verified", true)
+                .claim("identity_provider", "google")
                 .claim("name", issued.name());
     }
 

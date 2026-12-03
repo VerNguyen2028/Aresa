@@ -19,11 +19,24 @@
 !/iam-service
 !/org-service
 !/rec-service
+!/fe-service
 !/docs
 !/test-web
 !/jobs
 !/.gitignore
 !/*.xml
+!/msg-service
+!/not-service
+!/pro-service
+
+# Bao cao docs (nhanh cuong: PRO/MSG/NOT)
+!/docs
+
+# Build output + local env (nhanh cuong: PRO/MSG/NOT)
+msg-service/target/
+not-service/target/
+pro-service/target/
+**/.env
 
 # Ignore all files in jobs subdirectories except for folders.
 # Note: git doesn't track folders, only file content.
@@ -56,3 +69,11 @@ jobs/**/*workspace
 
 # As a result, only Jenkins settings and job config.xml files in JENKINS_HOME
 # will be tracked by git.
+
+# Local Aresa Docker Compose demo
+!/.dockerignore
+!/docker-compose.yml
+!/deploy/
+/deploy/*
+!/deploy/demo/
+/deploy/demo/.runtime/

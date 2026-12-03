@@ -3,10 +3,10 @@ package com.aresa.rec.application;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
 import com.aresa.rec.application.port.out.*;
 
-import com.aresa.rec.dto.*;
-import com.aresa.rec.entity.*;
+import com.aresa.rec.application.dto.*;
+import com.aresa.rec.domain.model.*;
 import com.aresa.rec.exception.BusinessException;
-import com.aresa.rec.model.*;
+import com.aresa.rec.domain.model.*;
 import com.aresa.rec.security.Actor;
 import java.time.Instant;
 import java.util.*;
@@ -23,14 +23,16 @@ public class RecruitmentService implements RecruitmentUseCases {
     private final JobApplications applications;
     private final RecruitmentAccess org;
     private final JsonMapper mapper;
+    private final CandidateCvStore cvs;
 
     public RecruitmentService(Jobs jobs, Applicants applicants,
-            JobApplications applications, RecruitmentAccess org, JsonMapper mapper) {
+            JobApplications applications, RecruitmentAccess org, JsonMapper mapper, CandidateCvStore cvs) {
         this.jobs = jobs;
         this.applicants = applicants;
         this.applications = applications;
         this.org = org;
         this.mapper = mapper;
+        this.cvs = cvs;
     }
 
     public PageResponse<JobResponse> publishedJobs(int page, int size) {
@@ -39,9 +41,9 @@ public class RecruitmentService implements RecruitmentUseCases {
     }
 
     public JobResponse publishedJob(UUID id) {
-        var job = requireJob(id);
-        if (job.getStatus() != JobStatus.PUBLISHED && job.getStatus() != JobStatus.CLOSED) throw missing("công việc");
-        return jobResponse(job);
+        return jobs.findPublicDetail(id)
+                .map(this::jobResponse)
+                .orElseThrow(() -> missing("công việc"));
     }
 
     public PageResponse<JobResponse> companyJobs(UUID companyId, Actor actor, int page, int size) {
@@ -56,7 +58,7 @@ public class RecruitmentService implements RecruitmentUseCases {
     @Transactional
     public JobResponse createJob(UUID companyId, JobContentRequest request, Actor actor) {
         org.requireRecruiter(companyId, actor);
-        var job = JobEntity.draft(companyId, actor.userId(), Instant.now());
+        var job = Job.draft(companyId, actor.userId(), Instant.now());
         content(job, request);
         return jobResponse(jobs.store(job));
     }
@@ -94,7 +96,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         if (job.getStatus() == JobStatus.DELETED) throw missing("công việc");
         if (job.getStatus() != JobStatus.CLOSED) {
             job.close(Instant.now());
-            jobs.store(job);
+            job = jobs.store(job);
         }
         return jobResponse(job);
     }
@@ -120,7 +122,7 @@ public class RecruitmentService implements RecruitmentUseCases {
             original.close(original.getApplicationDeadline());
             jobs.store(original);
         }
-        var copy = JobEntity.draft(original.getCompanyId(), actor.userId(), now);
+        var copy = Job.draft(original.getCompanyId(), actor.userId(), now);
         copy.content(original.getTitle(), original.getDescription(), original.getRequirements(), original.getLocation(),
                 original.getEmploymentType(), original.getWorkMode(), original.getSkills(), request.applicationDeadline(),
                 original.getReapplyPolicy(), original.getScreeningQuestions(), now);
@@ -136,7 +138,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         jobs.store(job);
     }
 
-    private JobEntity closedJob(UUID id, Long expectedVersion, Actor actor) {
+    private Job closedJob(UUID id, Long expectedVersion, Actor actor) {
         var job = requireJob(id);
         org.requireRecruiter(job.getCompanyId(), actor);
         version(job.getVersion(), expectedVersion);
@@ -151,7 +153,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         if (deadline == null || !deadline.isAfter(Instant.now())) throw badRequest("Cần đặt hạn kết thúc tuyển dụng ở tương lai.");
     }
 
-    private static boolean expired(JobEntity job) {
+    private static boolean expired(Job job) {
         return job.getStatus() == JobStatus.PUBLISHED && job.getApplicationDeadline() != null
                 && !job.getApplicationDeadline().isAfter(Instant.now());
     }
@@ -171,6 +173,7 @@ public class RecruitmentService implements RecruitmentUseCases {
             }
             return applicationResponse(application);
         }
+        verifyCv(request, actor.userId());
         // Shared row lock lets concurrent applications proceed while closing a job waits for commits.
         var job = jobs.findForApplication(jobId).orElseThrow(() -> missing("công việc"));
         var now = Instant.now();
@@ -186,7 +189,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         var snapshot = mapper.valueToTree(jobResponse(job));
         var snapshotObject = (tools.jackson.databind.node.ObjectNode) snapshot;
         snapshotObject.put("companyName", company.name());
-        var application = JobApplicationEntity.submit(job, applicant, key, mapper.writeValueAsString(snapshot),
+        var application = JobApplication.submit(job, applicant, key, mapper.writeValueAsString(snapshot),
                 mapper.writeValueAsString(request.answers()), request.cvFileId(), request.cvFileVersion(),
                 request.cvFileName(), request.cvMimeType(), request.cvSizeBytes(), now);
         return applicationResponse(applications.store(application));
@@ -227,7 +230,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         }
         if (application.getStatus() != ApplicationStatus.WITHDRAWN) {
             application.withdraw(request.reason(), Instant.now());
-            applications.store(application);
+            application = applications.store(application);
         }
         return applicationResponse(application);
     }
@@ -256,24 +259,36 @@ public class RecruitmentService implements RecruitmentUseCases {
             };
             if (!allowed) throw conflict("Chuyển trạng thái hồ sơ không hợp lệ.");
             application.status(after, Instant.now());
-            applications.store(application);
+            application = applications.store(application);
         }
         return applicationResponse(application);
     }
 
-    private JobApplicationEntity recruiterApplication(UUID id, Actor actor) {
+    private JobApplication recruiterApplication(UUID id, Actor actor) {
         var application = requireApplication(id);
         org.requireRecruiter(application.getCompanyId(), actor);
         return application;
     }
 
-    private void content(JobEntity job, JobContentRequest request) {
+    private void content(Job job, JobContentRequest request) {
         futureDeadline(request.applicationDeadline());
         validateJson(request.screeningQuestions(), "screeningQuestions", true);
         job.content(request.title().strip(), request.description(), request.requirements(), request.location(),
                 request.employmentType(), request.workMode(), request.skills().toArray(String[]::new),
                 request.applicationDeadline(), request.reapplyPolicy() == null ? ReapplyPolicy.NEVER : request.reapplyPolicy(),
                 mapper.writeValueAsString(request.screeningQuestions()), Instant.now());
+    }
+
+    private void verifyCv(ApplyRequest request, UUID owner) {
+        if (request.cvFileId() == null) return;
+        var cv = cvs.find(owner, request.cvFileId())
+                .orElseThrow(() -> new BusinessException(404, "CV không có trong hồ sơ của bạn."));
+        if (!cv.cvFileVersion().equals(request.cvFileVersion())
+                || !cv.cvFileName().equals(request.cvFileName())
+                || !cv.cvMimeType().equals(request.cvMimeType())
+                || cv.cvSizeBytes() != request.cvSizeBytes()) {
+            throw badRequest("Thông tin CV đã thay đổi. Vui lòng chọn lại CV.");
+        }
     }
 
     private void validateApply(ApplyRequest request) {
@@ -298,7 +313,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         }
     }
 
-    private boolean sameSubmission(JobApplicationEntity saved, UUID jobId, ApplyRequest request) {
+    private boolean sameSubmission(JobApplication saved, UUID jobId, ApplyRequest request) {
         return saved.getJob().getJobId().equals(jobId) && mapper.readTree(saved.getAnswers()).equals(request.answers())
                 && Objects.equals(saved.getCvFileId(), request.cvFileId())
                 && Objects.equals(saved.getCvFileVersion(), request.cvFileVersion())
@@ -307,7 +322,7 @@ public class RecruitmentService implements RecruitmentUseCases {
                 && Objects.equals(saved.getCvSizeBytes(), request.cvSizeBytes());
     }
 
-    private JobResponse jobResponse(JobEntity job) {
+    private JobResponse jobResponse(Job job) {
         boolean expired = expired(job);
         return new JobResponse(job.getJobId(), job.getCompanyId(), job.getCreatedByUserId(), job.getTitle(), job.getDescription(),
                 job.getRequirements(), job.getLocation(), job.getEmploymentType(), job.getWorkMode(), List.of(job.getSkills()),
@@ -315,7 +330,7 @@ public class RecruitmentService implements RecruitmentUseCases {
                 job.getPublishedAt(), expired ? job.getApplicationDeadline() : job.getClosedAt(), job.getVersion(), job.getCreatedAt(), job.getUpdatedAt());
     }
 
-    private ApplicationResponse applicationResponse(JobApplicationEntity application) {
+    private ApplicationResponse applicationResponse(JobApplication application) {
         return new ApplicationResponse(application.getId(), application.getJob().getJobId(), application.getCompanyId(),
                 application.getApplicant().getId(), application.getApplicant().getCandidateUserId(), application.getStatus(),
                 mapper.readTree(application.getJobSnapshot()), mapper.readTree(application.getAnswers()), application.getCvFileId(),
@@ -324,8 +339,8 @@ public class RecruitmentService implements RecruitmentUseCases {
                 application.getWithdrawnAt(), application.getWithdrawReason(), application.getVersion(), application.getUpdatedAt());
     }
 
-    private JobEntity requireJob(UUID id) { return jobs.load(id).orElseThrow(() -> missing("công việc")); }
-    private JobApplicationEntity requireApplication(UUID id) { return applications.load(id).orElseThrow(() -> missing("hồ sơ ứng tuyển")); }
+    private Job requireJob(UUID id) { return jobs.load(id).orElseThrow(() -> missing("công việc")); }
+    private JobApplication requireApplication(UUID id) { return applications.load(id).orElseThrow(() -> missing("hồ sơ ứng tuyển")); }
     private static void requireMember(Actor actor) {
         if (!actor.isMember()) throw new BusinessException(403, "Chỉ tài khoản ứng viên được ứng tuyển và quản lý hồ sơ của mình.");
     }

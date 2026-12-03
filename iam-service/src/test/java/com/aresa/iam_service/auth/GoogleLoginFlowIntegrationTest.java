@@ -100,6 +100,22 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void googleLoginRequiresPriorRegistration() throws Exception {
+        String subject = UUID.randomUUID().toString();
+        Started first = start("google");
+        assertError(callback(first, KEYCLOAK.authorize(first.authorizationUrl(), subject, "qa@example.com")),
+                "AUTH_GOOGLE_REGISTRATION_REQUIRED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM iam.account WHERE subject = ?", Integer.class, subject))
+                .isZero();
+
+        login(subject);
+        Started later = start("google");
+        MockHttpServletResponse response = callback(later,
+                KEYCLOAK.authorize(later.authorizationUrl(), subject, "qa@example.com"));
+        assertThat(authSetCookie(response)).contains("HttpOnly");
+    }
+
+    @Test
     void returningUserKeepsAccountAndExistingRoles() throws Exception {
         String subject = UUID.randomUUID().toString();
         login(subject);
@@ -116,7 +132,7 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
     @Test
     void concurrentProvisioningCreatesSingleAccount() throws Exception {
         String subject = UUID.randomUUID().toString();
-        IdentityProvider.Identity identity = new IdentityProvider.Identity(KEYCLOAK.issuer(), subject, "c@example.com", true, "C", "sid", null);
+        IdentityProvider.Identity identity = new IdentityProvider.Identity(KEYCLOAK.issuer(), subject, "c@example.com", true, "C", "sid", null, null);
         ExecutorService pool = Executors.newFixedThreadPool(8);
         try {
             List<Callable<String>> calls = new ArrayList<>();
@@ -313,7 +329,11 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
     // ------------------------------------------------------------------ helpers
 
     private Started start() throws Exception {
-        MockHttpServletResponse response = mvc.perform(get("/api/v1/auth/google").secure(true))
+        return start("google-register");
+    }
+
+    private Started start(String entry) throws Exception {
+        MockHttpServletResponse response = mvc.perform(get("/api/v1/auth/google").param("entry", entry).secure(true))
                 .andExpect(status().isFound()).andReturn().getResponse();
         URI location = URI.create(response.getHeader("Location"));
         String txHeader = response.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ARESA_AUTH_TX=")).findFirst().orElseThrow();

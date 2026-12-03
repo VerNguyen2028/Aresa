@@ -69,6 +69,21 @@ public class AccountRepository {
                 """, email, email, emailVerified, displayName, id, email, emailVerified, displayName);
     }
 
+    public void registerGoogle(String accountId, String alias) {
+        jdbc.update("""
+                INSERT INTO iam.google_registration (account_id, provider_alias)
+                VALUES (?, ?) ON CONFLICT DO NOTHING
+                """, accountId, alias);
+    }
+
+    public boolean hasGoogleRegistration(String accountId, String alias) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM iam.google_registration WHERE account_id = ? AND provider_alias = ?
+                )
+                """, Boolean.class, accountId, alias));
+    }
+
     public void grantRole(String accountId, String role) {
         jdbc.update("INSERT INTO iam.account_role (account_id, role) VALUES (?, ?) ON CONFLICT DO NOTHING", accountId, role);
     }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   ThumbsUp,
   MessageCircle,
@@ -37,9 +37,12 @@ import {
   TextArea,
 } from "@/components/ui";
 import { service, validateFile } from "@/services/aresa-service";
+import { apiMode } from "@/services/backend-api";
+import { searchApi, type SearchJob } from "@/services/search-api";
 import type { Post } from "@/types";
 import { loginHref } from "@/lib/access";
 import { canManageCompanyPost } from "@/lib/post-ownership";
+import { ApiFeedPosts, ApiPostEditor } from "./api-feed";
 import "./feed-posts.css";
 
 const publicPost = (post: Post) =>
@@ -491,6 +494,7 @@ export default function Feed({ mode }: { mode?: string }) {
   const [audience, setAudience] = useState(edit?.audience ?? "Công khai");
   const [image, setImage] = useState<string | undefined>(edit?.image);
   const [sort, setSort] = useState("Mới nhất");
+  if (mode === "compose" && apiMode) return <ApiPostEditor />;
   if (mode === "compose")
     return (
       <div className="form-width">
@@ -622,8 +626,8 @@ export default function Feed({ mode }: { mode?: string }) {
                   </div>
                   <div className="composer-bottom">
                     <Link href="/posts/new">
-                      <ImagePlus size={16} />
-                      Ảnh / Bài viết
+                      {apiMode ? <Pencil size={16} /> : <ImagePlus size={16} />}
+                      {apiMode ? "Bài viết" : "Ảnh / Bài viết"}
                     </Link>
                     <Link href="/jobs">
                       <BriefcaseIcon />
@@ -636,23 +640,29 @@ export default function Feed({ mode }: { mode?: string }) {
                   </div>
                 </Card>
               )}
-              <div className="feed-sort">
-                Sắp xếp theo
-                <select
-                  aria-label="Sắp xếp bảng tin"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                >
-                  <option>Mới nhất</option>
-                  <option>Nổi bật</option>
-                </select>
-              </div>
+              {!apiMode && (
+                <div className="feed-sort">
+                  Sắp xếp theo
+                  <select
+                    aria-label="Sắp xếp bảng tin"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                  >
+                    <option>Mới nhất</option>
+                    <option>Nổi bật</option>
+                  </select>
+                </div>
+              )}
             </>
           )}
           {posts.map((post) => (
             <PostCard key={post.id} post={post} expanded={mode === "detail"} />
           ))}
-          {!posts.length && (
+          {apiMode && (!mode || mode === "detail") && (
+            <ApiFeedPosts detail={mode === "detail"} />
+          )}
+          {apiMode && !mode && <SuggestedJobPosts />}
+          {!posts.length && (!apiMode || mode === "saved") && (
             <Card>
               <Empty
                 title={
@@ -673,7 +683,11 @@ export default function Feed({ mode }: { mode?: string }) {
         <aside className="right-rail">
           <Card>
             <h2 className="rail-heading">
-              {data.session ? "Cơ hội dành cho bạn" : "Việc làm nổi bật"}
+              {apiMode
+                ? "Việc làm"
+                : data.session
+                  ? "Cơ hội dành cho bạn"
+                  : "Việc làm nổi bật"}
             </h2>
             {data.jobs
               .filter((j) => j.status === "Đang tuyển")
@@ -756,6 +770,69 @@ export default function Feed({ mode }: { mode?: string }) {
         </aside>
       </div>
     </>
+  );
+}
+function SuggestedJobPosts() {
+  const [jobs, setJobs] = useState<SearchJob[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    searchApi.jobs({}, controller.signal).then(
+      (result) => {
+        if (!controller.signal.aborted)
+          setJobs(result.items.filter((job) => !job.demo).slice(0, 4));
+      },
+      () => {
+        if (!controller.signal.aborted) setFailed(true);
+      },
+    );
+    return () => controller.abort();
+  }, [attempt]);
+
+  return (
+    <Card className="feed-suggested-jobs">
+      <section aria-labelledby="feed-suggested-jobs">
+        <h2 className="rail-heading" id="feed-suggested-jobs">
+          Tin tuyển dụng gợi ý
+        </h2>
+        {failed ? (
+          <div className="stack-sm">
+            <p role="alert">Chưa tải được tin tuyển dụng.</p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((current) => current + 1);
+              }}
+            >
+              Thử lại
+            </Button>
+          </div>
+        ) : jobs === null ? (
+          <p role="status">Đang tải tin tuyển dụng…</p>
+        ) : jobs.length === 0 ? (
+          <p className="muted">Hiện chưa có tin tuyển dụng đang mở.</p>
+        ) : (
+          jobs.map((job) => (
+            <Link
+              className="rail-item"
+              href={"/jobs/detail?id=" + encodeURIComponent(job.id)}
+              key={job.id}
+            >
+              <Avatar name={job.company.replace(/\s+\(Demo\)$/i, "")} square />
+              <div>
+                <h3>{job.title}</h3>
+                <p>
+                  {[job.company, job.location, job.mode].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+            </Link>
+          ))
+        )}
+      </section>
+    </Card>
   );
 }
 function BriefcaseIcon() {

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FileText, Upload, Download, Trash2 } from "lucide-react";
 import {
@@ -20,7 +20,51 @@ import {
 import { useApp } from "@/components/provider";
 import { service, validateFile } from "@/services/aresa-service";
 import { CandidateProfile } from "./candidate-profile";
+import { apiMode } from "@/services/backend-api";
+import { loadBackendProfile } from "@/services/backend-service";
+
 export default function Profile({ mode }: { mode?: string }) {
+  if (!apiMode) return <ProfileScreen mode={mode} />;
+  if (mode === "preferences")
+    return <Empty title="Mong muốn nghề nghiệp chưa được kết nối" />;
+  return <BackendProfile mode={mode} />;
+}
+
+function BackendProfile({ mode }: { mode?: string }) {
+  const { run, data } = useApp();
+  const identity = data.session?.email;
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setStatus("loading");
+    void run(loadBackendProfile()).then((ok) => {
+      if (active) setStatus(ok ? "ready" : "error");
+    });
+    return () => {
+      active = false;
+    };
+  }, [identity, retry, run]);
+
+  if (status === "loading") return <p role="status">Đang tải hồ sơ cá nhân…</p>;
+  if (status === "error")
+    return (
+      <Empty
+        title="Chưa tải được hồ sơ"
+        description="Bạn có thể tải lại thông tin để tiếp tục."
+        action={
+          <Button onClick={() => setRetry((attempt) => attempt + 1)}>
+            Thử lại
+          </Button>
+        }
+      />
+    );
+  return <ProfileScreen mode={mode} />;
+}
+
+function ProfileScreen({ mode }: { mode?: string }) {
   const { data, run, busy } = useApp();
   const router = useRouter();
   const [profile, setProfile] = useState({ ...data.profile });
@@ -67,54 +111,61 @@ export default function Profile({ mode }: { mode?: string }) {
                     value={profile.name}
                     onChange={(e) => edit("name", e.target.value)}
                     required
-                    maxLength={80}
+                    maxLength={apiMode ? 100 : 80}
                   />
                   <Field
                     label="Chức danh"
                     value={profile.headline}
                     onChange={(e) => edit("headline", e.target.value)}
-                    required
-                    maxLength={120}
+                    required={!apiMode}
+                    maxLength={apiMode ? 220 : 120}
                   />
                   <Field
                     label="Địa điểm"
                     value={profile.location}
                     onChange={(e) => edit("location", e.target.value)}
+                    maxLength={apiMode ? 255 : undefined}
                   />
-                  <Field
-                    label="Công ty hiện tại"
-                    value={profile.company}
-                    onChange={(e) => edit("company", e.target.value)}
-                  />
+                  {!apiMode && (
+                    <Field
+                      label="Công ty hiện tại"
+                      value={profile.company}
+                      onChange={(e) => edit("company", e.target.value)}
+                    />
+                  )}
                 </div>
-                <TextArea
-                  label="Giới thiệu"
-                  value={profile.about}
-                  onChange={(e) => edit("about", e.target.value)}
-                  maxLength={2000}
-                />
-                <TextArea
-                  label="Kinh nghiệm làm việc"
-                  value={profile.experience}
-                  onChange={(e) => edit("experience", e.target.value)}
-                  maxLength={3000}
-                />
-                <Field
-                  label="Học vấn"
-                  value={profile.school}
-                  onChange={(e) => edit("school", e.target.value)}
-                />
-                <Field
-                  label="Chứng chỉ"
-                  value={profile.certificate}
-                  onChange={(e) => edit("certificate", e.target.value)}
-                />
-                <Field
-                  label="Kỹ năng"
-                  value={skills}
-                  onChange={(e) => setSkills(e.target.value)}
-                  hint="Phân cách các kỹ năng bằng dấu phẩy."
-                />
+                {!apiMode && (
+                  <>
+                    <TextArea
+                      label="Giới thiệu"
+                      value={profile.about}
+                      onChange={(e) => edit("about", e.target.value)}
+                      maxLength={2000}
+                    />
+                    <TextArea
+                      label="Kinh nghiệm làm việc"
+                      value={profile.experience}
+                      onChange={(e) => edit("experience", e.target.value)}
+                      maxLength={3000}
+                    />
+                    <Field
+                      label="Học vấn"
+                      value={profile.school}
+                      onChange={(e) => edit("school", e.target.value)}
+                    />
+                    <Field
+                      label="Chứng chỉ"
+                      value={profile.certificate}
+                      onChange={(e) => edit("certificate", e.target.value)}
+                    />
+                    <Field
+                      label="Kỹ năng"
+                      value={skills}
+                      onChange={(e) => setSkills(e.target.value)}
+                      hint="Phân cách các kỹ năng bằng dấu phẩy."
+                    />
+                  </>
+                )}
               </>
             ) : (
               <>

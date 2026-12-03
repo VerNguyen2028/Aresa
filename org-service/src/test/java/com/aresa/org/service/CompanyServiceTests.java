@@ -1,19 +1,19 @@
 package com.aresa.org.service;
 
-import com.aresa.org.dto.CompanyProfileRequest;
-import com.aresa.org.dto.DeactivateCompanyRequest;
-import com.aresa.org.dto.UpdateCompanyRequest;
-import com.aresa.org.dto.VerificationDecisionRequest;
-import com.aresa.org.dto.VerificationSubmissionRequest;
-import com.aresa.org.entity.CompanyPageEntity;
-import com.aresa.org.entity.PageVerificationRequestEntity;
+import com.aresa.org.application.dto.CompanyProfileRequest;
+import com.aresa.org.application.dto.DeactivateCompanyRequest;
+import com.aresa.org.application.dto.UpdateCompanyRequest;
+import com.aresa.org.application.dto.VerificationDecisionRequest;
+import com.aresa.org.application.dto.VerificationSubmissionRequest;
+import com.aresa.org.domain.model.CompanyPage;
+import com.aresa.org.domain.model.PageVerificationRequest;
 import com.aresa.org.exception.OrgException;
-import com.aresa.org.model.CompanyStatus;
-import com.aresa.org.model.VerificationStatus;
+import com.aresa.org.domain.model.CompanyStatus;
+import com.aresa.org.domain.model.VerificationStatus;
 import com.aresa.org.application.CompanyService;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
-import com.aresa.org.dto.PageResponse;
+import com.aresa.org.application.dto.PageResponse;
 import java.util.List;
 import com.aresa.org.security.Actor;
 import java.time.Instant;
@@ -36,21 +36,21 @@ class CompanyServiceTests {
     private final JsonMapper mapper = JsonMapper.builder().build();
     private final Actor owner = new Actor(UUID.randomUUID(), Set.of("company"), "token");
     private final Actor admin = new Actor(UUID.randomUUID(), Set.of("admin"), "token");
-    private CompanyPageEntity company;
+    private CompanyPage company;
 
     @BeforeEach
     void setup() {
-        company = new CompanyPageEntity(owner.userId(), profile("aresa").toProfile(), Instant.now());
+        company = new CompanyPage(owner.userId(), profile("aresa").toProfile(), Instant.now());
         ReflectionTestUtils.setField(company, "version", 0L);
         when(companies.findForUpdate(company.getCompanyId())).thenReturn(Optional.of(company));
         when(companies.findByCompanyId(company.getCompanyId())).thenReturn(Optional.of(company));
         when(companies.store(any())).thenAnswer(call -> {
-            CompanyPageEntity value = call.getArgument(0);
+            CompanyPage value = call.getArgument(0);
             ReflectionTestUtils.setField(value, "version", value.getVersion() == null ? 0L : value.getVersion() + 1);
             return value;
         });
         when(verifications.store(any())).thenAnswer(call -> {
-            PageVerificationRequestEntity value = call.getArgument(0);
+            PageVerificationRequest value = call.getArgument(0);
             ReflectionTestUtils.setField(value, "version", value.getVersion() == null ? 0L : value.getVersion() + 1);
             return value;
         });
@@ -193,8 +193,8 @@ class CompanyServiceTests {
         assertStatus(400, () -> service.submitVerification(company.getCompanyId(), oversized, owner));
     }
 
-    private PageVerificationRequestEntity pendingVerification(String key) {
-        var request = new PageVerificationRequestEntity(company.getCompanyId());
+    private PageVerificationRequest pendingVerification(String key) {
+        var request = new PageVerificationRequest(company.getCompanyId());
         var payload = submission(key, 0L);
         request.submit(owner.userId(), key, payload.businessInfo(), payload.evidence(), Instant.now());
         ReflectionTestUtils.setField(request, "version", 0L);

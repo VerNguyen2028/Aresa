@@ -1,6 +1,6 @@
 package com.aresa.rec.application.port.in;
 
-import com.aresa.rec.dto.*;
+import com.aresa.rec.application.dto.*;
 import com.aresa.rec.security.Actor;
 import java.util.UUID;
 

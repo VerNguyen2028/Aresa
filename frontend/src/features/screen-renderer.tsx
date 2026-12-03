@@ -6,7 +6,6 @@ import { Skeleton } from "@/components/ui";
 import { useApp } from "@/components/provider";
 import type { Screen } from "@/lib/routes";
 import { apiMode } from "@/services/backend-api";
-import { ButtonLink, Empty } from "@/components/ui";
 const Auth = dynamic(() => import("./auth"), { loading: Skeleton });
 const Landing = dynamic(() => import("./landing"), { loading: Skeleton });
 const Feed = dynamic(() => import("./feed"), { loading: Skeleton });
@@ -37,6 +36,9 @@ const Notifications = dynamic(
   { loading: Skeleton },
 );
 const Company = dynamic(() => import("./company"), { loading: Skeleton });
+const ApiCompanyPosts = dynamic(() => import("./api-feed").then((m) => m.ApiCompanyPosts), {
+  loading: Skeleton,
+});
 const CompanyPosts = dynamic(() => import("./company-posts"), {
   loading: Skeleton,
 });
@@ -69,15 +71,9 @@ const ApiOrganizationAdmin = dynamic(
   { loading: Skeleton },
 );
 
-function ApiUnavailable() {
-  return (
-    <Empty
-      title="Chức năng chưa được kết nối"
-      description="Chức năng này cần dịch vụ ngoài ORG, REC và tìm kiếm. Bạn có thể tiếp tục xem và ứng tuyển việc làm."
-      action={<ButtonLink href="/jobs">Tìm việc làm</ButtonLink>}
-    />
-  );
-}
+const ApiCv = dynamic(() => import("./api-cv").then((m) => m.ApiCv), {
+  loading: Skeleton,
+});
 export default function ScreenRenderer({ screen }: { screen: Screen }) {
   const { ready, data } = useApp();
   const params = useSearchParams();
@@ -92,13 +88,13 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
     applications: apiMode ? ApiApplications : Applications,
     profile: Profile,
     settings: Settings,
-    cv: apiMode ? ApiUnavailable : CV,
+    cv: apiMode ? ApiCv : CV,
     network: Network,
     "network-person": PersonProfile,
     messages: Messages,
     notifications: Notifications,
     company: apiMode ? ApiCompany : Company,
-    "company-posts": apiMode ? ApiUnavailable : CompanyPosts,
+    "company-posts": apiMode ? ApiCompanyPosts : CompanyPosts,
     "company-verification": apiMode
       ? ApiCompanyVerification
       : CompanyVerification,

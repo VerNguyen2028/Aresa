@@ -62,3 +62,16 @@ CREATE INDEX application_duplicate_idx ON job_application (applicant_id, job_id,
 
 -- company_id, created_by_user_id, candidate_user_id, shortlisted_by_user_id and cv_file_id
 -- reference other service domains logically; never create foreign keys across service databases.
+
+-- Immutable CV files for the local REC attachment adapter.
+CREATE TABLE IF NOT EXISTS candidate_cv (
+    file_id uuid PRIMARY KEY,
+    owner_user_id uuid NOT NULL,
+    file_name varchar(255) NOT NULL,
+    mime_type varchar(100) NOT NULL,
+    size_bytes int NOT NULL CHECK (size_bytes BETWEEN 1 AND 5000000),
+    content bytea NOT NULL CHECK (octet_length(content) = size_bytes),
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS candidate_cv_owner_latest
+    ON candidate_cv (owner_user_id, created_at DESC, file_id DESC);

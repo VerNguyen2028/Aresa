@@ -37,6 +37,30 @@ public class AccountProvisioningService {
 
     @Transactional
     public ProvisionedAccount provision(Identity identity) {
+        return provision(identity, defaultRole);
+    }
+
+    @Transactional
+    public ProvisionedAccount provisionCompany(Identity identity) {
+        return provision(identity, "COMPANY");
+    }
+
+    @Transactional
+    public ProvisionedAccount registerGoogle(Identity identity, String alias, boolean company) {
+        ProvisionedAccount account = provision(identity, company ? "COMPANY" : defaultRole);
+        accounts.registerGoogle(account.account().id(), alias);
+        return account;
+    }
+
+    @Transactional
+    public ProvisionedAccount loginGoogle(Identity identity, String alias) {
+        Account account = accounts.findByIdentity(identity.issuer(), identity.subject())
+                .filter(existing -> accounts.hasGoogleRegistration(existing.id(), alias))
+                .orElseThrow(() -> IamException.forbidden("IAM_GOOGLE_NOT_REGISTERED", "Google account must be registered first."));
+        return complete(account, identity, false);
+    }
+
+    private ProvisionedAccount provision(Identity identity, String initialRole) {
         if (identity.issuer() == null || identity.subject() == null || identity.subject().isBlank()) {
             throw new IamException(401, "IAM_ID_TOKEN_INVALID", "Identity token is invalid.", false);
         }
@@ -50,13 +74,17 @@ public class AccountProvisioningService {
             // and then re-reads the row committed by the winner instead of creating a duplicate.
             created = accounts.insertIfAbsent(id, identity.issuer(), identity.subject(), identity.email(),
                     identity.emailVerified(), identity.displayName());
-            if (created && !defaultRole.isEmpty()) {
-                accounts.grantRole(id, defaultRole);
+            if (created && !initialRole.isEmpty()) {
+                accounts.grantRole(id, initialRole);
             }
             account = accounts.findByIdentity(identity.issuer(), identity.subject())
                     .orElseThrow(() -> new IllegalStateException("Provisioned account not found"));
         }
 
+        return complete(account, identity, created);
+    }
+
+    private ProvisionedAccount complete(Account account, Identity identity, boolean created) {
         if (!AccountStatus.ACTIVE.name().equals(account.status())) {
             throw IamException.forbidden("IAM_ACCOUNT_DISABLED", "Account access is blocked.");
         }

@@ -41,6 +41,7 @@ import { noticeBelongsToSession } from "@/lib/interview-invitation";
 import {
   canAccessScreen,
   canVisitAsGuest,
+  isPublicFeedPost,
   landingHref,
   signedInHome,
   withReturnTo,
@@ -158,7 +159,7 @@ export function Shell({
     screen.area === "public"
   )
     return <>{children}</>;
-  const allowed = !!role && canAccessScreen(role, screen);
+  const allowed = role ? canAccessScreen(role, screen) : isPublicFeedPost(screen.path);
   const companyLocked =
     !apiMode &&
     role === "company" &&

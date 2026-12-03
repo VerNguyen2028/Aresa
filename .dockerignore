@@ -1,0 +1,16 @@
+.git
+**/.env*
+**/node_modules
+**/.next*
+**/target
+**/build
+**/.gradle
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.log
+**/.runtime
+job-search-service/data/models
+job-search-service/data/python-search-index
+test-web
+test-results

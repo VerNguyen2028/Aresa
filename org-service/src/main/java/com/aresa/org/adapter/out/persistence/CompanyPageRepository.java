@@ -1,12 +1,13 @@
 package com.aresa.org.adapter.out.persistence;
 
 import com.aresa.org.application.port.out.CompanyPages;
-import com.aresa.org.dto.PageResponse;
+import com.aresa.org.application.dto.PageResponse;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-import com.aresa.org.entity.CompanyPageEntity;
-import com.aresa.org.model.CompanyStatus;
+import com.aresa.org.adapter.out.persistence.entity.CompanyPageEntity;
+import com.aresa.org.domain.model.CompanyPage;
+import com.aresa.org.domain.model.CompanyStatus;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,33 +19,44 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CompanyPageRepository extends JpaRepository<CompanyPageEntity, UUID>, CompanyPages {
-    Optional<CompanyPageEntity> findByCompanyId(UUID companyId);
+    @Query("select company from CompanyPageEntity company where company.companyId = :companyId")
+    Optional<CompanyPageEntity> findByCompanyIdEntity(@Param("companyId") UUID companyId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select company from CompanyPageEntity company where company.companyId = :companyId")
-    Optional<CompanyPageEntity> findForUpdate(@Param("companyId") UUID companyId);
+    Optional<CompanyPageEntity> findForUpdateEntity(@Param("companyId") UUID companyId);
 
     Page<CompanyPageEntity> findByStatus(CompanyStatus status, Pageable pageable);
 
     Page<CompanyPageEntity> findByCreatedByUserId(UUID userId, Pageable pageable);
 
     @Override
-    default PageResponse<CompanyPageEntity> findByStatus(CompanyStatus status, int page, int size) {
-        return JpaPages.result(findByStatus(status, PageRequest.of(page, size, Sort.by("name", "companyId"))));
+    default PageResponse<CompanyPage> findVerified(int page, int size) {
+        return JpaPages.result(findByStatus(CompanyStatus.VERIFIED, PageRequest.of(page, size, Sort.by("name", "companyId")))).map(CompanyPageEntity::toDomain);
     }
 
     @Override
-    default PageResponse<CompanyPageEntity> findAll(int page, int size) {
-        return JpaPages.result(findAll(PageRequest.of(page, size, Sort.by("createdAt", "companyId"))));
+    default PageResponse<CompanyPage> findAll(int page, int size) {
+        return JpaPages.result(findAll(PageRequest.of(page, size, Sort.by("createdAt", "companyId")))).map(CompanyPageEntity::toDomain);
     }
 
     @Override
-    default PageResponse<CompanyPageEntity> findByCreatedByUserId(UUID userId, int page, int size) {
-        return JpaPages.result(findByCreatedByUserId(userId, PageRequest.of(page, size, Sort.by("createdAt", "companyId"))));
+    default PageResponse<CompanyPage> findByCreatedByUserId(UUID userId, int page, int size) {
+        return JpaPages.result(findByCreatedByUserId(userId, PageRequest.of(page, size, Sort.by("createdAt", "companyId")))).map(CompanyPageEntity::toDomain);
     }
 
     @Override
-    default CompanyPageEntity store(CompanyPageEntity value) {
-        return saveAndFlush(value);
+    default CompanyPage store(CompanyPage value) {
+        return saveAndFlush(CompanyPageEntity.from(value)).toDomain();
+    }
+
+    @Override
+    default Optional<CompanyPage> findByCompanyId(UUID companyId) {
+        return findByCompanyIdEntity(companyId).map(CompanyPageEntity::toDomain);
+    }
+
+    @Override
+    default Optional<CompanyPage> findForUpdate(UUID companyId) {
+        return findForUpdateEntity(companyId).map(CompanyPageEntity::toDomain);
     }
 }

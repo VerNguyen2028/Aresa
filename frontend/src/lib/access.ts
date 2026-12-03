@@ -11,7 +11,11 @@ const guestPaths = new Set([
   "/admin",
 ]);
 
-export const canVisitAsGuest = (path: string) => guestPaths.has(path);
+export const isPublicFeedPost = (path: string) =>
+  process.env.NEXT_PUBLIC_DATA_SOURCE === "api" && path === "/posts/detail";
+
+export const canVisitAsGuest = (path: string) =>
+  guestPaths.has(path) || isPublicFeedPost(path);
 
 export function safeReturnTo(value: string | null | undefined): string | null {
   if (
@@ -49,6 +53,7 @@ export const signedInHome = (role: "member" | "company" | "admin") =>
   role === "admin" ? "/admin" : role === "company" ? "/company/jobs" : "/feed";
 
 export const canAccessScreen = (role: Role, screen: Screen) =>
+  isPublicFeedPost(screen.path) ||
   screen.area === role ||
   (screen.area === "auth" &&
     (role === "member" ||

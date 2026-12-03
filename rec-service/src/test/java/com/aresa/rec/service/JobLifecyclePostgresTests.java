@@ -2,10 +2,10 @@ package com.aresa.rec.service;
 
 import com.aresa.rec.adapter.out.org.OrgClient;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
-import com.aresa.rec.dto.*;
-import com.aresa.rec.entity.JobEntity;
+import com.aresa.rec.application.dto.*;
+import com.aresa.rec.domain.model.Job;
 import com.aresa.rec.exception.BusinessException;
-import com.aresa.rec.model.*;
+import com.aresa.rec.domain.model.*;
 import com.aresa.rec.adapter.out.persistence.*;
 import com.aresa.rec.security.Actor;
 import java.sql.DriverManager;
@@ -37,7 +37,7 @@ class JobLifecyclePostgresTests {
             + System.getenv().getOrDefault("DB_PORT", "5432") + "/"
             + System.getenv().getOrDefault("DB_NAME", "aresa_rec"));
     @Autowired RecruitmentUseCases service;
-    @Autowired JobRepository jobs;
+    @Autowired com.aresa.rec.application.port.out.Jobs jobs;
     @Autowired JobApplicationRepository applications;
     @Autowired ConfigurableApplicationContext context;
     @MockitoBean OrgClient org;
@@ -74,21 +74,24 @@ class JobLifecyclePostgresTests {
         var request = new JobContentRequest("Java Developer", "Phát triển API", "Java", "Đà Nẵng", "Full-time", "Hybrid",
                 List.of("Java"), now.plusSeconds(3600), ReapplyPolicy.NEVER, mapper.createArrayNode(), null);
         var draft = service.createJob(company, request, recruiter);
+        assertEquals(404, assertThrows(BusinessException.class, () -> service.publishedJob(draft.jobId())).status());
         var published = service.publish(draft.jobId(), new VersionRequest(draft.version()), recruiter);
+        assertEquals(JobStatus.PUBLISHED, service.publishedJob(published.jobId()).status());
         var application = service.apply(published.jobId(), "postgres-lifecycle", new ApplyRequest(mapper.createObjectNode(), null, null, null, null, null), candidate);
-        var expired = jobs.findById(published.jobId()).orElseThrow();
+        var expired = jobs.load(published.jobId()).orElseThrow();
         expired.content(expired.getTitle(), expired.getDescription(), expired.getRequirements(), expired.getLocation(),
                 expired.getEmploymentType(), expired.getWorkMode(), expired.getSkills(), now.minusSeconds(1),
                 expired.getReapplyPolicy(), expired.getScreeningQuestions(), now);
-        expired = jobs.saveAndFlush(expired);
+        expired = jobs.store(expired);
         var beforeSweep = expired.getVersion();
         assertEquals(JobStatus.CLOSED, service.companyJobs(company, recruiter, 0, 10).items().getFirst().status());
         assertEquals(0, service.publishedJobs(0, 10).total());
         assertThrows(BusinessException.class, () -> service.apply(published.jobId(), "expired", new ApplyRequest(mapper.createObjectNode(), null, null, null, null, null),
                 new Actor(UUID.randomUUID(), Set.of("member"), "test")));
         service.closeExpiredJobs();
-        var closed = jobs.findById(published.jobId()).orElseThrow();
+        var closed = jobs.load(published.jobId()).orElseThrow();
         assertEquals(JobStatus.CLOSED, closed.getStatus());
+        assertEquals(JobStatus.CLOSED, service.publishedJob(published.jobId()).status());
         assertEquals(beforeSweep + 1, closed.getVersion());
         assertEquals(closed.getApplicationDeadline(), closed.getClosedAt());
         assertThrows(BusinessException.class, () -> service.renew(published.jobId(), new JobDeadlineRequest(now.plusSeconds(7200), beforeSweep), recruiter));
@@ -101,7 +104,7 @@ class JobLifecyclePostgresTests {
         assertNotEquals(published.jobId(), reposted.jobId());
         assertEquals(0, service.jobApplications(reposted.jobId(), recruiter, 0, 10).total());
         service.deleteJob(manuallyClosed.jobId(), new VersionRequest(manuallyClosed.version()), recruiter);
-        assertEquals(JobStatus.DELETED, jobs.findById(published.jobId()).orElseThrow().getStatus());
+        assertEquals(JobStatus.DELETED, jobs.load(published.jobId()).orElseThrow().getStatus());
         assertEquals(1, service.companyJobs(company, recruiter, 0, 10).total());
         assertEquals(1, service.publishedJobs(0, 10).total());
         assertEquals(application.id(), applications.findById(application.id()).orElseThrow().getId());

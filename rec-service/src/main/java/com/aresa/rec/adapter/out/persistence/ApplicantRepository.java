@@ -2,7 +2,8 @@ package com.aresa.rec.adapter.out.persistence;
 
 import com.aresa.rec.application.port.out.Applicants;
 
-import com.aresa.rec.entity.ApplicantEntity;
+import com.aresa.rec.adapter.out.persistence.entity.ApplicantEntity;
+import com.aresa.rec.domain.model.Applicant;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,5 +19,10 @@ public interface ApplicantRepository extends JpaRepository<ApplicantEntity, UUID
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select applicant from ApplicantEntity applicant where applicant.candidateUserId = :userId")
-    Optional<ApplicantEntity> lockByCandidateUserId(@Param("userId") UUID userId);
+    Optional<ApplicantEntity> lockByCandidateUserIdEntity(@Param("userId") UUID userId);
+
+    @Override
+    default Optional<Applicant> lockByCandidateUserId(UUID userId) {
+        return lockByCandidateUserIdEntity(userId).map(ApplicantEntity::toDomain);
+    }
 }

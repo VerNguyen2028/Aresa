@@ -143,7 +143,7 @@ function Pager({
   );
 }
 
-function useManagedCompany() {
+export function useManagedCompany() {
   const params = useSearchParams();
   const requested = params.get("companyId") ?? params.get("id") ?? "";
   const [page, setPage] = useState(0);
@@ -161,7 +161,7 @@ function useManagedCompany() {
   return { ...resource, page, setPage, choose: setChosen };
 }
 
-function ManagedPicker({
+export function ManagedPicker({
   state,
 }: {
   state: ReturnType<typeof useManagedCompany>;
@@ -358,21 +358,55 @@ function profileOf(record?: ManagedOrgCompany): OrgProfile {
   };
 }
 
+const signupCookie = "aresa_company_signup";
+const signupCookiePath = "/company/settings";
+
+function companySignupDraft(email: string): Partial<OrgProfile> | undefined {
+  if (typeof document === "undefined" || !email) return;
+  const value = document.cookie.split(/;\s*/).find((entry) => entry.startsWith(signupCookie + "="));
+  if (!value) return;
+  try {
+    const encoded = value.slice(signupCookie.length + 1);
+    const bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
+    const draft = JSON.parse(new TextDecoder().decode(bytes));
+    if (!draft || typeof draft.email !== "string" ||
+        draft.email.toLowerCase() !== email.toLowerCase() ||
+        typeof draft.name !== "string" || !draft.name.trim()) return;
+    const name = draft.name.trim().slice(0, 200);
+    const slug = name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+      .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").slice(0, 80).replace(/^-|-$/g, "");
+    return {
+      name,
+      slug,
+      contactEmail: email,
+      industry: typeof draft.industry === "string" ? draft.industry.trim().slice(0, 200) || null : null,
+      location: typeof draft.location === "string" ? draft.location.trim().slice(0, 200) || null : null,
+      contactPhone: typeof draft.contactPhone === "string" ? draft.contactPhone.trim().slice(0, 40) || null : null,
+    };
+  } catch {
+    // An expired or malformed draft just leaves the ordinary create form empty.
+  }
+}
+
 function CompanyEditor({
   record,
   initialName = "",
+  signupEmail = "",
   onSaved,
   onCancel,
 }: {
   record?: ManagedOrgCompany;
   initialName?: string;
+  signupEmail?: string;
   onSaved: (company: ManagedOrgCompany) => void;
   onCancel?: () => void;
 }) {
   const { toast } = useApp();
+  const [signupDraft] = useState(() => record ? undefined : companySignupDraft(signupEmail));
   const [profile, setProfile] = useState(() => ({
     ...profileOf(record),
     name: record?.company.name ?? initialName,
+    ...signupDraft,
   }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -399,6 +433,9 @@ function CompanyEditor({
       const result = record
         ? await orgApi.update(record.company.companyId, record.version, request)
         : await orgApi.create(request);
+      if (signupDraft) {
+        document.cookie = signupCookie + "=; Path=" + signupCookiePath + "; Max-Age=0";
+      }
       toast(
         record
           ? "Đã lưu thông tin doanh nghiệp."
@@ -415,6 +452,9 @@ function CompanyEditor({
     <Card>
       <form onSubmit={save} className="stack">
         <h2>{record ? "Thông tin doanh nghiệp" : "Tạo trang doanh nghiệp"}</h2>
+        {signupDraft && (
+          <p>Kiểm tra thông tin đã nhập, sau đó chọn Tạo doanh nghiệp để lưu hồ sơ.</p>
+        )}
         {blocked && (
           <p role="status">
             {record?.company.status === "PENDING"
@@ -588,6 +628,7 @@ function CompanyEditor({
 
 function CompanyManaged({ mode }: { mode?: string }) {
   const params = useSearchParams();
+  const { data } = useApp();
   const state = useManagedCompany();
   const [creating, setCreating] = useState(false);
   const record = state.value?.company;
@@ -610,6 +651,7 @@ function CompanyManaged({ mode }: { mode?: string }) {
           {creating || !record ? (
             <CompanyEditor
               initialName={params.get("name") ?? ""}
+              signupEmail={!record && data.session?.role === "company" ? data.session.email : undefined}
               onSaved={(result) => {
                 setCreating(false);
                 state.choose(result.company.companyId);

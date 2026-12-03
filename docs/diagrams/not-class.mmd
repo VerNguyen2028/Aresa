@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿%% C4 Level 4 (Code) â€” NOT-service / Notification
 %% Chi giu 4 tang loi: Controller -> Service -> Repository -> Entity.
 flowchart TB
@@ -46,3 +47,73 @@ flowchart TB
   class NotificationService svc;
   class NotificationRepository,DeliveryAttemptRepository,ChannelPreferenceRepository,ProcessedEventRepository repo;
   class Notification,DeliveryAttempt,ChannelPreference,ProcessedEvent ent;
+=======
+%% NOT · C4 Level 4 (Code) / Thông báo / Hexagonal Architecture
+flowchart TB
+  subgraph G_entry["Adapter đầu vào · adapter.inbound"]
+    direction LR
+    NotificationController["<b>NotificationController</b><br/>REST Controller<br/>+inbox()<br/>+read()<br/>…"]
+    InternalNotificationController["<b>InternalNotificationController</b><br/>REST Controller<br/>+security()<br/>+ingest()"]
+    NotificationConsumer["<b>NotificationConsumer</b><br/>RabbitMQ Listener<br/>+onDomainEvent()<br/>+onSecurityEvent()"]
+  end
+  subgraph Core["Lõi nghiệp vụ"]
+    subgraph G_in["Port đầu vào · core.port.in"]
+      direction LR
+      NotificationUseCase["<b>NotificationUseCase</b><br/>interface<br/>+ingest()<br/>+inbox()<br/>+markRead()<br/>+updatePreference()<br/>…"]
+    end
+    subgraph G_app["Nghiệp vụ ứng dụng · core.application"]
+      direction LR
+      NotificationService["<b>NotificationService</b><br/>Spring Service<br/>Ranh giới giao dịch Spring"]
+    end
+    subgraph G_out["Port đầu ra · core.port.out"]
+      direction LR
+      NotificationStore["<b>NotificationStore</b><br/>interface<br/>+save()<br/>+findById()<br/>…"]
+      DeliveryAttemptStore["<b>DeliveryAttemptStore</b><br/>interface<br/>+save()<br/>…"]
+      ChannelPreferenceStore["<b>ChannelPreferenceStore</b><br/>interface<br/>+save()<br/>+findByAccountId()<br/>+findByAccountIdAndGroupName()"]
+      ProcessedEventStore["<b>ProcessedEventStore</b><br/>interface<br/>+save()<br/>+existsById()"]
+    end
+    subgraph G_model["Mô hình nghiệp vụ · core.model"]
+      direction LR
+      Notification["<b>Notification</b><br/>class<br/>-id: UUID<br/>-eventId: UUID<br/>-recipientId: UUID"]
+      DeliveryAttempt["<b>DeliveryAttempt</b><br/>class<br/>-id: UUID<br/>-notificationId: UUID<br/>-providerMessageId: String"]
+      ChannelPreference["<b>ChannelPreference</b><br/>class<br/>-id: UUID<br/>-accountId: UUID<br/>-groupName: String"]
+      ProcessedEvent["<b>ProcessedEvent</b><br/>class<br/>-eventId: UUID<br/>-eventType: String<br/>-processedAt: Instant"]
+    end
+  end
+  subgraph G_repo["Adapter lưu trữ · adapter.outbound.persistence"]
+    direction LR
+    NotificationRepository["<b>NotificationRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    DeliveryAttemptRepository["<b>DeliveryAttemptRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    ChannelPreferenceRepository["<b>ChannelPreferenceRepository</b><br/>Spring Data JPA<br/>«interface»"]
+    ProcessedEventRepository["<b>ProcessedEventRepository</b><br/>Spring Data JPA<br/>«interface»"]
+  end
+  NotificationService -.->|Hiện thực interface| NotificationUseCase
+  NotificationService -.->|Gọi hoặc sử dụng| NotificationStore
+  NotificationService -.->|Gọi hoặc sử dụng| DeliveryAttemptStore
+  NotificationService -.->|Gọi hoặc sử dụng| ChannelPreferenceStore
+  NotificationService -.->|Gọi hoặc sử dụng| ProcessedEventStore
+  NotificationController -.->|Gọi hoặc sử dụng| NotificationUseCase
+  InternalNotificationController -.->|Gọi hoặc sử dụng| NotificationUseCase
+  NotificationConsumer -.->|Gọi hoặc sử dụng| NotificationUseCase
+  NotificationRepository -->|Kế thừa interface| NotificationStore
+  NotificationStore -.->|Dùng kiểu model| Notification
+  DeliveryAttemptRepository -->|Kế thừa interface| DeliveryAttemptStore
+  DeliveryAttemptStore -.->|Dùng kiểu model| DeliveryAttempt
+  ChannelPreferenceRepository -->|Kế thừa interface| ChannelPreferenceStore
+  ChannelPreferenceStore -.->|Dùng kiểu model| ChannelPreference
+  ProcessedEventRepository -->|Kế thừa interface| ProcessedEventStore
+  ProcessedEventStore -.->|Dùng kiểu model| ProcessedEvent
+  style Core fill:#F6FAFF,stroke:#93AFCD
+  classDef entryStyle fill:#F4EEFC,stroke:#6D43A3,color:#132338
+  class NotificationController,InternalNotificationController,NotificationConsumer entryStyle
+  classDef inStyle fill:#E9F2FF,stroke:#2663AC,color:#132338
+  class NotificationUseCase inStyle
+  classDef appStyle fill:#E9F2FF,stroke:#2663AC,color:#132338
+  class NotificationService appStyle
+  classDef outStyle fill:#E6F6F3,stroke:#147C71,color:#132338
+  class NotificationStore,DeliveryAttemptStore,ChannelPreferenceStore,ProcessedEventStore outStyle
+  classDef modelStyle fill:#EFF6E5,stroke:#527529,color:#132338
+  class Notification,DeliveryAttempt,ChannelPreference,ProcessedEvent modelStyle
+  classDef repoStyle fill:#FFF2E1,stroke:#96602C,color:#132338
+  class NotificationRepository,DeliveryAttemptRepository,ChannelPreferenceRepository,ProcessedEventRepository repoStyle
+>>>>>>> origin/cuong

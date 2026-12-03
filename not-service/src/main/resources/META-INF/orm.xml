@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm" version="3.1">
+    <entity class="com.aresa.core.model.ChannelPreference" access="FIELD">
+        <table name="channel_preferences">
+            <unique-constraint>
+                <column-name>account_id</column-name>
+                <column-name>group_name</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="accountId">
+                <column name="account_id" nullable="false" />
+            </basic>
+            <basic name="groupName">
+                <column name="group_name" length="64" nullable="false" />
+            </basic>
+            <version name="version" />
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.DeliveryAttempt" access="FIELD">
+        <table name="delivery_attempts" />
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="notificationId">
+                <column name="notification_id" nullable="false" />
+            </basic>
+            <basic name="providerMessageId">
+                <column name="provider_message_id" length="255" />
+            </basic>
+            <basic name="status">
+                <column length="24" />
+            </basic>
+            <basic name="attemptNo">
+                <column name="attempt_no" />
+            </basic>
+            <basic name="nextAttemptAt">
+                <column name="next_attempt_at" />
+            </basic>
+            <basic name="lastError">
+                <column length="1024" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.Notification" access="FIELD">
+        <table name="notifications">
+            <unique-constraint>
+                <column-name>event_id</column-name>
+                <column-name>recipient_id</column-name>
+                <column-name>channel</column-name>
+                <column-name>template_version</column-name>
+            </unique-constraint>
+        </table>
+        <attributes>
+            <id name="id">
+                <generated-value />
+            </id>
+            <basic name="eventId">
+                <column name="event_id" nullable="false" />
+            </basic>
+            <basic name="recipientId">
+                <column name="recipient_id" nullable="false" />
+            </basic>
+            <basic name="channel">
+                <column length="16" nullable="false" />
+            </basic>
+            <basic name="templateVersion">
+                <column name="template_version" length="32" />
+            </basic>
+            <basic name="type">
+                <column length="64" />
+            </basic>
+            <basic name="resourceId">
+                <column name="resource_id" />
+            </basic>
+            <basic name="title">
+                <column length="500" />
+            </basic>
+            <basic name="status">
+                <column length="24" />
+            </basic>
+        </attributes>
+    </entity>
+    <entity class="com.aresa.core.model.ProcessedEvent" access="FIELD">
+        <table name="processed_events" />
+        <attributes>
+            <id name="eventId">
+                <column name="event_id" nullable="false" updatable="false" />
+            </id>
+            <basic name="eventType">
+                <column name="event_type" length="128" />
+            </basic>
+        </attributes>
+    </entity>
+</entity-mappings>

@@ -16,21 +16,26 @@ public abstract class IntegrationTestSupport {
     public static final String FRONTEND_ERROR_URL = "https://app.test/login";
     public static final String FRONTEND_ORIGIN = "https://app.test";
 
-    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine")
+    private static final String TEST_DATABASE_URL = System.getenv("ARESA_IAM_TEST_DB_URL");
+    protected static final PostgreSQLContainer POSTGRES = TEST_DATABASE_URL != null ? null : new PostgreSQLContainer("postgres:16-alpine")
             // Keycloak owns keycloak.user_entity in the shared Azure DB; V3-V6 reference it, so emulate its PK.
             .withInitScript("testcontainers/keycloak-user-entity.sql");
     protected static final StubKeycloak KEYCLOAK;
 
     static {
-        POSTGRES.start();
+        if (POSTGRES != null) POSTGRES.start();
         KEYCLOAK = StubKeycloak.start();
     }
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.url", () -> POSTGRES == null ? TEST_DATABASE_URL : POSTGRES.getJdbcUrl());
+        registry.add("spring.datasource.username", () -> POSTGRES == null
+                ? System.getenv("ARESA_IAM_TEST_DB_USERNAME") : POSTGRES.getUsername());
+        registry.add("spring.datasource.password", () -> POSTGRES == null
+                ? System.getenv("ARESA_IAM_TEST_DB_PASSWORD") : POSTGRES.getPassword());
+        registry.add("iam.google-idp-alias", () -> "google");
+        registry.add("iam.cookie-secure", () -> "true");
         registry.add("iam.keycloak-base-url", KEYCLOAK::baseUrl);
         registry.add("iam.keycloak-realm", () -> StubKeycloak.REALM);
         registry.add("iam.keycloak-client-id", () -> StubKeycloak.CLIENT_ID);

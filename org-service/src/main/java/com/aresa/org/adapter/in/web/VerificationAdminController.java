@@ -1,9 +1,9 @@
 package com.aresa.org.adapter.in.web;
 
-import com.aresa.org.dto.PageResponse;
-import com.aresa.org.dto.VerificationDecisionRequest;
-import com.aresa.org.dto.VerificationResponse;
-import com.aresa.org.model.VerificationStatus;
+import com.aresa.org.application.dto.PageResponse;
+import com.aresa.org.adapter.in.web.dto.VerificationDecisionRequest;
+import com.aresa.org.application.dto.VerificationResponse;
+import com.aresa.org.domain.model.VerificationStatus;
 import com.aresa.org.application.port.in.CompanyUseCases;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -37,6 +37,6 @@ public class VerificationAdminController {
     @PostMapping("/{companyId}/decision")
     public VerificationResponse decide(@PathVariable UUID companyId,
             @Valid @RequestBody VerificationDecisionRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.decide(companyId, request, JwtActor.from(jwt));
+        return service.decide(companyId, request.toInput(), JwtActor.from(jwt));
     }
 }

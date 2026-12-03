@@ -4,21 +4,21 @@ import com.aresa.org.application.port.in.CompanyUseCases;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
 
-import com.aresa.org.dto.CompanyManagementResponse;
-import com.aresa.org.dto.CompanyProfileRequest;
-import com.aresa.org.dto.CompanyResponse;
-import com.aresa.org.dto.DeactivateCompanyRequest;
-import com.aresa.org.dto.PageResponse;
-import com.aresa.org.dto.RecruitmentAccessResponse;
-import com.aresa.org.dto.UpdateCompanyRequest;
-import com.aresa.org.dto.VerificationDecisionRequest;
-import com.aresa.org.dto.VerificationResponse;
-import com.aresa.org.dto.VerificationSubmissionRequest;
-import com.aresa.org.entity.CompanyPageEntity;
-import com.aresa.org.entity.PageVerificationRequestEntity;
+import com.aresa.org.application.dto.CompanyManagementResponse;
+import com.aresa.org.application.dto.CompanyProfileRequest;
+import com.aresa.org.application.dto.CompanyResponse;
+import com.aresa.org.application.dto.DeactivateCompanyRequest;
+import com.aresa.org.application.dto.PageResponse;
+import com.aresa.org.application.dto.RecruitmentAccessResponse;
+import com.aresa.org.application.dto.UpdateCompanyRequest;
+import com.aresa.org.application.dto.VerificationDecisionRequest;
+import com.aresa.org.application.dto.VerificationResponse;
+import com.aresa.org.application.dto.VerificationSubmissionRequest;
+import com.aresa.org.domain.model.CompanyPage;
+import com.aresa.org.domain.model.PageVerificationRequest;
 import com.aresa.org.exception.OrgException;
-import com.aresa.org.model.CompanyStatus;
-import com.aresa.org.model.VerificationStatus;
+import com.aresa.org.domain.model.CompanyStatus;
+import com.aresa.org.domain.model.VerificationStatus;
 import com.aresa.org.security.Actor;
 import java.time.Instant;
 import java.util.Objects;
@@ -40,7 +40,7 @@ public class CompanyService implements CompanyUseCases {
 
     public PageResponse<CompanyResponse> list(int page, int size) {
         validatePage(page, size);
-        return companies.findByStatus(CompanyStatus.VERIFIED, page, size).map(CompanyResponse::from);
+        return companies.findVerified(page, size).map(CompanyResponse::from);
     }
 
     public CompanyResponse get(UUID companyId) {
@@ -70,7 +70,7 @@ public class CompanyService implements CompanyUseCases {
     @Transactional
     public CompanyManagementResponse create(CompanyProfileRequest request, Actor actor) {
         requireEmployer(actor);
-        var company = new CompanyPageEntity(actor.userId(), request.toProfile(), Instant.now());
+        var company = new CompanyPage(actor.userId(), request.toProfile(), Instant.now());
         return CompanyManagementResponse.from(companies.store(company));
     }
 
@@ -114,7 +114,7 @@ public class CompanyService implements CompanyUseCases {
             throw new OrgException(409, "Trang đang chờ xét duyệt hoặc đã được xác minh.");
         }
         // shortcut: only the latest verification key is retained; add history before requiring permanent retries.
-        if (current == null) current = new PageVerificationRequestEntity(companyId);
+        if (current == null) current = new PageVerificationRequest(companyId);
         var now = Instant.now();
         current.submit(actor.userId(), request.idempotencyKey(), request.businessInfo(), request.evidence(), now);
         company.markPending(now);
@@ -162,7 +162,7 @@ public class CompanyService implements CompanyUseCases {
         return CompanyManagementResponse.from(companies.store(company));
     }
 
-    private CompanyPageEntity company(UUID companyId, boolean lock) {
+    private CompanyPage company(UUID companyId, boolean lock) {
         return (lock ? companies.findForUpdate(companyId) : companies.findByCompanyId(companyId))
                 .orElseThrow(() -> new OrgException(404, "Không tìm thấy doanh nghiệp."));
     }
@@ -171,7 +171,7 @@ public class CompanyService implements CompanyUseCases {
         if (!actor.isCompany() && !actor.isAdmin()) throw new OrgException(403, "Tính năng dành cho doanh nghiệp.");
     }
 
-    private static void requireOwner(CompanyPageEntity company, Actor actor) {
+    private static void requireOwner(CompanyPage company, Actor actor) {
         requireEmployer(actor);
         if (!actor.isAdmin() && !company.getCreatedByUserId().equals(actor.userId())) {
             throw new OrgException(403, "Bạn không có quyền quản lý doanh nghiệp này.");
@@ -182,7 +182,7 @@ public class CompanyService implements CompanyUseCases {
         if (!actor.isAdmin()) throw new OrgException(403, "Chỉ quản trị viên được xét duyệt hồ sơ.");
     }
 
-    private static void requireEditable(CompanyPageEntity company) {
+    private static void requireEditable(CompanyPage company) {
         if (company.getStatus() == CompanyStatus.DEACTIVATED) throw new OrgException(409, "Trang đã ngừng hoạt động.");
     }
 

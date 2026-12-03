@@ -1,14 +1,14 @@
 package com.aresa.org.adapter.in.web;
 
-import com.aresa.org.dto.CompanyManagementResponse;
-import com.aresa.org.dto.CompanyProfileRequest;
-import com.aresa.org.dto.CompanyResponse;
-import com.aresa.org.dto.DeactivateCompanyRequest;
-import com.aresa.org.dto.PageResponse;
-import com.aresa.org.dto.RecruitmentAccessResponse;
-import com.aresa.org.dto.UpdateCompanyRequest;
-import com.aresa.org.dto.VerificationResponse;
-import com.aresa.org.dto.VerificationSubmissionRequest;
+import com.aresa.org.application.dto.CompanyManagementResponse;
+import com.aresa.org.adapter.in.web.dto.CompanyProfileRequest;
+import com.aresa.org.application.dto.CompanyResponse;
+import com.aresa.org.adapter.in.web.dto.DeactivateCompanyRequest;
+import com.aresa.org.application.dto.PageResponse;
+import com.aresa.org.application.dto.RecruitmentAccessResponse;
+import com.aresa.org.adapter.in.web.dto.UpdateCompanyRequest;
+import com.aresa.org.application.dto.VerificationResponse;
+import com.aresa.org.adapter.in.web.dto.VerificationSubmissionRequest;
 import com.aresa.org.application.port.in.CompanyUseCases;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -55,7 +55,7 @@ public class CompanyController {
     @ResponseStatus(HttpStatus.CREATED)
     public CompanyManagementResponse create(@Valid @RequestBody CompanyProfileRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        return service.create(request, JwtActor.from(jwt));
+        return service.create(request.toInput(), JwtActor.from(jwt));
     }
 
     @GetMapping("/{companyId}/manage")
@@ -66,7 +66,7 @@ public class CompanyController {
     @PutMapping("/{companyId}/manage")
     public CompanyManagementResponse update(@PathVariable UUID companyId,
             @Valid @RequestBody UpdateCompanyRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.update(companyId, request, JwtActor.from(jwt));
+        return service.update(companyId, request.toInput(), JwtActor.from(jwt));
     }
 
     @GetMapping("/{companyId}/recruitment-access")
@@ -82,12 +82,12 @@ public class CompanyController {
     @PostMapping("/{companyId}/verification")
     public VerificationResponse submitVerification(@PathVariable UUID companyId,
             @Valid @RequestBody VerificationSubmissionRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.submitVerification(companyId, request, JwtActor.from(jwt));
+        return service.submitVerification(companyId, request.toInput(), JwtActor.from(jwt));
     }
 
     @PostMapping("/{companyId}/deactivate")
     public CompanyManagementResponse deactivate(@PathVariable UUID companyId,
             @Valid @RequestBody DeactivateCompanyRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.deactivate(companyId, request, JwtActor.from(jwt));
+        return service.deactivate(companyId, request.toInput(), JwtActor.from(jwt));
     }
 }

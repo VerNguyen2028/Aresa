@@ -60,8 +60,18 @@ public class AuthController {
      * HttpOnly login-transaction binding cookie.
      */
     @GetMapping("/auth/google")
-    public ResponseEntity<Void> google() {
-        AuthService.LoginStart start = auth.startGoogleLogin();
+    public ResponseEntity<Void> google(@RequestParam(defaultValue = "login") String entry) {
+        var redirect = auth.googleConfigurationError(entry).or(() -> auth.signOutBeforeAccountEntry(entry));
+        if (redirect.isPresent()) {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(redirect.get())
+                    .cacheControl(CacheControl.noStore())
+                    .build();
+        }
+        return redirectToHostedForm(auth.startGoogleLogin(entry));
+    }
+
+    private ResponseEntity<Void> redirectToHostedForm(AuthService.LoginStart start) {
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(start.location())
                 .header(HttpHeaders.SET_COOKIE, start.transactionCookie().toString())
@@ -79,6 +89,10 @@ public class AuthController {
                                                @RequestParam(name = "error", required = false) String error,
                                                @RequestParam(name = "iss", required = false) String issuer,
                                                HttpServletRequest request) {
+        if (code == null && error == null && issuer == null) {
+            var next = auth.resumeAccountEntry(state);
+            if (next.isPresent()) return redirectToHostedForm(next.get());
+        }
         AuthService.CallbackResult result = auth.completeCallback(new AuthService.CallbackRequest(
                 code, state, error, issuer,
                 cookies.read(request, cookies.transactionCookieName()).orElse(null),
