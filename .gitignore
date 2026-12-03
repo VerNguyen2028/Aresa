@@ -77,3 +77,5 @@ jobs/**/*workspace
 /deploy/*
 !/deploy/demo/
 /deploy/demo/.runtime/
+
+docs/testing/*.zip
