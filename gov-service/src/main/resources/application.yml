@@ -1,0 +1,32 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: gov-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/govdb
+    username: ${POSTGRES_USERNAME}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# GIẢ ĐỊNH — cần người phụ trách IAM xác nhận base-url + path thật của
+# CT-IAM.EnforceAccountAccess trước khi dùng ở môi trường thật.
+iam:
+  service:
+    base-url: ${IAM_SERVICE_URL:http://localhost:8087}

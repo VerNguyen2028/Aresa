@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+  application:
+    name: net-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/netdb
+    username: postgres
+    password: ${POSTGRES_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+# API demo identity headers are NOT verified; do not expose without IAM/Gateway binding.
+app:
+  invitation:
+    # UC-NET-07 bước 4: giới hạn lời mời PENDING đã gửi / người dùng. 0 = tắt (SRS chưa chốt số cụ thể).
+    max-pending-sent: ${INVITATION_MAX_PENDING_SENT:0}
+  outbox:
+    publisher-enabled: ${OUTBOX_PUBLISHER_ENABLED:false}
+    poll-ms: 5000

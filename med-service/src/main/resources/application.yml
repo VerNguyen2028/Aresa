@@ -1,0 +1,34 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: med-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/meddb
+    username: ${POSTGRES_USERNAME}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Giới hạn purpose (CT-MED mục 8): CV=5.000.000 byte thập phân (baseline
+# test 4.999.999/5.000.000/5.000.001, cần PO xác nhận trước production).
+# Hiện hard-code trong MediaUploadService.MAX_SIZE_BYTES.

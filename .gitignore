@@ -28,6 +28,9 @@
 !/msg-service
 !/not-service
 !/pro-service
+!/gov-service
+!/med-service
+!/net-service
 
 # Bao cao docs (nhanh cuong: PRO/MSG/NOT)
 !/docs
@@ -36,6 +39,9 @@
 msg-service/target/
 not-service/target/
 pro-service/target/
+gov-service/target/
+med-service/target/
+net-service/target/
 **/.env
 
 # Ignore all files in jobs subdirectories except for folders.
