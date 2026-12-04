@@ -7,6 +7,74 @@ function markCurrent(link) {
   link.addEventListener("click", (event) => event.preventDefault());
 }
 
+function simplifySignup(form) {
+  const username = form.querySelector("#username");
+  const firstName = form.querySelector("#firstName");
+  const lastName = form.querySelector("#lastName");
+  const email = form.querySelector("#email");
+  const password = form.querySelector("#password");
+  const confirmation = form.querySelector("#password-confirm");
+  if (!firstName || !lastName || !email || !password || !confirmation) return;
+
+  const nameGroup = firstName.closest(".form-group");
+  const fullName = document.createElement("input");
+  fullName.id = "aresa-full-name";
+  fullName.type = "text";
+  fullName.className = firstName.className;
+  fullName.autocomplete = "name";
+  fullName.placeholder = "Nhập họ và tên";
+  fullName.value = [firstName.value, lastName.value].filter(Boolean).join(" ");
+  fullName.required = true;
+  fullName.maxLength = 200;
+  firstName.before(fullName);
+  const nameLabel = firstName.labels[0];
+  nameLabel.htmlFor = fullName.id;
+  nameLabel.textContent = "Họ và tên";
+
+  firstName.type = "hidden";
+  lastName.type = "hidden";
+  lastName.closest(".form-group").hidden = true;
+  if (username) {
+    username.type = "hidden";
+    username.closest(".form-group").hidden = true;
+  }
+
+  for (const [source, target] of [[firstName, fullName], [lastName, fullName], [username, email]]) {
+    const error = source && document.getElementById("input-error-" + source.id);
+    if (error && !(source === username && document.getElementById("input-error-email"))) {
+      target.closest(".form-group").append(error);
+      target.setAttribute("aria-invalid", "true");
+      target.setAttribute("aria-describedby", [target.getAttribute("aria-describedby"), error.id].filter(Boolean).join(" "));
+    }
+  }
+
+  email.type = "email";
+  email.placeholder = "Nhập email";
+  password.placeholder = "Nhập mật khẩu";
+  confirmation.placeholder = "Nhập lại mật khẩu";
+  for (const field of [email, password, confirmation]) field.required = true;
+
+  form.prepend(nameGroup, email.closest(".form-group"),
+    password.closest(".form-group"), confirmation.closest(".form-group"));
+
+  fullName.addEventListener("input", () => fullName.setCustomValidity(""));
+  form.addEventListener("submit", (event) => {
+    const [given, ...family] = fullName.value.trim().split(/\s+/);
+    if (!family.length) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      fullName.setCustomValidity("Vui lòng nhập đầy đủ họ và tên.");
+      fullName.reportValidity();
+      return;
+    }
+
+    // Keycloak keeps its existing account fields and validates the submitted values.
+    if (username) username.value = email.value.trim().toLowerCase();
+    firstName.value = given;
+    lastName.value = family.join(" ");
+  }, { capture: true });
+}
+
 function prepareCompanySignup(form) {
   const fields = document.querySelector(".aresa-company-signup");
   if (!fields) return;
@@ -15,6 +83,27 @@ function prepareCompanySignup(form) {
   fields.hidden = false;
 
   const name = fields.querySelector("#signup-company-name");
+  const industry = fields.querySelector("#signup-company-industry");
+  const location = fields.querySelector("#signup-company-address");
+  const phone = fields.querySelector("#signup-company-phone");
+  const emailField = form.querySelector("#email");
+  const draftKey = "aresa_company_registration_draft";
+  try {
+    const draft = form.querySelector("[id^='input-error-']")
+      ? JSON.parse(sessionStorage.getItem(draftKey) ?? "null")
+      : null;
+    if (draft && draft.email.toLowerCase() === emailField?.value.trim().toLowerCase()) {
+      name.value = draft.name;
+      industry.value = draft.industry;
+      location.value = draft.location;
+      phone.value = draft.contactPhone;
+    } else {
+      sessionStorage.removeItem(draftKey);
+    }
+  } catch {
+    // Browser storage may be unavailable. The form can still be submitted.
+  }
+
   name.addEventListener("input", () => name.setCustomValidity(""));
   form.addEventListener("submit", (event) => {
     if (!name.value.trim()) {
@@ -27,14 +116,18 @@ function prepareCompanySignup(form) {
 
     // Transfer only profile fields to the Aresa settings page on the same local host.
     // IAM credentials stay with the existing Keycloak form.
-    const email = form.querySelector("#email")?.value.trim() ?? "";
     const draft = {
-      email,
+      email: emailField?.value.trim() ?? "",
       name: name.value.trim(),
-      industry: fields.querySelector("#signup-company-industry").value.trim(),
-      location: fields.querySelector("#signup-company-address").value.trim(),
-      contactPhone: fields.querySelector("#signup-company-phone").value.trim(),
+      industry: industry.value.trim(),
+      location: location.value.trim(),
+      contactPhone: phone.value.trim(),
     };
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch {
+      // Required registration fields are submitted directly to Keycloak.
+    }
     const bytes = new TextEncoder().encode(JSON.stringify(draft));
     const encoded = btoa(String.fromCharCode(...bytes));
     const secure = location.protocol === "https:" ? "; Secure" : "";
@@ -44,16 +137,43 @@ function prepareCompanySignup(form) {
 }
 
 function decorateAuthForm() {
+  const brokerActions = document.querySelector(".aresa-broker-actions");
+  if (brokerActions && preference === "google") {
+    brokerActions.querySelector(".aresa-broker-verify").hidden = true;
+    brokerActions.querySelector(".aresa-broker-register").hidden = false;
+  }
+  const brokerReauthentication = location.pathname.endsWith("/first-broker-login") &&
+    document.querySelector("#kc-form-login");
+  if (brokerReauthentication) {
+    document.documentElement.classList.add("aresa-broker-reauth");
+    const heading = document.querySelector("#kc-page-title");
+    if (heading) heading.textContent = "Xác minh tài khoản Aresa";
+    const submit = brokerReauthentication.querySelector("#kc-login");
+    if (submit) submit.value = "Xác minh và liên kết";
+    return;
+  }
+
   const controls = document.querySelector(".aresa-auth-controls");
   const formContainer = document.querySelector("#kc-content-wrapper");
   if (!controls || !formContainer) return;
 
   const nativeGoogle = document.querySelector("#social-google");
-  if (nativeGoogle) nativeGoogle.hidden = true;
+  if (nativeGoogle) {
+    nativeGoogle.hidden = true;
+    const providers = nativeGoogle.closest("#kc-social-providers");
+    if (providers?.querySelectorAll("a[id^='social-']").length === 1) providers.hidden = true;
+  }
+
+  const loginForm = document.querySelector("#kc-form-login");
+  for (const field of loginForm?.querySelectorAll("#username, #password") ?? []) {
+    field.required = true;
+  }
 
   if (adminEntry) {
     const heading = document.querySelector("#kc-page-title");
     if (heading) heading.textContent = "Đăng nhập quản trị";
+    const usernameLabel = document.querySelector("#kc-form-login label[for='username']");
+    if (usernameLabel) usernameLabel.textContent = "Tên tài khoản";
     const title = document.querySelector(".aresa-story-title");
     if (title) title.textContent = "Không gian quản trị Aresa.";
     const description = document.querySelector(".aresa-story-description");
@@ -63,6 +183,7 @@ function decorateAuthForm() {
 
   const registrationForm = document.querySelector("#kc-register-form");
   const registering = Boolean(registrationForm);
+  if (registrationForm) simplifySignup(registrationForm);
   const company = preference === "company" || preference === "company-login";
   if (company) {
     if (registrationForm) prepareCompanySignup(registrationForm);
@@ -96,12 +217,10 @@ function decorateAuthForm() {
     : !registering && document.querySelector("#kc-registration a");
   if (switchLink) switchLink.href = entryUrl(!registering, company);
 
-  const google = document.createElement("a");
-  google.className = "aresa-google-link";
-  google.href = controls.dataset.home + "/api/auth/iam/google?entry=" +
-    (registering ? (company ? "google-company-register" : "google-register") : "google");
-  google.textContent = registering ? "Đăng ký bằng Google" : "Đăng nhập bằng Google";
-  controls.append(google);
+  if (registering && company) {
+    const google = controls.querySelector(".aresa-google-link");
+    google.href = controls.dataset.home + "/api/auth/iam/google?entry=google-company-register";
+  }
   formContainer.prepend(controls);
 }
 

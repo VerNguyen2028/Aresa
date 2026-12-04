@@ -2,6 +2,7 @@ package com.aresa.config;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
@@ -16,6 +17,7 @@ import org.springframework.context.annotation.Configuration;
  * Mỗi subscriber queue riêng: not.*.v1 cạnh tranh giữa replica NOT; không dùng chung queue với AI/GOV.
  */
 @Configuration
+@ConditionalOnProperty(prefix = "app.notification", name = "rabbit-enabled", havingValue = "true")
 public class RabbitConfig {
 
     public static final String DOMAIN_EXCHANGE = "domain.events.v1";

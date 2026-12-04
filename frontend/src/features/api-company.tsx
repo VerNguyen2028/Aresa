@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { AdminIdentity, AdminStatus } from "@/components/admin-display";
 import { useApp } from "@/components/provider";
+import { demoCompanyCover, companyLogoUrl } from "@/lib/company-logo";
 import {
   Avatar,
   Badge,
@@ -253,7 +254,7 @@ function CompanyPublic() {
                   {state.value.list.items.map((item) => (
                     <div key={item.companyId} className="between wrap">
                       <div className="row">
-                        <Avatar name={item.name} src="" square />
+                        <Avatar name={item.name} src={companyLogoUrl(item.logoFileId)} square />
                         <div>
                           <h2>{item.name}</h2>
                           <p className="muted">
@@ -294,11 +295,21 @@ function CompanyPublic() {
 }
 
 function CompanySummary({ company }: { company: OrgCompany }) {
+  const cover = demoCompanyCover(company.coverFileId);
   return (
     <Card>
       <div className="stack">
+        {cover && (
+          <img
+            className="company-profile-cover"
+            src={cover}
+            alt={"Ảnh bìa " + company.name}
+            width={1400}
+            height={400}
+          />
+        )}
         <div className="row">
-          <Avatar name={company.name} src="" square size="lg" />
+          <Avatar name={company.name} src={companyLogoUrl(company.logoFileId)} square size="lg" />
           <div>
             <h2>{company.name}</h2>
             <Badge tone={company.verified ? "green" : "amber"}>

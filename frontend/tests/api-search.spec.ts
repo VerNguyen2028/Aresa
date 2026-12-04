@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/api-browser-session";
 import { initialData } from "../src/lib/seed";
 
 test.skip(
@@ -95,6 +96,8 @@ test("search suggestions, filters and cursors keep REC UUIDs and load canonical 
   const details: string[] = [];
   await page.route("**/api/services/rec/**", (route) => {
     const id = new URL(route.request().url()).pathname.split("/").at(-1)!;
+    if (id === "application-status")
+      return route.fulfill({ json: { alreadyApplied: false } });
     details.push(id);
     return route.fulfill({ json: recJob(id) });
   });

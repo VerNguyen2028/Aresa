@@ -22,6 +22,16 @@ public interface CompanyPageRepository extends JpaRepository<CompanyPageEntity, 
     @Query("select company from CompanyPageEntity company where company.companyId = :companyId")
     Optional<CompanyPageEntity> findByCompanyIdEntity(@Param("companyId") UUID companyId);
 
+    @Override
+    @Query(value = """
+            SELECT logo.png FROM company_logo logo
+            WHERE logo.file_id = :fileId AND EXISTS (
+                SELECT 1 FROM company_page company
+                WHERE company.logo_file_id = logo.file_id AND company.status = 'VERIFIED'
+            )
+            """, nativeQuery = true)
+    Optional<byte[]> findPublicLogo(@Param("fileId") UUID fileId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select company from CompanyPageEntity company where company.companyId = :companyId")
     Optional<CompanyPageEntity> findForUpdateEntity(@Param("companyId") UUID companyId);

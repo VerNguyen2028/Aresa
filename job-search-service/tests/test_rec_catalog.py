@@ -1,11 +1,13 @@
 import copy
 import io
 import json
+from time import monotonic, sleep
 from email.message import Message
 from urllib.error import HTTPError, URLError
 from uuid import UUID
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.config import Settings
@@ -13,6 +15,7 @@ from app.adapters.outbound import catalog
 from app.adapters.outbound.catalog import CatalogError, CatalogRepository
 from app.adapters.outbound.lance_index import SearchRepository
 from app.domain.text import document_text
+from app.main import create_app
 
 COMPANY = "2a6de253-d3ec-4e1e-9b61-e53e272aa400"
 REC = "http://127.0.0.1:8083"
@@ -53,6 +56,72 @@ def repository(monkeypatch, pages, organization=None):
 
     monkeypatch.setattr(repo, "_api_json", read)
     return repo, calls
+
+
+def test_service_refreshes_changed_rec_and_org_catalog_without_restart(monkeypatch, tmp_path):
+    settings = Settings(_env_file=None, catalog_source="rec-api", index_path=tmp_path / "index",
+                        embedding_enabled=False, rec_refresh_interval_seconds=1)
+    first, second = job(1), job(2, title="AI Engineer")
+    data = {"jobs": [first], "verified": True, "fail": False}
+
+    def read(self, url):
+        if data["fail"]:
+            raise CatalogError("fixture unavailable")
+        if url == f"{ORG}/api/v1/companies/{COMPANY}":
+            return company(verified=data["verified"], canRecruit=data["verified"])
+        assert url == f"{REC}/api/v1/jobs?page=0&size=50"
+        return page(copy.deepcopy(data["jobs"]))
+
+    monkeypatch.setattr(CatalogRepository, "_api_json", read)
+    second_path = f"/api/v1/jobs/{second['jobId']}"
+
+    def wait_for(client, path, predicate):
+        end = monotonic() + 12
+        while monotonic() < end:
+            response = client.get(path)
+            if predicate(response):
+                return
+            sleep(0.08)
+        pytest.fail(f"Search did not refresh {path}: {response.status_code}")
+
+    with TestClient(create_app(settings)) as client:
+        assert client.get(second_path).status_code == 404
+        data["jobs"] = [first, second]
+        wait_for(client, second_path, lambda response: response.status_code == 200)
+        manifest = settings.index_path / "manifest.json"
+        generation = json.loads(manifest.read_text(encoding="utf-8"))["table"]
+        sleep(1.3)
+        assert json.loads(manifest.read_text(encoding="utf-8"))["table"] == generation
+
+        data["jobs"] = [first, {**second, "title": "Senior AI Engineer"}]
+        wait_for(client, second_path, lambda response: response.status_code == 200
+                 and response.json()["title"] == "Senior AI Engineer")
+        data["fail"] = True
+        data["jobs"] = []
+        sleep(1.3)
+        assert client.get(second_path).status_code == 200
+
+        data["fail"] = False
+        data["jobs"] = [first, {**second, "status": "CLOSED"}]
+        wait_for(client, second_path, lambda response: response.status_code == 404)
+        data["verified"] = False
+        wait_for(client, f"/api/v1/jobs/{first['jobId']}", lambda response: response.status_code == 404)
+
+
+def test_rec_browse_uses_publish_date_while_named_search_finds_ai(monkeypatch, tmp_path):
+    from app.application.search import SearchService
+
+    ai = job(1, title="AI Engineer", publishedAt="2026-10-02T10:00:00Z")
+    ml = job(2, title="Machine Learning Engineer", publishedAt="2026-10-03T10:00:00Z")
+    repo, _ = repository(monkeypatch, [page([ai, ml])])
+    settings = Settings(_env_file=None, catalog_source="rec-api", index_path=tmp_path / "index",
+                        embedding_enabled=False)
+    index = SearchRepository.build(settings, repo)
+    service = SearchService(index, settings)
+    first = service.search(size=1)
+    assert [value.id for value in first.items] == [ml["jobId"]]
+    assert [value.id for value in service.search(size=1, cursor=first.nextCursor).items] == [ai["jobId"]]
+    assert service.search(q="AI Engineer").items[0].id == ai["jobId"]
 
 
 def test_rec_ids_publication_mapping_pagination_and_org_lookup(monkeypatch):

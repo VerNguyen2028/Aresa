@@ -25,6 +25,8 @@ public interface IdentityProvider {
      * @param expectedNonceHash SHA-256 (hex) of the nonce sent in the authorization request
      */
     Tokens exchange(String code, String verifier, String redirectUri, String expectedNonceHash);
+
+    void logout(String idToken, URI redirectUri);
 //    Tokens refresh(String refreshToken);
 //    String createUser(String email, String password, String displayName, String operatedId);
 //    void setPassword(String subject, String password);

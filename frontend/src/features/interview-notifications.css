@@ -27,3 +27,35 @@
     gap: 4px;
   }
 }
+
+.interview-notice-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+
+.interview-notice-link {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.interview-notice-link:hover strong {
+  text-decoration: underline;
+}
+
+.interview-notice-link small {
+  color: var(--muted);
+}

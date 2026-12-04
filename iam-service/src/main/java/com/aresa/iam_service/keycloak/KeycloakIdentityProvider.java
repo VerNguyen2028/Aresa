@@ -96,6 +96,28 @@ public class KeycloakIdentityProvider implements IdentityProvider {
         return tokens(response, expectedNonceHash);
     }
 
+    @Override
+    public void logout(String idToken, URI redirectUri) {
+        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+        body.add("id_token_hint", idToken);
+        body.add("client_id", clientId());
+        body.add("post_logout_redirect_uri", redirectUri.toString());
+        try {
+            http.post().uri(checked(issuer(props) + "/protocol/openid-connect/logout"))
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(body)
+                    .exchange((request, response) -> {
+                        if (!response.getStatusCode().is3xxRedirection()
+                                || !redirectUri.equals(response.getHeaders().getLocation())) {
+                            throw IamException.unavailable("IAM_IDP_LOGOUT_FAILED", "Identity provider did not complete logout.");
+                        }
+                        return null;
+                    });
+        } catch (RestClientException e) {
+            throw IamException.unavailable("IAM_IDP_LOGOUT_FAILED", "Identity provider is unavailable.");
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private Map<String, Object> postTokenRequest(MultiValueMap<String, String> body) {
         try {

@@ -1,81 +1,79 @@
 package com.aresa.adapter.inbound.http;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.aresa.common.ApiResponse;
 import com.aresa.core.model.ChannelPreference;
 import com.aresa.core.model.DeliveryAttempt;
 import com.aresa.core.model.Notification;
 import com.aresa.core.port.in.NotificationUseCase;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
 
-/**
- * Inbox + preference + retry của NOT.
- * Nghiệp vụ chính: inbox per-user, security alert không tắt, retry giữ eventId gốc.
- */
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
-@Tag(name = "Notification", description = "Inbox và cấu hình kênh NOT")
 public class NotificationController {
-
     private final NotificationUseCase service;
+    private final JdbcTemplate jdbc;
 
-    /** Inbox trong ứng dụng của chính mình (NOT-X03). Resource xóa trả unavailable khi mở link. */
+    @GetMapping("/health/ready")
+    public Map<String, String> ready() {
+        jdbc.queryForObject("SELECT count(*) FROM (SELECT 1 FROM notifications LIMIT 1) probe", Integer.class);
+        return Map.of("status", "UP");
+    }
+
     @GetMapping("/me/notifications")
-    @Operation(summary = "Xem inbox: chỉ của mình, deep-link do owner kiểm quyền lại")
-    public ResponseEntity<ApiResponse<List<Notification>>> inbox(
-            @RequestHeader("X-Account-Id") UUID ownerId) {
-        return ResponseEntity.ok(ApiResponse.ok(service.inbox(ownerId)));
+    public ApiResponse<List<Notification>> inbox(@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.ok(service.inbox(owner(jwt)));
     }
 
-    /** Đánh dấu đã đọc, user khác bị chặn (NOT-X03). */
+    @GetMapping("/me/notifications/unread")
+    public ApiResponse<Map<String, Boolean>> unread(@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.ok(Map.of("hasUnread", service.hasUnread(owner(jwt))));
+    }
+
     @PatchMapping("/me/notifications/{id}/read")
-    @Operation(summary = "Đánh dấu đã đọc: chỉ chủ inbox, gọi lại no-op")
-    public ResponseEntity<ApiResponse<Notification>> read(
-            @RequestHeader("X-Account-Id") UUID ownerId, @PathVariable UUID id) {
-        return ResponseEntity.ok(ApiResponse.ok(service.markRead(ownerId, id)));
+    public ApiResponse<Notification> read(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return ApiResponse.ok(service.markRead(owner(jwt), id));
     }
 
-    /** Đổi cấu hình kênh theo nhóm đã duyệt (NOT-X03). */
+    @PatchMapping("/me/notifications/read-all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void readAll(@AuthenticationPrincipal Jwt jwt) {
+        service.readAll(owner(jwt));
+    }
+
+    @DeleteMapping("/me/notifications/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void dismiss(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        service.dismiss(owner(jwt), id);
+    }
+
     @PutMapping("/me/notification-preferences")
-    @Operation(summary = "Đổi preference kênh: nhóm security bắt buộc không cho tắt")
-    public ResponseEntity<ApiResponse<ChannelPreference>> preference(
-            @RequestHeader("X-Account-Id") UUID ownerId, @RequestBody Map<String, Object> body) {
+    public ApiResponse<ChannelPreference> preference(@AuthenticationPrincipal Jwt jwt,
+                                                      @RequestBody Map<String, Object> body) {
         String group = String.valueOf(body.getOrDefault("group", ""));
         boolean enabled = Boolean.parseBoolean(String.valueOf(body.getOrDefault("enabled", "true")));
-        return ResponseEntity.ok(ApiResponse.ok(service.updatePreference(ownerId, group, enabled)));
+        return ApiResponse.ok(service.updatePreference(owner(jwt), group, enabled));
     }
 
-    /** Xem preference hiện tại (NOT-X03). */
     @GetMapping("/me/notification-preferences")
-    @Operation(summary = "Xem preference kênh của mình")
-    public ResponseEntity<ApiResponse<List<ChannelPreference>>> listPreferences(
-            @RequestHeader("X-Account-Id") UUID ownerId) {
-        return ResponseEntity.ok(ApiResponse.ok(service.listPreferences(ownerId)));
+    public ApiResponse<List<ChannelPreference>> preferences(@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.ok(service.listPreferences(owner(jwt)));
     }
 
-    /** Gửi lại delivery lỗi, quá 5 lần vào DLQ (NOT-X02). */
     @PostMapping("/notifications/{id}/retry")
-    @Operation(summary = "Retry delivery: giữ eventId gốc, OTP hết hạn không gửi như mã mới")
-    public ResponseEntity<ApiResponse<DeliveryAttempt>> retry(@PathVariable UUID id) {
-        // Sử dụng POST nhưng route khai báo thiếu annotation import? Bổ sung mapping thủ công:
-        return ResponseEntity.ok(ApiResponse.ok(service.retry(id)));
+    public ApiResponse<DeliveryAttempt> retry(@PathVariable UUID id) {
+        return ApiResponse.ok(service.retry(id));
+    }
+
+    private static UUID owner(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }

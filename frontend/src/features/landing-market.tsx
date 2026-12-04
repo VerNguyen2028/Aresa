@@ -112,13 +112,14 @@ function DemandChart({ jobs }: { jobs: MarketJob[] }) {
 
 export default function LandingMarket() {
   const { data } = useApp();
+  const signedIn = Boolean(data.session);
   const [reportDate, setReportDate] = useState<Date | null>(null);
   const [remoteJobs, setRemoteJobs] = useState<MarketJob[]>([]);
   const [loading, setLoading] = useState(apiMode);
   const [error, setError] = useState("");
   useEffect(() => setReportDate(new Date()), []);
   useEffect(() => {
-    if (!apiMode) return;
+    if (!apiMode || !signedIn) return;
     const controller = new AbortController();
     searchApi
       .jobs({}, controller.signal)
@@ -137,7 +138,8 @@ export default function LandingMarket() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [signedIn]);
+  if (apiMode && !signedIn) return null;
   const source = data.session ? data.jobs : initialData.jobs;
   const jobs: MarketJob[] = apiMode
     ? remoteJobs

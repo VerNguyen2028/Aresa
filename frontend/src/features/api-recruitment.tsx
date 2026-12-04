@@ -1,9 +1,11 @@
 "use client";
 import { ApplicationCv } from "./api-cv";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
+  Avatar,
   Badge,
   Button,
   ButtonLink,
@@ -29,6 +31,9 @@ import {
   type RecJob,
 } from "@/services/rec-api";
 import { ApplicationAnswers } from "./api-applications";
+import InterviewInvitationForm from "./interview-invitation-form";
+import { formatInterviewTime } from "@/lib/interview-invitation";
+import { interviewApi, type InterviewDetails, type SentInvitation } from "@/services/interview-api";
 import {
   JobLifecycleDialog,
   jobActionLabels,
@@ -41,6 +46,7 @@ import {
   deadlineISO,
   recruitmentDate,
 } from "@/lib/job-deadline";
+import "./recruitment.css";
 
 const failure = (error: unknown) =>
   error instanceof Error
@@ -100,7 +106,7 @@ function useCompanyJobs() {
         if (controller.signal.aborted) return;
         setCompanies(value.items);
         setCompanyId(
-          (current) => current || value.items[0]?.company.companyId || "",
+          (current) => requested || current || value.items[0]?.company.companyId || "",
         );
         if (!value.items.length) setLoading(false);
       })
@@ -169,6 +175,10 @@ function CompanyPicker({
             onChange={(event) => {
               state.setCompanyId(event.target.value);
               state.setPage(0);
+              const url = new URL(window.location.href);
+              url.searchParams.set("companyId", event.target.value);
+              url.searchParams.delete("page");
+              window.history.replaceState(null, "", url);
             }}
           >
             {state.companies.map(({ company }) => (
@@ -482,67 +492,98 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
             {!state.error && state.result?.items.length === 0 && (
               <Empty title="Chưa có tin tuyển dụng" />
             )}
-            {state.result?.items.map((job) => (
-              <Card key={job.jobId}>
-                <h2>{job.title}</h2>
-                <p>
-                  <Badge>
-                    {closed(job) ? "Đã đóng" : jobLabels[job.status]}
-                  </Badge>{" "}
-                  · {job.location || "Chưa cung cấp địa điểm"}
-                </p>
-                <p>{job.description}</p>
-                <p>
-                  {job.applicationDeadline
-                    ? `Ngày kết thúc tuyển: ${new Date(job.applicationDeadline).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}`
-                    : "Chưa đặt hạn ứng tuyển"}
-                </p>
-                <FormActions>
-                  {job.status === "DRAFT" && (
-                    <>
-                      <ButtonLink
-                        href={`/company/jobs/new?id=${encodeURIComponent(job.jobId)}&companyId=${encodeURIComponent(state.companyId)}&page=${state.page}`}
-                        variant="secondary"
-                      >
-                        Chỉnh sửa
-                      </ButtonLink>
-                      <Button
-                        disabled={busy}
-                        onClick={() => changeStatus(job, "publish")}
-                      >
-                        Xuất bản
-                      </Button>
-                    </>
-                  )}
-                  {closed(job) &&
-                    (["renew", "repost", "delete"] as const).map((action) => (
-                      <Button
-                        key={action}
-                        variant={action === "delete" ? "danger" : "secondary"}
-                        disabled={busy}
-                        onClick={() => setLifecycle({ job, action })}
-                      >
-                        {jobActionLabels[action]}
-                      </Button>
-                    ))}
-                  {!closed(job) && (
-                    <Button
-                      variant="danger"
-                      disabled={busy}
-                      onClick={() => setClosing(job)}
-                    >
-                      Đóng tin
-                    </Button>
-                  )}
-                  <ButtonLink
-                    href={`/company/candidates?companyId=${encodeURIComponent(state.companyId)}&job=${encodeURIComponent(job.jobId)}&page=${state.page}`}
-                    variant="ghost"
-                  >
-                    Xem ứng viên
-                  </ButtonLink>
-                </FormActions>
+            {!!state.result?.items.length && (
+              <Card className="no-padding recruitment-job-list section-gap">
+                <div className="table-scroll">
+                  <table className="data-table recruitment-management-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Tin tuyển dụng</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Hạn nhận hồ sơ</th>
+                        <th scope="col">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {state.result.items.map((job) => {
+                        const isClosed = closed(job);
+                        const status = isClosed ? "Đã đóng" : jobLabels[job.status];
+                        const workMode = { Hybrid: "Kết hợp", Onsite: "Tại văn phòng", Remote: "Từ xa" }[job.workMode ?? ""] ?? job.workMode;
+                        return (
+                          <tr key={job.jobId}>
+                            <td>
+                              <h2>{job.title}</h2>
+                              <small>{[job.location, workMode].filter(Boolean).join(" · ")}</small>
+                            </td>
+                            <td data-label="Trạng thái">
+                              <Badge tone={isClosed || job.status === "DRAFT" ? "gray" : "green"}>
+                                {status}
+                              </Badge>
+                            </td>
+                            <td data-label="Hạn nhận hồ sơ">
+                              {job.applicationDeadline ? (
+                                <time dateTime={job.applicationDeadline}>
+                                  {new Date(job.applicationDeadline).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+                                </time>
+                              ) : "Chưa đặt hạn"}
+                            </td>
+                            <td>
+                              <div className="row gap-sm wrap">
+                                {job.status === "DRAFT" && (
+                                  <>
+                                    <ButtonLink
+                                      href={`/company/jobs/new?id=${encodeURIComponent(job.jobId)}&companyId=${encodeURIComponent(state.companyId)}&page=${state.page}`}
+                                      variant="secondary"
+                                    >
+                                      Chỉnh sửa
+                                    </ButtonLink>
+                                    <Button disabled={busy} onClick={() => changeStatus(job, "publish")}>
+                                      Xuất bản
+                                    </Button>
+                                  </>
+                                )}
+                                {job.status !== "DRAFT" && (
+                                  <Button
+                                    variant="secondary"
+                                    disabled={busy}
+                                    onClick={() => setLifecycle({ job, action: "renew" })}
+                                  >
+                                    {jobActionLabels.renew}
+                                  </Button>
+                                )}
+                                {isClosed ? (
+                                  (["repost", "delete"] as const).map((action) => (
+                                    <Button
+                                      key={action}
+                                      variant={action === "delete" ? "danger" : "secondary"}
+                                      disabled={busy}
+                                      onClick={() => setLifecycle({ job, action })}
+                                    >
+                                      {jobActionLabels[action]}
+                                    </Button>
+                                  ))
+                                ) : (
+                                  <Button variant="danger" disabled={busy} onClick={() => setClosing(job)}>
+                                    Đóng tin
+                                  </Button>
+                                )}
+                                <ButtonLink
+                                  href={`/company/candidates?companyId=${encodeURIComponent(state.companyId)}&job=${encodeURIComponent(job.jobId)}&page=${state.page}`}
+                                  variant="ghost"
+                                >
+                                  Xem ứng viên
+                                </ButtonLink>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="table-caption">{state.result.total} tin tuyển dụng</div>
               </Card>
-            ))}
+            )}
             {state.result && state.result.totalPages > 1 && (
               <FormActions>
                 <Button
@@ -604,6 +645,7 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
       {lifecycle && (
         <JobLifecycleDialog
           action={lifecycle.action}
+          active={!closed(lifecycle.job)}
           title={lifecycle.job.title}
           deadline={lifecycle.job.applicationDeadline}
           onClose={() => setLifecycle(null)}
@@ -638,6 +680,139 @@ function RecruitmentJobs({ editor }: { editor: boolean }) {
   );
 }
 
+function candidateName({ answers }: RecApplication) {
+  if (!Array.isArray(answers)) {
+    const details = answers.applicationDetails as { fullName?: unknown } | null | undefined;
+    for (const value of [details?.fullName, answers["Họ và tên"], answers["Họ tên"]]) {
+      if (typeof value === "string" && value.trim()) return value.trim();
+    }
+  }
+  return "Chưa cung cấp họ tên";
+}
+
+function CandidateProgress({
+  application,
+  busy,
+  update,
+}: {
+  application: RecApplication;
+  busy: boolean;
+  update: (next: ApplicationStatus | boolean) => void;
+}) {
+  const [status, setStatus] = useState(application.status);
+  const next = nextApplicationStatuses[application.status];
+
+  return (
+    <Card className="stack-sm">
+      <h3>Tiến trình tuyển dụng</h3>
+      {next.length ? (
+        <form className="stack-sm" onSubmit={(event) => {
+          event.preventDefault();
+          if (status !== application.status) update(status);
+        }}>
+          <label className="field">
+            <span>Trạng thái</span>
+            <select
+              value={status}
+              disabled={busy}
+              onChange={(event) => setStatus(event.target.value as ApplicationStatus)}
+            >
+              {[application.status, ...next].map((option) => (
+                <option key={option} value={option}>{applicationLabels[option]}</option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" disabled={busy || status === application.status}>
+            Lưu trạng thái
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => update(!application.shortlisted)}
+          >
+            {application.shortlisted ? "Bỏ khỏi danh sách chọn" : "Thêm vào danh sách chọn"}
+          </Button>
+        </form>
+      ) : (
+        <Badge>{applicationLabels[application.status]}</Badge>
+      )}
+    </Card>
+  );
+}
+
+function InterviewInvitationPanel({ application, company }: { application: RecApplication; company: string }) {
+  const [latest, setLatest] = useState<SentInvitation>();
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const attempt = useRef<{ file: File; fingerprint: string; key: string } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError("");
+    interviewApi.latest(application.id, controller.signal)
+      .then((value) => {
+        if (!controller.signal.aborted) setLatest(value);
+      })
+      .catch((cause) => {
+        if (!controller.signal.aborted) setError(failure(cause));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setReady(true);
+      });
+    return () => controller.abort();
+  }, [application.id, revision]);
+
+  async function send(details: InterviewDetails, file: File) {
+    const fingerprint = JSON.stringify(details);
+    if (attempt.current?.file !== file || attempt.current.fingerprint !== fingerprint) {
+      attempt.current = { file, fingerprint, key: crypto.randomUUID() };
+    }
+    setLatest(await interviewApi.send(application.id, details, file, attempt.current.key));
+  }
+
+  return (
+    <Card className="stack-sm">
+      <h3>Thư mời phỏng vấn</h3>
+      {latest ? (
+        <>
+          <Badge tone="green">Đã gửi thư mời</Badge>
+          <p className="small muted">{latest.invitation.details.subject}</p>
+          <p className="small">{formatInterviewTime(latest.invitation.details.startsAt)}</p>
+        </>
+      ) : (
+        <p className="small muted">Ứng viên sẽ nhận thư và tệp đính kèm trong mục Thông báo.</p>
+      )}
+      {error && (
+        <>
+          <p role="alert">{error}</p>
+          <Button variant="ghost" onClick={() => setRevision((value) => value + 1)}>Thử lại</Button>
+        </>
+      )}
+      <Button variant="secondary" disabled={!ready} onClick={() => {
+        attempt.current = null;
+        setOpen(true);
+      }}>
+        {latest ? "Gửi thư mời mới" : "Gửi thư mời"}
+      </Button>
+      {open && (
+        <InterviewInvitationForm
+          application={{
+            id: application.id,
+            name: candidateName(application),
+            company,
+            jobTitle: application.jobSnapshot.title || "đã ứng tuyển",
+          }}
+          submit={send}
+          onClose={() => setOpen(false)}
+          onSent={() => setOpen(false)}
+        />
+      )}
+    </Card>
+  );
+}
+
 function RecruitmentCandidates({ detail }: { detail: boolean }) {
   const params = useSearchParams();
   const state = useCompanyJobs();
@@ -651,7 +826,11 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   const applicationId = detail ? params.get("id") : null;
+  const listQuery = new URLSearchParams({ companyId: state.companyId });
+  if (jobId) listQuery.set("job", jobId);
+  const listUrl = `/company/candidates?${listQuery}`;
   useEffect(() => {
+    if (!state.result) return;
     setJobId((current) =>
       state.result?.items.some((job) => job.jobId === current)
         ? current
@@ -660,7 +839,7 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
     setPage(0);
   }, [state.result]);
   useEffect(() => {
-    if (!state.company?.canRecruit || (!jobId && !applicationId)) return;
+    if (!state.company?.canRecruit || (!applicationId && (detail || !jobId))) return;
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -681,7 +860,7 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [state.company, jobId, page, applicationId, revision]);
+  }, [state.company, jobId, page, applicationId, revision, detail]);
   const update = async (
     application: RecApplication,
     next: ApplicationStatus | boolean,
@@ -711,16 +890,64 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
       setBusy(false);
     }
   };
+  if (detail && selected) {
+    const name = candidateName(selected);
+    return (
+      <>
+        <PageHeading title="Hồ sơ ứng viên" description={selected.jobSnapshot.title} back={listUrl} />
+        <div className="detail-layout">
+          <div className="stack">
+            <Card>
+              <div className="row">
+                <Avatar name={name} size="lg" />
+                <h2>{name}</h2>
+              </div>
+              <div className="divider" />
+              <div className="between wrap">
+                <span className="muted">Ứng tuyển ngày {new Date(selected.submittedAt).toLocaleDateString("vi-VN")}</span>
+                <Badge>{applicationLabels[selected.status]}</Badge>
+              </div>
+              <div className="file-row section-gap">
+                <ApplicationCv application={selected} />
+              </div>
+            </Card>
+            <Card className="stack-sm">
+              <h3>Thông tin ứng tuyển</h3>
+              <ApplicationAnswers answers={selected.answers} />
+            </Card>
+          </div>
+          <div className="stack">
+            <CandidateProgress
+              key={`${selected.id}:${selected.version}`}
+              application={selected}
+              busy={busy}
+              update={(next) => update(selected, next)}
+            />
+            {selected.status === "INTERVIEW" && (
+              <InterviewInvitationPanel
+                key={selected.id}
+                application={selected}
+                company={selected.jobSnapshot.companyName || state.company?.name || "Doanh nghiệp"}
+              />
+            )}
+            {error && <p role="alert">{error}</p>}
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeading
-        title="Hồ sơ ứng viên"
-        description="Quản lý hồ sơ đã gửi cho các tin tuyển dụng của doanh nghiệp."
+        title={detail ? "Hồ sơ ứng viên" : "Ứng viên"}
+        description={detail ? undefined : "Theo dõi hồ sơ đã gửi cho các tin tuyển dụng của doanh nghiệp."}
+        back={detail ? listUrl : undefined}
       />
       <CompanyPicker state={state} />
       {state.company?.canRecruit && (
         <>
-          {!detail && state.result && (
+          {!detail && !!state.result?.items.length && (
             <label className="field">
               <span>Tin tuyển dụng</span>
               <select
@@ -741,10 +968,7 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
           {error && (
             <Card>
               <p role="alert">{error}</p>
-              <Button
-                variant="secondary"
-                onClick={() => setRevision((value) => value + 1)}
-              >
+              <Button variant="secondary" onClick={() => setRevision((value) => value + 1)}>
                 Thử tải lại
               </Button>
             </Card>
@@ -753,22 +977,50 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
           {!loading && !error && applications?.items.length === 0 && (
             <Empty title="Chưa có hồ sơ ứng tuyển" />
           )}
-          {applications?.items.map((application) => (
-            <Card key={application.id}>
-              <h2>{application.jobSnapshot.title || "Hồ sơ ứng tuyển"}</h2>
-              <p>Mã ứng viên: {application.candidateUserId}</p>
-              <p>
-                <Badge>{applicationLabels[application.status]}</Badge> ·{" "}
-                {new Date(application.submittedAt).toLocaleString("vi-VN")}
-              </p>
-              <Button
-                variant="secondary"
-                onClick={() => setSelected(application)}
-              >
-                Xem hồ sơ ứng viên
-              </Button>
+          {applications && applications.items.length > 0 && (
+            <Card className="no-padding recruitment-job-list section-gap">
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Ứng viên</th>
+                      <th scope="col">Vị trí</th>
+                      <th scope="col">Trạng thái</th>
+                      <th scope="col">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {applications.items.map((application) => {
+                      const name = candidateName(application);
+                      const query = new URLSearchParams(listQuery);
+                      query.set("id", application.id);
+                      return (
+                        <tr key={application.id}>
+                          <td>
+                            <div className="row">
+                              <Avatar name={name} size="sm" />
+                              <div>
+                                <strong>{name}</strong>
+                                <small>{new Date(application.submittedAt).toLocaleDateString("vi-VN")}</small>
+                              </div>
+                            </div>
+                          </td>
+                          <td data-label="Vị trí">{application.jobSnapshot.title || "Chưa có chức danh"}</td>
+                          <td data-label="Trạng thái">
+                            <Badge>{applicationLabels[application.status]}</Badge>
+                          </td>
+                          <td>
+                            <Link href={`/company/candidates/detail?${query}`}>Xem hồ sơ</Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="table-caption">{applications.total} hồ sơ</div>
             </Card>
-          ))}
+          )}
           {applications && applications.totalPages > 1 && (
             <FormActions>
               <Button
@@ -778,9 +1030,7 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
               >
                 Trang trước
               </Button>
-              <span>
-                Trang {page + 1} / {applications.totalPages}
-              </span>
+              <span>Trang {page + 1} / {applications.totalPages}</span>
               <Button
                 variant="secondary"
                 disabled={page + 1 >= applications.totalPages || loading}
@@ -793,48 +1043,8 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
           {!state.loading && !state.result?.items.length && !detail && (
             <Empty title="Chưa có tin tuyển dụng để xem ứng viên" />
           )}
+          {detail && !applicationId && <Empty title="Chưa chọn hồ sơ ứng viên" />}
         </>
-      )}
-      {selected && (
-        <Modal
-          title="Hồ sơ ứng viên"
-          onClose={() => {
-            if (!busy) setSelected(null);
-          }}
-        >
-          <h3>{selected.jobSnapshot.title || "Hồ sơ ứng tuyển"}</h3>
-          <p>Mã ứng viên: {selected.candidateUserId}</p>
-          <p>
-            <Badge>{applicationLabels[selected.status]}</Badge>
-          </p>
-          <ApplicationCv application={selected} />
-          <h3>Thông tin ứng tuyển</h3>
-          <ApplicationAnswers answers={selected.answers} />
-          {nextApplicationStatuses[selected.status].length > 0 && (
-            <FormActions>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => update(selected, !selected.shortlisted)}
-              >
-                {selected.shortlisted
-                  ? "Bỏ khỏi danh sách chọn"
-                  : "Thêm vào danh sách chọn"}
-              </Button>
-              {nextApplicationStatuses[selected.status].map((status) => (
-                <Button
-                  key={status}
-                  disabled={busy}
-                  variant={status === "REJECTED" ? "danger" : "secondary"}
-                  onClick={() => update(selected, status)}
-                >
-                  {applicationLabels[status]}
-                </Button>
-              ))}
-            </FormActions>
-          )}
-          {error && <p role="alert">{error}</p>}
-        </Modal>
       )}
     </>
   );

@@ -5,7 +5,7 @@ import {
   apiProblem,
   BodyLimitError,
   forwardJson,
-  iamOidcSession,
+  iamSession,
   noStore,
   readLimitedText,
   upstreamUrl,
@@ -20,13 +20,14 @@ const bases = () => ({
   pro: process.env.PRO_API_URL || "http://127.0.0.1:8081",
   org: process.env.ORG_API_URL || "http://127.0.0.1:8082",
   rec: process.env.REC_API_URL || "http://127.0.0.1:8083",
+  not: process.env.NOT_API_URL || "http://127.0.0.1:8088",
   search: process.env.JOB_SEARCH_API_URL || "http://127.0.0.1:8080",
 });
 
-async function readCv(request: NextRequest): Promise<ArrayBuffer> {
-  if (Number(request.headers.get("content-length")) > MAX_CV_BYTES) throw new BodyLimitError();
+async function readBinary(request: NextRequest, maxBytes: number): Promise<ArrayBuffer> {
+  if (Number(request.headers.get("content-length")) > maxBytes) throw new BodyLimitError();
   const reader = request.body?.getReader();
-  const bytes = new Uint8Array(MAX_CV_BYTES);
+  const bytes = new Uint8Array(maxBytes);
   let offset = 0;
   if (reader) {
     try {
@@ -63,30 +64,39 @@ async function proxy(request: NextRequest, context: Context) {
     if (request.method !== "GET" && request.method !== "PATCH")
       return apiProblem(405, "Phương thức không được hỗ trợ.");
   }
+  if (service === "not" && !/^me\/notifications(?:\/(?:unread|read-all|[a-f0-9-]{36}(?:\/read)?))?$/i.test(path.join("/")))
+    return apiProblem(404, "Không tìm thấy API thông báo.");
   const write = request.method !== "GET";
   const recPath = service === "rec" ? path.join("/") : "";
+  const companyLogo = service === "org" && !write && path.length === 3 &&
+    path[0] === "companies" && path[1] === "logos" && /^[a-f0-9-]{36}$/i.test(path[2]);
   const uploadCv = request.method === "POST" && recPath === "me/cvs";
+  const uploadLetter = request.method === "POST" &&
+    /^applications\/[a-f0-9-]{36}\/interview-invitations$/i.test(recPath);
+  const downloadLetter = !write && /^me\/interview-invitations\/[a-f0-9-]{36}\/attachment$/i.test(recPath);
   const downloadCv = request.method === "GET" &&
     (/^me\/cvs\/[a-f0-9-]{36}\/content$/i.test(recPath) ||
      /^applications\/[a-f0-9-]{36}\/cv$/i.test(recPath));
-  const contentType = uploadCv ? "application/octet-stream" : "application/json";
+  const contentType = uploadCv ? "application/octet-stream" : uploadLetter ? "multipart/form-data" : "application/json";
+  const requestType = request.headers.get("content-type") ?? "";
   if (
     write &&
     (!validWriteOrigin(request) ||
-      request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== contentType)
+      requestType.split(";")[0].trim().toLowerCase() !== contentType)
   )
     return apiProblem(403, "Yêu cầu không hợp lệ.");
   const token = request.cookies.get(accessCookie)?.value;
-  if ((write || service === "pro" || downloadCv || recPath === "me/cvs") && !token)
+  const jobRead = service === "search" || (service === "rec" && !write && path[0] === "jobs");
+  if ((jobRead || write || service === "pro" || service === "not" || downloadCv || downloadLetter || recPath === "me/cvs") && !token)
     return apiProblem(401, "Đăng nhập để tiếp tục thao tác này.");
   const headers = new Headers({ Accept: "application/json" });
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (token && service !== "search") headers.set("Authorization", `Bearer ${token}`);
   let body: string | ArrayBuffer | undefined;
   if (uploadCv) {
     const name = request.headers.get("X-CV-Name");
     if (!name || name.length > 3072) return apiProblem(400, "Tên tệp CV không hợp lệ.");
     try {
-      body = await readCv(request);
+      body = await readBinary(request, MAX_CV_BYTES);
     } catch (error) {
       return error instanceof BodyLimitError
         ? apiProblem(413, "Tệp CV vượt quá 5 MB.")
@@ -94,6 +104,19 @@ async function proxy(request: NextRequest, context: Context) {
     }
     headers.set("Content-Type", contentType);
     headers.set("X-CV-Name", name);
+  } else if (uploadLetter) {
+    const key = request.headers.get("Idempotency-Key");
+    if (!key || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key))
+      return apiProblem(400, "Mã gửi thư mời không hợp lệ.");
+    try {
+      body = await readBinary(request, MAX_CV_BYTES + 100_000);
+    } catch (error) {
+      return error instanceof BodyLimitError
+        ? apiProblem(413, "Tệp thư mời vượt quá 5 MB.")
+        : apiProblem(400, "Không thể đọc tệp thư mời.");
+    }
+    headers.set("Content-Type", requestType);
+    headers.set("Idempotency-Key", key);
   } else if (write) {
     try {
       body = await readLimitedText(request, 1048576);
@@ -108,8 +131,8 @@ async function proxy(request: NextRequest, context: Context) {
     if (key) headers.set("Idempotency-Key", key);
   }
   try {
-    if (token && process.env.IAM_AUTH_MODE === "oidc" && service !== "search") {
-      const session = await iamOidcSession(token);
+    if (token && (jobRead || process.env.IAM_AUTH_MODE === "oidc")) {
+      const session = await iamSession(token);
       if (session.body) await session.body.cancel();
       if (session.status === 401 || session.status === 403)
         return apiProblem(401, "Phiên đăng nhập đã hết hiệu lực.");
@@ -121,7 +144,26 @@ async function proxy(request: NextRequest, context: Context) {
       `/api/v1/${path.join("/")}`,
     );
     url.search = request.nextUrl.search;
-    if (downloadCv) {
+    if (companyLogo) {
+      const result = await fetch(url, {
+        headers: { Accept: "image/png" },
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!result.ok || result.headers.get("Content-Type") !== "image/png") {
+        if (result.body) await result.body.cancel();
+        return apiProblem(result.ok ? 502 : result.status, "Không thể tải logo doanh nghiệp.");
+      }
+      return new NextResponse(result.body, {
+        headers: {
+          ...noStore,
+          "Content-Type": "image/png",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+    if (downloadCv || downloadLetter) {
       const result = await fetch(url, {
         headers,
         redirect: "error",
@@ -130,7 +172,7 @@ async function proxy(request: NextRequest, context: Context) {
       });
       if (!result.ok) {
         if (result.body) await result.body.cancel();
-        return apiProblem(result.status, "Không thể tải tệp CV.");
+        return apiProblem(result.status, downloadLetter ? "Không thể tải tệp thư mời." : "Không thể tải tệp CV.");
       }
       const attachment = new Headers(noStore);
       attachment.set("Content-Type", "application/octet-stream");

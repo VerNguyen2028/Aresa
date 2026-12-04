@@ -4,6 +4,8 @@ export type SearchJob = {
   id: string;
   title: string;
   company: string;
+  companyLogoFileId?: string | null;
+  publishedAt?: string | null;
   location: string;
   salary: string;
   mode: string;

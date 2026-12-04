@@ -278,6 +278,20 @@
 
 .composer + .api-feed-posts { margin-top: 10px; }
 
+.api-post-card .api-post-image {
+  margin: 0;
+  width: 100%;
+  background: #edf2f7;
+}
+
+.api-post-card .api-post-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
 .post-card.api-post-card .post-actions {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

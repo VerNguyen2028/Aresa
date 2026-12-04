@@ -75,3 +75,35 @@ CREATE TABLE IF NOT EXISTS candidate_cv (
 );
 CREATE INDEX IF NOT EXISTS candidate_cv_owner_latest
     ON candidate_cv (owner_user_id, created_at DESC, file_id DESC);
+
+-- Interview letters and transactional event delivery from REC to NOT.
+CREATE TABLE IF NOT EXISTS interview_event (
+    id uuid PRIMARY KEY,
+    application_id uuid NOT NULL REFERENCES job_application (id),
+    kind text NOT NULL,
+    dedupe_key uuid NOT NULL,
+    sender_user_id uuid,
+    created_at timestamptz NOT NULL,
+    retry_at timestamptz NOT NULL DEFAULT now(),
+    delivered_at timestamptz,
+    invitation jsonb,
+    content bytea,
+    UNIQUE (application_id, kind, dedupe_key),
+    CHECK (
+        (kind = 'INTERVIEW_SELECTED' AND dedupe_key = application_id
+            AND invitation IS NULL AND content IS NULL AND sender_user_id IS NULL)
+        OR
+        (kind = 'INVITATION_SENT' AND invitation IS NOT NULL AND content IS NOT NULL
+            AND sender_user_id IS NOT NULL AND octet_length(content) BETWEEN 1 AND 5000000)
+    )
+);
+
+CREATE INDEX IF NOT EXISTS interview_event_retry_idx
+    ON interview_event (retry_at, created_at, id) WHERE delivered_at IS NULL;
+
+-- Include applications already in the interview stage when this schema is first applied.
+INSERT INTO interview_event (id, application_id, kind, dedupe_key, created_at)
+SELECT gen_random_uuid(), id, 'INTERVIEW_SELECTED', id, updated_at
+FROM job_application
+WHERE status = 'INTERVIEW'
+ON CONFLICT (application_id, kind, dedupe_key) DO NOTHING;

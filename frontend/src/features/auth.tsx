@@ -80,9 +80,8 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const { data, run, busy, toast } = useApp();
   const router = useRouter();
   const params = useSearchParams();
-  const authError = params.has("auth_error");
-  const googleUnavailable = params.get("auth_error") === "AUTH_GOOGLE_UNCONFIGURED";
-  const googleRegistrationRequired = params.get("auth_error") === "AUTH_GOOGLE_REGISTRATION_REQUIRED";
+  const authError = params.get("auth_error");
+  const googleRegistrationRequired = authError === "AUTH_GOOGLE_REGISTRATION_REQUIRED";
   const returnTo = safeReturnTo(params.get("next"));
   const companyReturnTo =
     returnTo !== null &&
@@ -93,6 +92,13 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     "member" | "company"
   >(params.get("role") === "company" || companyReturnTo ? "company" : "member");
   const adminLogin = mode === "admin";
+  const signInError: Record<string, string> = {
+    AUTH_SESSION_UNAVAILABLE: "Chưa thể xác minh phiên đăng nhập. Vui lòng thử lại sau.",
+    AUTH_GOOGLE_UNCONFIGURED: "Đăng nhập Google chưa được cấu hình. Bạn có thể dùng tên tài khoản và mật khẩu.",
+    AUTH_ACCOUNT_DISABLED: adminLogin
+      ? "Tài khoản đang bị khóa hoặc chưa được cấp quyền quản trị."
+      : "Tài khoản đang bị hạn chế truy cập. Vui lòng liên hệ quản trị viên.",
+  };
   const loginMode = mode === "login" || adminLogin;
   const companyAccount = !adminLogin && registrationRole === "company";
   const companyRegistration = mode === "register" && companyAccount;
@@ -372,8 +378,8 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                 : oidcEntry
                 ? localKeycloak
                   ? authError
-                    ? googleUnavailable
-                      ? "Đăng nhập Google chưa được cấu hình trên máy này. Bạn có thể tiếp tục bằng tên tài khoản và mật khẩu."
+                    ? Object.hasOwn(signInError, authError)
+                      ? signInError[authError]
                       : "Không thể đăng nhập. Vui lòng kiểm tra tài khoản và thử lại."
                     : "Đang mở biểu mẫu Aresa…"
                   : "Sử dụng tài khoản Google để tiếp tục vào Aresa."
@@ -481,7 +487,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               {["register", "reset"].includes(mode) && (
                 <AuthInput
                   icon={LockKeyhole}
-                  label="Nhập lại mật khẩu"
+                  label="Xác nhận mật khẩu"
                   type="password"
                   autoComplete="new-password"
                   placeholder="Nhập lại mật khẩu"

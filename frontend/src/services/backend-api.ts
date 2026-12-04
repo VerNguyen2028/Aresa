@@ -1,6 +1,6 @@
 export const apiMode = process.env.NEXT_PUBLIC_DATA_SOURCE === "api";
 
-export type ApiService = "org" | "rec" | "search" | "feed" | "pro";
+export type ApiService = "org" | "rec" | "search" | "feed" | "pro" | "not";
 export type ApiPage<T> = {
   items: T[];
   total: number;
@@ -35,7 +35,7 @@ export async function jsonRequest<T>(
 ): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
-  if (init.body && !headers.has("Content-Type"))
+  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type"))
     headers.set("Content-Type", "application/json");
   const response = await fetch(url, {
     ...init,
@@ -56,8 +56,8 @@ export async function jsonRequest<T>(
   }
   if (!response.ok) {
     const problem = body as
-      { detail?: string; error?: string; title?: string } | undefined;
-    const message = problem?.detail || problem?.error || problem?.title;
+      { detail?: string; message?: string; error?: string; title?: string } | undefined;
+    const message = problem?.detail || problem?.message || problem?.error || problem?.title;
     throw new ApiError(
       response.status,
       typeof message === "string"

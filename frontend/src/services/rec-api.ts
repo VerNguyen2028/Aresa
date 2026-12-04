@@ -135,6 +135,8 @@ export const recApi = {
     }),
   publishedJob: (jobId: string, signal?: AbortSignal) =>
     apiRequest<RecJob>("rec", `/jobs/${id(jobId)}`, { signal }),
+  applicationStatus: (jobId: string, signal?: AbortSignal) =>
+    apiRequest<{ alreadyApplied: boolean }>("rec", `/jobs/${id(jobId)}/application-status`, { signal }),
   companyJobs: (companyId: string, page = 0, signal?: AbortSignal) =>
     apiRequest<PageResult<RecJob>>(
       "rec",

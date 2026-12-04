@@ -1,13 +1,14 @@
 server:
-  port: 8083
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${PORT:8088}
 
 spring:
   application:
     name: not-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/notdb?currentSchema=public
-    username: postgres
-    password: ${POSTGRES_PASSWORD:21092004}
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:aresa_not}}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:${POSTGRES_PASSWORD:}}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -38,5 +39,11 @@ springdoc:
 
 app:
   notification:
+    jwt-issuer: ${JWT_ISSUER_URI:}
+    jwt-audience: ${JWT_AUDIENCE:aresa-api}
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    jwt-hmac-secret: ${JWT_HMAC_SECRET_BASE64:}
+    event-token: ${NOT_EVENT_TOKEN:}
+    rabbit-enabled: ${NOT_RABBIT_ENABLED:false}
     max-retries: 5
     otp-resend-guard: true

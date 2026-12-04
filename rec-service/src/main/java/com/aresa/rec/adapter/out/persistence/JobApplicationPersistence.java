@@ -30,18 +30,23 @@ class JobApplicationPersistence implements JobApplications {
     }
 
     @Override
+    public Optional<JobApplication> lock(UUID id) {
+        return repository.lock(id).map(JobApplicationEntity::toDomain);
+    }
+
+    @Override
     public Optional<JobApplication> findByApplicant_IdAndIdempotencyKey(UUID applicantId, String key) {
         return repository.findByApplicant_IdAndIdempotencyKey(applicantId, key).map(JobApplicationEntity::toDomain);
     }
 
     @Override
-    public boolean existsByApplicant_IdAndJob_JobId(UUID applicantId, UUID jobId) {
-        return repository.existsByApplicant_IdAndJob_JobId(applicantId, jobId);
+    public boolean existsByApplicant_CandidateUserIdAndJob_JobId(UUID candidateId, UUID jobId) {
+        return repository.existsByApplicant_CandidateUserIdAndJob_JobId(candidateId, jobId);
     }
 
     @Override
-    public boolean existsByApplicant_IdAndJob_JobIdAndStatusNot(UUID applicantId, UUID jobId, ApplicationStatus status) {
-        return repository.existsByApplicant_IdAndJob_JobIdAndStatusNot(applicantId, jobId, status);
+    public boolean existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(UUID candidateId, UUID jobId, ApplicationStatus status) {
+        return repository.existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(candidateId, jobId, status);
     }
 
     @Override

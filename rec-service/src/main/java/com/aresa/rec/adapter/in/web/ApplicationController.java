@@ -6,8 +6,12 @@ import com.aresa.rec.adapter.in.web.dto.ApplyRequest;
 import com.aresa.rec.adapter.in.web.dto.ShortlistRequest;
 import com.aresa.rec.adapter.in.web.dto.WithdrawRequest;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -15,10 +19,15 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1")
+@SecurityRequirement(name = "bearerAuth")
 public class ApplicationController {
     private final RecruitmentUseCases service;
     public ApplicationController(RecruitmentUseCases service) { this.service = service; }
 
+    @Operation(summary = "Nộp hồ sơ ứng tuyển",
+            description = "Gửi lại cùng Idempotency-Key và cùng nội dung để nhận kết quả của lần nộp trước.")
+    @ApiResponse(responseCode = "200", description = "Hồ sơ đã được tiếp nhận.", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "Tin ngừng nhận hồ sơ, đã hết hạn, đã ứng tuyển hoặc khóa nộp bị trùng.")
     @PostMapping("/jobs/{jobId}/applications")
     public ApplicationResponse apply(@PathVariable UUID jobId, @RequestHeader("Idempotency-Key") String key,
             @Valid @RequestBody ApplyRequest request, @AuthenticationPrincipal Jwt jwt) {
@@ -30,6 +39,11 @@ public class ApplicationController {
             @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
         return service.jobApplications(jobId, JwtActor.from(jwt), page, size);
+    }
+
+    @GetMapping("/jobs/{jobId}/application-status")
+    public Map<String, Boolean> applicationStatus(@PathVariable UUID jobId, @AuthenticationPrincipal Jwt jwt) {
+        return Map.of("alreadyApplied", service.alreadyApplied(jobId, JwtActor.from(jwt)));
     }
 
     @GetMapping("/applications/mine")

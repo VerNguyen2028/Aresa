@@ -35,6 +35,7 @@ const Notifications = dynamic(
   () => import("./community").then((m) => m.Notifications),
   { loading: Skeleton },
 );
+const ApiInterviewInbox = dynamic(() => import("./api-interview-inbox"), { loading: Skeleton });
 const Company = dynamic(() => import("./company"), { loading: Skeleton });
 const ApiCompanyPosts = dynamic(() => import("./api-feed").then((m) => m.ApiCompanyPosts), {
   loading: Skeleton,
@@ -92,7 +93,7 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
     network: Network,
     "network-person": PersonProfile,
     messages: Messages,
-    notifications: Notifications,
+    notifications: apiMode ? ApiInterviewInbox : Notifications,
     company: apiMode ? ApiCompany : Company,
     "company-posts": apiMode ? ApiCompanyPosts : CompanyPosts,
     "company-verification": apiMode

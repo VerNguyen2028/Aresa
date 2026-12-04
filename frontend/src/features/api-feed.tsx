@@ -243,6 +243,7 @@ function ApiPostCard({
               ? post.authorName.replace(/\s+\(Demo\)$/i, "")
               : post.authorName
           }
+          src={post.authorLogoUrl ?? undefined}
           square={!!post.companyId}
         />
         <div className="grow">
@@ -270,6 +271,18 @@ function ApiPostCard({
       <div className="post-body">
         <p className="post-content">{post.body}</p>
       </div>
+      {post.imageUrl && (
+        <figure className="api-post-image">
+          <img
+            src={post.imageUrl}
+            alt={post.imageAlt ?? ""}
+            width={1200}
+            height={800}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      )}
       <div className="post-count">
         <span>
           <i className="like-dot">

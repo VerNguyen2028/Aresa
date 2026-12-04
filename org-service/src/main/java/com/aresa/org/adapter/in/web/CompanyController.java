@@ -15,6 +15,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,6 +43,9 @@ public class CompanyController {
 
     @GetMapping("/{companyId}")
     public CompanyResponse get(@PathVariable UUID companyId) { return service.get(companyId); }
+
+    @GetMapping(value = "/logos/{fileId}", produces = MediaType.IMAGE_PNG_VALUE)
+    public byte[] publicLogo(@PathVariable UUID fileId) { return service.publicLogo(fileId); }
 
     @GetMapping("/managed/list")
     public PageResponse<CompanyManagementResponse> managedCompanies(

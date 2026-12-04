@@ -43,6 +43,10 @@ public class CompanyService implements CompanyUseCases {
         return companies.findVerified(page, size).map(CompanyResponse::from);
     }
 
+    public byte[] publicLogo(UUID fileId) {
+        return companies.findPublicLogo(fileId).orElseThrow(() -> new OrgException(404, "Không tìm thấy logo doanh nghiệp."));
+    }
+
     public CompanyResponse get(UUID companyId) {
         return CompanyResponse.from(company(companyId, false));
     }

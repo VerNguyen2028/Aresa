@@ -19,7 +19,7 @@
   color: var(--accent-dark);
   font-size: 17px;
 }
-.workspace-header-label span {
+.workspace-header-label > span {
   color: var(--muted);
   font-size: 15px;
   overflow: hidden;
@@ -74,7 +74,7 @@
     overflow-y: auto;
     z-index: 35;
   }
-  .workspace-header-label span {
+  .workspace-header-label > span {
     max-width: 150px;
   }
 }
@@ -87,7 +87,7 @@
   .workspace-header-label strong {
     font-size: 15px;
   }
-  .workspace-header-label span {
+  .workspace-header-label > span {
     max-width: 120px;
     font-size: 13px;
   }
@@ -96,7 +96,7 @@
   }
 }
 @media (max-width: 400px) {
-  .workspace-header-label span {
+  .workspace-header-label > span {
     display: none;
   }
   .workspace-header-label strong {
@@ -116,4 +116,24 @@
   .workspace-grid .stat-card strong {
     margin-top: 0;
   }
+}
+
+.workspace-company-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.workspace-company-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-company-title .avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: .75rem;
 }

@@ -2,7 +2,6 @@ package com.aresa.core.application;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -82,18 +81,14 @@ public class NotificationService implements NotificationUseCase {
     @Transactional(readOnly = true)
     @Override
     public List<Notification> inbox(UUID ownerId) {
-        return notifications.findByRecipientIdOrderByCreatedAtDesc(ownerId);
+        return notifications.findByRecipientIdAndDismissedAtIsNullOrderByCreatedAtDescIdDesc(ownerId);
     }
 
     /** Đánh dấu đã đọc, chỉ chủ inbox, lặp lại no-op (NOT-X03). */
     @Transactional
     @Override
     public Notification markRead(UUID ownerId, UUID id) {
-        Notification n = notifications.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Thong bao khong ton tai"));
-        if (!n.getRecipientId().equals(ownerId)) {
-            throw new ForbiddenException("Khong duoc doc inbox cua nguoi khac");
-        }
+        Notification n = visibleNotice(ownerId, id);
         if (n.getReadAt() == null) {
             n.setReadAt(Instant.now());
             if ("QUEUED".equals(n.getStatus())) {
@@ -101,6 +96,31 @@ public class NotificationService implements NotificationUseCase {
             }
         }
         return notifications.save(n);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean hasUnread(UUID ownerId) {
+        return notifications.existsByRecipientIdAndDismissedAtIsNullAndReadAtIsNull(ownerId);
+    }
+
+    @Transactional
+    @Override
+    public void readAll(UUID ownerId) {
+        notifications.markAllRead(ownerId, Instant.now());
+    }
+
+    @Transactional
+    @Override
+    public void dismiss(UUID ownerId, UUID id) {
+        var notice = visibleNotice(ownerId, id);
+        notice.setDismissedAt(Instant.now());
+        notifications.save(notice);
+    }
+
+    private Notification visibleNotice(UUID ownerId, UUID id) {
+        return notifications.findByIdAndRecipientIdAndDismissedAtIsNull(id, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông báo."));
     }
 
     /** Đổi cấu hình kênh, nhóm security không cho tắt (NOT-X03). */

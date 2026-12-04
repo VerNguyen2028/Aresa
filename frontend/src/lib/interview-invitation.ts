@@ -67,8 +67,16 @@ export function noticeBelongsToSession(
   );
 }
 
-export function getInterviewInvitationError(
-  input: InterviewInvitationInput,
+export function formatInterviewTime(value: string): string {
+  return new Date(value).toLocaleString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    dateStyle: "full",
+    timeStyle: "short",
+  });
+}
+
+export function getInterviewDetailsError(
+  input: Omit<InterviewInvitationInput, "attachment">,
 ): string | undefined {
   if (
     !input ||
@@ -81,7 +89,7 @@ export function getInterviewInvitationError(
       "message",
     ].some(
       (field) =>
-        typeof input[field as keyof InterviewInvitationInput] !== "string",
+        typeof input[field as keyof typeof input] !== "string",
     )
   )
     return "Thông tin thư mời không hợp lệ.";
@@ -112,5 +120,8 @@ export function getInterviewInvitationError(
     return "Vui lòng nhập thông tin liên hệ, tối đa 200 ký tự.";
   if (!input.message.trim() || input.message.trim().length > 5000)
     return "Vui lòng nhập nội dung thư mời, tối đa 5.000 ký tự.";
-  return getInterviewAttachmentError(input.attachment);
+}
+
+export function getInterviewInvitationError(input: InterviewInvitationInput): string | undefined {
+  return getInterviewDetailsError(input) ?? getInterviewAttachmentError(input.attachment);
 }

@@ -21,6 +21,8 @@ import { recApi, screeningQuestion } from "@/services/rec-api";
 import { orgApi } from "@/services/org-api";
 import type { Job } from "@/types";
 import { JobCard } from "./jobs";
+import { useApp } from "@/components/provider";
+import { companyLogoUrl } from "@/lib/company-logo";
 import JobDetail from "./job-detail";
 import "./jobs.css";
 import "./api-jobs.css";
@@ -28,6 +30,8 @@ import "./api-jobs.css";
 function preview(job: SearchJob): Job {
   return {
     ...job,
+    companyLogoUrl: companyLogoUrl(job.companyLogoFileId),
+    postedAt: job.publishedAt ?? undefined,
     initials: job.company.slice(0, 2),
     color: "blue",
     requirements: "",
@@ -48,12 +52,14 @@ function ApiJobDetail({
   id: string;
   embedded?: boolean;
 }) {
-  const [job, setJob] = useState<Job>();
+  const { data } = useApp();
+  const candidateEmail = data.session?.role === "member" ? data.session.email : undefined;
+  const [result, setResult] = useState<{ job: Job; applied: boolean }>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setJob(undefined);
+    setResult(undefined);
     setError("");
     if (!/^[0-9a-f-]{36}$/i.test(id)) {
       setError("Tin này chưa có dữ liệu tuyển dụng để ứng tuyển.");
@@ -61,10 +67,16 @@ function ApiJobDetail({
     }
     (async () => {
       const source = await recApi.publishedJob(id, controller.signal);
-      const company = await orgApi.get(source.companyId, controller.signal);
+      const [company, status] = await Promise.all([
+        orgApi.get(source.companyId, controller.signal),
+        candidateEmail
+          ? recApi.applicationStatus(id, controller.signal)
+          : Promise.resolve({ alreadyApplied: false }),
+      ]);
       if (controller.signal.aborted) return;
-      setJob({
+      const job: Job = {
         id: source.jobId,
+        companyLogoUrl: companyLogoUrl(company.logoFileId),
         companySlug: source.companyId,
         title: source.title,
         company: company.name,
@@ -90,7 +102,8 @@ function ApiJobDetail({
         match: 0,
         questions: source.screeningQuestions.map(screeningQuestion),
         criteria: "",
-      });
+      };
+      setResult({ job, applied: status.alreadyApplied });
     })().catch((reason) => {
       if (!controller.signal.aborted)
         setError(
@@ -98,7 +111,7 @@ function ApiJobDetail({
         );
     });
     return () => controller.abort();
-  }, [id, attempt]);
+  }, [id, attempt, candidateEmail]);
   if (error)
     return (
       <Card>
@@ -113,13 +126,13 @@ function ApiJobDetail({
         />
       </Card>
     );
-  if (!job)
+  if (!result)
     return (
       <div role="status" aria-label="Đang tải chi tiết công việc">
         <Skeleton />
       </div>
     );
-  return <JobDetail job={job} embedded={embedded} />;
+  return <JobDetail job={result.job} alreadyApplied={result.applied} embedded={embedded} />;
 }
 
 export default function ApiJobs({ mode }: { mode?: string }) {

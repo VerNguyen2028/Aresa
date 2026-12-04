@@ -1,54 +1,64 @@
 package com.aresa.adapter.inbound.http;
 
-import java.util.Map;
-import java.util.UUID;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.aresa.common.ApiResponse;
 import com.aresa.core.model.Notification;
 import com.aresa.core.port.in.NotificationUseCase;
+import com.aresa.exception.ForbiddenException;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.*;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
-
-/** API nội bộ cho IAM/domain gọi sang NOT (không chờ trong transaction nghiệp vụ). */
 @RestController
 @RequestMapping("/internal/notifications")
-@RequiredArgsConstructor
-@Tag(name = "Notification internal", description = "API nội bộ NOT")
 public class InternalNotificationController {
-
     private final NotificationUseCase service;
+    private final byte[] token;
 
-    /** Nhận lệnh gửi cảnh báo bảo mật từ IAM, queue ưu tiên (NOT-X01). */
+    public InternalNotificationController(NotificationUseCase service,
+                                          @Value("${app.notification.event-token}") String token) {
+        this.service = service;
+        this.token = token.getBytes(StandardCharsets.UTF_8);
+    }
+
     @PostMapping("/security-deliveries")
-    @Operation(summary = "Security delivery: nhận eventId + địa chỉ cũ/mới từ IAM, không rollback credential khi lỗi gửi")
-    public ResponseEntity<ApiResponse<Notification>> security(@RequestBody Map<String, Object> body) {
-        UUID eventId = UUID.fromString(body.get("eventId").toString());
-        UUID recipientId = UUID.fromString(body.get("recipientId").toString());
-        String channel = String.valueOf(body.getOrDefault("channel", "EMAIL"));
-        String title = String.valueOf(body.getOrDefault("title", "Canh bao bao mat"));
-        Notification n = service.ingest(eventId, "AccountSecurityChanged", recipientId,
-                channel, "v1", "security", null, title);
-        return ResponseEntity.ok(ApiResponse.ok(n));
+    public ApiResponse<Notification> security(@RequestHeader(value = "X-Service-Token", required = false) String credential,
+                                               @Valid @RequestBody SecurityDelivery request) {
+        authorize(credential);
+        String channel = request.channel() == null ? "EMAIL" : request.channel();
+        String title = request.title() == null ? "Cảnh báo bảo mật" : request.title();
+        return ApiResponse.ok(service.ingest(request.eventId(), "AccountSecurityChanged", request.recipientId(),
+                channel, "v1", "security", null, title));
     }
 
-    /** Nhận event nghiệp vụ chung từ các owner qua broker/gateway nội bộ (NOT-X01). */
     @PostMapping("/ingest")
-    @Operation(summary = "Ingest event: dedupe eventId, loại event bị cấm, lưu inbox rồi worker gửi dần")
-    public ResponseEntity<ApiResponse<Notification>> ingest(@RequestBody Map<String, Object> body) {
-        UUID eventId = UUID.fromString(body.get("eventId").toString());
-        String eventType = String.valueOf(body.getOrDefault("eventType", "Generic"));
-        UUID recipientId = UUID.fromString(body.get("recipientId").toString());
-        String channel = String.valueOf(body.getOrDefault("channel", "INAPP"));
-        String title = String.valueOf(body.getOrDefault("title", ""));
-        Notification n = service.ingest(eventId, eventType, recipientId, channel, "v1", eventType, null, title);
-        return ResponseEntity.ok(ApiResponse.ok(n));
+    public ApiResponse<Notification> ingest(@RequestHeader(value = "X-Service-Token", required = false) String credential,
+                                             @Valid @RequestBody IngestEvent request) {
+        authorize(credential);
+        String channel = request.channel() == null ? "INAPP" : request.channel();
+        return ApiResponse.ok(service.ingest(request.eventId(), request.eventType(), request.recipientId(),
+                channel, "v1", request.eventType(), request.resourceId(), request.title()));
     }
+
+    private void authorize(String credential) {
+        if (token.length < 32 || credential == null
+                || !MessageDigest.isEqual(token, credential.getBytes(StandardCharsets.UTF_8))) {
+            throw new ForbiddenException("Yêu cầu phải đến từ dịch vụ được phép.");
+        }
+    }
+
+    public record IngestEvent(@NotNull UUID eventId, @NotNull UUID recipientId,
+                              @NotBlank @Size(max = 64) String eventType, UUID resourceId,
+                              @Pattern(regexp = "INAPP|EMAIL") String channel,
+                              @NotBlank @Size(max = 500) String title) {}
+
+    public record SecurityDelivery(@NotNull UUID eventId, @NotNull UUID recipientId,
+                                   @Pattern(regexp = "INAPP|EMAIL") String channel,
+                                   @Size(max = 500) String title) {}
 }

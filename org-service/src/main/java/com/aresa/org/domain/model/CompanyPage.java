@@ -39,6 +39,9 @@ public class CompanyPage {
     }
 
     public void updateProfile(CompanyProfile profile, Instant now) {
+        var currentProfile = new CompanyProfile(slug, name, description, industry, location, logoFileId, coverFileId,
+                contactEmail, contactPhone, website, followEnabled, messagingEnabled);
+        if (currentProfile.equals(profile)) return;
         slug = profile.slug();
         name = profile.name();
         description = profile.description();

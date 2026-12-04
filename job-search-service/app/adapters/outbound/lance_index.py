@@ -18,7 +18,7 @@ from app.domain.text import document_text, normalize
 
 FIELDS = {"title_text": 12, "skills_text": 8, "keywords_text": 5,
           "company_text": 3, "location_text": 2, "description_text": 1}
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def literal(value: str) -> str:
@@ -43,6 +43,7 @@ class SearchRepository:
                 or manifest["source"] != settings.source_identity):
             raise RuntimeError("Search snapshot configuration changed; run python -m app.indexer")
         self.generation = manifest["table"]
+        self.catalog_digest = manifest.get("catalog_digest")
         self.table = self.db.open_table(self.generation)
 
     def check_available(self) -> None:
@@ -61,7 +62,7 @@ class SearchRepository:
             if old["schema"] == SCHEMA_VERSION and old["embedding"] == fingerprint:
                 previous = db.open_table(old["table"])
         columns = [pa.field(name, pa.string(), nullable=False) for name in
-                   ["id", "sort_title", "payload", "source_hash", "location_norm", "mode_norm", "prefix_text", *FIELDS]]
+                   ["id", "sort_title", "sort_published", "payload", "source_hash", "location_norm", "mode_norm", "prefix_text", *FIELDS]]
         if embedding:
             columns.append(pa.field("vector", pa.list_(pa.float32(), embedding.dimensions), nullable=False))
         schema = pa.schema(columns)
@@ -91,7 +92,8 @@ class SearchRepository:
                 record = dict(zip(FIELDS, map(normalize, values)))
                 words = set(" ".join(record[name] for name in list(FIELDS)[:5]).split())
                 prefixes = {word[:n] for word in words for n in range(1, min(len(word), 24) + 1)}
-                record.update(id=job.id, sort_title=normalize(job.title), payload=job.model_dump_json(),
+                record.update(id=job.id, sort_title=normalize(job.title), sort_published=job.publishedAt or "",
+                              payload=job.model_dump_json(),
                               source_hash=hashes[i], location_norm=normalize(job.location),
                               mode_norm=job.mode.casefold(), prefix_text=" ".join(sorted(prefixes)))
                 if embedding:
@@ -105,7 +107,9 @@ class SearchRepository:
             pending.clear()
 
         # Readers keep their old snapshot if parsing, inference or indexing fails.
+        catalog_digest = hashlib.sha256()
         for entry in catalog.entries():
+            catalog_digest.update(entry.model_dump_json().encode("utf-8") + b"\n")
             if not entry.published:
                 flush()
                 table.delete(f"id = {literal(entry.job.id)}")
@@ -124,7 +128,8 @@ class SearchRepository:
             table.create_index("vector", config=HnswSq(distance_type="cosine",
                                num_partitions=min(256, count // 256, max(1, int(math.sqrt(count))))), replace=True)
         manifest = {"schema": SCHEMA_VERSION, "table": generation, "embedding": fingerprint,
-                    "source": settings.source_identity, "count": count}
+                    "source": settings.source_identity, "count": count,
+                    "catalog_digest": catalog_digest.hexdigest()}
         temporary = settings.index_path / ("manifest-" + uuid.uuid4().hex + ".tmp")
         temporary.write_text(json.dumps(manifest), encoding="utf-8")
         os.replace(temporary, manifest_path)
@@ -190,14 +195,18 @@ class SearchRepository:
         total = self.table.count_rows(predicate)
         offset = page * size if after_key is None else 0
         if after_key is not None:
-            title, job_id = json.loads(after_key)
-            predicate += f" AND (sort_title > {literal(title)} OR (sort_title = {literal(title)} AND id > {literal(job_id)}))"
+            published, title, job_id = map(literal, json.loads(after_key))
+            predicate += (f" AND (sort_published < {published} OR (sort_published = {published} AND "
+                          f"(sort_title > {title} OR (sort_title = {title} AND id > {job_id}))))")
         if page * size >= total:
             return [], total, None
         if offset > 10_000:
             raise ValueError("Use nextCursor to continue beyond 10000 results")
-        rows = self.table.search().where(predicate).order_by([ColumnOrdering(column_name="sort_title"),
-                    ColumnOrdering(column_name="id")]).select(["id", "sort_title", "payload"]) \
+        rows = self.table.search().where(predicate).order_by([
+                    ColumnOrdering(column_name="sort_published", ascending=False),
+                    ColumnOrdering(column_name="sort_title"), ColumnOrdering(column_name="id")
+                    ]).select(["id", "sort_published", "sort_title", "payload"]) \
                     .offset(offset).limit(size).to_list()
-        key = json.dumps([rows[-1]["sort_title"], rows[-1]["id"]], ensure_ascii=False) if rows else None
+        key = json.dumps([rows[-1]["sort_published"], rows[-1]["sort_title"], rows[-1]["id"]],
+                         ensure_ascii=False) if rows else None
         return [Job.model_validate_json(row["payload"]) for row in rows], total, key

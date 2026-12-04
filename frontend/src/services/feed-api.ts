@@ -10,6 +10,9 @@ export type FeedPost = {
   comments: number;
   liked: boolean;
   own: boolean;
+  authorLogoUrl?: string | null;
+  imageUrl?: string | null;
+  imageAlt?: string | null;
 };
 
 export type FeedComment = {

@@ -119,6 +119,8 @@ class CatalogRepository:
                     description = "\n\n".join(text for text in texts if text).encode("utf-16-le")[:100_000].decode("utf-16-le", errors="ignore")
                     yield CatalogEntry.model_validate({
                         "job": {"id": job_id, "title": value["title"], "company": organization["name"],
+                                "companyLogoFileId": _uuid(organization["logoFileId"]) if organization.get("logoFileId") else None,
+                                "publishedAt": value.get("publishedAt"),
                                 "location": value["location"] if value["location"] is not None else "",
                                 "salary": "", "mode": mode, "level": "",
                                 "skills": value["skills"], "description": description, "demo": False},

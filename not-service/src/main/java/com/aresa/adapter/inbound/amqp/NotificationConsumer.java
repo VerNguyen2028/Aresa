@@ -1,6 +1,7 @@
 package com.aresa.adapter.inbound.amqp;
 
 import java.util.Map;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import java.util.UUID;
 
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
  * Không log CV/token/nội dung nhạy cảm, chỉ log eventId/type.
  */
 @Component
+@ConditionalOnProperty(prefix = "app.notification", name = "rabbit-enabled", havingValue = "true")
 @RequiredArgsConstructor
 @Slf4j
 public class NotificationConsumer {

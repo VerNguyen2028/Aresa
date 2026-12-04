@@ -8,7 +8,8 @@ public final class Feed {
     private Feed() {}
 
     public record Post(UUID id, UUID companyId, String authorName, String body,
-                       Instant publishedAt, long likes, long comments, boolean liked, boolean own) {}
+                       Instant publishedAt, long likes, long comments, boolean liked, boolean own,
+                       String authorLogoUrl, String imageUrl, String imageAlt) {}
 
     public record Comment(UUID id, String authorName, String body, Instant createdAt) {}
 

@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -14,6 +15,9 @@ from app.application.ports import SearchUseCases
 from app.application.search import SearchInputError, SearchService, SearchUnavailable
 
 
+log = logging.getLogger(__name__)
+
+
 def problem(status, detail, path):
     titles = {400: "Bad Request", 403: "Forbidden", 404: "Not Found", 503: "Service Unavailable"}
     return JSONResponse(status_code=status, media_type="application/problem+json",
@@ -27,15 +31,41 @@ def create_app(settings: Settings | None = None, service: SearchUseCases | None 
     @asynccontextmanager
     async def lifespan(application):
         repository = None
+        stop_refresh = asyncio.Event()
+        refresh_task = None
         if service is None:
-            from app.indexer import open_index
+            from app.indexer import open_index, refresh_rec_index
             repository = await asyncio.to_thread(open_index, settings)
             application.state.service = SearchService(repository, settings)
+
+            if settings.catalog_source == "rec-api":
+                async def refresh_catalog():
+                    nonlocal repository
+                    while not stop_refresh.is_set():
+                        try:
+                            updated = await asyncio.to_thread(refresh_rec_index, settings, repository)
+                            if updated is not repository:
+                                # Requests already in progress retain their immutable snapshot.
+                                application.state.service = SearchService(updated, settings)
+                                repository = updated
+                                log.info("REC/ORG search snapshot updated: %s", updated.generation)
+                        except Exception as error:
+                            log.warning("REC/ORG search refresh failed (%s); keeping current snapshot",
+                                        type(error).__name__)
+                        try:
+                            await asyncio.wait_for(stop_refresh.wait(), settings.rec_refresh_interval_seconds)
+                        except TimeoutError:
+                            pass
+
+                refresh_task = asyncio.create_task(refresh_catalog())
         else:
             application.state.service = service
         try:
             yield
         finally:
+            stop_refresh.set()
+            if refresh_task is not None:
+                await refresh_task
             if repository is not None and callable(getattr(repository, "close", None)):
                 repository.close()
 

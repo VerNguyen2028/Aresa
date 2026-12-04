@@ -41,4 +41,5 @@ public class Notification {
 
     private Instant createdAt;
     private Instant readAt;
+    private Instant dismissedAt;
 }

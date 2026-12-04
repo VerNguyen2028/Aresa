@@ -40,6 +40,7 @@ export type Post = {
 };
 export type Job = {
   id: string;
+  companyLogoUrl?: string;
   companySlug?: string;
   postedAt?: string;
   featured?: boolean;

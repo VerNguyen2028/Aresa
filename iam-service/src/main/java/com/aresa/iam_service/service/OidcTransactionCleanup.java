@@ -1,6 +1,7 @@
 package com.aresa.iam_service.service;
 
 import com.aresa.iam_service.repository.AuthRepository;
+import com.aresa.iam_service.repository.SessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -17,15 +18,18 @@ import java.time.Duration;
 public class OidcTransactionCleanup {
     private static final Logger log = LoggerFactory.getLogger(OidcTransactionCleanup.class);
     private final AuthRepository auth;
+    private final SessionRepository sessions;
 
-    public OidcTransactionCleanup(AuthRepository auth) {
+    public OidcTransactionCleanup(AuthRepository auth, SessionRepository sessions) {
         this.auth = auth;
+        this.sessions = sessions;
     }
 
     @Scheduled(initialDelayString = "PT1M", fixedDelayString = "${iam.oidc-transaction-cleanup-interval:PT15M}")
     public void purge() {
         try {
             int deleted = auth.deleteExpired(Duration.ofHours(1));
+            sessions.clearExpiredLogoutHints();
             if (deleted > 0) {
                 log.debug("Deleted {} expired OIDC transactions", deleted);
             }

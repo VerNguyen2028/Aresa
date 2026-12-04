@@ -20,7 +20,9 @@ export function GET(request: NextRequest) {
     const response = NextResponse.redirect(destination, 307);
     if (localLogin) {
       // Presentation preference for the hosted form. IAM uses its own OIDC transaction for authorization.
-      const view = entry && ["admin", "register", "company", "company-login"].includes(entry) ? entry : "login";
+      const view = googleEntry || (entry && ["admin", "register", "company", "company-login"].includes(entry))
+        ? entry
+        : "login";
       response.cookies.set("aresa_auth_view", view, {
         path: "/realms/aresa-iam/",
         sameSite: "lax",

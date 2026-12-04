@@ -24,14 +24,28 @@ class RecruitmentServiceTests {
     private final Applicants applicants = mock(Applicants.class);
     private final JobApplications applications = mock(JobApplications.class);
     private final RecruitmentAccess org = mock(RecruitmentAccess.class);
+    private final InterviewEvents interviewEvents = mock(InterviewEvents.class);
     private final JsonMapper mapper = JsonMapper.builder().build();
     private final RecruitmentService service = new RecruitmentService(jobs, applicants, applications, org, mapper,
-            mock(com.aresa.rec.application.port.out.CandidateCvStore.class));
+            mock(com.aresa.rec.application.port.out.CandidateCvStore.class), interviewEvents);
     private final UUID companyId = UUID.randomUUID();
     private final Actor candidate = new Actor(UUID.randomUUID(), Set.of("member"), "candidate-token");
     private final Actor recruiter = new Actor(UUID.randomUUID(), Set.of("company"), "company-token");
     private Applicant applicant;
     private Job job;
+
+    @Test
+    void enteringInterviewQueuesExactlyOneEvent() {
+        var application = application();
+        when(applications.load(application.getId())).thenReturn(Optional.of(application));
+        when(applications.store(application)).thenReturn(application);
+        var request = new ApplicationStatusRequest(application.getVersion(), ApplicationStatus.INTERVIEW);
+
+        assertEquals(ApplicationStatus.INTERVIEW, service.applicationStatus(application.getId(), request, recruiter).status());
+        assertEquals(ApplicationStatus.INTERVIEW, service.applicationStatus(application.getId(), request, recruiter).status());
+
+        verify(interviewEvents).recordSelection(eq(application.getId()), any());
+    }
 
     @BeforeEach
     void fixture() {
@@ -173,7 +187,7 @@ class RecruitmentServiceTests {
     void existingApplicationPreventsApplyingTwiceWithDifferentKeys() {
         readyForNewApplication();
         job.publish(Instant.now());
-        when(applications.existsByApplicant_IdAndJob_JobId(applicant.getId(), job.getJobId())).thenReturn(true);
+        when(applications.existsByApplicant_CandidateUserIdAndJob_JobId(applicant.getCandidateUserId(), job.getJobId())).thenReturn(true);
         assertEquals(409, assertThrows(BusinessException.class, () -> service.apply(job.getJobId(), "new-key", apply(), candidate)).status());
         verify(applications, never()).store(any());
     }
@@ -278,12 +292,29 @@ class RecruitmentServiceTests {
     }
 
     @Test
-    void onlyClosedJobsCanBeRenewedRepostedOrDeletedAndVersionsAreChecked() {
+    void renewalExtendsAnActiveJobWithoutChangingItsPostedDate() {
+        job.publish(Instant.now().minusSeconds(120));
+        var published = job.getPublishedAt();
+        var deadline = job.getApplicationDeadline().plusSeconds(3600);
+        when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
+        when(jobs.store(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.renew(job.getJobId(), new JobDeadlineRequest(deadline, 2L), recruiter);
+
+        assertEquals(job.getJobId(), result.jobId());
+        assertEquals(published, result.publishedAt());
+        assertEquals(deadline, result.applicationDeadline());
+        assertEquals(JobStatus.PUBLISHED, result.status());
+        verifyNoInteractions(applications);
+    }
+
+    @Test
+    void renewalRejectsDraftsAndRepostAndDeleteStillRequireClosure() {
         when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
         var future = new JobDeadlineRequest(Instant.now().plusSeconds(7200), 2L);
-        job.publish(Instant.now());
         assertEquals(409, assertThrows(BusinessException.class,
                 () -> service.renew(job.getJobId(), future, recruiter)).status());
+        job.publish(Instant.now());
         assertEquals(409, assertThrows(BusinessException.class,
                 () -> service.repost(job.getJobId(), future, recruiter)).status());
         assertEquals(409, assertThrows(BusinessException.class,

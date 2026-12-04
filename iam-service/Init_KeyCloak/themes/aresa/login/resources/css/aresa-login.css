@@ -6,9 +6,14 @@
   font-display: swap;
 }
 
-html.login-pf:has(.aresa-visual),
-.login-pf body:has(.aresa-visual) {
+html.login-pf:has(.aresa-visual) {
+  min-height: 100%;
+  height: auto;
   background: radial-gradient(ellipse at 100% 0%, #e3f4ff 0, transparent 56%), #fbfdff;
+}
+
+.login-pf body:has(.aresa-visual) {
+  background: transparent;
   color: #17233b;
   font: 16px/1.5 Inter, Arial, sans-serif;
 }
@@ -90,8 +95,30 @@ body:has(.aresa-visual) .card-pf {
   line-height: 1.7;
 }
 
+body:has(.aresa-visual) .login-pf-header {
+  margin-bottom: 24px;
+}
+
+body:has(.aresa-visual) .login-pf-header > div:has(> div.subtitle) {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+
+body:has(.aresa-visual) .login-pf-header :is(div.subtitle, .col-md-10) {
+  width: 100%;
+  padding-inline: 0;
+}
+
+body:has(.aresa-visual) .login-pf-header .subtitle {
+  margin: 0;
+  color: #54657a;
+  font-size: 13px;
+  text-align: left;
+}
+
 body:has(.aresa-visual) #kc-page-title {
-  margin: 0 0 28px;
+  margin: 0;
   color: #17233b;
   text-align: left;
   font: 700 clamp(28px, 2.8vw, 38px)/1.2 Inter, Arial, sans-serif;
@@ -170,6 +197,7 @@ body:has(.aresa-visual) #password:focus-visible {
 
 @media (max-width: 900px) {
   body:has(.aresa-visual) .login-pf-page {
+    align-items: flex-start;
     margin-left: 0;
     padding: 28px 20px;
   }
@@ -203,10 +231,33 @@ body:has(.aresa-visual) #kc-register-form input:not([type="checkbox"], [type="hi
   font: inherit;
 }
 
+body:has(.aresa-visual) #kc-register-form .pf-c-input-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  align-items: stretch;
+  border: 1px solid #ccd9e9;
+  border-radius: 12px;
+  background: #fff;
+}
+
+body:has(.aresa-visual) #kc-register-form .pf-c-input-group input:not([type="hidden"]) {
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  outline-offset: -2px;
+}
+
+body:has(.aresa-visual) #kc-register-form .pf-c-input-group [data-password-toggle] {
+  width: auto;
+}
+
+body:has(.aresa-visual) :is(#kc-social-providers, #social-google)[hidden] {
+  display: none;
+}
+
 body:has(.aresa-visual) #kc-register-form input[type="submit"] {
   min-height: 52px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 999px;
   background: #0b6bcb;
   color: #fff;
   font: 700 16px/1.5 Inter, Arial, sans-serif;
@@ -315,7 +366,12 @@ html.aresa-admin-entry .aresa-story-card {
   }
 }
 
+body:has(.aresa-visual) #kc-info {
+  margin-inline: 0;
+}
+
 body:has(.aresa-visual) #kc-info-wrapper {
+  padding-inline: 0;
   background: transparent;
 }
 
@@ -399,17 +455,71 @@ body:has(.aresa-visual) .card-pf {
 }
 
 .aresa-auth-controls .aresa-google-link {
-  display: block;
-  margin-top: 12px;
-  padding: 11px 16px;
-  text-align: center;
-  border: 1px solid #b9d3f1;
-  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid #d8dee6;
+  border-radius: 999px;
   background: #fff;
-  color: #124f91;
+  color: #183048;
   font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
 }
-.aresa-auth-controls .aresa-google-link:hover,
-.aresa-auth-controls .aresa-google-link:focus-visible {
-  background: #edf5ff;
+
+.aresa-google-link svg {
+  flex: 0 0 20px;
+}
+
+.aresa-auth-controls .aresa-google-link:hover {
+  background: #f6f9fc;
+  border-color: #aebed0;
+}
+
+.aresa-broker-actions {
+  display: grid;
+  gap: 16px;
+}
+
+.aresa-broker-actions [hidden],
+html.aresa-broker-reauth .aresa-auth-controls,
+.aresa-broker-reauth #kc-registration-container,
+.aresa-broker-reauth #kc-social-providers {
+  display: none;
+}
+
+.aresa-broker-actions p {
+  margin: 0 0 20px;
+  color: #405976;
+  line-height: 1.6;
+}
+
+.aresa-broker-actions :is(button, .aresa-broker-primary) {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b6bcb;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.aresa-broker-actions :is(button, .aresa-broker-primary):hover {
+  background: #0755a4;
+}
+
+.aresa-broker-back {
+  width: fit-content;
+  color: #075cb5;
 }

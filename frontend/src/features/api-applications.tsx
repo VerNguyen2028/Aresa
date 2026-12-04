@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { useApp } from "@/components/provider";
 import {
+  Avatar,
   Badge,
   Button,
   ButtonLink,
@@ -20,6 +22,7 @@ import {
   applicationLabels,
   recApi,
   screeningQuestion,
+  type ApplicationStatus,
   type PageResult,
   type RecApplication,
   type RecJob,
@@ -28,13 +31,25 @@ import ApplicationInfoFields from "./application-info-fields";
 import { ApplicationCv, CvPicker } from "./api-cv";
 import type { SavedCv } from "@/services/cv-api";
 import { deadlineExpired } from "@/lib/job-deadline";
+import { ApiError } from "@/services/backend-api";
+import { orgApi } from "@/services/org-api";
+import { companyLogoUrl } from "@/lib/company-logo";
+import "./recruitment.css";
 import { useDeadlineClock } from "@/components/use-deadline-clock";
 
 const message = (error: unknown) =>
   error instanceof Error
     ? error.message
     : "Không thể tải hồ sơ. Vui lòng thử lại.";
-const formatDate = (value: string) => new Date(value).toLocaleString("vi-VN");
+const applicationTimeZone = "Asia/Ho_Chi_Minh";
+const stageTone: Record<ApplicationStatus, string> = {
+  SUBMITTED: "blue",
+  REVIEWING: "amber",
+  INTERVIEW: "blue",
+  HIRED: "green",
+  REJECTED: "red",
+  WITHDRAWN: "gray",
+};
 
 export function ApplicationAnswers({
   answers,
@@ -50,7 +65,6 @@ export function ApplicationAnswers({
     ["Họ và tên", details.fullName],
     ["Số điện thoại", details.phone],
     ["Kinh nghiệm", details.experience],
-    ["Thư giới thiệu", details.coverLetter],
   ].filter(
     (entry): entry is [string, string] =>
       typeof entry[1] === "string" && !!entry[1],
@@ -76,55 +90,50 @@ export function ApplicationAnswers({
           typeof entry.level === "string",
       )
     : [];
+  const languageSummary = details.noForeignLanguages === true
+    ? "Không có ngoại ngữ"
+    : languages.map(({ language, level }) => `${language} · ${level}`).join(", ");
+  if (locations.length) fields.push(["Địa điểm mong muốn", locations.join(", ")]);
+  if (languageSummary) fields.push(["Ngoại ngữ", languageSummary]);
+  const letter = typeof details.coverLetter === "string" ? details.coverLetter.trim() : "";
   return (
-    <>
-      <dl>
-        {fields.map(([label, value]) => (
-          <div key={label}>
-            <dt>
-              <strong>{label}</strong>
-            </dt>
-            <dd style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-              {value}
-            </dd>
-          </div>
-        ))}
-        {locations.length > 0 && (
-          <div>
-            <dt>
-              <strong>Địa điểm mong muốn</strong>
-            </dt>
-            <dd>{locations.join(", ")}</dd>
-          </div>
-        )}
-      </dl>
-      {details.noForeignLanguages === true ? (
-        <p>Không có ngoại ngữ.</p>
-      ) : (
-        languages.length > 0 && (
-          <p>
-            Ngoại ngữ:{" "}
-            {languages
-              .map((entry) => `${entry.language} · ${entry.level}`)
-              .join(", ")}
-          </p>
-        )
+    <div className="application-summary">
+      {!!fields.length && (
+        <dl className="application-facts">
+          {fields.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-      {screening.map((entry, index) => (
-        <div key={index}>
-          <strong>{entry.question}</strong>
-          <p style={{ whiteSpace: "pre-wrap" }}>{entry.answer}</p>
-        </div>
-      ))}
-      {!fields.length && !screening.length && (
+      {letter && (
+        <section className="application-summary-section">
+          <h4>Thư giới thiệu</h4>
+          <p>{letter}</p>
+        </section>
+      )}
+      {!!screening.length && (
+        <section className="application-summary-section">
+          <h4>Câu trả lời sàng lọc</h4>
+          <dl className="application-screening">
+            {screening.map(({ question, answer }, index) => (
+              <div key={index}>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {!fields.length && !letter && !screening.length && (
         <details>
           <summary>Thông tin đã gửi</summary>
-          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            {JSON.stringify(answers, null, 2)}
-          </pre>
+          <pre>{JSON.stringify(answers, null, 2)}</pre>
         </details>
       )}
-    </>
+    </div>
   );
 }
 
@@ -146,6 +155,7 @@ function ApplyForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<RecApplication | null>(null);
+  const [alreadyApplied, setAlreadyApplied] = useState(false);
   const [information, setInformation] = useState<
     Omit<ApplicationDetails, "consent">
   >({
@@ -169,6 +179,7 @@ function ApplyForm() {
     setError("");
     setJob(null);
     setSent(null);
+    setAlreadyApplied(false);
     setAnswers([]);
     setConsent(false);
     attempt.current = null;
@@ -177,10 +188,14 @@ function ApplyForm() {
       setLoading(false);
       return;
     }
-    recApi
-      .publishedJob(jobId, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setJob(result);
+    Promise.all([
+      recApi.publishedJob(jobId, controller.signal),
+      recApi.applicationStatus(jobId, controller.signal),
+    ])
+      .then(([result, status]) => {
+        if (controller.signal.aborted) return;
+        setJob(result);
+        setAlreadyApplied(status.alreadyApplied);
       })
       .catch((cause) => {
         if (!controller.signal.aborted) setError(message(cause));
@@ -192,7 +207,7 @@ function ApplyForm() {
   }, [jobId, revision]);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!job || submitting.current || cvUploading) return;
+    if (!job || loading || alreadyApplied || submitting.current || cvUploading) return;
     if (
       job.status !== "PUBLISHED" ||
       deadlineExpired(job.applicationDeadline)
@@ -239,6 +254,13 @@ function ApplyForm() {
     try {
       setSent(await recApi.apply(job.jobId, payload, attempt.current.key));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 409) {
+        const status = await recApi.applicationStatus(job.jobId).catch(() => null);
+        if (status?.alreadyApplied) {
+          setAlreadyApplied(true);
+          return;
+        }
+      }
       setError(message(cause));
     } finally {
       submitting.current = false;
@@ -273,6 +295,11 @@ function ApplyForm() {
             Thử lại
           </Button>
         </Card>
+      ) : alreadyApplied ? (
+        <Empty
+          title="Bạn đã ứng tuyển công việc này"
+          action={<ButtonLink href="/applications">Xem hồ sơ đã nộp</ButtonLink>}
+        />
       ) : !accepting ? (
         <Empty
           title="Tin đã đóng hoặc hết hạn nhận hồ sơ"
@@ -334,6 +361,9 @@ function ApplyForm() {
 }
 
 function MyApplications() {
+  const router = useRouter();
+  const requestedId = useSearchParams().get("id");
+  const [logos, setLogos] = useState<Record<string, string>>({});
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<PageResult<RecApplication> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -363,7 +393,23 @@ function MyApplications() {
       });
     return () => controller.abort();
   }, [page, revision]);
-  const open = async (applicationId: string) => {
+  useEffect(() => {
+    if (!result?.items.length) return;
+    const controller = new AbortController();
+    const ids = [...new Set(result.items.map((application) => application.companyId))];
+    void Promise.allSettled(ids.map(async (id) => {
+      const company = await orgApi.get(id, controller.signal);
+      return [id, companyLogoUrl(company.logoFileId)] as const;
+    })).then((outcomes) => {
+      if (!controller.signal.aborted) {
+        setLogos(Object.fromEntries(outcomes.flatMap((outcome) =>
+          outcome.status === "fulfilled" ? [outcome.value] : [])));
+      }
+    });
+    return () => controller.abort();
+  }, [result]);
+
+  const open = useCallback(async (applicationId: string) => {
     detailRequest.current?.abort();
     const controller = new AbortController();
     detailRequest.current = controller;
@@ -381,7 +427,11 @@ function MyApplications() {
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
-  };
+  }, []);
+  useEffect(() => {
+    if (requestedId && /^[a-f0-9-]{36}$/i.test(requestedId)) void open(requestedId);
+  }, [requestedId, open]);
+
   const withdraw = async () => {
     if (!selected || busy) return;
     setBusy(true);
@@ -425,25 +475,54 @@ function MyApplications() {
           action={<ButtonLink href="/jobs">Tìm việc làm</ButtonLink>}
         />
       )}
-      {result?.items.map((application) => (
-        <Card key={application.id}>
-          <h2>{application.jobSnapshot.title || "Công việc"}</h2>
-          {application.jobSnapshot.companyName && (
-            <p>{application.jobSnapshot.companyName}</p>
-          )}
-          <p>
-            <Badge>{applicationLabels[application.status]}</Badge> ·{" "}
-            {formatDate(application.submittedAt)}
-          </p>
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => open(application.id)}
-          >
-            Xem hồ sơ
-          </Button>
+      {!!result?.items.length && (
+        <Card className="no-padding recruitment-job-list">
+          <div className="table-scroll">
+            <table className="data-table application-tracker">
+              <thead>
+                <tr>
+                  <th scope="col">Vị trí ứng tuyển</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Ngày nộp</th>
+                  <th scope="col">Hồ sơ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.items.map((application) => {
+                  const company = application.jobSnapshot.companyName;
+                  return (
+                    <tr key={application.id}>
+                      <td>
+                        <div className="row application-position">
+                          {company && <Avatar name={company} src={logos[application.companyId]} square />}
+                          <div>
+                            <strong>{application.jobSnapshot.title || "Công việc"}</strong>
+                            {company && <small>{company}</small>}
+                          </div>
+                        </div>
+                      </td>
+                      <td data-label="Trạng thái">
+                        <Badge tone={stageTone[application.status]}>{applicationLabels[application.status]}</Badge>
+                      </td>
+                      <td data-label="Ngày nộp">
+                        <time dateTime={application.submittedAt}>
+                          {new Date(application.submittedAt).toLocaleDateString("vi-VN", { timeZone: applicationTimeZone })}
+                        </time>
+                      </td>
+                      <td>
+                        <Button variant="secondary" disabled={busy} onClick={() => void open(application.id)}>
+                          Xem hồ sơ <ArrowUpRight size={15} aria-hidden="true" />
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="table-caption">{result.total} hồ sơ ứng tuyển</div>
         </Card>
-      ))}
+      )}
       {result && result.totalPages > 1 && (
         <FormActions>
           <Button
@@ -472,17 +551,34 @@ function MyApplications() {
             if (!busy) {
               setSelected(null);
               detailRequest.current?.abort();
+              if (requestedId) router.replace("/applications", { scroll: false });
             }
           }}
         >
-          <h3>{selected.jobSnapshot.title || "Công việc"}</h3>
-          <p>
-            <Badge>{applicationLabels[selected.status]}</Badge> ·{" "}
-            {formatDate(selected.submittedAt)}
-          </p>
-          <ApplicationCv application={selected} />
-          <h3>Thông tin đã gửi</h3>
-          <ApplicationAnswers answers={selected.answers} />
+          <div className="stack application-tracker-detail">
+            <div className="between wrap">
+              <div>
+                <h3>{selected.jobSnapshot.title || "Công việc"}</h3>
+                {selected.jobSnapshot.companyName && <p className="muted">{selected.jobSnapshot.companyName}</p>}
+              </div>
+              <Badge tone={stageTone[selected.status]}>{applicationLabels[selected.status]}</Badge>
+            </div>
+            <p className="small muted">Ngày nộp{" "}
+              <time dateTime={selected.submittedAt}>
+                {new Date(selected.submittedAt).toLocaleString("vi-VN", {
+                  timeZone: applicationTimeZone,
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })}
+              </time>
+            </p>
+            <div className="file-row"><ApplicationCv application={selected} /></div>
+            {selected.status === "INTERVIEW" && (
+              <ButtonLink href="/notifications" variant="secondary">Xem thông báo phỏng vấn</ButtonLink>
+            )}
+            <h3>Thông tin đã gửi</h3>
+            <ApplicationAnswers answers={selected.answers} />
+          </div>
           {selected.withdrawReason && (
             <p>Lý do rút: {selected.withdrawReason}</p>
           )}

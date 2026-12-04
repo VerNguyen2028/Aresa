@@ -117,7 +117,7 @@ export function JobCard({
           <h3>{job.title}</h3>
         </Link>
         <div className="row job-company">
-          <Avatar name={job.company} color={job.color} square size="lg" />
+          <Avatar name={job.company} color={job.color} square size="lg" src={job.companyLogoUrl} />
           <p className="company-line">{job.company}</p>
         </div>
         <div className="job-salary">

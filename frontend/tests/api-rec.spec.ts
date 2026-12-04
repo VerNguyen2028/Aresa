@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers/api-browser-session";
 import { fillApplicationInfo } from "./helpers/application";
 
 test.skip(
@@ -47,7 +48,7 @@ const initialApplication = () => ({
   candidateUserId: userId,
   status: "SUBMITTED",
   jobSnapshot: { ...initialJob(), companyName: "Công ty kiểm thử API" },
-  answers: {},
+  answers: { applicationDetails: { fullName: "Nguyễn Minh Châu" } },
   cvFileId: null,
   cvFileVersion: null,
   cvFileName: null,
@@ -275,6 +276,8 @@ test("REC API expired application pages cannot submit a new application", async 
   await mockIdentity(page, "member");
   await page.route("**/api/services/rec/**", (route) => {
     expect(route.request().method()).toBe("GET");
+    if (new URL(route.request().url()).pathname.endsWith("/application-status"))
+      return route.fulfill({ json: { alreadyApplied: false } });
     return route.fulfill({
       json: { ...initialJob(), applicationDeadline: "2020-01-01T00:00:00Z" },
     });
@@ -322,6 +325,10 @@ test("REC API candidate retries the same submission key and withdraws the submit
       application = { ...application, status: "WITHDRAWN", version: 1 };
       return route.fulfill({ json: application });
     }
+    if (path.endsWith("/me/cvs"))
+      return route.fulfill({ json: [] });
+    if (path.endsWith("/application-status"))
+      return route.fulfill({ json: { alreadyApplied: attempts.length >= 2 } });
     if (path.endsWith("/applications/mine"))
       return route.fulfill({ json: pageOf([application]) });
     if (path.endsWith(`/applications/${applicationId}`))
@@ -351,7 +358,9 @@ test("REC API candidate retries the same submission key and withdraws the submit
   expect(attempts[1]).toEqual(attempts[0]);
   expect(attempts[0].body).not.toHaveProperty("candidateUserId");
   expect(attempts[0].body).not.toHaveProperty("cvFileName");
-  await page.getByRole("link", { name: "Theo dõi hồ sơ", exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Bạn đã ứng tuyển công việc này" })).toBeVisible();
+  await page.getByRole("link", { name: "Xem hồ sơ đã nộp", exact: true }).click();
   await page.getByRole("button", { name: "Xem hồ sơ", exact: true }).click();
   await page.getByRole("button", { name: "Rút hồ sơ", exact: true }).click();
   await page.getByLabel("Lý do rút hồ sơ").fill("Thay đổi kế hoạch");
@@ -388,21 +397,22 @@ test("REC API recruiter shortlist and stage updates use the latest version", asy
     }
     if (path.endsWith("/applications"))
       return route.fulfill({ json: pageOf([application]) });
+    if (path.endsWith(`/applications/${applicationId}`))
+      return route.fulfill({ json: application });
     await route.fulfill({ json: pageOf([initialJob()]) });
   });
   await page.goto(`/company/candidates?companyId=${companyId}&job=${jobId}`);
-  await page
-    .getByRole("button", { name: "Xem hồ sơ ứng viên", exact: true })
-    .click();
+  await expect(page.getByRole("row", { name: /Nguyễn Minh Châu/ })).toBeVisible();
+  await page.getByRole("link", { name: "Xem hồ sơ", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Nguyễn Minh Châu" })).toBeVisible();
   await page
     .getByRole("button", { name: "Thêm vào danh sách chọn", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Bỏ khỏi danh sách chọn", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Đang xem xét", exact: true }).click();
-  await expect(
-    page.getByRole("dialog").getByText("Đang xem xét", { exact: true }),
-  ).toBeVisible();
+  await page.getByLabel("Trạng thái").selectOption("REVIEWING");
+  await page.getByRole("button", { name: "Lưu trạng thái", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Lưu trạng thái", exact: true })).toBeDisabled();
   expect(versions).toEqual([0, 1]);
 });

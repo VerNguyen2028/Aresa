@@ -8,9 +8,10 @@ import java.util.UUID;
 
 public interface JobApplications {
     Optional<JobApplication> load(UUID id);
+    Optional<JobApplication> lock(UUID id);
     Optional<JobApplication> findByApplicant_IdAndIdempotencyKey(UUID applicantId, String key);
-    boolean existsByApplicant_IdAndJob_JobId(UUID applicantId, UUID jobId);
-    boolean existsByApplicant_IdAndJob_JobIdAndStatusNot(UUID applicantId, UUID jobId, ApplicationStatus status);
+    boolean existsByApplicant_CandidateUserIdAndJob_JobId(UUID candidateId, UUID jobId);
+    boolean existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(UUID candidateId, UUID jobId, ApplicationStatus status);
     PageResponse<JobApplication> findForCandidate(UUID userId, int page, int size);
     PageResponse<JobApplication> findForJob(UUID jobId, int page, int size);
     JobApplication store(JobApplication application);

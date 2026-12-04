@@ -115,7 +115,7 @@ Từ chối cần `approved: false` và lý do không rỗng. `@Version` chống
 
 - Công ty: `UNVERIFIED → PENDING → VERIFIED` hoặc `REJECTED`; `DEACTIVATED` không được tuyển dụng. Yêu cầu xác minh: `PENDING`, `APPROVED`, `REJECTED`.
 - Chỉ `VERIFIED` với `verified_at` có giá trị và chưa ngừng hoạt động mới có `canRecruit=true`.
-- Khi đang chờ duyệt, không cho sửa hồ sơ trang. Sửa trang đã duyệt đưa về `UNVERIFIED`, xóa hiệu lực `verified_at` và yêu cầu xác minh lại. Quy tắc thận trọng này áp dụng cả thay đổi hồ sơ/hình ảnh để việc duyệt không bị tái sử dụng cho trang đã thay nội dung.
+- Khi đang chờ duyệt, không cho sửa hồ sơ trang. Thay đổi nội dung trang đã duyệt đưa về `UNVERIFIED`, xóa hiệu lực `verified_at` và yêu cầu xác minh lại. Quy tắc thận trọng này áp dụng cả thay đổi hồ sơ/hình ảnh để việc duyệt không bị tái sử dụng cho trang đã thay nội dung.
 - Ngừng hoạt động bằng `{"version": 2, "reason": "Lý do"}`; không xóa cứng và chưa có API kích hoạt lại.
 - Hồ sơ xác minh đang chờ của trang đã ngừng hoạt động được giữ lại để đối chiếu nhưng không xuất hiện trong hàng chờ xét duyệt.
 - REC gọi endpoint recruitment-access bằng bearer token của người đang thao tác. ORG kiểm tra quyền sở hữu trước khi trả `{companyId, name, verified, canRecruit}`. Không được đọc thẳng bảng ORG từ REC hoặc tin `companyId`/cờ đã duyệt do client tự gửi.

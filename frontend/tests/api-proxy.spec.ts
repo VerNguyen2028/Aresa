@@ -189,19 +189,38 @@ test("proxy rejects cross-origin writes, non-JSON bodies and unauthenticated wri
   expect(requests).toEqual([]);
 });
 
-test("public reads ignore client Authorization and retain query parameters", async ({
-  request,
-}) => {
+test("private pages and job APIs require a verified session", async ({ request }) => {
+  for (const path of ["/jobs", "/profile/edit"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toContain("/login?");
+  }
+  for (const path of ["/api/services/rec/jobs", "/api/services/search/jobs"]) {
+    expect((await request.get(path)).status()).toBe(401);
+  }
+  expect(requests).toEqual([]);
+
+  await login(request);
+  for (const path of ["/jobs", "/profile/edit"]) {
+    expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
+  }
+  revoked = true;
+  expect((await request.get("/jobs", { maxRedirects: 0 })).status()).toBe(307);
+  expect((await request.get("/api/services/search/jobs")).status()).toBe(401);
+});
+
+test("authenticated search retains query parameters without forwarding credentials", async ({ request }) => {
+  await login(request);
+  requests = [];
   const response = await request.get(
     "/api/services/search/jobs?q=java&mode=Hybrid&size=10",
-    {
-      headers: { Authorization: "Bearer browser-forged-token" },
-    },
+    { headers: { Authorization: "Bearer browser-forged-token" } },
   );
   expect(response.status()).toBe(200);
-  expect(requests).toHaveLength(1);
-  expect(requests[0].authorization).toBeUndefined();
-  const url = new URL(requests[0].path, "http://127.0.0.1:9134");
+  expect(requests).toHaveLength(2);
+  expect(requests[0].authorization).toBe(`Bearer ${token}`);
+  expect(requests[1].authorization).toBeUndefined();
+  const url = new URL(requests[1].path, "http://127.0.0.1:9134");
   expect(url.pathname).toBe("/search/api/v1/jobs");
   expect(Object.fromEntries(url.searchParams)).toEqual({
     q: "java",
@@ -293,6 +312,7 @@ test("upstream errors normalize details and malformed JSON does not leak", async
     status: 409,
     detail: "Dữ liệu đã thay đổi.",
   });
+  await login(request);
   const malformed = await request.get("/api/services/search/malformed");
   expect(malformed.status()).toBeGreaterThanOrEqual(500);
   expect(await malformed.text()).not.toContain("private-invalid-json");
@@ -411,9 +431,12 @@ test("logout and revoked IAM sessions clear cookies and prevent subsequent write
 test("proxy does not follow backend redirects or allow self-assigned admin registration", async ({
   request,
 }) => {
+  await login(request);
+  requests = [];
   const redirected = await request.get("/api/services/search/redirect");
   expect(redirected.status()).toBeGreaterThanOrEqual(500);
   expect(requests.map((entry) => entry.path)).toEqual([
+    "/iam/api/v1/auth/me",
     "/search/api/v1/redirect",
   ]);
   requests = [];

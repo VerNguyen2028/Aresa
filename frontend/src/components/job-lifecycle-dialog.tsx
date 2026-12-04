@@ -13,12 +13,14 @@ export const jobActionLabels = {
 
 export function JobLifecycleDialog({
   action,
+  active = false,
   title,
   deadline,
   onClose,
   onConfirm,
 }: {
   action: JobLifecycleAction;
+  active?: boolean;
   title: string;
   deadline: string | null;
   onClose: () => void;
@@ -65,7 +67,9 @@ export function JobLifecycleDialog({
         <h3>{title}</h3>
         <p>
           {action === "renew"
-            ? "Mở lại tin hiện tại với hạn tuyển mới. Các hồ sơ đã nộp được giữ nguyên."
+            ? active
+              ? "Đổi hạn nhận hồ sơ. Tin tiếp tục tuyển và giữ nguyên các hồ sơ đã nộp."
+              : "Mở lại tin hiện tại với hạn tuyển mới. Các hồ sơ đã nộp được giữ nguyên."
             : action === "repost"
               ? "Tạo tin mới từ nội dung này với đợt tuyển mới. Tin cũ và lịch sử ứng tuyển được giữ lại."
               : "Tin sẽ được gỡ khỏi danh sách tuyển dụng. Lịch sử và các hồ sơ ứng viên đã nộp vẫn được giữ lại."}

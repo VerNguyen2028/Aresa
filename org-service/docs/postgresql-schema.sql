@@ -25,6 +25,11 @@ CREATE TABLE company_page (
     updated_at timestamptz NOT NULL
 );
 
+CREATE TABLE company_logo (
+    file_id uuid PRIMARY KEY,
+    png bytea NOT NULL CHECK (octet_length(png) BETWEEN 8 AND 1048576)
+);
+
 CREATE TABLE page_verification_request (
     company_id uuid PRIMARY KEY REFERENCES company_page (company_id),
     requested_by_user_id uuid NOT NULL,

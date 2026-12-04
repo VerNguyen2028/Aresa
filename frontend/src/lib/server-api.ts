@@ -69,6 +69,18 @@ export async function iamOidcSession(token: string) {
   });
 }
 
+export async function iamSession(token: string) {
+  if (process.env.IAM_AUTH_MODE === "oidc") return iamOidcSession(token);
+  const base = process.env.IAM_API_URL;
+  if (!base) return apiProblem(503, "IAM chưa được cấu hình.");
+  return fetch(upstreamUrl(base, "/api/v1/auth/me"), {
+    headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+}
+
 export async function forwardJson(url: URL, init: RequestInit) {
   const upstream = await fetch(url, {
     ...init,

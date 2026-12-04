@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 public class PostgresFeed implements FeedStore {
     private static final String SELECT = """
             SELECT p.id, p.company_id, p.author_name, p.body, p.published_at,
+                   p.author_logo_url, p.image_url, p.image_alt,
                    (SELECT count(*) FROM feed_reaction r WHERE r.post_id = p.id) AS likes,
                    (SELECT count(*) FROM feed_comment c WHERE c.post_id = p.id) AS comments,
                    EXISTS (SELECT 1 FROM feed_reaction r WHERE r.post_id = p.id AND r.actor_id = ?) AS liked,
@@ -83,7 +84,8 @@ public class PostgresFeed implements FeedStore {
     private static Post mapPost(ResultSet row, int index) throws SQLException {
         return new Post(row.getObject("id", UUID.class), row.getObject("company_id", UUID.class),
                 row.getString("author_name"), row.getString("body"), row.getTimestamp("published_at").toInstant(),
-                row.getLong("likes"), row.getLong("comments"), row.getBoolean("liked"), row.getBoolean("own"));
+                row.getLong("likes"), row.getLong("comments"), row.getBoolean("liked"), row.getBoolean("own"),
+                row.getString("author_logo_url"), row.getString("image_url"), row.getString("image_alt"));
     }
 
     private static Comment mapComment(ResultSet row, int index) throws SQLException {

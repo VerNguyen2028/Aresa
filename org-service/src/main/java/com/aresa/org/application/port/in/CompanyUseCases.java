@@ -8,6 +8,7 @@ import java.util.UUID;
 public interface CompanyUseCases {
     PageResponse<CompanyResponse> list(int page, int size);
     CompanyResponse get(UUID companyId);
+    byte[] publicLogo(UUID fileId);
     PageResponse<CompanyManagementResponse> managedCompanies(int page, int size, Actor actor);
     CompanyManagementResponse manage(UUID companyId, Actor actor);
     RecruitmentAccessResponse recruitmentAccess(UUID companyId, Actor actor);

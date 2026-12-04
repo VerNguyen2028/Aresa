@@ -1,5 +1,6 @@
 """Validated catalog records shared by all data sources."""
 
+from datetime import datetime, timezone
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -21,6 +22,8 @@ class Job(BaseModel):
     id: str = Field(max_length=128)
     title: str = Field(max_length=300)
     company: str = Field(max_length=200)
+    companyLogoFileId: str | None = Field(default=None, max_length=36)
+    publishedAt: str | None = Field(default=None, max_length=40)
     location: str = Field(max_length=200)
     salary: str = Field(max_length=200)
     mode: str = Field(max_length=32)
@@ -38,6 +41,16 @@ class Job(BaseModel):
         if info.field_name == "id" and any(c.isspace() for c in value):
             raise ValueError("Job id cannot contain whitespace")
         return value
+
+    @field_validator("publishedAt")
+    @classmethod
+    def validate_published_at(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        time = datetime.fromisoformat(value)
+        if time.tzinfo is None:
+            raise ValueError("Publication time must include a timezone")
+        return time.astimezone(timezone.utc).isoformat(timespec="microseconds")
 
     @field_validator("skills")
     @classmethod

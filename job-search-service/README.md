@@ -84,7 +84,7 @@ Sau khi sửa/đóng/xóa tin, xây snapshot mới và khởi động lại API:
 
 Việc xây diễn ra trên snapshot mới và chỉ công bố khi hoàn thành; lỗi giữa chừng không thay snapshot đang dùng. Với cùng cấu hình, bộ xây có thể dùng lại vector của nội dung không đổi. Snapshot cũ có thể chiếm thêm ổ đĩa; không tự xóa khi tiến trình khác còn có thể đang đọc.
 
-Nguồn `rec-api` nạp tin công khai từ REC và tên/trạng thái doanh nghiệp từ ORG khi xây snapshot. Chưa có event/CDC hoặc thu hồi tin tức thời. Bộ benchmark Java/Lucene trước đây không chứng minh tốc độ Python; chưa có kết quả đo 100.000–1 triệu tin cho bản mới.
+Nguồn `rec-api` đồng bộ định kỳ các tin công khai từ REC và tên, trạng thái doanh nghiệp từ ORG. Snapshots được thay khi có thay đổi trong dữ liệu. Bộ benchmark Java/Lucene trước đây không chứng minh tốc độ Python; chưa có kết quả đo 100.000–1 triệu tin cho bản mới.
 
 ## Nạp dữ liệu thật từ REC và ORG qua API
 
@@ -106,7 +106,7 @@ CATALOG_HTTP_TIMEOUT=10
 - REC chưa có salary/level, nên nguồn này trả chuỗi rỗng cho hai trường đó và `demo=false`. Nội dung yêu cầu chuyên môn đứng trước mô tả trong văn bản truy hồi, giới hạn 50.000 đơn vị UTF-16 của hợp đồng search; trang chi tiết đầy đủ vẫn đọc REC.
 - Lỗi mạng, HTTP, schema hoặc dữ liệu trong lúc build không thay snapshot cũ và không chuyển về JSON mẫu. Fingerprint nguồn gắn với cả URL REC và ORG, đổi URL cần xây lại chỉ mục.
 
-Sau khi xuất bản/đóng/sửa tin hoặc thay trạng thái doanh nghiệp, chạy `python -m app.indexer` rồi khởi động lại Job Search. Việc phân trang HTTP không phải snapshot transaction xuyên hai service; nên xây khi dữ liệu ít thay đổi. Nếu số lượng tin đổi hoặc phát hiện UUID lặp trong lúc quét, build sẽ báo lỗi để chạy lại. Đến khi reindex hoàn tất, chỉ mục đang phục vụ có thể còn tin cũ; REC vẫn kiểm tra trạng thái/quyền khi ứng tuyển. Với tải cập nhật cao cần bổ sung export versioned hoặc event/outbox sau.
+Với `CATALOG_SOURCE=rec-api`, Job Search tự kiểm tra REC và ORG mỗi 20 giây (`REC_REFRESH_INTERVAL_SECONDS`). Sau khi xuất bản, sửa hoặc đóng tin, lần đồng bộ tiếp theo sẽ xây và nạp snapshot mới nếu dữ liệu thay đổi. Nếu một lần đọc bị lỗi hoặc phát hiện dữ liệu đổi trong lúc phân trang, API giữ snapshot đang phục vụ và thử lại theo lịch. REC vẫn kiểm tra trạng thái và quyền khi ứng tuyển. Chạy một tiến trình đồng bộ cho mỗi thư mục chỉ mục ở môi trường local.
 
 ## PostgreSQL và cấu hình cũ
 

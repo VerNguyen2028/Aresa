@@ -1,6 +1,16 @@
 package com.aresa.iam_service.service;
 
+import com.nimbusds.jose.EncryptionMethod;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWEAlgorithm;
+import com.nimbusds.jose.JWEHeader;
+import com.nimbusds.jose.JWEObject;
+import com.nimbusds.jose.Payload;
+import com.nimbusds.jose.crypto.DirectDecrypter;
+import com.nimbusds.jose.crypto.DirectEncrypter;
+
 import java.security.SecureRandom;
+import java.text.ParseException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -37,6 +47,32 @@ public final class CryptoSupport {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is unavailable", e);
         }
+    }
+
+    public static String sealLogoutHint(String hint, String clientSecret) {
+        try {
+            JWEObject encrypted = new JWEObject(new JWEHeader(JWEAlgorithm.DIR, EncryptionMethod.A256GCM),
+                    new Payload(hint));
+            encrypted.encrypt(new DirectEncrypter(logoutKey(clientSecret)));
+            return encrypted.serialize();
+        } catch (JOSEException e) {
+            throw new IllegalStateException("Cannot protect the Keycloak logout hint");
+        }
+    }
+
+    public static String openLogoutHint(String ciphertext, String clientSecret) {
+        try {
+            JWEObject encrypted = JWEObject.parse(ciphertext);
+            encrypted.decrypt(new DirectDecrypter(logoutKey(clientSecret)));
+            return encrypted.getPayload().toString();
+        } catch (JOSEException | ParseException e) {
+            throw new IllegalStateException("Cannot read the Keycloak logout hint");
+        }
+    }
+
+    private static byte[] logoutKey(String clientSecret) {
+        if (clientSecret.isBlank()) throw new IllegalStateException("Missing Keycloak client secret");
+        return HexFormat.of().parseHex(sha256("aresa/keycloak/logout-hint/v1:" + clientSecret));
     }
 
     public static boolean constantEquals(String a, String b) {

@@ -74,7 +74,7 @@ class SearchService:
                     previous = self.repository.find_by_id(state["a"])
                     if previous is None:
                         raise SearchInputError("Invalid, stale, or mismatched search cursor")
-                    after_key = json.dumps([normalize(previous.title), previous.id])
+                    after_key = json.dumps([previous.publishedAt or "", normalize(previous.title), previous.id])
                 items, total, last = self.repository.browse(location, mode, page, size,
                                                            after_key=after_key)
                 total_pages = (total + size - 1) // size

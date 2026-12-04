@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FileText, Upload } from "lucide-react";
 import { Button, Field, FormActions, Modal, TextArea } from "@/components/ui";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
 import {
   getInterviewAttachmentError,
-  getInterviewInvitationError,
+  getInterviewDetailsError,
 } from "@/lib/interview-invitation";
 import type { Application, InterviewInvitationInput } from "@/types";
+import type { InterviewDetails } from "@/services/interview-api";
+import { MAX_CV_BYTES } from "@/services/cv-api";
 
 const docxMime =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -18,12 +20,17 @@ export default function InterviewInvitationForm({
   application,
   onClose,
   onSent,
+  submit,
 }: {
-  application: Application;
+  application: Pick<Application, "id" | "name" | "jobTitle" | "company"> & { email?: string };
   onClose: () => void;
   onSent: () => void;
+  submit?: (details: InterviewDetails, file: File) => Promise<void>;
 }) {
-  const { data, run, busy } = useApp();
+  const { data, run, busy: appBusy } = useApp();
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
+  const busy = appBusy || sending;
   const [subject, setSubject] = useState(
     `Thư mời phỏng vấn vị trí ${application.jobTitle}`,
   );
@@ -38,6 +45,7 @@ export default function InterviewInvitationForm({
   const [attachment, setAttachment] = useState<
     InterviewInvitationInput["attachment"] | null
   >(null);
+  const [file, setFile] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -50,14 +58,14 @@ export default function InterviewInvitationForm({
       <form
         onSubmit={async (event) => {
           event.preventDefault();
-          if (busy || reading) return;
+          if (busy || reading || sendingRef.current) return;
           setError("");
-          if (!attachment) {
+          if (!file || (!submit && !attachment)) {
             setError("Vui lòng tải lên tệp thư mời phỏng vấn.");
             return;
           }
           const time = Date.parse(startsAt);
-          const input: InterviewInvitationInput = {
+          const details: InterviewDetails = {
             subject,
             startsAt: Number.isFinite(time) ? new Date(time).toISOString() : "",
             format,
@@ -65,16 +73,29 @@ export default function InterviewInvitationForm({
             meetingUrl: format === "online" ? meetingUrl : "",
             contact,
             message,
-            attachment,
           };
-          const invalid = getInterviewInvitationError(input);
+          const invalid = getInterviewDetailsError(details);
           if (invalid) {
             setError(invalid);
             return;
           }
+          if (submit) {
+            sendingRef.current = true;
+            setSending(true);
+            try {
+              await submit(details, file);
+              onSent();
+            } catch (cause) {
+              setError(cause instanceof Error ? cause.message : "Chưa gửi được thư mời. Vui lòng thử lại.");
+            } finally {
+              sendingRef.current = false;
+              setSending(false);
+            }
+            return;
+          }
           if (
-            await run(
-              service.sendInterviewInvitation(application.id, input),
+            attachment && await run(
+              service.sendInterviewInvitation(application.id, { ...details, attachment }),
               "Đã gửi thư mời vào thông báo của ứng viên",
             )
           )
@@ -91,7 +112,7 @@ export default function InterviewInvitationForm({
           style={{ border: 0, padding: 0, minWidth: 0 }}
         >
           <p>
-            Gửi đến <strong>{application.name}</strong> · {application.email}
+            Gửi đến <strong>{application.name}</strong>{application.email && ` · ${application.email}`}
           </p>
           <Field
             label="Thư mời phỏng vấn"
@@ -103,6 +124,7 @@ export default function InterviewInvitationForm({
               const input = event.currentTarget;
               const file = input.files?.[0];
               setAttachment(null);
+              setFile(null);
               setError("");
               if (!file) return;
               const mimeType =
@@ -114,13 +136,18 @@ export default function InterviewInvitationForm({
                     : "");
               if (
                 file.size <= 0 ||
-                file.size > 5 * 1024 * 1024 ||
+                file.size > (submit ? MAX_CV_BYTES : 5 * 1024 * 1024) ||
+                !/\.(pdf|docx)$/i.test(file.name) ||
                 !["application/pdf", docxMime].includes(mimeType)
               ) {
                 setError(
                   "Hãy chọn thư mời PDF hoặc DOCX có dung lượng từ 1 byte đến 5 MB.",
                 );
                 input.value = "";
+                return;
+              }
+              if (submit) {
+                setFile(file);
                 return;
               }
               setReading(true);
@@ -153,6 +180,7 @@ export default function InterviewInvitationForm({
                 const invalid = getInterviewAttachmentError(selected);
                 if (invalid) throw new Error(invalid);
                 setAttachment(selected);
+                setFile(file);
               } catch (cause) {
                 input.value = "";
                 setError(
@@ -165,15 +193,15 @@ export default function InterviewInvitationForm({
               }
             }}
           />
-          {attachment && (
+          {file && (
             <div className="file-row">
               <FileText size={22} />
               <div className="grow">
                 <strong style={{ overflowWrap: "anywhere" }}>
-                  {attachment.name}
+                  {file.name}
                 </strong>
                 <p className="small muted">
-                  {Math.ceil(attachment.size / 1024)} KB · Đã tải lên
+                  {Math.ceil(file.size / 1024)} KB · Đã chọn
                 </p>
               </div>
             </div>

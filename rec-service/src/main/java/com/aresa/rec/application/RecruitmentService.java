@@ -24,15 +24,18 @@ public class RecruitmentService implements RecruitmentUseCases {
     private final RecruitmentAccess org;
     private final JsonMapper mapper;
     private final CandidateCvStore cvs;
+    private final InterviewEvents interviewEvents;
 
     public RecruitmentService(Jobs jobs, Applicants applicants,
-            JobApplications applications, RecruitmentAccess org, JsonMapper mapper, CandidateCvStore cvs) {
+            JobApplications applications, RecruitmentAccess org, JsonMapper mapper, CandidateCvStore cvs,
+            InterviewEvents interviewEvents) {
         this.jobs = jobs;
         this.applicants = applicants;
         this.applications = applications;
         this.org = org;
         this.mapper = mapper;
         this.cvs = cvs;
+        this.interviewEvents = interviewEvents;
     }
 
     public PageResponse<JobResponse> publishedJobs(int page, int size) {
@@ -103,7 +106,8 @@ public class RecruitmentService implements RecruitmentUseCases {
 
     @Transactional
     public JobResponse renew(UUID id, JobDeadlineRequest request, Actor actor) {
-        var job = closedJob(id, request.version(), actor);
+        var job = managedJob(id, request.version(), actor);
+        if (job.getStatus() == JobStatus.DRAFT) throw conflict("Chỉ gia hạn tin đang tuyển hoặc đã đóng.");
         futureDeadline(request.applicationDeadline());
         if (job.getApplicationDeadline() != null && !request.applicationDeadline().isAfter(job.getApplicationDeadline())) {
             throw badRequest("Hạn mới phải sau hạn tuyển dụng cũ.");
@@ -139,13 +143,18 @@ public class RecruitmentService implements RecruitmentUseCases {
     }
 
     private Job closedJob(UUID id, Long expectedVersion, Actor actor) {
+        var job = managedJob(id, expectedVersion, actor);
+        if (job.getStatus() != JobStatus.CLOSED && !expired(job)) {
+            throw conflict("Chỉ thao tác này với tin đã đóng hoặc hết hạn.");
+        }
+        return job;
+    }
+
+    private Job managedJob(UUID id, Long expectedVersion, Actor actor) {
         var job = requireJob(id);
         org.requireRecruiter(job.getCompanyId(), actor);
         version(job.getVersion(), expectedVersion);
         if (job.getStatus() == JobStatus.DELETED) throw missing("công việc");
-        if (job.getStatus() != JobStatus.CLOSED && !expired(job)) {
-            throw conflict("Chỉ thao tác này với tin đã đóng hoặc hết hạn.");
-        }
         return job;
     }
 
@@ -182,10 +191,7 @@ public class RecruitmentService implements RecruitmentUseCases {
             throw conflict("Đã hết hạn nhận hồ sơ.");
         }
         var company = org.requirePublicRecruiting(job.getCompanyId());
-        boolean exists = job.getReapplyPolicy() == ReapplyPolicy.AFTER_WITHDRAWAL
-                ? applications.existsByApplicant_IdAndJob_JobIdAndStatusNot(applicant.getId(), jobId, ApplicationStatus.WITHDRAWN)
-                : applications.existsByApplicant_IdAndJob_JobId(applicant.getId(), jobId);
-        if (exists) throw conflict("Bạn đã ứng tuyển công việc này.");
+        if (hasBlockingApplication(job, actor.userId())) throw conflict("Bạn đã ứng tuyển công việc này.");
         var snapshot = mapper.valueToTree(jobResponse(job));
         var snapshotObject = (tools.jackson.databind.node.ObjectNode) snapshot;
         snapshotObject.put("companyName", company.name());
@@ -193,6 +199,18 @@ public class RecruitmentService implements RecruitmentUseCases {
                 mapper.writeValueAsString(request.answers()), request.cvFileId(), request.cvFileVersion(),
                 request.cvFileName(), request.cvMimeType(), request.cvSizeBytes(), now);
         return applicationResponse(applications.store(application));
+    }
+
+    public boolean alreadyApplied(UUID jobId, Actor actor) {
+        requireMember(actor);
+        var job = jobs.findPublicDetail(jobId).orElseThrow(() -> missing("công việc"));
+        return hasBlockingApplication(job, actor.userId());
+    }
+
+    private boolean hasBlockingApplication(Job job, UUID candidateId) {
+        return job.getReapplyPolicy() == ReapplyPolicy.AFTER_WITHDRAWAL
+                ? applications.existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(candidateId, job.getJobId(), ApplicationStatus.WITHDRAWN)
+                : applications.existsByApplicant_CandidateUserIdAndJob_JobId(candidateId, job.getJobId());
     }
 
     public PageResponse<ApplicationResponse> myApplications(Actor actor, int page, int size) {
@@ -258,8 +276,10 @@ public class RecruitmentService implements RecruitmentUseCases {
                 default -> false;
             };
             if (!allowed) throw conflict("Chuyển trạng thái hồ sơ không hợp lệ.");
-            application.status(after, Instant.now());
+            var now = Instant.now();
+            application.status(after, now);
             application = applications.store(application);
+            if (after == ApplicationStatus.INTERVIEW) interviewEvents.recordSelection(application.getId(), now);
         }
         return applicationResponse(application);
     }

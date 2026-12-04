@@ -8,7 +8,6 @@ import {
   Bell,
   Briefcase,
   Check,
-  Download,
   MoreHorizontal,
   Send,
   Users,
@@ -36,7 +35,7 @@ import {
 } from "@/lib/interview-invitation";
 import { CandidateProfile } from "./candidate-profile";
 import "./network.css";
-import "./interview-notifications.css";
+import InterviewInvitationDetails from "./interview-invitation-details";
 
 function useMessagePerson() {
   const { data, run, requireAuth } = useApp();
@@ -694,11 +693,6 @@ export function Notifications() {
   const attachmentError = invitation
     ? getInterviewAttachmentError(attachment)
     : undefined;
-  const safeMeetingUrl =
-    invitation?.format === "online" &&
-    /^https:\/\//i.test(invitation.meetingUrl)
-      ? invitation.meetingUrl
-      : undefined;
   useEffect(() => {
     if (selected && !selected.read)
       void run(service.notificationAction(selected.id, "read"));
@@ -768,97 +762,16 @@ export function Notifications() {
           Không tìm thấy thư mời phỏng vấn dành cho tài khoản này.
         </p>
       )}
-      {invitation && (
+      {invitation && attachment && (
         <Modal title="Thư mời phỏng vấn" onClose={closeInvitation}>
-          <div className="stack interview-invitation-details">
-            <h3>{invitation.subject}</h3>
-            <dl className="interview-invitation-summary">
-              <div>
-                <dt>Doanh nghiệp</dt>
-                <dd>{invitation.company}</dd>
-              </div>
-              <div>
-                <dt>Vị trí ứng tuyển</dt>
-                <dd>{invitation.jobTitle}</dd>
-              </div>
-              <div>
-                <dt>Ứng viên</dt>
-                <dd>{invitation.candidateName}</dd>
-              </div>
-              <div>
-                <dt>Thời gian</dt>
-                <dd>
-                  {new Date(invitation.startsAt).toLocaleString("vi-VN", {
-                    timeZone: "Asia/Ho_Chi_Minh",
-                    dateStyle: "full",
-                    timeStyle: "short",
-                  })}{" "}
-                  (giờ Việt Nam)
-                </dd>
-              </div>
-              <div>
-                <dt>Hình thức</dt>
-                <dd>
-                  {invitation.format === "online" ? "Trực tuyến" : "Trực tiếp"}
-                </dd>
-              </div>
-              {invitation.format === "online" ? (
-                <div>
-                  <dt>Liên kết phỏng vấn</dt>
-                  <dd>
-                    {safeMeetingUrl ? (
-                      <a
-                        href={safeMeetingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {safeMeetingUrl}
-                      </a>
-                    ) : (
-                      "Liên kết không hợp lệ. Vui lòng liên hệ doanh nghiệp."
-                    )}
-                  </dd>
-                </div>
-              ) : (
-                <div>
-                  <dt>Địa điểm</dt>
-                  <dd>{invitation.location}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Liên hệ</dt>
-                <dd>{invitation.contact}</dd>
-              </div>
-            </dl>
-            <section>
-              <h3>Nội dung thư mời</h3>
-              <p className="pre-line space-top">{invitation.message}</p>
-            </section>
-            <section className="stack">
-              <h3>Tệp thư mời</h3>
-              {attachment && (
-                <p>
-                  {attachment.name} · {Math.ceil(attachment.size / 1024)} KB
-                </p>
-              )}
-              {attachmentError ? (
-                <p role="status">{attachmentError}</p>
-              ) : (
-                attachment && (
-                  <a
-                    className="btn btn-secondary"
-                    href={attachment.dataUrl}
-                    download={attachment.name}
-                  >
-                    <Download size={17} /> Tải thư mời phỏng vấn
-                  </a>
-                )
-              )}
-            </section>
-            <Button variant="secondary" onClick={closeInvitation}>
-              Đóng thư mời
-            </Button>
-          </div>
+          <InterviewInvitationDetails
+            details={invitation}
+            company={invitation.company}
+            jobTitle={invitation.jobTitle}
+            candidateName={invitation.candidateName}
+            attachment={{ ...attachment, href: attachment.dataUrl, error: attachmentError }}
+            onClose={closeInvitation}
+          />
         </Modal>
       )}
     </>

@@ -208,7 +208,7 @@ public class AuthService {
             if (admin && !provisioned.roles().contains("ADMIN")) {
                 throw new AuthFlowException(AuthError.AUTH_ACCOUNT_DISABLED, "admin role required");
             }
-            out.add(issueSession(provisioned, identity, request));
+            out.add(issueSession(provisioned, kcTokens, request));
 
             log.info("OIDC login transaction {} completed for account {}", txId, provisioned.account().id());
             URI destination = admin ? frontend.resolve("/admin")
@@ -314,12 +314,13 @@ public class AuthService {
     }
 
     private ResponseCookie issueSession(AccountProvisioningService.ProvisionedAccount provisioned,
-                                        IdentityProvider.Identity identity, CallbackRequest request) {
+                                        IdentityProvider.Tokens providerTokens, CallbackRequest request) {
         try {
             Account account = provisioned.account();
             Duration ttl = props.duration("session-ttl", Duration.ofHours(8));
-            IamSession session = sessions.create(account.id(), identity.sessionId(), account.securityVersion(), ttl,
-                    request.ipAddress(), request.userAgent());
+            String logoutHint = CryptoSupport.sealLogoutHint(providerTokens.idToken(), props.get("keycloak-client-secret", ""));
+            IamSession session = sessions.create(account.id(), providerTokens.identity().sessionId(), account.securityVersion(), ttl,
+                    request.ipAddress(), request.userAgent(), logoutHint);
             Instant issuedAt = session.createdAt();
             String jwt = tokens.issue(account.id(), session.id(), provisioned.roles(), issuedAt, session.expiresAt());
             return cookies.authCookie(jwt, Duration.between(issuedAt, session.expiresAt()));
@@ -332,15 +333,22 @@ public class AuthService {
     // ---------------------------------------------------------------- logout / session
 
     /**
-     * Revokes the server-side session referenced by the cookie (if it is a valid app token) and clears the cookie.
+     * Revokes the application session and terminates the corresponding Keycloak session.
      */
     public List<ResponseCookie> logout(Optional<String> authCookie) {
         authCookie.ifPresent(token -> {
             try {
                 Jwt jwt = tokens.decode(token);
-                if (sessions.revoke(jwt.getClaimAsString("sid"), jwt.getSubject())) {
-                    log.info("Session {} revoked by logout", jwt.getClaimAsString("sid"));
-                }
+                String sessionId = jwt.getClaimAsString("sid");
+                String accountId = jwt.getSubject();
+                sessions.revokeAndReadLogoutHint(sessionId, accountId).ifPresent(hint -> {
+                    try {
+                        provider.logout(CryptoSupport.openLogoutHint(hint, props.get("keycloak-client-secret", "")), callbackUri());
+                        sessions.clearLogoutHint(sessionId, accountId);
+                    } catch (IamException | IllegalStateException e) {
+                        log.warn("Keycloak logout failed for an already revoked application session");
+                    }
+                });
             } catch (JwtException e) {
                 // Expired/invalid token: nothing to revoke (its session is expired or never existed).
             }

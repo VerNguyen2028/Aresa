@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     rec_api_url: str = "http://127.0.0.1:8083"
     org_api_url: str = "http://127.0.0.1:8082"
     catalog_http_timeout: float = Field(10, ge=0.1, le=60)
+    rec_refresh_interval_seconds: int = Field(20, ge=1, le=3600)
     legacy_profile: str = Field("", validation_alias=AliasChoices("SPRING_PROFILES_ACTIVE", "spring.profiles.active"), exclude=True)
     embedding_enabled: bool = True
     embedding_model: str = "intfloat/multilingual-e5-small"

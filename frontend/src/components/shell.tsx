@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Home,
@@ -37,6 +37,9 @@ import {
 } from "./ui";
 import { service } from "@/services/aresa-service";
 import { apiMode } from "@/services/backend-api";
+import { inboxChangedEvent, notificationsApi } from "@/services/interview-api";
+import { isOrgId, orgApi, type OrgCompany } from "@/services/org-api";
+import { companyLogoUrl } from "@/lib/company-logo";
 import { noticeBelongsToSession } from "@/lib/interview-invitation";
 import {
   canAccessScreen,
@@ -104,6 +107,8 @@ export function Shell({
   const { data, ready, run } = useApp();
   const path = usePathname();
   const router = useRouter();
+  const requestedCompanyId = useSearchParams().get("companyId") || "";
+  const [workspaceCompany, setWorkspaceCompany] = useState<OrgCompany>();
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [help, setHelp] = useState(false);
@@ -112,6 +117,61 @@ export function Shell({
   const trigger = useRef<HTMLButtonElement>(null);
   const role = data.session?.role;
   const guest = !data.session;
+  const inboxOwner = apiMode && ready && role === "member" ? data.session?.email : undefined;
+  const [unreadFor, setUnreadFor] = useState<{ owner: string; unread: boolean }>();
+  useEffect(() => {
+    if (!inboxOwner) return;
+    let request: AbortController | undefined;
+    function refresh() {
+      if (!inboxOwner || document.hidden) return;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      notificationsApi.unread(controller.signal)
+        .then((unread) => {
+          if (!controller.signal.aborted) setUnreadFor({ owner: inboxOwner, unread });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setUnreadFor(undefined);
+        });
+    }
+    refresh();
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener(inboxChangedEvent, refresh);
+    return () => {
+      request?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener(inboxChangedEvent, refresh);
+    };
+  }, [inboxOwner, path]);
+  const hasUnread = apiMode
+    ? !!inboxOwner && unreadFor?.owner === inboxOwner && unreadFor.unread
+    : data.notifications.some((notice) => !notice.read && noticeBelongsToSession(notice, data.session));
+  const companyEmail = ready && role === "company" ? data.session?.email : undefined;
+  useEffect(() => {
+    if (!apiMode || !companyEmail) {
+      setWorkspaceCompany(undefined);
+      return;
+    }
+    const controller = new AbortController();
+    const request = isOrgId(requestedCompanyId)
+      ? orgApi.manage(requestedCompanyId, controller.signal).then((record) => record.company)
+      : orgApi.managed(0, controller.signal).then((page) => page.items[0]?.company);
+    request
+      .then((company) => {
+        if (!controller.signal.aborted) setWorkspaceCompany(company);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setWorkspaceCompany(undefined);
+      });
+    return () => controller.abort();
+  }, [companyEmail, requestedCompanyId, path]);
+
+  const companyName = (apiMode ? workspaceCompany?.name : data.company.name) || "Doanh nghiệp";
+  const workspaceLogo = companyLogoUrl(workspaceCompany?.logoFileId);
+
   useEffect(() => {
     setAccountOpen(false);
     setMobileOpen(false);
@@ -211,8 +271,6 @@ export function Shell({
       screen.path === "/profile" ||
       screen.path === "/profile/edit");
   const primaryNav = isWork ? businessNav.slice(0, 4) : memberNav;
-  const workspaceName =
-    role === "admin" ? "Quản trị hệ thống" : "Không gian doanh nghiệp";
   const logout = async () => {
     if (await run(service.logout()))
       router.push(role === "admin" ? "/admin" : "/");
@@ -229,9 +287,13 @@ export function Shell({
           <Brand />
           {isWork ? (
             <div className="workspace-header-label">
-              <strong>{workspaceName}</strong>
-              {!isAdmin && (
-                <span>{data.company.name || data.session?.name}</span>
+              {isAdmin ? (
+                <strong>Quản trị hệ thống</strong>
+              ) : (
+                <div className="workspace-company-title">
+                  <Avatar name={companyName} src={workspaceLogo} size="sm" square />
+                  <strong>{companyName}</strong>
+                </div>
               )}
               {role === "company" && !apiMode && (
                 <CompanyVerificationBadge className="company-header-verification" />
@@ -291,11 +353,7 @@ export function Shell({
                     ) : (
                       <Icon size={21} strokeWidth={2.5} aria-hidden="true" />
                     )}
-                    {href === "/notifications" &&
-                      data.notifications.some(
-                        (n) =>
-                          !n.read && noticeBelongsToSession(n, data.session),
-                      ) && <i />}
+                    {href === "/notifications" && hasUnread && <i />}
                   </span>
                   <span>{label}</span>
                 </Link>
@@ -305,9 +363,7 @@ export function Shell({
             <MemberNavigation
               items={memberNav}
               pathname={path}
-              hasUnreadNotifications={data.notifications.some(
-                (n) => !n.read && noticeBelongsToSession(n, data.session),
-              )}
+              hasUnreadNotifications={hasUnread}
             />
           )}
           {data.session ? (
@@ -320,21 +376,30 @@ export function Shell({
                 aria-controls="account-menu"
                 onClick={() => setAccountOpen(!accountOpen)}
               >
-                <Avatar name={data.session.name} size="sm" />
+                <Avatar
+                  name={role === "company" ? companyName : data.session.name}
+                  src={role === "company" ? workspaceLogo : undefined}
+                  square={role === "company"}
+                  size="sm"
+                />
                 {isAdmin && <span className="admin-account-label">Admin</span>}
                 <ChevronDown size={15} />
               </button>
               {accountOpen && (
                 <div className="account-menu" id="account-menu">
                   <div className="account-summary">
-                    <Avatar name={data.session.name} />
+                    <Avatar
+                      name={role === "company" ? companyName : data.session.name}
+                      src={role === "company" ? workspaceLogo : undefined}
+                      square={role === "company"}
+                    />
                     <div>
-                      <strong>{data.session.name}</strong>
+                      <strong>{role === "company" ? companyName : data.session.name}</strong>
                       <p>
                         {role === "admin"
                           ? "Quản trị hệ thống Aresa"
                           : role === "company"
-                            ? `Quản trị ${data.company.name || data.session?.name || "doanh nghiệp"}`
+                            ? "Tài khoản quản trị doanh nghiệp"
                             : data.profile.headline}
                       </p>
                     </div>
@@ -453,15 +518,9 @@ export function Shell({
             <>
               {!isAdmin && (
                 <div className="workspace-identity">
-                  <Avatar
-                    name={
-                      data.company.name || data.session?.name || "Doanh nghiệp"
-                    }
-                    square
-                  />
+                  <Avatar name={companyName} src={workspaceLogo} square />
                   <div>
-                    <strong>{data.company.name || data.session?.name}</strong>
-                    <span>Không gian doanh nghiệp</span>
+                    <strong>{companyName}</strong>
                     {!apiMode && (
                       <CompanyVerificationBadge className="company-sidebar-verification" />
                     )}

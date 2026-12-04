@@ -4,6 +4,7 @@ import {
   apiProblem,
   BodyLimitError,
   iamOidcSession,
+  iamSession,
   noStore,
   readLimitedText,
   upstreamUrl,
@@ -87,9 +88,7 @@ async function iam(path: string, init: RequestInit) {
   return response;
 }
 async function currentUser(token: string) {
-  const response = await iam("/me", {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
+  const response = await iamSession(token);
   if (!response.ok) return response;
   return identity(JSON.parse(await readLimitedText(response, 32768)));
 }

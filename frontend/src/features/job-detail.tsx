@@ -30,9 +30,11 @@ const lines = (text: string) =>
 export default function JobDetail({
   job,
   embedded = false,
+  alreadyApplied,
 }: {
   job: Job;
   embedded?: boolean;
+  alreadyApplied?: boolean;
 }) {
   const { data, run, requireAuth } = useApp();
   const now = useDeadlineClock([job.deadline]);
@@ -40,11 +42,12 @@ export default function JobDetail({
     job.status === "Đang tuyển" && !deadlineExpired(job.deadline, now);
   const saved = !!data.session && job.saved;
   const applied =
-    !!data.session &&
-    data.applications.some(
-      (item) =>
-        candidateOwnsApplication(data.session, item) && item.jobId === job.id,
-    );
+    alreadyApplied ??
+    (!!data.session &&
+      data.applications.some(
+        (item) =>
+          candidateOwnsApplication(data.session, item) && item.jobId === job.id,
+      ));
   const benefits = lines(job.benefits);
   const reasons = benefits.slice(0, 3);
   const requirements = lines(job.requirements);
@@ -69,7 +72,7 @@ export default function JobDetail({
       <Card className="job-detail-sheet">
         <article aria-labelledby="job-detail-title">
           <header className="job-detail-hero">
-            <Avatar name={job.company} color={job.color} size="lg" square />
+            <Avatar name={job.company} color={job.color} size="lg" square src={job.companyLogoUrl} />
             <div className="job-detail-heading">
               {embedded ? (
                 <h2 id="job-detail-title">{job.title}</h2>
@@ -105,6 +108,8 @@ export default function JobDetail({
               <ButtonLink href="/applications" variant="secondary">
                 <Check size={20} /> Đã ứng tuyển
               </ButtonLink>
+            ) : apiMode && data.session?.role !== "member" ? (
+              <Button disabled>Chỉ ứng viên mới có thể ứng tuyển</Button>
             ) : accepting ? (
               <ButtonLink
                 href={

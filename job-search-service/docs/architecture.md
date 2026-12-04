@@ -1,6 +1,6 @@
 # Kiến trúc C4 — Aresa / Job Search Python
 
-Phạm vi: job-search-service chuyển sang Python/FastAPI, tìm kiếm BM25 + embedding đa ngôn ngữ + RRF. ORG và REC vẫn là Java/Spring Boot. Web có lớp proxy HTTP; mobile chưa tích hợp. Indexer có thể đọc API REC/ORG khi xây snapshot, chưa có đồng bộ sự kiện hoặc thu hồi tức thời. C4 mô tả ranh giới, trách nhiệm và giao thức; DTO/Entity không phải container độc lập.
+Phạm vi: job-search-service chuyển sang Python/FastAPI, tìm kiếm BM25 + embedding đa ngôn ngữ + RRF. ORG và REC vẫn là Java/Spring Boot. Web có lớp proxy HTTP; mobile chưa tích hợp. Indexer tự đồng bộ định kỳ từ API REC/ORG khi chạy với nguồn `rec-api`. C4 mô tả ranh giới, trách nhiệm và giao thức; DTO/Entity không phải container độc lập.
 
 ## C1 — System context
 
@@ -86,7 +86,7 @@ Chú giải: component là nhóm chức năng trong ứng dụng Python; Indexer
 - BM25/vector đều áp dụng bộ lọc trước khi lấy ứng viên. RRF gộp thứ hạng có giới hạn; totalRelation=candidate_window diễn tả tổng trong tập ứng viên, còn liệt kê q trống có tổng chính xác.
 - Gợi ý dùng tiền tố/sửa lỗi có giới hạn, không gọi embedding mỗi ký tự. Truy vấn và chỉ mục phải cùng cấu hình/fingerprint mô hình; không dùng vector giả khi mô hình lỗi.
 - E5 mặc định tạo 384 chiều, tiền tố query/passage và giới hạn 512 token. Cần đánh giá ngữ nghĩa trên nhiều ngành nghề; chưa có benchmark 1 triệu tin cho Python.
-- Snapshot mới chỉ công bố khi hoàn tất; API dùng snapshot phù hợp cấu hình. Thay dữ liệu cần chạy python -m app.indexer rồi khởi động lại API. Chưa có event/CDC hoặc thu hồi tức thời.
+- Với nguồn `rec-api`, Job Search kiểm tra catalog theo chu kỳ và nạp snapshot mới sau khi xây xong nếu phát hiện thay đổi. Trong thời gian đồng bộ hoặc khi REC/ORG lỗi, API tiếp tục dùng snapshot đã nạp.
 - Cursor ký và ràng buộc chỉ mục/điều kiện/thứ hạng; cache kết quả/gợi ý có ngân sách hữu hạn.
 - .env riêng ở backend; biến database/cổng/CORS/catalog/cache cũ được giữ, biến embedding mới ghi ở [README](../README.md). Không dùng chung thư mục LanceDB và Lucene cũ.
 

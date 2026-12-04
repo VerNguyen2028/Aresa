@@ -15,6 +15,9 @@ public interface NotificationUseCase {
     List<Notification> inbox(UUID ownerId);
 
     Notification markRead(UUID ownerId, UUID id);
+    boolean hasUnread(UUID ownerId);
+    void readAll(UUID ownerId);
+    void dismiss(UUID ownerId, UUID id);
 
     ChannelPreference updatePreference(UUID ownerId, String group, boolean enabled);
 

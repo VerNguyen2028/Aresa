@@ -40,13 +40,13 @@ public class SessionRepository {
     }
 
     public IamSession create(String accountId, String providerSessionId, long securityVersion, Duration ttl,
-                             String ipAddress, String browser) {
+                             String ipAddress, String browser, String providerLogoutHint) {
         return jdbc.queryForObject("""
-                INSERT INTO iam.session (id, account_id, provider_session_id, expires_at, security_version, ip_address, browser)
-                VALUES (?, ?, ?, now() + make_interval(secs => ?), ?, ?, ?)
+                INSERT INTO iam.session (id, account_id, provider_session_id, expires_at, security_version, ip_address, browser, provider_logout_hint)
+                VALUES (?, ?, ?, now() + make_interval(secs => ?), ?, ?, ?, ?)
                 RETURNING *
                 """, ROW, UUID.randomUUID().toString(), accountId, truncate(providerSessionId, 255), ttl.toSeconds(),
-                securityVersion, truncate(ipAddress, 45), truncate(browser, 512));
+                securityVersion, truncate(ipAddress, 45), truncate(browser, 512), providerLogoutHint);
     }
 
     public Optional<SessionState> findState(String sessionId) {
@@ -70,10 +70,23 @@ public class SessionRepository {
                 sessionId).stream().findFirst();
     }
 
-    /** Revokes a session owned by the given account. Idempotent. */
-    public boolean revoke(String sessionId, String accountId) {
-        return jdbc.update("UPDATE iam.session SET revoked_at = now() WHERE id = ? AND account_id = ? AND revoked_at IS NULL",
-                sessionId, accountId) == 1;
+    /** Revokes the local session before offering its encrypted hint for provider logout. */
+    public Optional<String> revokeAndReadLogoutHint(String sessionId, String accountId) {
+        return jdbc.queryForList("""
+                UPDATE iam.session
+                   SET revoked_at = coalesce(revoked_at, now())
+                 WHERE id = ? AND account_id = ? AND (revoked_at IS NULL OR provider_logout_hint IS NOT NULL)
+                 RETURNING provider_logout_hint
+                """, String.class, sessionId, accountId).stream().filter(java.util.Objects::nonNull).findFirst();
+    }
+
+    public void clearLogoutHint(String sessionId, String accountId) {
+        jdbc.update("UPDATE iam.session SET provider_logout_hint = NULL WHERE id = ? AND account_id = ?",
+                sessionId, accountId);
+    }
+
+    public void clearExpiredLogoutHints() {
+        jdbc.update("UPDATE iam.session SET provider_logout_hint = NULL WHERE expires_at <= now() AND provider_logout_hint IS NOT NULL");
     }
 
     public void revokeAll(String accountId) {

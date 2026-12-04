@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public interface CompanyPages {
     Optional<CompanyPage> findByCompanyId(UUID companyId);
+    Optional<byte[]> findPublicLogo(UUID fileId);
     Optional<CompanyPage> findForUpdate(UUID companyId);
     PageResponse<CompanyPage> findVerified(int page, int size);
     PageResponse<CompanyPage> findAll(int page, int size);
