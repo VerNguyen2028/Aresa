@@ -97,7 +97,7 @@ class CatalogRepository:
                     if job_id in seen:
                         raise ValueError("REC catalog repeated a job; retry the build")
                     seen.add(job_id)
-                    if value["status"] in {"DRAFT", "CLOSED"}:
+                    if value["status"] in {"DRAFT", "PAUSED", "CLOSED"}:
                         continue
                     if value["status"] != "PUBLISHED":
                         raise ValueError("Unknown REC job status")

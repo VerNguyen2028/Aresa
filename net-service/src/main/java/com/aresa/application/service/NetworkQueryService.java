@@ -15,7 +15,10 @@ import com.aresa.application.model.RelationshipFact;
 import com.aresa.application.port.out.BlockStore;
 import com.aresa.application.port.out.ConnectionStore;
 import com.aresa.application.port.out.FollowStore;
+import com.aresa.application.port.out.InvitationStore;
+import com.aresa.domain.InvitationStatus;
 import com.aresa.domain.TargetType;
+import org.springframework.data.domain.PageRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,9 +28,20 @@ public class NetworkQueryService implements NetworkQueryUseCase {
     private final ConnectionStore connectionRepository;
 
     private final FollowStore followRepository;
+    private final InvitationStore invitations;
 
     private final BlockStore blockRepository;
     private final com.aresa.application.port.out.InvitationPairLockPort pairLock;
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+            isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Overview overview(String userId) {
+        return new Overview(
+                invitations.countBySenderIdAndStatus(userId, InvitationStatus.PENDING),
+                connectionRepository.findPageByUser(userId, PageRequest.of(0, 1)).getTotalElements(),
+                followRepository.countByFollowerIdAndTargetType(userId, TargetType.USER));
+    }
 
     private void checkNoBlock(String a, String b) {
         if (blockRepository.existsByBlockerIdAndBlockedUserId(a, b)

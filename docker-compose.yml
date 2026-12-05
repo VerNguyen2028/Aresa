@@ -35,10 +35,12 @@ services:
       DEMO_IAM_DB_PASSWORD: ${DEMO_IAM_DB_PASSWORD:?Run deploy/demo/start.ps1}
       DEMO_ORG_DB_PASSWORD: ${DEMO_ORG_DB_PASSWORD:?Run deploy/demo/start.ps1}
       DEMO_REC_DB_PASSWORD: ${DEMO_REC_DB_PASSWORD:?Run deploy/demo/start.ps1}
+      DEMO_MSG_DB_PASSWORD: ${DEMO_MSG_DB_PASSWORD:?Run deploy/demo/start.ps1}
       DEMO_KEYCLOAK_DB_PASSWORD: ${DEMO_KEYCLOAK_DB_PASSWORD:?Run deploy/demo/start.ps1}
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./deploy/demo/init-db.sh:/docker-entrypoint-initdb.d/10-aresa.sh:ro
+      - ./deploy/demo/init-msg-db.sh:/docker-entrypoint-initdb.d/20-aresa-msg.sh:ro
       - ./deploy/demo/seed.sql:/demo/seed.sql:ro
       - ./org-service/docs/postgresql-schema.sql:/demo/org-schema.sql:ro
       - ./rec-service/docs/postgresql-schema.sql:/demo/rec-schema.sql:ro
@@ -152,6 +154,30 @@ services:
       <<: *java-health
       test: [CMD, curl, -fsS, "http://127.0.0.1:8083/api/v1/health/ready"]
 
+  msg:
+    build:
+      context: .
+      dockerfile: deploy/demo/spring.Dockerfile
+      args:
+        SERVICE: msg-service
+    environment:
+      <<: *resource-auth
+      PORT: "8085"
+      DB_HOST: postgres
+      DB_NAME: aresa_msg
+      DB_USERNAME: aresa_msg
+      DB_PASSWORD: ${DEMO_MSG_DB_PASSWORD:?Run deploy/demo/start.ps1}
+      REC_API_URL: http://rec:8083
+      MSG_WEBSOCKET_URL: /messaging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rec:
+        condition: service_healthy
+    healthcheck:
+      <<: *java-health
+      test: [CMD, curl, -fsS, "http://127.0.0.1:8085/api/v1/health/ready"]
+
   search:
     build:
       context: .
@@ -189,6 +215,7 @@ services:
       IAM_AUTH_COOKIE_NAME: ARESA_DEMO_AUTH
       ORG_API_URL: http://org:8082
       REC_API_URL: http://rec:8083
+      MSG_API_URL: http://msg:8085
       JOB_SEARCH_API_URL: http://search:8080
     depends_on:
       iam:

@@ -271,6 +271,14 @@ export const screens: Screen[] = [
     feature: "recruitment",
   },
   {
+    id: 49,
+    path: "/company/jobs/history",
+    title: "Lịch sử tuyển dụng",
+    area: "company",
+    feature: "recruitment",
+    mode: "history",
+  },
+  {
     id: 47,
     path: "/company/posts",
     title: "Bài viết doanh nghiệp",

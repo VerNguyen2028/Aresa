@@ -33,8 +33,8 @@ public class ApplicationServiceConfiguration {
 
     @Bean
     NetworkQueryService networkQueryService(ConnectionStore connections, FollowStore follows,
-            BlockStore blocks, InvitationPairLockPort pairLock) {
-        return new NetworkQueryService(connections, follows, blocks, pairLock);
+            InvitationStore invitations, BlockStore blocks, InvitationPairLockPort pairLock) {
+        return new NetworkQueryService(connections, follows, invitations, blocks, pairLock);
     }
 
     @Bean

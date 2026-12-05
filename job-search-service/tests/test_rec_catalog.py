@@ -143,7 +143,7 @@ def test_rec_ids_publication_mapping_pagination_and_org_lookup(monkeypatch):
 
 
 def test_draft_closed_and_unverified_companies_do_not_enter_catalog(monkeypatch):
-    repo, _ = repository(monkeypatch, [page([job(1), job(2, status="DRAFT"), job(3, status="CLOSED")])])
+    repo, _ = repository(monkeypatch, [page([job(1), job(2, status="DRAFT"), job(3, status="CLOSED"), job(4, status="PAUSED")])])
     assert [entry.job.id for entry in repo.entries()] == [job(1)["jobId"]]
     repo, _ = repository(monkeypatch, [page([job()])], company(verified=False, canRecruit=False))
     assert list(repo.entries()) == []

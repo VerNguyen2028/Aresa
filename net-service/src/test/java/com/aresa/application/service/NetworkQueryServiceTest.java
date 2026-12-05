@@ -19,9 +19,22 @@ import static org.mockito.Mockito.*;
 class NetworkQueryServiceTest {
     @Mock ConnectionStore connections;
     @Mock FollowStore follows;
+    @Mock InvitationStore invitations;
     @Mock BlockStore blocks;
     @Mock InvitationPairLockPort pairLock;
     @InjectMocks NetworkQueryService network;
+
+    @Test void overviewUsesAccountTotalsAndPendingOutgoingInvitations() {
+        var page = org.springframework.data.domain.PageRequest.of(0, 1);
+        when(connections.findPageByUser("a", page)).thenReturn(
+                new org.springframework.data.domain.PageImpl<>(List.of(pair("a", "b")), page, 7));
+        when(invitations.countBySenderIdAndStatus("a", com.aresa.domain.InvitationStatus.PENDING)).thenReturn(3L);
+        when(follows.countByFollowerIdAndTargetType("a", TargetType.USER)).thenReturn(9L);
+        var result = network.overview("a");
+        assertEquals(3, result.pendingSent());
+        assertEquals(7, result.connections());
+        assertEquals(9, result.following());
+    }
 
     private Connection pair(String low, String high) {
         Connection c = new Connection(); c.setUserLowId(low); c.setUserHighId(high); return c;

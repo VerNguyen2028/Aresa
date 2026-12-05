@@ -1,6 +1,6 @@
 export const apiMode = process.env.NEXT_PUBLIC_DATA_SOURCE === "api";
 
-export type ApiService = "org" | "rec" | "search" | "feed" | "pro" | "not";
+export type ApiService = "org" | "rec" | "search" | "feed" | "pro" | "not" | "msg" | "net";
 export type ApiPage<T> = {
   items: T[];
   total: number;

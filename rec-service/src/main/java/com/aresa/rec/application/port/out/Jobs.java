@@ -13,6 +13,7 @@ public interface Jobs {
     Optional<Job> findForApplication(UUID id);
     PageResponse<Job> findPublished(Instant now, int page, int size);
     PageResponse<Job> findByCompanyIdAndStatusNot(UUID companyId, JobStatus status, int page, int size);
+    PageResponse<Job> findCompanyListing(UUID companyId, boolean history, Instant now, int page, int size);
     int closeExpired(Instant now);
     Job store(Job job);
 }

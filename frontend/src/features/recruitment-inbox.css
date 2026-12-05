@@ -1,0 +1,108 @@
+.recruitment-chat {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  height: clamp(370px, 72dvh, 850px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  overflow: hidden;
+}
+
+.recruitment-chat-list {
+  min-width: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.recruitment-chat-list h1 {
+  padding: 17px;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--border);
+}
+
+.recruitment-chat .thread-item[aria-current] {
+  background: var(--accent-tint);
+}
+
+.recruitment-chat .thread-item > span:last-child {
+  min-width: 0;
+}
+
+.recruitment-chat .thread-item > span:last-child > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recruitment-chat .thread-item small {
+  color: var(--muted);
+}
+
+.recruitment-chat-thread {
+  min-height: 0;
+}
+
+.recruitment-chat .chat-messages {
+  min-height: 0;
+}
+
+.recruitment-chat .chat-composer textarea:focus-visible {
+  outline: 2px solid var(--blue);
+}
+
+.recruitment-chat-status {
+  padding: 12px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.recruitment-chat-status button, .recruitment-chat-placeholder button,
+.recruitment-chat-older, .recruitment-chat-back {
+  border: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+.recruitment-chat-older {
+  align-self: center;
+}
+
+.recruitment-chat-placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.recruitment-chat-back {
+  display: none;
+}
+
+@media (max-width: 660px) {
+  .recruitment-chat {
+    grid-template-columns: minmax(0, 1fr);
+    height: max(380px, 68dvh);
+  }
+
+  .recruitment-chat-list {
+    border-right: 0;
+  }
+
+  .recruitment-chat[data-open="true"] .recruitment-chat-list,
+  .recruitment-chat-placeholder {
+    display: none;
+  }
+
+  .recruitment-chat-back {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+  }
+}

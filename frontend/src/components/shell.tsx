@@ -291,7 +291,6 @@ export function Shell({
                 <strong>Quản trị hệ thống</strong>
               ) : (
                 <div className="workspace-company-title">
-                  <Avatar name={companyName} src={workspaceLogo} size="sm" square />
                   <strong>{companyName}</strong>
                 </div>
               )}

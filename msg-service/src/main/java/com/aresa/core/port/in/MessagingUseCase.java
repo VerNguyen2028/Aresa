@@ -7,10 +7,22 @@ import com.aresa.dto.CreateConversationRequest;
 import com.aresa.dto.SendMessageRequest;
 import com.aresa.core.model.Conversation;
 import com.aresa.core.model.Message;
+import com.aresa.core.port.out.RecruitmentApplications.Application;
 
 public interface MessagingUseCase {
 
     Conversation openConversation(UUID senderId, CreateConversationRequest req);
+
+    Conversation openRecruitment(UUID recruiterId, Application application);
+    Conversation openDirectoryChat(UUID senderId, UUID targetId, String token);
+
+    List<Conversation> recruitmentInbox(UUID accountId);
+
+    List<UUID> recruitmentRecipients(UUID accountId, UUID conversationId);
+
+    List<Message> recruitmentHistory(UUID accountId, UUID conversationId, Long afterSeq, Long beforeSeq);
+
+    Message sendRecruitmentMessage(UUID senderId, UUID conversationId, SendMessageRequest request);
 
     Message sendMessage(UUID senderId, UUID conversationId, SendMessageRequest req);
 

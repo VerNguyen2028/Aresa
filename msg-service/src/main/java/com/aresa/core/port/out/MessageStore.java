@@ -16,6 +16,12 @@ public interface MessageStore {
 
     List<Message> findByConversationIdAndSequenceGreaterThanOrderBySequenceAsc(UUID conversationId, long seq);
 
+    List<Message> findTop50ByConversationIdOrderBySequenceDesc(UUID conversationId);
+
+    List<Message> findTop50ByConversationIdAndSequenceLessThanOrderBySequenceDesc(UUID conversationId, long sequence);
+
+    List<Message> findTop50ByConversationIdAndSequenceGreaterThanOrderBySequenceAsc(UUID conversationId, long sequence);
+
     Optional<Message> findByConversationIdAndSenderIdAndClientMessageId(
             UUID conversationId, UUID senderId, UUID clientMessageId);
 

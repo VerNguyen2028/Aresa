@@ -21,6 +21,24 @@
             <basic name="applicationId">
                 <column name="application_id" />
             </basic>
+            <basic name="candidateName">
+                <column name="candidate_name" />
+            </basic>
+            <basic name="companyName">
+                <column name="company_name" />
+            </basic>
+            <basic name="jobTitle">
+                <column name="job_title" />
+            </basic>
+            <basic name="initiatorId">
+                <column name="initiator_id" />
+            </basic>
+            <basic name="initiatorName">
+                <column name="initiator_name" />
+            </basic>
+            <basic name="recipientName">
+                <column name="recipient_name" />
+            </basic>
             <version name="version" />
         </attributes>
     </entity>

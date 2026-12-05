@@ -3,11 +3,13 @@ package com.aresa.rec.adapter.out.persistence;
 import com.aresa.rec.adapter.out.persistence.entity.ApplicantEntity;
 import com.aresa.rec.adapter.out.persistence.entity.JobApplicationEntity;
 import com.aresa.rec.adapter.out.persistence.entity.JobEntity;
+import com.aresa.rec.application.dto.ApplicationExportRow;
 import com.aresa.rec.application.dto.PageResponse;
 import com.aresa.rec.application.port.out.JobApplications;
 import com.aresa.rec.domain.model.ApplicationStatus;
 import com.aresa.rec.domain.model.JobApplication;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -59,6 +61,11 @@ class JobApplicationPersistence implements JobApplications {
     public PageResponse<JobApplication> findForJob(UUID jobId, int page, int size) {
         return JpaPages.result(repository.findByJob_JobId(jobId, applicationPage(page, size)))
                 .map(JobApplicationEntity::toDomain);
+    }
+
+    @Override
+    public List<ApplicationExportRow> exportForJob(UUID jobId, boolean hiredOnly) {
+        return repository.exportForJob(jobId, hiredOnly);
     }
 
     @Override

@@ -17,6 +17,7 @@ public interface FollowEdgeRepository
     );
 
     long countByTargetTypeAndTargetId(TargetType targetType, String targetId);
+    long countByFollowerIdAndTargetType(String followerId, TargetType targetType);
 
     Optional<FollowEdge>
     findByFollowerIdAndTargetTypeAndTargetId(

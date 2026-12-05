@@ -11,18 +11,29 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.json.JsonMapper;
 
 @RestController
 @RequestMapping("/api/v1")
 @SecurityRequirement(name = "bearerAuth")
 public class ApplicationController {
     private final RecruitmentUseCases service;
-    public ApplicationController(RecruitmentUseCases service) { this.service = service; }
+    private final JsonMapper mapper;
+
+    public ApplicationController(RecruitmentUseCases service, JsonMapper mapper) {
+        this.service = service;
+        this.mapper = mapper;
+    }
 
     @Operation(summary = "Nộp hồ sơ ứng tuyển",
             description = "Gửi lại cùng Idempotency-Key và cùng nội dung để nhận kết quả của lần nộp trước.")
@@ -39,6 +50,19 @@ public class ApplicationController {
             @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
         return service.jobApplications(jobId, JwtActor.from(jwt), page, size);
+    }
+
+    @Operation(summary = "Tải danh sách ứng viên của tin tuyển dụng dưới dạng CSV")
+    @GetMapping("/jobs/{jobId}/applications/export")
+    public ResponseEntity<byte[]> export(@PathVariable UUID jobId, @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "false") boolean hiredOnly) {
+        var rows = service.exportJobApplications(jobId, JwtActor.from(jwt), hiredOnly);
+        String filename = (hiredOnly ? "ung-vien-da-tuyen-" : "danh-sach-ung-vien-") + jobId + ".csv";
+        return ResponseEntity.ok()
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .body(ApplicationCsv.encode(rows, mapper));
     }
 
     @GetMapping("/jobs/{jobId}/application-status")

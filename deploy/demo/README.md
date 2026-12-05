@@ -14,8 +14,9 @@ Mở [web](http://aresa.localhost:3080) hoặc [trang quản trị](http://aresa
 | IAM | Danh tính và phiên ứng dụng. Flyway tạo lược đồ và hai tài khoản kiểm thử. |
 | ORG | Trang và xác minh doanh nghiệp. |
 | REC | Tin tuyển dụng và luồng ứng tuyển. |
+| MSG | Hội thoại ứng tuyển và tin nhắn trong PostgreSQL database `aresa_msg`. |
 | Job Search | Lập chỉ mục từ API ORG và REC. Demo chạy tìm kiếm từ khóa trong LanceDB. |
-| PostgreSQL và Keycloak | Cơ sở dữ liệu và dịch vụ xác thực cục bộ. PostgreSQL dùng volume của project Compose với database và vai trò riêng cho IAM, ORG, REC và Keycloak. |
+| PostgreSQL và Keycloak | Cơ sở dữ liệu và dịch vụ xác thực cục bộ. PostgreSQL dùng volume của project Compose với database và vai trò riêng cho IAM, ORG, REC, MSG và Keycloak. |
 
 PostgreSQL tự tạo dữ liệu mẫu lần đầu, gồm một doanh nghiệp đã xác minh và ba tin công khai. Khởi động lại giữ dữ liệu của bộ demo. Cổng 3000 và PostgreSQL đang có trên máy được tách khỏi các container.
 

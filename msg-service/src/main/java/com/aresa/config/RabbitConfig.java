@@ -8,6 +8,7 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,6 +18,7 @@ import org.springframework.context.annotation.Configuration;
  * Không để MSG dùng chung queue với NOT/AI.
  */
 @Configuration
+@ConditionalOnProperty(name = "MSG_RABBIT_ENABLED", havingValue = "true")
 public class RabbitConfig {
 
     public static final String DOMAIN_EXCHANGE = "domain.events.v1";

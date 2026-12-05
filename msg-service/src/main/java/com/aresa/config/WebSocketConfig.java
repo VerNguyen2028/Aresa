@@ -14,9 +14,7 @@ import com.aresa.adapter.inbound.websocket.MessagingSocketHandler;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Realtime MSG qua WebSocket reactive (SFS-MSG-MSG-02/11).
- * History/read-cursor vẫn ở DB MSG; socket chỉ delivery. Client resume theo cursor + dedupe messageId.
- * Handshake vé ngắn hạn TODO theo AS-14 (vé REST một lần, không bearer dài hạn trong URL).
+ * WebSocket tin nhắn tuyển dụng. BFF cấp vé một lần, sau đó client khôi phục lịch sử qua HTTP khi cần.
  */
 @Configuration
 @RequiredArgsConstructor

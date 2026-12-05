@@ -26,6 +26,11 @@ public class NetworkQueryController {
     private final NetworkQueryUseCase networkQueryService;
     private final com.aresa.application.port.in.SuggestionUseCase suggestionService;
 
+    @GetMapping("/overview")
+    public ApiResponse<NetworkQueryUseCase.Overview> overview(@RequestHeader("X-User-Id") String currentUserId) {
+        return ApiResponse.ok(networkQueryService.overview(currentUserId));
+    }
+
     @GetMapping("/suggestions")
     @Operation(summary = "UC-NET-12: gợi ý người có thể biết (đã lọc kết nối/chặn/ẩn/đang mời)")
     public ApiResponse<List<SuggestionResponse>> suggestions(

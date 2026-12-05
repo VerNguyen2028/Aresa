@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 public class Conversation {
     private UUID id;
 
-    /** DIRECT | SUPPORT */
+    /** DIRECT | SUPPORT | RECRUITING | DIRECTORY */
     @Builder.Default
     private String type = "DIRECT";
 
@@ -33,6 +33,13 @@ public class Conversation {
     private UUID companyId;
 
     private UUID applicationId;
+
+    private String candidateName;
+    private String companyName;
+    private String jobTitle;
+    private UUID initiatorId;
+    private String initiatorName;
+    private String recipientName;
 
     private Long version;
 

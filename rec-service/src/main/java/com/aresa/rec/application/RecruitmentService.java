@@ -55,6 +55,24 @@ public class RecruitmentService implements RecruitmentUseCases {
         return jobs.findByCompanyIdAndStatusNot(companyId, JobStatus.DELETED, page, size).map(this::jobResponse);
     }
 
+    @Override
+    public PageResponse<JobResponse> companyJobs(UUID companyId, Actor actor, JobListing listing, int page, int size) {
+        if (listing == JobListing.ALL) return companyJobs(companyId, actor, page, size);
+        org.requireRecruiter(companyId, actor);
+        validatePage(page, size);
+        return jobs.findCompanyListing(companyId, listing == JobListing.HISTORY, Instant.now(), page, size)
+                .map(this::jobResponse);
+    }
+
+    @Override
+    public JobResponse companyJob(UUID companyId, UUID jobId, Actor actor) {
+        org.requireRecruiter(companyId, actor);
+        var job = requireJob(jobId);
+        if (!companyId.equals(job.getCompanyId())
+                || job.getStatus() == JobStatus.DELETED && job.getClosedAt() == null) throw missing("công việc");
+        return jobResponse(job);
+    }
+
     @Transactional
     public void closeExpiredJobs() { jobs.closeExpired(Instant.now()); }
 
@@ -71,7 +89,9 @@ public class RecruitmentService implements RecruitmentUseCases {
         var job = requireJob(id);
         org.requireRecruiter(job.getCompanyId(), actor);
         version(job.getVersion(), request.version());
-        if (job.getStatus() != JobStatus.DRAFT) throw conflict("Chỉ chỉnh sửa nội dung tin nháp.");
+        if (job.getStatus() != JobStatus.DRAFT && (job.getStatus() != JobStatus.PAUSED || expired(job))) {
+            throw conflict("Chỉ chỉnh sửa tin nháp hoặc tin đang tạm dừng còn hạn.");
+        }
         content(job, request);
         return jobResponse(jobs.store(job));
     }
@@ -82,9 +102,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         org.requireRecruiter(job.getCompanyId(), actor);
         version(job.getVersion(), request.version());
         if (job.getStatus() != JobStatus.DRAFT) throw conflict("Chỉ có thể xuất bản tin nháp.");
-        if (job.getDescription() == null || job.getDescription().isBlank()) {
-            throw badRequest("Cần mô tả công việc trước khi xuất bản.");
-        }
+        requireDescription(job);
         var now = Instant.now();
         futureDeadline(job.getApplicationDeadline());
         job.publish(now);
@@ -98,10 +116,36 @@ public class RecruitmentService implements RecruitmentUseCases {
         version(job.getVersion(), request.version());
         if (job.getStatus() == JobStatus.DELETED) throw missing("công việc");
         if (job.getStatus() != JobStatus.CLOSED) {
-            job.close(Instant.now());
+            job.close(expired(job) ? job.getApplicationDeadline() : Instant.now());
             job = jobs.store(job);
         }
         return jobResponse(job);
+    }
+
+    @Override
+    @Transactional
+    public JobResponse pause(UUID id, VersionRequest request, Actor actor) {
+        var job = managedJob(id, request.version(), actor);
+        if (job.getStatus() != JobStatus.PUBLISHED || expired(job)) throw conflict("Chỉ tạm dừng tin đang tuyển còn hạn.");
+        job.pause(Instant.now());
+        return jobResponse(jobs.store(job));
+    }
+
+    @Override
+    @Transactional
+    public JobResponse reopen(UUID id, JobDeadlineRequest request, Actor actor) {
+        var job = managedJob(id, request.version(), actor);
+        if (job.getStatus() == JobStatus.CLOSED || expired(job)) {
+            futureDeadline(request.applicationDeadline());
+            requireDescription(job);
+            job.renew(request.applicationDeadline(), Instant.now());
+        } else {
+            if (job.getStatus() != JobStatus.PAUSED) throw conflict("Chỉ mở lại tin tạm dừng hoặc đã đóng.");
+            if (request.applicationDeadline() != null) throw badRequest("Dùng thao tác gia hạn để đổi hạn của tin tạm dừng.");
+            requireDescription(job);
+            job.reopen(Instant.now());
+        }
+        return jobResponse(jobs.store(job));
     }
 
     @Transactional
@@ -112,7 +156,12 @@ public class RecruitmentService implements RecruitmentUseCases {
         if (job.getApplicationDeadline() != null && !request.applicationDeadline().isAfter(job.getApplicationDeadline())) {
             throw badRequest("Hạn mới phải sau hạn tuyển dụng cũ.");
         }
-        job.renew(request.applicationDeadline(), Instant.now());
+        if (job.getStatus() == JobStatus.PAUSED && !expired(job)) {
+            job.postpone(request.applicationDeadline(), Instant.now());
+        } else {
+            requireDescription(job);
+            job.renew(request.applicationDeadline(), Instant.now());
+        }
         return jobResponse(jobs.store(job));
     }
 
@@ -122,10 +171,10 @@ public class RecruitmentService implements RecruitmentUseCases {
         futureDeadline(request.applicationDeadline());
         var now = Instant.now();
         // Keep the old posting and its applications as the history of that recruitment round.
-        if (original.getStatus() == JobStatus.PUBLISHED) {
-            original.close(original.getApplicationDeadline());
-            jobs.store(original);
-        }
+        requireDescription(original);
+        if (expired(original)) original.close(original.getApplicationDeadline());
+        original.recordRepost(now);
+        jobs.store(original);
         var copy = Job.draft(original.getCompanyId(), actor.userId(), now);
         copy.content(original.getTitle(), original.getDescription(), original.getRequirements(), original.getLocation(),
                 original.getEmploymentType(), original.getWorkMode(), original.getSkills(), request.applicationDeadline(),
@@ -136,9 +185,12 @@ public class RecruitmentService implements RecruitmentUseCases {
 
     @Transactional
     public void deleteJob(UUID id, VersionRequest request, Actor actor) {
-        var job = closedJob(id, request.version(), actor);
-        if (job.getClosedAt() == null) job.close(job.getApplicationDeadline());
-        job.delete(Instant.now());
+        var job = managedJob(id, request.version(), actor);
+        var now = Instant.now();
+        if (job.getClosedAt() == null && job.getPublishedAt() != null) {
+            job.close(expired(job) ? job.getApplicationDeadline() : now);
+        }
+        job.delete(now);
         jobs.store(job);
     }
 
@@ -158,12 +210,19 @@ public class RecruitmentService implements RecruitmentUseCases {
         return job;
     }
 
+    private static void requireDescription(Job job) {
+        if (job.getDescription() == null || job.getDescription().isBlank()) {
+            throw badRequest("Cần mô tả công việc trước khi xuất bản.");
+        }
+    }
+
     private static void futureDeadline(Instant deadline) {
         if (deadline == null || !deadline.isAfter(Instant.now())) throw badRequest("Cần đặt hạn kết thúc tuyển dụng ở tương lai.");
     }
 
     private static boolean expired(Job job) {
-        return job.getStatus() == JobStatus.PUBLISHED && job.getApplicationDeadline() != null
+        return (job.getStatus() == JobStatus.PUBLISHED || job.getStatus() == JobStatus.PAUSED)
+                && job.getApplicationDeadline() != null
                 && !job.getApplicationDeadline().isAfter(Instant.now());
     }
 
@@ -232,6 +291,13 @@ public class RecruitmentService implements RecruitmentUseCases {
         org.requireRecruiter(job.getCompanyId(), actor);
         validatePage(page, size);
         return applications.findForJob(jobId, page, size).map(this::applicationResponse);
+    }
+
+    @Override
+    public List<ApplicationExportRow> exportJobApplications(UUID jobId, Actor actor, boolean hiredOnly) {
+        var job = requireJob(jobId);
+        org.requireRecruiter(job.getCompanyId(), actor);
+        return applications.exportForJob(jobId, hiredOnly);
     }
 
     @Transactional

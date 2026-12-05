@@ -7,6 +7,7 @@ import com.aresa.rec.adapter.in.web.dto.VersionRequest;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,8 +32,14 @@ public class JobController {
     @GetMapping("/companies/{companyId}/jobs")
     public PageResponse<JobResponse> companyJobs(@PathVariable UUID companyId,
             @AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
-            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
-        return service.companyJobs(companyId, JwtActor.from(jwt), page, size);
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size,
+            @RequestParam(defaultValue = "ALL") JobListing listing) {
+        return service.companyJobs(companyId, JwtActor.from(jwt), listing, page, size);
+    }
+
+    @GetMapping("/companies/{companyId}/jobs/{id}")
+    public JobResponse companyJob(@PathVariable UUID companyId, @PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return service.companyJob(companyId, id, JwtActor.from(jwt));
     }
 
     @PostMapping("/companies/{companyId}/jobs")
@@ -59,6 +66,21 @@ public class JobController {
             @AuthenticationPrincipal Jwt jwt) {
         return service.close(id, request.toInput(), JwtActor.from(jwt));
     }
+
+    @PostMapping("/jobs/{id}/pause")
+    public JobResponse pause(@PathVariable UUID id, @Valid @RequestBody VersionRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.pause(id, request.toInput(), JwtActor.from(jwt));
+    }
+
+    @PostMapping("/jobs/{id}/reopen")
+    public JobResponse reopen(@PathVariable UUID id, @Valid @RequestBody ReopenRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.reopen(id, new com.aresa.rec.application.dto.JobDeadlineRequest(
+                request.applicationDeadline(), request.version()), JwtActor.from(jwt));
+    }
+
+    public record ReopenRequest(@NotNull @PositiveOrZero Long version, Instant applicationDeadline) {}
 
     @PostMapping("/jobs/{id}/renew")
     public JobResponse renew(@PathVariable UUID id, @Valid @RequestBody JobDeadlineRequest request,

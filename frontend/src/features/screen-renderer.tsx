@@ -24,10 +24,12 @@ const CV = dynamic(() => import("./profile").then((m) => m.CV), {
 const Network = dynamic(() => import("./community").then((m) => m.Network), {
   loading: Skeleton,
 });
+const ApiCandidateNetwork = dynamic(() => import("./api-candidate-network"), { loading: Skeleton });
 const PersonProfile = dynamic(
   () => import("./community").then((m) => m.PersonProfile),
   { loading: Skeleton },
 );
+const RecruitmentInbox = dynamic(() => import("./recruitment-inbox"), { loading: Skeleton });
 const Messages = dynamic(() => import("./community").then((m) => m.Messages), {
   loading: Skeleton,
 });
@@ -90,16 +92,16 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
     profile: Profile,
     settings: Settings,
     cv: apiMode ? ApiCv : CV,
-    network: Network,
+    network: apiMode && screen.path === "/network" && params.get("tab") !== "connected" ? ApiCandidateNetwork : Network,
     "network-person": PersonProfile,
-    messages: Messages,
+    messages: apiMode ? RecruitmentInbox : Messages,
     notifications: apiMode ? ApiInterviewInbox : Notifications,
     company: apiMode ? ApiCompany : Company,
     "company-posts": apiMode ? ApiCompanyPosts : CompanyPosts,
     "company-verification": apiMode
       ? ApiCompanyVerification
       : CompanyVerification,
-    recruitment: apiMode ? ApiRecruitment : Recruitment,
+    recruitment: apiMode || screen.mode === "history" ? ApiRecruitment : Recruitment,
     admin:
       apiMode && screen.mode !== "accounts" && screen.mode !== "account"
         ? ApiOrganizationAdmin

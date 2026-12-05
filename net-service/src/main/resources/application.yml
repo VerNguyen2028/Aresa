@@ -1,5 +1,6 @@
 server:
-  port: 8080
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:8092}
 
 spring:
   rabbitmq:

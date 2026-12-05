@@ -21,6 +21,7 @@ if (-not (Test-Path -LiteralPath $stateFile)) {
         DEMO_IAM_DB_PASSWORD = New-DemoSecret
         DEMO_ORG_DB_PASSWORD = New-DemoSecret
         DEMO_REC_DB_PASSWORD = New-DemoSecret
+        DEMO_MSG_DB_PASSWORD = New-DemoSecret
         DEMO_KEYCLOAK_DB_PASSWORD = New-DemoSecret
         DEMO_KEYCLOAK_SECRET = New-DemoSecret 32
         DEMO_JWT_KEY = New-DemoSecret 48
@@ -30,6 +31,10 @@ if (-not (Test-Path -LiteralPath $stateFile)) {
     [IO.File]::WriteAllText($stateFile, ($secrets | ConvertTo-Json), $encoding)
 }
 $secrets = Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json
+if (-not $secrets.DEMO_MSG_DB_PASSWORD) {
+    $secrets | Add-Member -NotePropertyName DEMO_MSG_DB_PASSWORD -NotePropertyValue (New-DemoSecret) -Force
+    [IO.File]::WriteAllText($stateFile, ($secrets | ConvertTo-Json), $encoding)
+}
 $envFile = Join-Path $runtime 'compose.env'
 $lines = $secrets.PSObject.Properties | Where-Object Name -like 'DEMO_*' | ForEach-Object { "$($_.Name)=$($_.Value)" }
 [IO.File]::WriteAllLines($envFile, [string[]]$lines, $encoding)
@@ -44,12 +49,16 @@ $accounts = Join-Path $runtime 'accounts.txt'
 
 Push-Location $repo
 try {
+    & $docker.Source compose --env-file $envFile up -d --wait postgres
+    if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL was not ready for MSG setup.' }
+    & $docker.Source compose --env-file $envFile exec -T postgres bash /docker-entrypoint-initdb.d/20-aresa-msg.sh
+    if ($LASTEXITCODE -ne 0) { throw 'The MSG database could not be initialized.' }
     & $docker.Source compose --env-file $envFile up -d --build --wait --wait-timeout 300
     if ($LASTEXITCODE -ne 0) { throw 'The Compose demo did not finish starting. Check docker compose ps and logs.' }
     & $docker.Source compose --env-file $envFile ps
     $headers = @{'Host'='aresa.localhost:3080'}
-    $jobs = Invoke-RestMethod -Uri 'http://127.0.0.1:3080/api/services/search/jobs?size=5' -Headers $headers -TimeoutSec 20
-    Write-Host "Indexed jobs through gateway: $($jobs.total)"
+    $gatewayHealth = Invoke-RestMethod -Uri 'http://127.0.0.1:3080/gateway-health' -Headers $headers -TimeoutSec 20
+    if ("$gatewayHealth".Trim() -ne 'UP') { throw 'API Gateway did not report healthy.' }
     Write-Host 'Web: http://aresa.localhost:3080'
     Write-Host "Demo accounts: $accounts"
 } finally { Pop-Location }

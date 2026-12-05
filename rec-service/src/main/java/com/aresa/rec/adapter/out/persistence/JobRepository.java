@@ -19,7 +19,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface JobRepository extends JpaRepository<JobEntity, UUID>, Jobs {
     @Query("select job from JobEntity job where job.jobId = :id and job.status in "
-            + "(com.aresa.rec.domain.model.JobStatus.PUBLISHED, com.aresa.rec.domain.model.JobStatus.CLOSED)")
+            + "(com.aresa.rec.domain.model.JobStatus.PUBLISHED, com.aresa.rec.domain.model.JobStatus.PAUSED, com.aresa.rec.domain.model.JobStatus.CLOSED)")
     Optional<JobEntity> findPublicDetailEntity(@Param("id") UUID id);
 
     @Query("select job from JobEntity job where job.status = com.aresa.rec.domain.model.JobStatus.PUBLISHED "
@@ -27,10 +27,28 @@ public interface JobRepository extends JpaRepository<JobEntity, UUID>, Jobs {
     Page<JobEntity> findPublished(@Param("now") Instant now, Pageable pageable);
     Page<JobEntity> findByCompanyIdAndStatusNot(UUID companyId, JobStatus status, Pageable pageable);
 
+    @Query("""
+            select job from JobEntity job where job.companyId = :companyId and
+            ((:history = true and (
+                job.status = com.aresa.rec.domain.model.JobStatus.CLOSED
+                or (job.status = com.aresa.rec.domain.model.JobStatus.DELETED and job.closedAt is not null)
+                or (job.status in (com.aresa.rec.domain.model.JobStatus.PUBLISHED, com.aresa.rec.domain.model.JobStatus.PAUSED)
+                    and job.applicationDeadline <= :now)))
+            or (:history = false and (
+                job.status = com.aresa.rec.domain.model.JobStatus.DRAFT
+                or (job.status in (com.aresa.rec.domain.model.JobStatus.PUBLISHED, com.aresa.rec.domain.model.JobStatus.PAUSED)
+                    and (job.applicationDeadline is null or job.applicationDeadline > :now)))))
+            order by case when :history = true then coalesce(job.closedAt, job.applicationDeadline) else job.updatedAt end desc,
+                job.jobId desc
+            """)
+    Page<JobEntity> findCompanyListing(@Param("companyId") UUID companyId, @Param("history") boolean history,
+            @Param("now") Instant now, Pageable pageable);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update JobEntity job set job.status = com.aresa.rec.domain.model.JobStatus.CLOSED, "
             + "job.closedAt = job.applicationDeadline, job.updatedAt = :now, job.version = job.version + 1 "
-            + "where job.status = com.aresa.rec.domain.model.JobStatus.PUBLISHED and job.applicationDeadline <= :now")
+            + "where job.status in (com.aresa.rec.domain.model.JobStatus.PUBLISHED, com.aresa.rec.domain.model.JobStatus.PAUSED) "
+            + "and job.applicationDeadline <= :now")
     int closeExpired(@Param("now") Instant now);
 
     @Lock(LockModeType.PESSIMISTIC_READ)
@@ -45,6 +63,12 @@ public interface JobRepository extends JpaRepository<JobEntity, UUID>, Jobs {
     @Override
     default PageResponse<Job> findByCompanyIdAndStatusNot(UUID companyId, JobStatus status, int page, int size) {
         return JpaPages.result(findByCompanyIdAndStatusNot(companyId, status, jobPage(page, size))).map(JobEntity::toDomain);
+    }
+
+    @Override
+    default PageResponse<Job> findCompanyListing(UUID companyId, boolean history, Instant now, int page, int size) {
+        return JpaPages.result(findCompanyListing(companyId, history, now, PageRequest.of(page, size)))
+                .map(JobEntity::toDomain);
     }
 
     private static Pageable jobPage(int page, int size) {

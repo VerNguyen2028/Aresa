@@ -17,7 +17,9 @@ import com.aresa.exception.ForbiddenException;
 import com.aresa.exception.ResourceNotFoundException;
 import com.aresa.core.port.out.ConversationStore;
 import com.aresa.core.port.out.MessageStore;
+import com.aresa.core.port.out.NetworkContacts;
 import com.aresa.core.port.out.ParticipantStore;
+import com.aresa.core.port.out.RecruitmentApplications.Application;
 
 import com.aresa.core.port.in.MessagingUseCase;
 
@@ -35,6 +37,7 @@ public class MessagingService implements MessagingUseCase {
     private final ConversationStore conversations;
     private final ParticipantStore participants;
     private final MessageStore messages;
+    private final NetworkContacts networkContacts;
 
     /** Mở hội thoại: kiểm quyền gửi (MSG-08) rồi mở/tái dùng, không tạo trùng cặp DM (SFS-MSG-MSG-01). */
     @Transactional
@@ -69,6 +72,98 @@ public class MessagingService implements MessagingUseCase {
             participants.save(Participant.builder().conversationId(c.getId()).accountId(req.getTargetId()).build());
         }
         return c;
+    }
+
+    @Override
+    @Transactional
+    public Conversation openRecruitment(UUID recruiterId, Application application) {
+        if (recruiterId.equals(application.candidateId())) {
+            throw new ForbiddenException("Không thể mở hội thoại với chính mình.");
+        }
+        // The same recruiter and application must only create one thread, even across replicas.
+        conversations.lockRecruitmentConversation(recruiterId + ":" + application.id());
+        return conversations.findRecruitmentConversation(application.id(), recruiterId)
+                .orElseGet(() -> {
+                    var conversation = conversations.save(Conversation.builder()
+                            .type("RECRUITING").companyId(application.companyId()).applicationId(application.id())
+                            .companyName(application.companyName()).candidateName(application.candidateName())
+                            .jobTitle(application.jobTitle()).createdAt(Instant.now()).build());
+                    participants.save(Participant.builder().conversationId(conversation.getId())
+                            .accountId(recruiterId).role("RECRUITER").build());
+                    participants.save(Participant.builder().conversationId(conversation.getId())
+                            .accountId(application.candidateId()).role("CANDIDATE").build());
+                    return conversation;
+                });
+    }
+
+    @Override
+    @Transactional
+    public Conversation openDirectoryChat(UUID senderId, UUID targetId, String token) {
+        if (senderId.equals(targetId)) throw new BadRequestException("Không thể nhắn tin cho chính mình.");
+        var names = networkContacts.resolveDirectoryContact(senderId, targetId, token);
+        networkContacts.requireNotBlocked(senderId, targetId);
+        UUID first = senderId.compareTo(targetId) < 0 ? senderId : targetId;
+        UUID second = first.equals(senderId) ? targetId : senderId;
+        conversations.lockRecruitmentConversation("directory:" + first + ":" + second);
+        return conversations.findDirectoryConversation(senderId, targetId).orElseGet(() -> {
+            var thread = conversations.save(Conversation.builder().type("DIRECTORY").initiatorId(senderId)
+                    .initiatorName(names.sender()).recipientName(names.target()).createdAt(Instant.now()).build());
+            participants.save(Participant.builder().conversationId(thread.getId()).accountId(senderId).build());
+            participants.save(Participant.builder().conversationId(thread.getId()).accountId(targetId).build());
+            return thread;
+        });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Conversation> recruitmentInbox(UUID accountId) {
+        return conversations.findRecruitmentInbox(accountId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> recruitmentRecipients(UUID accountId, UUID conversationId) {
+        requireRecruitmentParticipant(accountId, conversationId);
+        return participants.findByConversationId(conversationId).stream().map(Participant::getAccountId).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Message> recruitmentHistory(UUID accountId, UUID conversationId, Long afterSeq, Long beforeSeq) {
+        requireRecruitmentParticipant(accountId, conversationId);
+        if (afterSeq != null && (afterSeq < 0 || beforeSeq != null) || beforeSeq != null && beforeSeq <= 0) {
+            throw new BadRequestException("Mốc tải tin nhắn không hợp lệ.");
+        }
+        if (afterSeq != null) {
+            return messages.findTop50ByConversationIdAndSequenceGreaterThanOrderBySequenceAsc(conversationId, afterSeq);
+        }
+        var page = beforeSeq == null ? messages.findTop50ByConversationIdOrderBySequenceDesc(conversationId)
+                : messages.findTop50ByConversationIdAndSequenceLessThanOrderBySequenceDesc(conversationId, beforeSeq);
+        return page.reversed();
+    }
+
+    @Override
+    @Transactional
+    public Message sendRecruitmentMessage(UUID senderId, UUID conversationId, SendMessageRequest request) {
+        var thread = requireRecruitmentParticipant(senderId, conversationId);
+        if ("DIRECTORY".equals(thread.getType())) {
+            var recipient = participants.findByConversationId(conversationId).stream()
+                    .map(Participant::getAccountId).filter(account -> !account.equals(senderId)).findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người nhận."));
+            networkContacts.requireNotBlocked(senderId, recipient);
+        }
+        conversations.findRecruitmentByIdForUpdate(conversationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cuộc trò chuyện."));
+        return sendMessage(senderId, conversationId, request);
+    }
+
+    private Conversation requireRecruitmentParticipant(UUID accountId, UUID conversationId) {
+        var conversation = conversations.findById(conversationId);
+        if (conversation.isEmpty() || !List.of("RECRUITING", "DIRECTORY").contains(conversation.get().getType())
+                || !participants.existsByConversationIdAndAccountId(conversationId, accountId)) {
+            throw new ResourceNotFoundException("Không tìm thấy cuộc trò chuyện.");
+        }
+        return conversation.get();
     }
 
     /** Gửi tin: kiểm participant + block/mode, persist + outbox trước ACK (SFS-MSG-MSG-02). */

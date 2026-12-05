@@ -28,6 +28,11 @@ public class FollowPersistenceAdapter implements FollowStore {
     }
 
     @Override
+    public long countByFollowerIdAndTargetType(String followerId, TargetType targetType) {
+        return repository.countByFollowerIdAndTargetType(followerId, targetType);
+    }
+
+    @Override
     public Optional<FollowEdge> findByFollowerIdAndTargetTypeAndTargetId(
             String followerId, TargetType targetType, String targetId) {
         return repository.findByFollowerIdAndTargetTypeAndTargetId(followerId, targetType, targetId)

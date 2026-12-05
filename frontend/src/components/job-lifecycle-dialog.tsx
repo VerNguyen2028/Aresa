@@ -4,16 +4,19 @@ import { useState } from "react";
 import { Button, Field, FormActions, Modal } from "./ui";
 import { deadlineISO, deadlineTime, recruitmentDate } from "@/lib/job-deadline";
 
-export type JobLifecycleAction = "renew" | "repost" | "delete";
+export type JobLifecycleAction = "renew" | "repost" | "restart" | "delete";
 export const jobActionLabels = {
-  renew: "Gia hạn thời gian",
+  renew: "Gia hạn",
   repost: "Đăng tuyển lại",
+  restart: "Tuyển lại",
   delete: "Xóa bài đăng tuyển",
 };
 
 export function JobLifecycleDialog({
   action,
   active = false,
+  paused = false,
+  draft = false,
   title,
   deadline,
   onClose,
@@ -21,12 +24,15 @@ export function JobLifecycleDialog({
 }: {
   action: JobLifecycleAction;
   active?: boolean;
+  paused?: boolean;
+  draft?: boolean;
   title: string;
   deadline: string | null;
   onClose: () => void;
-  onConfirm: (date: string) => Promise<boolean | void>;
+  onConfirm: (date: string, keepApplications: boolean) => Promise<boolean | void>;
 }) {
   const [date, setDate] = useState("");
+  const [keepApplications, setKeepApplications] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -52,7 +58,7 @@ export function JobLifecycleDialog({
                 throw new Error("Hạn mới phải sau hạn tuyển dụng cũ.");
             }
             setBusy(true);
-            if ((await onConfirm(date)) !== false) onClose();
+            if ((await onConfirm(date, keepApplications)) !== false) onClose();
           } catch (cause) {
             setError(
               cause instanceof Error
@@ -65,15 +71,34 @@ export function JobLifecycleDialog({
         }}
       >
         <h3>{title}</h3>
-        <p>
+        {action === "restart" ? (
+          <fieldset className="stack-sm">
+            <legend>Cách tuyển lại</legend>
+            <label>
+              <input type="radio" name="restart-mode" checked={keepApplications} disabled={busy}
+                onChange={() => setKeepApplications(true)} /> Giữ nguyên hồ sơ cũ
+            </label>
+            <label>
+              <input type="radio" name="restart-mode" checked={!keepApplications} disabled={busy}
+                onChange={() => setKeepApplications(false)} /> Tuyển lại từ đầu
+            </label>
+            <p>{keepApplications
+              ? "Mở lại tin này và giữ nguyên hồ sơ cùng trạng thái xét duyệt."
+              : "Tạo tin mới với danh sách hồ sơ trống. Tin và hồ sơ của đợt cũ vẫn có trong lịch sử."}</p>
+          </fieldset>
+        ) : <p>
           {action === "renew"
-            ? active
+            ? paused
+              ? "Đổi hạn nhận hồ sơ. Tin vẫn tạm dừng cho đến khi bạn mở lại."
+              : active
               ? "Đổi hạn nhận hồ sơ. Tin tiếp tục tuyển và giữ nguyên các hồ sơ đã nộp."
               : "Mở lại tin hiện tại với hạn tuyển mới. Các hồ sơ đã nộp được giữ nguyên."
             : action === "repost"
               ? "Tạo tin mới từ nội dung này với đợt tuyển mới. Tin cũ và lịch sử ứng tuyển được giữ lại."
-              : "Tin sẽ được gỡ khỏi danh sách tuyển dụng. Lịch sử và các hồ sơ ứng viên đã nộp vẫn được giữ lại."}
-        </p>
+              : draft
+                ? "Bản nháp sẽ được gỡ khỏi danh sách tin tuyển dụng."
+                : "Tin sẽ được gỡ khỏi danh sách đang quản lý. Tin và hồ sơ vẫn xem được trong lịch sử."}
+        </p>}
         {action !== "delete" && (
           <Field
             label="Ngày kết thúc tuyển mới"
@@ -95,7 +120,7 @@ export function JobLifecycleDialog({
           >
             {busy
               ? "Đang xử lý…"
-              : `Xác nhận ${action === "renew" ? "gia hạn" : action === "repost" ? "đăng tuyển lại" : "xóa tin"}`}
+              : `Xác nhận ${action === "renew" ? "gia hạn" : action === "delete" ? "xóa tin" : "tuyển lại"}`}
           </Button>
           <Button
             type="button"

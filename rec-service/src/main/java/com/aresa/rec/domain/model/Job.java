@@ -55,11 +55,13 @@ public class Job {
 
     public void publish(Instant now) { status = JobStatus.PUBLISHED; publishedAt = now; closedAt = null; updatedAt = now; }
     public void close(Instant now) { status = JobStatus.CLOSED; closedAt = now; updatedAt = now; }
+    public void pause(Instant now) { status = JobStatus.PAUSED; updatedAt = now; }
+    public void reopen(Instant now) { status = JobStatus.PUBLISHED; closedAt = null; updatedAt = now; }
+    public void postpone(Instant deadline, Instant now) { applicationDeadline = deadline; updatedAt = now; }
+    public void recordRepost(Instant now) { updatedAt = now; }
     public void renew(Instant deadline, Instant now) {
         applicationDeadline = deadline;
-        status = JobStatus.PUBLISHED;
-        closedAt = null;
-        updatedAt = now;
+        reopen(now);
     }
     public void delete(Instant now) { status = JobStatus.DELETED; updatedAt = now; }
     public UUID getJobId() { return jobId; }

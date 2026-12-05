@@ -21,6 +21,8 @@ const bases = () => ({
   org: process.env.ORG_API_URL || "http://127.0.0.1:8082",
   rec: process.env.REC_API_URL || "http://127.0.0.1:8083",
   not: process.env.NOT_API_URL || "http://127.0.0.1:8088",
+  msg: process.env.MSG_API_URL || "http://127.0.0.1:8085",
+  net: process.env.NET_API_URL || "http://127.0.0.1:8092",
   search: process.env.JOB_SEARCH_API_URL || "http://127.0.0.1:8080",
 });
 
@@ -49,6 +51,11 @@ async function readBinary(request: NextRequest, maxBytes: number): Promise<Array
 }
 
 type Context = { params: Promise<{ service: string; path: string[] }> };
+const accountPath = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const accountPattern = new RegExp(`^${accountPath}$`, "i");
+const candidatePath = new RegExp(`^candidate-directory(?:/${accountPath}/(?:portrait|career))?$`, "i");
+const followPath = new RegExp(`^follows/USER/${accountPath}$`, "i");
+
 async function proxy(request: NextRequest, context: Context) {
   const { service, path } = await context.params;
   const config = bases();
@@ -59,14 +66,38 @@ async function proxy(request: NextRequest, context: Context) {
   if (service === "search" && request.method !== "GET")
     return apiProblem(405, "Tìm kiếm chỉ hỗ trợ đọc dữ liệu.");
   if (service === "pro") {
-    if (path.join("/") !== "me/profile")
+    const profile = path.join("/") === "me/profile";
+    const directory = candidatePath.test(path.join("/"));
+    if (!profile && !directory)
       return apiProblem(404, "Không tìm thấy API hồ sơ.");
-    if (request.method !== "GET" && request.method !== "PATCH")
+    if (request.method !== "GET" && !(profile && request.method === "PATCH"))
+      return apiProblem(405, "Phương thức không được hỗ trợ.");
+  }
+  if (service === "net") {
+    const batch = path.join("/") === "network/relationships/batch";
+    const overview = path.join("/") === "network/overview";
+    const follow = followPath.test(path.join("/"));
+    if (!batch && !follow && !overview) return apiProblem(404, "Không tìm thấy API mạng lưới.");
+    const methods = overview ? ["GET"] : batch ? ["POST"] : ["PUT", "DELETE"];
+    if (!methods.includes(request.method))
       return apiProblem(405, "Phương thức không được hỗ trợ.");
   }
   if (service === "not" && !/^me\/notifications(?:\/(?:unread|read-all|[a-f0-9-]{36}(?:\/read)?))?$/i.test(path.join("/")))
     return apiProblem(404, "Không tìm thấy API thông báo.");
+  const requestSocketTicket = service === "msg" && path.join("/") === "recruitment/socket-ticket";
+  const openDirectoryChat = service === "msg" && path.join("/") === "recruitment/directory-conversations";
+  if (openDirectoryChat && request.method !== "POST")
+    return apiProblem(405, "Phương thức không được hỗ trợ.");
+  if (requestSocketTicket && request.method !== "POST")
+    return apiProblem(405, "Phương thức không được hỗ trợ.");
+  if (service === "msg" && !requestSocketTicket && !openDirectoryChat) {
+    if (!/^recruitment\/conversations(?:\/[a-f0-9-]{36}\/messages)?$/i.test(path.join("/")))
+      return apiProblem(404, "Không tìm thấy API trò chuyện.");
+    if (request.method !== "GET" && request.method !== "POST")
+      return apiProblem(405, "Phương thức không được hỗ trợ.");
+  }
   const write = request.method !== "GET";
+  const candidatePortrait = service === "pro" && path[0] === "candidate-directory" && path[2] === "portrait";
   const recPath = service === "rec" ? path.join("/") : "";
   const companyLogo = service === "org" && !write && path.length === 3 &&
     path[0] === "companies" && path[1] === "logos" && /^[a-f0-9-]{36}$/i.test(path[2]);
@@ -74,6 +105,8 @@ async function proxy(request: NextRequest, context: Context) {
   const uploadLetter = request.method === "POST" &&
     /^applications\/[a-f0-9-]{36}\/interview-invitations$/i.test(recPath);
   const downloadLetter = !write && /^me\/interview-invitations\/[a-f0-9-]{36}\/attachment$/i.test(recPath);
+  const downloadApplications = !write &&
+    /^jobs\/[a-f0-9-]{36}\/applications\/export$/i.test(recPath);
   const downloadCv = request.method === "GET" &&
     (/^me\/cvs\/[a-f0-9-]{36}\/content$/i.test(recPath) ||
      /^applications\/[a-f0-9-]{36}\/cv$/i.test(recPath));
@@ -87,10 +120,11 @@ async function proxy(request: NextRequest, context: Context) {
     return apiProblem(403, "Yêu cầu không hợp lệ.");
   const token = request.cookies.get(accessCookie)?.value;
   const jobRead = service === "search" || (service === "rec" && !write && path[0] === "jobs");
-  if ((jobRead || write || service === "pro" || service === "not" || downloadCv || downloadLetter || recPath === "me/cvs") && !token)
+  if ((jobRead || write || service === "pro" || service === "not" || service === "msg" || service === "net" || downloadCv || downloadLetter || recPath === "me/cvs") && !token)
     return apiProblem(401, "Đăng nhập để tiếp tục thao tác này.");
   const headers = new Headers({ Accept: "application/json" });
-  if (token && service !== "search") headers.set("Authorization", `Bearer ${token}`);
+  if (requestSocketTicket) headers.set("Origin", request.headers.get("origin")!);
+  if (token && service !== "search" && service !== "net") headers.set("Authorization", `Bearer ${token}`);
   let body: string | ArrayBuffer | undefined;
   if (uploadCv) {
     const name = request.headers.get("X-CV-Name");
@@ -131,39 +165,52 @@ async function proxy(request: NextRequest, context: Context) {
     if (key) headers.set("Idempotency-Key", key);
   }
   try {
-    if (token && (jobRead || process.env.IAM_AUTH_MODE === "oidc")) {
+    if (token && (jobRead || requestSocketTicket || service === "net" || process.env.IAM_AUTH_MODE === "oidc")) {
       const session = await iamSession(token);
-      if (session.body) await session.body.cancel();
+      const networkUser = service === "net" && session.ok
+        ? JSON.parse(await readLimitedText(session, 32768))
+        : null;
+      if (!networkUser && session.body && !session.bodyUsed) await session.body.cancel();
       if (session.status === 401 || session.status === 403)
         return apiProblem(401, "Phiên đăng nhập đã hết hiệu lực.");
       if (!session.ok)
         return apiProblem(503, "Không thể xác minh phiên đăng nhập với IAM.");
+      if (service === "net") {
+        const id = networkUser?.accountId ?? networkUser?.id;
+        if (typeof id !== "string" || !accountPattern.test(id))
+          return apiProblem(401, "Không xác định được tài khoản.");
+        headers.set("X-User-Id", id);
+      }
     }
     const url = upstreamUrl(
       config[service as keyof typeof config],
       `/api/v1/${path.join("/")}`,
     );
     url.search = request.nextUrl.search;
-    if (companyLogo) {
+    if (companyLogo || candidatePortrait) {
+      const imageType = companyLogo ? "image/png" : "image/jpeg";
+      const imageHeaders = companyLogo ? new Headers() : headers;
+      imageHeaders.set("Accept", imageType);
       const result = await fetch(url, {
-        headers: { Accept: "image/png" },
+        headers: imageHeaders,
         redirect: "error",
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
-      if (!result.ok || result.headers.get("Content-Type") !== "image/png") {
+      if (!result.ok || result.headers.get("Content-Type") !== imageType) {
         if (result.body) await result.body.cancel();
-        return apiProblem(result.ok ? 502 : result.status, "Không thể tải logo doanh nghiệp.");
+        return apiProblem(result.ok ? 502 : result.status, "Không thể tải hình ảnh.");
       }
       return new NextResponse(result.body, {
         headers: {
           ...noStore,
-          "Content-Type": "image/png",
+          "Content-Type": imageType,
           "X-Content-Type-Options": "nosniff",
         },
       });
     }
-    if (downloadCv || downloadLetter) {
+    if (downloadCv || downloadLetter || downloadApplications) {
+      if (downloadApplications) headers.set("Accept", "text/csv, application/json");
       const result = await fetch(url, {
         headers,
         redirect: "error",
@@ -172,10 +219,18 @@ async function proxy(request: NextRequest, context: Context) {
       });
       if (!result.ok) {
         if (result.body) await result.body.cancel();
+        if (downloadApplications)
+          return apiProblem(result.status, result.status === 403
+            ? "Bạn không có quyền xuất danh sách ứng viên của tin này."
+            : "Không thể xuất danh sách ứng viên. Vui lòng thử lại.");
         return apiProblem(result.status, downloadLetter ? "Không thể tải tệp thư mời." : "Không thể tải tệp CV.");
       }
+      if (downloadApplications && result.headers.get("Content-Type")?.split(";")[0] !== "text/csv") {
+        if (result.body) await result.body.cancel();
+        return apiProblem(502, "Dịch vụ trả tệp danh sách ứng viên không hợp lệ.");
+      }
       const attachment = new Headers(noStore);
-      attachment.set("Content-Type", "application/octet-stream");
+      attachment.set("Content-Type", downloadApplications ? "text/csv; charset=utf-8" : "application/octet-stream");
       attachment.set("X-Content-Type-Options", "nosniff");
       attachment.set("Content-Disposition", result.headers.get("Content-Disposition") || "attachment");
       return new NextResponse(result.body, { headers: attachment });

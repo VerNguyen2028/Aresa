@@ -1,4 +1,4 @@
-import { apiRequest } from "./backend-api";
+import { ApiError, apiRequest } from "./backend-api";
 
 export type PageResult<T> = {
   items: T[];
@@ -20,7 +20,7 @@ export type RecJob = {
   workMode: string | null;
   skills: string[];
   applicationDeadline: string | null;
-  status: "DRAFT" | "PUBLISHED" | "CLOSED";
+  status: "DRAFT" | "PUBLISHED" | "PAUSED" | "CLOSED" | "DELETED";
   reapplyPolicy: "NEVER" | "AFTER_WITHDRAWAL";
   screeningQuestions: unknown[];
   publishedAt: string | null;
@@ -137,12 +137,14 @@ export const recApi = {
     apiRequest<RecJob>("rec", `/jobs/${id(jobId)}`, { signal }),
   applicationStatus: (jobId: string, signal?: AbortSignal) =>
     apiRequest<{ alreadyApplied: boolean }>("rec", `/jobs/${id(jobId)}/application-status`, { signal }),
-  companyJobs: (companyId: string, page = 0, signal?: AbortSignal) =>
+  companyJobs: (companyId: string, page = 0, signal?: AbortSignal, listing: "ALL" | "ACTIVE" | "HISTORY" = "ALL") =>
     apiRequest<PageResult<RecJob>>(
       "rec",
-      `/companies/${id(companyId)}/jobs?page=${page}&size=50`,
+      `/companies/${id(companyId)}/jobs?page=${page}&size=50&listing=${listing}`,
       { signal },
     ),
+  companyJob: (companyId: string, jobId: string, signal?: AbortSignal) =>
+    apiRequest<RecJob>("rec", `/companies/${id(companyId)}/jobs/${id(jobId)}`, { signal }),
   createJob: (companyId: string, content: JobContent) =>
     apiRequest<RecJob>(
       "rec",
@@ -163,6 +165,10 @@ export const recApi = {
       `/jobs/${id(jobId)}/close`,
       json("POST", { version }),
     ),
+  pauseJob: (jobId: string, version: number) =>
+    apiRequest<RecJob>("rec", `/jobs/${id(jobId)}/pause`, json("POST", { version })),
+  reopenJob: (jobId: string, version: number, applicationDeadline?: string) =>
+    apiRequest<RecJob>("rec", `/jobs/${id(jobId)}/reopen`, json("POST", { version, applicationDeadline })),
   renewJob: (jobId: string, version: number, applicationDeadline: string) =>
     apiRequest<RecJob>(
       "rec",
@@ -198,6 +204,19 @@ export const recApi = {
       `/jobs/${id(jobId)}/applications?page=${page}&size=20`,
       { signal },
     ),
+  exportApplications: async (jobId: string, hiredOnly: boolean) => {
+    const response = await fetch(
+      `/api/services/rec/jobs/${id(jobId)}/applications/export?hiredOnly=${hiredOnly}`,
+      { cache: "no-store", signal: AbortSignal.timeout(25000) },
+    );
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
+      throw new ApiError(response.status, problem?.detail || "Không thể xuất danh sách ứng viên.");
+    }
+    if (response.headers.get("Content-Type")?.split(";")[0] !== "text/csv")
+      throw new ApiError(502, "Dịch vụ trả tệp danh sách ứng viên không hợp lệ.");
+    return response.blob();
+  },
   withdraw: (applicationId: string, version: number, reason: string) =>
     apiRequest<RecApplication>(
       "rec",

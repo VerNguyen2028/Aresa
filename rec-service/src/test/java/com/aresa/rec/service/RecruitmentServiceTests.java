@@ -82,6 +82,16 @@ class RecruitmentServiceTests {
     }
 
     @Test
+    void exportingApplicationsRequiresRecruitingAccessToTheJobsCompany() {
+        when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
+        when(org.requireRecruiter(companyId, candidate)).thenThrow(new BusinessException(403, "not owner"));
+
+        assertEquals(403, assertThrows(BusinessException.class,
+                () -> service.exportJobApplications(job.getJobId(), candidate, false)).status());
+        verifyNoInteractions(applications);
+    }
+
+    @Test
     void staleVersionAndPublishedContentCannotBeOverwritten() {
         when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
         assertEquals(409, assertThrows(BusinessException.class, () -> service.updateDraft(job.getJobId(), content(1L), recruiter)).status());
@@ -309,7 +319,7 @@ class RecruitmentServiceTests {
     }
 
     @Test
-    void renewalRejectsDraftsAndRepostAndDeleteStillRequireClosure() {
+    void renewalRejectsDraftsAndRepostStillRequiresClosure() {
         when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
         var future = new JobDeadlineRequest(Instant.now().plusSeconds(7200), 2L);
         assertEquals(409, assertThrows(BusinessException.class,
@@ -317,8 +327,6 @@ class RecruitmentServiceTests {
         job.publish(Instant.now());
         assertEquals(409, assertThrows(BusinessException.class,
                 () -> service.repost(job.getJobId(), future, recruiter)).status());
-        assertEquals(409, assertThrows(BusinessException.class,
-                () -> service.deleteJob(job.getJobId(), new VersionRequest(2L), recruiter)).status());
         job.close(Instant.now());
         assertEquals(409, assertThrows(BusinessException.class,
                 () -> service.renew(job.getJobId(), new JobDeadlineRequest(future.applicationDeadline(), 1L), recruiter)).status());
@@ -331,10 +339,11 @@ class RecruitmentServiceTests {
 
     @Test
     void deletionRetainsApplicationsAndCannotBeReopenedOrReadPublicly() {
-        job.close(Instant.now());
+        job.publish(Instant.now());
         when(jobs.load(job.getJobId())).thenReturn(Optional.of(job));
         service.deleteJob(job.getJobId(), new VersionRequest(2L), recruiter);
         assertEquals(JobStatus.DELETED, job.getStatus());
+        assertNotNull(job.getClosedAt());
         verify(jobs).store(job);
         verifyNoInteractions(applications);
         assertEquals(404, assertThrows(BusinessException.class,
