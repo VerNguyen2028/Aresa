@@ -309,7 +309,7 @@ public class RecruitmentService implements RecruitmentUseCases {
             throw new BusinessException(403, "Chỉ ứng viên sở hữu hồ sơ được rút hồ sơ.");
         }
         version(application.getVersion(), request.version());
-        if (application.getStatus() == ApplicationStatus.HIRED || application.getStatus() == ApplicationStatus.REJECTED) {
+        if (application.getStatus() != ApplicationStatus.WITHDRAWN && terminal(application.getStatus())) {
             throw conflict("Không thể rút hồ sơ đã có kết quả cuối cùng.");
         }
         if (application.getStatus() != ApplicationStatus.WITHDRAWN) {
@@ -317,6 +317,41 @@ public class RecruitmentService implements RecruitmentUseCases {
             application = applications.store(application);
         }
         return applicationResponse(application);
+    }
+
+    @Transactional
+    public ApplicationResponse respondApproval(UUID id, CandidateDecisionRequest request, Actor actor) {
+        requireMember(actor);
+        applicants.lockByCandidateUserId(actor.userId()).orElseThrow(() -> missing("hồ sơ ứng tuyển"));
+        var application = requireApplication(id);
+        if (!application.getApplicant().getCandidateUserId().equals(actor.userId())) {
+            throw new BusinessException(403, "Chỉ ứng viên sở hữu hồ sơ được phản hồi phê duyệt.");
+        }
+        version(application.getVersion(), request.version());
+        if (application.getStatus() != ApplicationStatus.APPROVED) {
+            throw conflict("Chỉ có thể phản hồi đơn ứng tuyển đã được doanh nghiệp phê duyệt.");
+        }
+        var now = Instant.now();
+        String updatedAnswers = application.getAnswers();
+        JsonNode root = mapper.readTree(updatedAnswers != null ? updatedAnswers : "{}");
+        if (root instanceof tools.jackson.databind.node.ObjectNode obj) {
+            var decisionNode = obj.putObject("candidateDecision");
+            decisionNode.put("accepted", request.accepted());
+            decisionNode.put("decidedAt", now.toString());
+            if (request.reason() != null && !request.reason().isBlank()) {
+                decisionNode.put("reason", request.reason().strip());
+            }
+            updatedAnswers = mapper.writeValueAsString(obj);
+        }
+        if (request.accepted()) {
+            application.acceptApproval(updatedAnswers, now);
+        } else {
+            String reason = (request.reason() != null && !request.reason().isBlank())
+                    ? request.reason().strip()
+                    : "Ứng viên từ chối phê duyệt.";
+            application.declineApproval(updatedAnswers, reason, now);
+        }
+        return applicationResponse(applications.store(application));
     }
 
     @Transactional
@@ -336,9 +371,10 @@ public class RecruitmentService implements RecruitmentUseCases {
         var after = request.status();
         if (before != after) {
             boolean allowed = switch (before) {
-                case SUBMITTED -> Set.of(ApplicationStatus.REVIEWING, ApplicationStatus.INTERVIEW, ApplicationStatus.REJECTED).contains(after);
-                case REVIEWING -> Set.of(ApplicationStatus.INTERVIEW, ApplicationStatus.HIRED, ApplicationStatus.REJECTED).contains(after);
-                case INTERVIEW -> Set.of(ApplicationStatus.HIRED, ApplicationStatus.REJECTED).contains(after);
+                case SUBMITTED -> Set.of(ApplicationStatus.REVIEWING, ApplicationStatus.INTERVIEW, ApplicationStatus.APPROVED, ApplicationStatus.REJECTED).contains(after);
+                case REVIEWING -> Set.of(ApplicationStatus.INTERVIEW, ApplicationStatus.APPROVED, ApplicationStatus.HIRED, ApplicationStatus.REJECTED).contains(after);
+                case INTERVIEW -> Set.of(ApplicationStatus.APPROVED, ApplicationStatus.HIRED, ApplicationStatus.REJECTED).contains(after);
+                case APPROVED -> Set.of(ApplicationStatus.REJECTED).contains(after);
                 default -> false;
             };
             if (!allowed) throw conflict("Chuyển trạng thái hồ sơ không hợp lệ.");
@@ -435,7 +471,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         if (!Objects.equals(current, expected)) throw conflict("Dữ liệu đã thay đổi. Hãy tải lại phiên bản mới nhất.");
     }
     private static boolean terminal(ApplicationStatus status) {
-        return Set.of(ApplicationStatus.HIRED, ApplicationStatus.REJECTED, ApplicationStatus.WITHDRAWN).contains(status);
+        return Set.of(ApplicationStatus.ACCEPTED, ApplicationStatus.HIRED, ApplicationStatus.REJECTED, ApplicationStatus.WITHDRAWN).contains(status);
     }
     private static void validatePage(int page, int size) {
         if (page < 0 || page > 100000 || size < 1 || size > 50) throw badRequest("page phải từ 0 đến 100000 và size từ 1 đến 50.");

@@ -46,6 +46,8 @@ const stageTone: Record<ApplicationStatus, string> = {
   SUBMITTED: "blue",
   REVIEWING: "amber",
   INTERVIEW: "blue",
+  APPROVED: "amber",
+  ACCEPTED: "green",
   HIRED: "green",
   REJECTED: "red",
   WITHDRAWN: "gray",
@@ -451,6 +453,25 @@ function MyApplications() {
       setBusy(false);
     }
   };
+  const decideApproval = async (accepted: boolean) => {
+    if (!selected || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const value = await recApi.respondDecision(
+        selected.id,
+        selected.version,
+        accepted,
+        accepted ? undefined : reason.trim() || undefined,
+      );
+      setSelected(value);
+      setRevision((current) => current + 1);
+    } catch (cause) {
+      setError(message(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
       <PageHeading
@@ -576,6 +597,26 @@ function MyApplications() {
             {selected.status === "INTERVIEW" && (
               <ButtonLink href="/notifications" variant="secondary">Xem thông báo phỏng vấn</ButtonLink>
             )}
+            {selected.status === "APPROVED" && (
+              <Card className="stack-sm">
+                <h3>Doanh nghiệp đã phê duyệt hồ sơ của bạn</h3>
+                <p className="muted">
+                  Vui lòng xác nhận nếu bạn đồng ý lời phê duyệt tuyển dụng từ doanh nghiệp này.
+                </p>
+                <FormActions>
+                  <Button disabled={busy} onClick={() => void decideApproval(true)}>
+                    Chấp nhận phê duyệt
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => void decideApproval(false)}
+                  >
+                    Từ chối phê duyệt
+                  </Button>
+                </FormActions>
+              </Card>
+            )}
             <h3>Thông tin đã gửi</h3>
             <ApplicationAnswers answers={selected.answers} />
           </div>
@@ -608,7 +649,7 @@ function MyApplications() {
               </FormActions>
             </>
           ) : (
-            !["HIRED", "REJECTED", "WITHDRAWN"].includes(selected.status) && (
+            !["ACCEPTED", "HIRED", "REJECTED", "WITHDRAWN"].includes(selected.status) && (
               <Button
                 variant="danger"
                 disabled={busy}

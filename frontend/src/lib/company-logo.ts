@@ -1,5 +1,9 @@
+import { envoyUrl } from "@/services/backend-api";
+
 export function companyLogoUrl(fileId: string | null | undefined): string {
-  return fileId ? `/api/services/org/companies/logos/${encodeURIComponent(fileId)}` : "";
+  return fileId
+    ? envoyUrl(`/svc/org/api/v1/companies/logos/${encodeURIComponent(fileId)}`)
+    : "";
 }
 
 export function demoCompanyCover(fileId: string | null): string {

@@ -1,0 +1,12 @@
+node_modules
+.next
+.next-*
+out
+.taste-skill
+tests
+playwright*
+*.log
+.git
+.env
+.env.*
+*.md

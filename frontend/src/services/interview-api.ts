@@ -1,4 +1,4 @@
-import { apiRequest } from "./backend-api";
+import { apiRequest, envoyUrl } from "./backend-api";
 import type { InterviewInvitationInput } from "@/types";
 
 export type InterviewDetails = Omit<InterviewInvitationInput, "attachment">;
@@ -47,7 +47,7 @@ export const interviewApi = {
   },
   candidate: (id: string, signal?: AbortSignal) =>
     apiRequest<CandidateInvitation>("rec", letterPath(id), { signal }),
-  attachment: (id: string) => `/api/services/rec${letterPath(id)}/attachment`,
+  attachment: (id: string) => envoyUrl(`/svc/rec/api/v1${letterPath(id)}/attachment`),
 };
 
 export const notificationsApi = {

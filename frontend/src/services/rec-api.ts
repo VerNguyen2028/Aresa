@@ -1,4 +1,4 @@
-import { ApiError, apiRequest } from "./backend-api";
+import { ApiError, apiRequest, envoyUrl } from "./backend-api";
 
 export type PageResult<T> = {
   items: T[];
@@ -45,7 +45,14 @@ export type JobContent = Pick<
 > & { version?: number };
 
 export type ApplicationStatus =
-  "SUBMITTED" | "REVIEWING" | "INTERVIEW" | "HIRED" | "REJECTED" | "WITHDRAWN";
+  | "SUBMITTED"
+  | "REVIEWING"
+  | "INTERVIEW"
+  | "APPROVED"
+  | "ACCEPTED"
+  | "HIRED"
+  | "REJECTED"
+  | "WITHDRAWN";
 export type RecApplication = {
   id: string;
   jobId: string;
@@ -95,6 +102,8 @@ export const applicationLabels: Record<ApplicationStatus, string> = {
   SUBMITTED: "Đã nộp",
   REVIEWING: "Đang xem xét",
   INTERVIEW: "Phỏng vấn",
+  APPROVED: "Đã phê duyệt (chờ ứng viên xác nhận)",
+  ACCEPTED: "Ứng viên đã nhận việc",
   HIRED: "Đã tuyển",
   REJECTED: "Từ chối",
   WITHDRAWN: "Đã rút",
@@ -104,9 +113,11 @@ export const nextApplicationStatuses: Record<
   ApplicationStatus,
   ApplicationStatus[]
 > = {
-  SUBMITTED: ["REVIEWING", "INTERVIEW", "REJECTED"],
-  REVIEWING: ["INTERVIEW", "HIRED", "REJECTED"],
-  INTERVIEW: ["HIRED", "REJECTED"],
+  SUBMITTED: ["REVIEWING", "INTERVIEW", "APPROVED", "REJECTED"],
+  REVIEWING: ["INTERVIEW", "APPROVED", "HIRED", "REJECTED"],
+  INTERVIEW: ["APPROVED", "HIRED", "REJECTED"],
+  APPROVED: [],
+  ACCEPTED: [],
   HIRED: [],
   REJECTED: [],
   WITHDRAWN: [],
@@ -206,8 +217,8 @@ export const recApi = {
     ),
   exportApplications: async (jobId: string, hiredOnly: boolean) => {
     const response = await fetch(
-      `/api/services/rec/jobs/${id(jobId)}/applications/export?hiredOnly=${hiredOnly}`,
-      { cache: "no-store", signal: AbortSignal.timeout(25000) },
+      envoyUrl(`/svc/rec/api/v1/jobs/${id(jobId)}/applications/export?hiredOnly=${hiredOnly}`),
+      { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(25000) },
     );
     if (!response.ok) {
       const problem = await response.json().catch(() => null);
@@ -215,6 +226,34 @@ export const recApi = {
     }
     if (response.headers.get("Content-Type")?.split(";")[0] !== "text/csv")
       throw new ApiError(502, "Dịch vụ trả tệp danh sách ứng viên không hợp lệ.");
+    return response.blob();
+  },
+  respondDecision: (
+    applicationId: string,
+    version: number,
+    accepted: boolean,
+    reason?: string,
+  ) =>
+    apiRequest<RecApplication>(
+      "rec",
+      `/applications/${id(applicationId)}/decision`,
+      json("POST", { version, accepted, ...(reason ? { reason } : {}) }),
+    ),
+  downloadAcceptedCandidates: async (companyId: string, jobId?: string) => {
+    const params = jobId ? `?jobId=${id(jobId)}` : "";
+    const response = await fetch(
+      envoyUrl(
+        `/svc/export/api/v1/companies/${id(companyId)}/accepted-candidates/export${params}`,
+      ),
+      { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(30000) },
+    );
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
+      throw new ApiError(
+        response.status,
+        problem?.detail || "Không thể xuất danh sách ứng viên đã chấp nhận.",
+      );
+    }
     return response.blob();
   },
   withdraw: (applicationId: string, version: number, reason: string) =>

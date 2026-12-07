@@ -2,10 +2,11 @@ package com.aresa.feed.adapter.out.identity;
 
 import com.aresa.feed.application.port.out.FeedIdentity;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -13,42 +14,63 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 @Component
 public class IdentityClient implements FeedIdentity {
-    private final RestClient iam;
+    private final RestClient pro;
     private final RestClient org;
-    private final String cookie;
+    private final JsonMapper mapper;
 
-    public IdentityClient(@Value("${app.iam.url}") String iamUrl, @Value("${app.org.url}") String orgUrl,
-                          @Value("${app.iam.cookie}") String cookie) {
+    public IdentityClient(@Value("${app.pro.url:http://pro-service:8081}") String proUrl,
+                          @Value("${app.org.url}") String orgUrl,
+                          JsonMapper mapper) {
         var transport = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(2)).build());
         transport.setReadTimeout(Duration.ofSeconds(4));
-        this.iam = RestClient.builder().baseUrl(iamUrl).requestFactory(transport).build();
+        this.pro = RestClient.builder().baseUrl(proUrl).requestFactory(transport).build();
         this.org = RestClient.builder().baseUrl(orgUrl).requestFactory(transport).build();
-        this.cookie = cookie;
+        this.mapper = mapper;
     }
 
     @Override
     public String accountName(UUID actor, String token) {
         try {
-            var session = iam.get().uri("/api/v1/auth/session")
-                    .header(HttpHeaders.COOKIE, cookie + "=" + token)
-                    .retrieve().body(Session.class);
-            if (session == null || !actor.equals(session.accountId())) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập không hợp lệ.");
+            var response = pro.get().uri("/api/v1/profiles/{id}", actor)
+                    .headers(headers -> headers.setBearerAuth(token))
+                    .retrieve().body(JsonNode.class);
+            if (response != null) {
+                String displayName = response.path("data").path("displayName").asText("");
+                if (!displayName.isBlank()) {
+                    return displayName.strip();
+                }
             }
-            return session.displayName() == null || session.displayName().isBlank()
-                    ? "Thành viên Aresa" : session.displayName();
-        } catch (RestClientResponseException error) {
-            if (error.getStatusCode().is4xxClientError()) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hiệu lực.");
-            }
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "IAM tạm thời không khả dụng.");
-        } catch (RestClientException error) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "IAM tạm thời không khả dụng.");
+        } catch (RestClientException ignored) {
+            // Fall back to verified internal JWT claims when profile has not been initialized yet.
         }
+        String claimName = extractNameFromJwt(token);
+        return claimName != null ? claimName : "Thành viên Aresa";
+    }
+
+    private String extractNameFromJwt(String token) {
+        if (token == null || token.isBlank()) return null;
+        String[] parts = token.split("\\.");
+        if (parts.length < 2) return null;
+        try {
+            byte[] decoded = Base64.getUrlDecoder().decode(parts[1]);
+            JsonNode claims = mapper.readTree(new String(decoded, StandardCharsets.UTF_8));
+            String name = claims.path("name").asText("");
+            if (!name.isBlank()) return name.strip();
+            String email = claims.path("email").asText("");
+            if (!email.isBlank()) {
+                int at = email.indexOf('@');
+                return (at > 0 ? email.substring(0, at) : email).strip();
+            }
+        } catch (RuntimeException ignored) {
+            // Ignore malformed JWT payloads; Resource Server already authenticated the token.
+        }
+        return null;
     }
 
     @Override

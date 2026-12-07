@@ -3,6 +3,7 @@ package com.aresa.rec.adapter.in.web;
 import com.aresa.rec.application.dto.*;
 import com.aresa.rec.adapter.in.web.dto.ApplicationStatusRequest;
 import com.aresa.rec.adapter.in.web.dto.ApplyRequest;
+import com.aresa.rec.adapter.in.web.dto.CandidateDecisionRequest;
 import com.aresa.rec.adapter.in.web.dto.ShortlistRequest;
 import com.aresa.rec.adapter.in.web.dto.WithdrawRequest;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
@@ -86,6 +87,12 @@ public class ApplicationController {
     public ApplicationResponse withdraw(@PathVariable UUID id, @Valid @RequestBody WithdrawRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         return service.withdraw(id, request.toInput(), JwtActor.from(jwt));
+    }
+
+    @PostMapping("/applications/{id}/decision")
+    public ApplicationResponse respondApproval(@PathVariable UUID id, @Valid @RequestBody CandidateDecisionRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return service.respondApproval(id, request.toInput(), JwtActor.from(jwt));
     }
 
     @PatchMapping("/applications/{id}/shortlist")

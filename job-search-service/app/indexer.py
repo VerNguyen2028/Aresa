@@ -8,12 +8,14 @@ from types import SimpleNamespace
 from app.config import Settings
 from app.adapters.outbound.catalog import CatalogRepository
 from app.adapters.outbound.lance_index import SearchRepository
-from app.adapters.outbound.embedding import EmbeddingService
 from app.domain.model import CatalogEntry
 
 
 def open_index(settings: Settings, *, rebuild: bool = False):
-    embedding = EmbeddingService(settings) if settings.embedding_enabled else None
+    embedding = None
+    if settings.embedding_enabled:
+        from app.adapters.outbound.embedding import EmbeddingService
+        embedding = EmbeddingService(settings)
     if rebuild or not (settings.index_path / "manifest.json").exists():
         return SearchRepository.build(settings, CatalogRepository(settings), embedding)
     return SearchRepository(settings, embedding)

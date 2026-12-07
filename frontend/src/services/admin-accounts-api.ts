@@ -15,7 +15,7 @@ type IamAccount = {
 export type ManagedAccount = Account & { version: number };
 export type AccountPage = { items: ManagedAccount[]; hasNext: boolean };
 
-const path = "/api/iam/admin/accounts";
+const path = "/svc/iam/api/v1/admin/accounts";
 const statuses = {
   "Tất cả": "",
   "Đang hoạt động": "ACTIVE",

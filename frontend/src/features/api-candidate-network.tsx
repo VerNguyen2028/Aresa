@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/components/provider";
 import { Avatar, Badge, Button, ButtonLink, Card, Empty, Modal, PageHeading, SearchInput, Tabs } from "@/components/ui";
-import { apiRequest } from "@/services/backend-api";
+import { apiRequest, envoyUrl } from "@/services/backend-api";
 import { messagingApi } from "@/services/messaging-api";
 import "./network.css";
 
@@ -25,7 +25,8 @@ type Career = {
   education: { school: string; degree: string; major: string; startYear: number; endYear: number }[];
 };
 const tabs = ["Gợi ý cho bạn", "Tất cả ứng viên", "Đang theo dõi"];
-const portrait = (id: string) => `/api/services/pro/candidate-directory/${encodeURIComponent(id)}/portrait`;
+const portrait = (id: string) =>
+  envoyUrl(`/svc/pro/api/v1/candidate-directory/${encodeURIComponent(id)}/portrait`);
 
 export default function ApiCandidateNetwork() {
   const router = useRouter();

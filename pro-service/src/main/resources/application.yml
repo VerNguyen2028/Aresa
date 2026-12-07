@@ -1,6 +1,6 @@
 server:
-  address: ${BIND_ADDRESS:127.0.0.1}
-  port: ${PORT:8081}
+  address: ${BIND_ADDRESS:0.0.0.0}
+  port: ${SERVER_PORT:${PORT:8081}}
 
 spring:
   application:
@@ -8,12 +8,12 @@ spring:
   config:
     import: optional:file:./.env[.properties]
   datasource:
-    url: ${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:aresa_pro}}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL:${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:prodb}}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
+    password: ${POSTGRES_PASSWORD:${DB_PASSWORD:postgres}}
   jpa:
     hibernate:
-      ddl-auto: ${DB_SCHEMA_MODE:update}
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:${DB_SCHEMA_MODE:update}}
     open-in-view: false
 
 app:
@@ -21,7 +21,7 @@ app:
     issuer-uri: ${JWT_ISSUER_URI:}
     jwk-set-uri: ${JWT_JWK_SET_URI:}
     hmac-secret: ${JWT_HMAC_SECRET_BASE64:}
-    audience: ${JWT_AUDIENCE:aresa}
+    audience: ${JWT_AUDIENCE:aresa-api}
 
 springdoc:
   api-docs:

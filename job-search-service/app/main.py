@@ -71,8 +71,9 @@ def create_app(settings: Settings | None = None, service: SearchUseCases | None 
 
     application = FastAPI(title="Aresa Job Search", version="1.0.0", lifespan=lifespan)
     origins = [origin.strip() for origin in settings.cors_allowed_origins.split(",") if origin.strip()]
-    application.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "OPTIONS"],
-                               allow_headers=["Content-Type"])
+    application.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
+                               allow_methods=["GET", "OPTIONS"],
+                               allow_headers=["Content-Type", "Accept", "Authorization", "X-XSRF-TOKEN"])
 
     @application.middleware("http")
     async def origin_guard(request: Request, call_next):

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
+import { apiMode, envoyUrl } from "@/services/backend-api";
 import { signedInDestination } from "@/lib/access";
 
 type GoogleIdentity = {
@@ -35,6 +36,60 @@ declare global {
 type Config = { clientId: string | null; nonce?: string };
 
 export function GoogleSignIn({
+  disabled = false,
+  returnTo,
+  mode = "login",
+  companyAccount = false,
+}: {
+  disabled?: boolean;
+  returnTo?: string | null;
+  mode?: string;
+  companyAccount?: boolean;
+}) {
+  if (apiMode) {
+    const entry =
+      mode === "register" && companyAccount
+        ? "google-company-register"
+        : companyAccount
+          ? "company-login"
+          : mode === "register"
+            ? "google-register"
+            : "google";
+    const query = new URLSearchParams({ entry });
+    if (returnTo) query.set("next", returnTo);
+    const oauthUrl = envoyUrl(`/oauth2/authorization/keycloak?${query.toString()}`);
+
+    return (
+      <div className="google-sign-in">
+        <div className="auth-divider">
+          <span>hoặc</span>
+        </div>
+        <button
+          type="button"
+          className="btn google-placeholder full"
+          disabled={disabled}
+          aria-describedby="google-sign-in-note"
+          onClick={() => window.location.assign(oauthUrl)}
+        >
+          <span className="google-letter" aria-hidden="true">
+            G
+          </span>{" "}
+          Tiếp tục với Google
+        </button>
+        <p id="google-sign-in-note" className="google-note" role="status">
+          {mode === "register"
+            ? companyAccount
+              ? "Đăng ký nhanh tài khoản doanh nghiệp bằng Google hoặc Gmail."
+              : "Đăng ký nhanh tài khoản bằng Google hoặc Gmail của bạn."
+            : "Sử dụng tài khoản Google hoặc Gmail của bạn."}
+        </p>
+      </div>
+    );
+  }
+  return <LocalGoogleSignIn disabled={disabled} returnTo={returnTo} />;
+}
+
+function LocalGoogleSignIn({
   disabled = false,
   returnTo,
 }: {

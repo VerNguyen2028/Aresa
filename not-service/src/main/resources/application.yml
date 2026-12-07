@@ -1,14 +1,14 @@
 server:
-  address: ${SERVER_ADDRESS:127.0.0.1}
-  port: ${PORT:8088}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  port: ${SERVER_PORT:${PORT:8083}}
 
 spring:
   application:
     name: not-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:aresa_not}}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:${POSTGRES_PASSWORD:}}
+    url: ${SPRING_DATASOURCE_URL:${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:notdb}}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
+    password: ${POSTGRES_PASSWORD:${DB_PASSWORD:postgres}}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

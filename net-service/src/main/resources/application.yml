@@ -1,6 +1,6 @@
 server:
-  address: ${BIND_ADDRESS:127.0.0.1}
-  port: ${PORT:8092}
+  address: ${BIND_ADDRESS:0.0.0.0}
+  port: ${SERVER_PORT:${PORT:8080}}
 
 spring:
   rabbitmq:
@@ -16,8 +16,8 @@ spring:
     name: net-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/netdb
-    username: postgres
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/netdb}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${POSTGRES_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 

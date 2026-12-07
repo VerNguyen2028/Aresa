@@ -64,6 +64,21 @@ public class JobApplication {
         updatedAt = now;
     }
 
+    public void acceptApproval(String updatedAnswers, Instant now) {
+        if (updatedAnswers != null) {
+            answers = updatedAnswers;
+        }
+        status = ApplicationStatus.ACCEPTED;
+        updatedAt = now;
+    }
+
+    public void declineApproval(String updatedAnswers, String reason, Instant now) {
+        if (updatedAnswers != null) {
+            answers = updatedAnswers;
+        }
+        withdraw(reason, now);
+    }
+
     public void status(ApplicationStatus value, Instant now) { status = value; updatedAt = now; }
     public UUID getId() { return id; }
     public Job getJob() { return job; }

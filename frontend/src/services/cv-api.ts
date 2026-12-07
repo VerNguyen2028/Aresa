@@ -1,4 +1,4 @@
-import { apiRequest } from "./backend-api";
+import { apiRequest, envoyUrl } from "./backend-api";
 import type { ApplyPayload } from "./rec-api";
 
 export const MAX_CV_BYTES = 5_000_000;
@@ -8,7 +8,6 @@ export type SavedCv = Required<Omit<ApplyPayload, "answers">> & {
 };
 
 const cvPath = "/me/cvs";
-const proxy = "/api/services/rec";
 
 export const cvApi = {
   list: (signal: AbortSignal) =>
@@ -23,7 +22,7 @@ export const cvApi = {
       body: file,
     }),
   personalDownload: (id: string) =>
-    `${proxy}${cvPath}/${encodeURIComponent(id)}/content`,
+    envoyUrl(`/svc/rec/api/v1${cvPath}/${encodeURIComponent(id)}/content`),
   applicationDownload: (id: string) =>
-    `${proxy}/applications/${encodeURIComponent(id)}/cv`,
+    envoyUrl(`/svc/rec/api/v1/applications/${encodeURIComponent(id)}/cv`),
 };

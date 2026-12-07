@@ -28,6 +28,7 @@ public interface RecruitmentUseCases {
     PageResponse<ApplicationResponse> jobApplications(UUID jobId, Actor actor, int page, int size);
     List<ApplicationExportRow> exportJobApplications(UUID jobId, Actor actor, boolean hiredOnly);
     ApplicationResponse withdraw(UUID id, WithdrawRequest request, Actor actor);
+    ApplicationResponse respondApproval(UUID id, CandidateDecisionRequest request, Actor actor);
     ApplicationResponse shortlist(UUID id, ShortlistRequest request, Actor actor);
     ApplicationResponse applicationStatus(UUID id, ApplicationStatusRequest request, Actor actor);
 }

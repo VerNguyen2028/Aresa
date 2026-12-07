@@ -1,40 +1,36 @@
 # syntax=docker/dockerfile:1.7
-# gov-service: image ARM64 nhỏ nhất theo hướng JVM tùy biến (jlink) trên Alpine.
-# Build:  docker buildx build --platform linux/arm64 -t aresa/gov-service:latest --load .
+FROM --platform=$BUILDPLATFORM maven:3.9.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
 
-############################ Stage 1: build + jlink ############################
-FROM --platform=$TARGETPLATFORM maven:3.9.9-eclipse-temurin-21-alpine AS build
-WORKDIR /src
-
-# Cache dependency riêng để đổi code không phải tải lại thư viện
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:resolve dependency:resolve-plugins || true
 
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q -Dmaven.test.skip=true package \
- && java -Djarmode=tools -jar target/*.jar extract --destination /extracted
+    && find target -maxdepth 1 -name '*.jar' ! -name '*-plain.jar' ! -name '*.original' -exec cp {} /workspace/app.jar \; \
+    && test -f /workspace/app.jar
 
-# Chỉ lấy đúng các module JDK mà app + thư viện thật sự dùng
-RUN APP=$(ls /extracted/*.jar) \
- && MODS=$(jdeps --ignore-missing-deps -q --recursive --multi-release 21 \
-        --print-module-deps --class-path "/extracted/lib/*" "$APP") \
- && jlink \
-      --add-modules "${MODS},java.sql,java.naming,java.management,java.xml,java.security.jgss,jdk.crypto.ec,jdk.unsupported,jdk.zipfs" \
-      --strip-debug --no-man-pages --no-header-files --compress=zip-9 \
-      --output /jre \
- && mv "$APP" /extracted/app.jar
-
-############################ Stage 2: runtime ##################################
-FROM --platform=$TARGETPLATFORM alpine:3.20
-RUN addgroup -S app && adduser -S -G app app
-COPY --from=build /jre /opt/jre
-COPY --from=build --chown=app:app /extracted /app
-USER app
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
-ENV PATH=/opt/jre/bin:$PATH \
-    JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -XX:MaxRAMPercentage=70 -XX:TieredStopAtLevel=1 -Xss512k -XX:-UsePerfData" \
-    SPRING_JPA_OPEN_IN_VIEW=false
+
+COPY --from=build /workspace/app.jar /app/app.jar
+
+ARG SERVER_PORT=8085
+ARG SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/govdb
+ARG POSTGRES_USERNAME=postgres
+ARG POSTGRES_PASSWORD=postgres
+ARG SPRING_JPA_HIBERNATE_DDL_AUTO=update
+ARG IAM_SERVICE_URL=http://localhost:8087
+ARG CORS_ALLOWED_ORIGINS=https://aresa.tech,https://www.aresa.tech,http://localhost:3000,http://127.0.0.1:3000
+
+ENV SERVER_PORT=${SERVER_PORT} \
+    SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL} \
+    POSTGRES_USERNAME=${POSTGRES_USERNAME} \
+    POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+    SPRING_JPA_HIBERNATE_DDL_AUTO=${SPRING_JPA_HIBERNATE_DDL_AUTO} \
+    IAM_SERVICE_URL=${IAM_SERVICE_URL} \
+    CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
+
 EXPOSE 8085
-# DB/credential truyền lúc chạy: SPRING_DATASOURCE_URL, POSTGRES_USERNAME, POSTGRES_PASSWORD
-ENTRYPOINT ["java","-jar","/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]

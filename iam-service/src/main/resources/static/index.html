@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spring Boot OIDC BFF (Keycloak AKS + Redis + Google)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 820px;
+      margin: 36px auto;
+      padding: 0 16px;
+      color: #1f2937;
+      line-height: 1.5;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px;
+      background: #f9fafb;
+      margin-bottom: 16px;
+    }
+    .alert-error {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 9px 15px;
+      border-radius: 6px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-secondary { background: #0f766e; }
+    .btn-warning { background: #b45309; }
+    .btn-danger { background: #dc2626; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 6px 12px;
+      margin: 12px 0;
+    }
+    dt { font-weight: 600; color: #4b5563; }
+    dd { margin: 0; word-break: break-all; }
+    code, pre {
+      background: #e5e7eb;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 13px;
+    }
+    code { padding: 2px 6px; }
+    pre {
+      padding: 12px;
+      overflow-x: auto;
+      background: #111827;
+      color: #f3f4f6;
+      border-radius: 8px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>OIDC BFF — Keycloak (Azure AKS) + Redis + Google</h1>
+
+  <div id="auth-error" class="alert-error hidden">
+    Đăng nhập thất bại hoặc phiên giao dịch (<code>OIDC_AUTH_TX</code> / <code>state</code>) đã hết hạn hoặc không hợp lệ (Login CSRF đã bị chặn). Vui lòng thử đăng nhập lại.
+  </div>
+
+  <div class="card">
+    <p id="loading">Đang kiểm tra trạng thái phiên đăng nhập...</p>
+
+    <div id="unauthenticated" class="hidden">
+      <p>
+        Bạn chưa đăng nhập. Khi bấm nút dưới đây, BFF sẽ tạo giao dịch tạm <code>oidc:auth-tx:&lt;txId&gt;</code> trên Redis (TTL 5 phút) kèm temp cookie <code>OIDC_AUTH_TX</code> (<code>HttpOnly; SameSite=Lax</code>), sau đó redirect sang Keycloak trên Azure AKS với PKCE <code>S256</code> và <code>kc_idp_hint=google</code>.
+      </p>
+      <a id="login-link" class="btn" href="/oauth2/authorization/keycloak">Đăng nhập với Google (qua Keycloak)</a>
+    </div>
+
+    <div id="authenticated" class="hidden">
+      <h2>Đã xác thực (Redis Server-side Session)</h2>
+      <dl>
+        <dt>Name</dt><dd id="user-name">-</dd>
+        <dt>Email</dt><dd id="user-email">-</dd>
+        <dt>Subject (sub)</dt><dd id="user-sub">-</dd>
+        <dt>App User ID (Postgres)</dt><dd id="app-user-id">-</dd>
+        <dt>Identity Provider</dt><dd id="identity-provider">-</dd>
+        <dt>Last Login (DB)</dt><dd id="last-login-db">-</dd>
+        <dt>Issuer</dt><dd id="user-iss">-</dd>
+        <dt>Keycloak Roles</dt><dd id="user-roles">-</dd>
+        <dt>Session ID Prefix</dt><dd id="session-prefix">-</dd>
+        <dt>Has Access Token</dt><dd id="has-access">-</dd>
+        <dt>Has Refresh Token</dt><dd id="has-refresh">-</dd>
+        <dt>Access Token Issued</dt><dd id="access-iat">-</dd>
+        <dt>Access Token Expires</dt><dd id="access-exp">-</dd>
+        <dt>document.cookie (JS)</dt><dd id="js-cookie">-</dd>
+      </dl>
+      <p><small>Chỉ cookie <code>XSRF-TOKEN</code> (phục vụ header <code>X-XSRF-TOKEN</code>) hiển thị ở JS; <code>APP_SESSION</code> và <code>OIDC_AUTH_TX</code> được bảo vệ bởi cờ <code>HttpOnly</code> nên JS không thể đọc.</small></p>
+      <div class="actions">
+        <a class="btn" href="/api/me" target="_blank" rel="noopener">Xem JSON /api/me</a>
+        <button id="btn-proxy" class="btn btn-secondary" type="button">Gọi BFF Proxy (/api/proxy/userinfo)</button>
+        <button id="btn-refresh" class="btn btn-warning" type="button">Kiểm tra / Refresh Token</button>
+        <form id="logout-form" method="post" action="/logout">
+          <input id="csrf-input" type="hidden" name="_csrf" value="">
+          <button class="btn btn-danger" type="submit">Đăng xuất (Keycloak + Redis)</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="output-card" class="card hidden">
+    <h3 id="output-title">Kết quả gọi API qua BFF</h3>
+    <pre id="output-json"></pre>
+  </div>
+
+  <script>
+    function readCookie(name) {
+      const prefix = name + '=';
+      for (const part of document.cookie.split(';')) {
+        const trimmed = part.trim();
+        if (trimmed.startsWith(prefix)) {
+          return decodeURIComponent(trimmed.slice(prefix.length));
+        }
+      }
+      return '';
+    }
+
+    function showOutput(title, payload) {
+      document.getElementById('output-title').textContent = title;
+      document.getElementById('output-json').textContent = JSON.stringify(payload, null, 2);
+      document.getElementById('output-card').classList.remove('hidden');
+    }
+
+    function renderTokenMetadata(data) {
+      document.getElementById('has-access').textContent = String(Boolean(data.hasAccessToken));
+      document.getElementById('has-refresh').textContent = String(Boolean(data.hasRefreshToken));
+      document.getElementById('access-iat').textContent = data.accessTokenIssuedAt ?? '(none)';
+      document.getElementById('access-exp').textContent = data.accessTokenExpiresAt ?? '(none)';
+    }
+
+    (async function init() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('error') === 'auth_failed') {
+        document.getElementById('auth-error').classList.remove('hidden');
+      }
+
+      const loadingEl = document.getElementById('loading');
+      const unauthEl = document.getElementById('unauthenticated');
+      const authEl = document.getElementById('authenticated');
+
+      let sessionData = null;
+      try {
+        const res = await fetch('/api/session', {
+          credentials: 'same-origin',
+          headers: { 'Accept': 'application/json' }
+        });
+        sessionData = await res.json();
+        loadingEl.classList.add('hidden');
+
+        if (!sessionData.authenticated) {
+          if (sessionData.loginUrl) {
+            document.getElementById('login-link').href = sessionData.loginUrl;
+          }
+          unauthEl.classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('user-name').textContent = sessionData.name ?? '(none)';
+        document.getElementById('user-email').textContent = sessionData.email ?? '(none)';
+        document.getElementById('user-sub').textContent = sessionData.subject ?? '(none)';
+        document.getElementById('app-user-id').textContent = sessionData.appUserId ?? '(none)';
+        document.getElementById('identity-provider').textContent = sessionData.identityProvider ?? '(none)';
+        document.getElementById('last-login-db').textContent = sessionData.appUserLastLoginAt ?? '(none)';
+        document.getElementById('user-iss').textContent = sessionData.issuer ?? '(none)';
+        document.getElementById('user-roles').textContent =
+          Array.isArray(sessionData.roles) && sessionData.roles.length > 0
+            ? sessionData.roles.join(', ')
+            : '(none)';
+        document.getElementById('session-prefix').textContent = sessionData.sessionIdPrefix ?? '(none)';
+        renderTokenMetadata(sessionData);
+        document.getElementById('js-cookie').textContent =
+          document.cookie || '(trống — APP_SESSION và OIDC_AUTH_TX được bảo vệ bởi HttpOnly)';
+
+        const csrfInput = document.getElementById('csrf-input');
+        csrfInput.name = sessionData.csrfParameterName || '_csrf';
+        csrfInput.value = sessionData.csrfToken || '';
+
+        authEl.classList.remove('hidden');
+      } catch (err) {
+        loadingEl.textContent = 'Không thể tải /api/session: ' + err.message;
+        return;
+      }
+
+      document.getElementById('btn-proxy').addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/proxy/userinfo', {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+          });
+          const json = await res.json();
+          showOutput('GET /api/proxy/userinfo (HTTP ' + res.status + ')', json);
+        } catch (err) {
+          showOutput('Lỗi /api/proxy/userinfo', { error: err.message });
+        }
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', async () => {
+        const xsrfToken = readCookie('XSRF-TOKEN') || (sessionData && sessionData.csrfToken) || '';
+        const headerName = (sessionData && sessionData.csrfHeaderName) || 'X-XSRF-TOKEN';
+        try {
+          const res = await fetch('/api/token/refresh', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Accept': 'application/json',
+              [headerName]: xsrfToken
+            }
+          });
+          const json = await res.json();
+          if (res.ok) {
+            renderTokenMetadata(json);
+          }
+          showOutput('POST /api/token/refresh (HTTP ' + res.status + ')', json);
+        } catch (err) {
+          showOutput('Lỗi /api/token/refresh', { error: err.message });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

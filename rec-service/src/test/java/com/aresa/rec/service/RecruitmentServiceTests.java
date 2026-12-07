@@ -364,6 +364,46 @@ class RecruitmentServiceTests {
         verify(jobs, never()).store(any());
     }
 
+    @Test
+    void recruiterApprovesAndCandidateAcceptsTransitionsToAcceptedWithDecisionMetadata() {
+        var app = application();
+        when(applications.load(app.getId())).thenReturn(Optional.of(app));
+        when(applicants.lockByCandidateUserId(candidate.userId())).thenReturn(Optional.of(applicant));
+        when(applications.store(app)).thenReturn(app);
+
+        assertEquals(409, assertThrows(BusinessException.class,
+                () -> service.respondApproval(app.getId(), new CandidateDecisionRequest(0L, true, null), candidate)).status());
+
+        var approved = service.applicationStatus(app.getId(), new ApplicationStatusRequest(0L, ApplicationStatus.APPROVED), recruiter);
+        assertEquals(ApplicationStatus.APPROVED, approved.status());
+
+        var other = new Actor(UUID.randomUUID(), Set.of("member"), "other-token");
+        when(applicants.lockByCandidateUserId(other.userId())).thenReturn(Optional.of(applicant));
+        assertEquals(403, assertThrows(BusinessException.class,
+                () -> service.respondApproval(app.getId(), new CandidateDecisionRequest(0L, true, null), other)).status());
+
+        var accepted = service.respondApproval(app.getId(), new CandidateDecisionRequest(0L, true, "Sẵn sàng nhận việc"), candidate);
+        assertEquals(ApplicationStatus.ACCEPTED, accepted.status());
+        assertTrue(accepted.answers().get("candidateDecision").get("accepted").asBoolean());
+        assertNotNull(accepted.answers().get("candidateDecision").get("decidedAt"));
+        assertEquals(409, assertThrows(BusinessException.class,
+                () -> service.withdraw(app.getId(), new WithdrawRequest(0L, null), candidate)).status());
+    }
+
+    @Test
+    void candidateDecliningApprovalTransitionsToWithdrawn() {
+        var app = application();
+        when(applications.load(app.getId())).thenReturn(Optional.of(app));
+        when(applicants.lockByCandidateUserId(candidate.userId())).thenReturn(Optional.of(applicant));
+        when(applications.store(app)).thenReturn(app);
+
+        service.applicationStatus(app.getId(), new ApplicationStatusRequest(0L, ApplicationStatus.APPROVED), recruiter);
+        var declined = service.respondApproval(app.getId(), new CandidateDecisionRequest(0L, false, "Đã nhận offer khác"), candidate);
+        assertEquals(ApplicationStatus.WITHDRAWN, declined.status());
+        assertFalse(declined.answers().get("candidateDecision").get("accepted").asBoolean());
+        assertEquals("Đã nhận offer khác", app.getWithdrawReason());
+    }
+
     private JobContentRequest content(Long version) {
         return new JobContentRequest("Java Developer", "Phát triển API", null, "Đà Nẵng", "Full-time", "Hybrid",
                 List.of("Java"), Instant.now().plusSeconds(3600), ReapplyPolicy.NEVER, mapper.createArrayNode(), version);

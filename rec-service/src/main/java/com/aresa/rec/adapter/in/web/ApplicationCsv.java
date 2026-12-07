@@ -27,6 +27,8 @@ final class ApplicationCsv {
                         case SUBMITTED -> "Đã nộp";
                         case REVIEWING -> "Đang xem xét";
                         case INTERVIEW -> "Phỏng vấn";
+                        case APPROVED -> "Đã phê duyệt";
+                        case ACCEPTED -> "Ứng viên đã đồng ý";
                         case HIRED -> "Đã tuyển";
                         case REJECTED -> "Từ chối";
                         case WITHDRAWN -> "Đã rút";

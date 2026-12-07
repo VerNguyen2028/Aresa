@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError } from "@/services/backend-api";
+import { ApiError, envoyUrl } from "@/services/backend-api";
 import { messagingApi, type ChatMessage } from "@/services/messaging-api";
 
 export type ChatEvent =
@@ -47,7 +47,7 @@ export function useRecruitmentSocket() {
       try {
         const access = await messagingApi.socketTicket(controller.signal);
         if (controller.signal.aborted) return;
-        const url = new URL(access.url, window.location.origin);
+        const url = new URL(envoyUrl(access.url), window.location.origin);
         if (url.protocol === "http:") url.protocol = "ws:";
         if (url.protocol === "https:") url.protocol = "wss:";
         const connection = new WebSocket(url, ["aresa-chat", access.ticket]);

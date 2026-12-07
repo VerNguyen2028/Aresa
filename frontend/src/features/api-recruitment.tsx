@@ -1,5 +1,6 @@
 "use client";
 import { ApplicationCv } from "./api-cv";
+import { cvApi } from "@/services/cv-api";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -974,6 +975,8 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [revision, setRevision] = useState(0);
   const applicationId = detail ? params.get("id") : null;
   const listQuery = new URLSearchParams({ companyId: state.companyId });
@@ -1065,6 +1068,29 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
       setChatBusy(false);
     }
   };
+  const handleExport = async () => {
+    if (!state.companyId || exporting) return;
+    setExporting(true);
+    setExportError("");
+    try {
+      const blob = await recApi.downloadAcceptedCandidates(
+        state.companyId,
+        jobId || undefined,
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `ung-vien-da-chap-nhan-${jobId || state.companyId}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) {
+      setExportError(failure(cause));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   if (detail && selected) {
     const name = candidateName(selected);
@@ -1123,8 +1149,26 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
         title={detail ? "Hồ sơ ứng viên" : "Ứng viên"}
         description={detail ? undefined : "Theo dõi hồ sơ đã gửi cho các tin tuyển dụng của doanh nghiệp."}
         back={detail ? listUrl : history ? historyUrl : undefined}
-        action={!detail && <ButtonLink variant="secondary" href="/network">Khám phá ứng viên</ButtonLink>}
+        action={
+          !detail && (
+            <FormActions>
+              {state.company?.canRecruit && (
+                <Button
+                  variant="secondary"
+                  disabled={exporting || !state.companyId}
+                  onClick={() => void handleExport()}
+                >
+                  {exporting
+                    ? "Đang xuất CSV…"
+                    : "Xuất danh sách ứng viên đã nhận việc (CSV)"}
+                </Button>
+              )}
+              <ButtonLink variant="secondary" href="/network">Khám phá ứng viên</ButtonLink>
+            </FormActions>
+          )
+        }
       />
+      {exportError && <p role="alert">{exportError}</p>}
       <CompanyPicker state={state} locked={detail} />
       {state.company?.canRecruit && (
         <>
@@ -1170,6 +1214,7 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
                     <tr>
                       <th scope="col">Ứng viên</th>
                       <th scope="col">Vị trí</th>
+                      <th scope="col">CV đính kèm</th>
                       <th scope="col">Trạng thái</th>
                       <th scope="col">Thao tác</th>
                     </tr>
@@ -1191,6 +1236,19 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
                             </div>
                           </td>
                           <td data-label="Vị trí">{application.jobSnapshot.title || "Chưa có chức danh"}</td>
+                          <td data-label="CV đính kèm">
+                            {application.cvFileId ? (
+                              <a
+                                href={cvApi.applicationDownload(application.id)}
+                                target="_blank"
+                                rel="noopener"
+                              >
+                                {application.cvFileName || "Tải CV"}
+                              </a>
+                            ) : (
+                              <span className="muted">Chưa đính kèm</span>
+                            )}
+                          </td>
                           <td data-label="Trạng thái">
                             <Badge>{applicationLabels[application.status]}</Badge>
                           </td>

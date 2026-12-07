@@ -103,7 +103,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const companyAccount = !adminLogin && registrationRole === "company";
   const companyRegistration = mode === "register" && companyAccount;
   const entryMode = mode === "login" || mode === "register";
-  const oidcEntry = apiMode && (entryMode || adminLogin);
+  const oidcEntry = false;
   const localKeycloak =
     process.env.NEXT_PUBLIC_IAM_LOGIN_PROVIDER === "keycloak";
   const authEntry = adminLogin ? "admin"
@@ -118,8 +118,13 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   useEffect(() => {
     if (forwarding) window.location.replace(iamHref);
   }, [forwarding, iamHref]);
-  const registrationReturnTo =
-    !companyAccount && companyReturnTo ? null : returnTo;
+  const registrationReturnTo = companyAccount
+    ? companyReturnTo
+      ? returnTo
+      : null
+    : companyReturnTo
+      ? null
+      : returnTo;
   const authHref = (path: "/login" | "/register") => {
     const query = new URLSearchParams();
     if (registrationReturnTo) query.set("next", registrationReturnTo);
@@ -237,7 +242,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     <div className="bluebird-auth">
       <aside className="bluebird-visual">
         <img
-          src="/auth/bluebird-auth-visual.jpg"
+          src="/images/bluebird-auth-visual.jpg"
           alt=""
           width={1024}
           height={1408}
@@ -387,6 +392,15 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                   ? "Đăng nhập để tiếp tục, bạn sẽ trở lại trang đang xem."
                   : titles[mode]?.[1]}
             </p>
+          )}
+          {authError && (
+            <div className="notice-box" role="alert">
+              {googleRegistrationRequired
+                ? "Tài khoản Google này chưa đăng ký Aresa. Vui lòng đăng ký trước khi đăng nhập."
+                : Object.hasOwn(signInError, authError)
+                  ? signInError[authError]
+                  : "Không thể đăng nhập. Vui lòng kiểm tra tài khoản và thử lại."}
+            </div>
           )}
           {oidcEntry ? (
             <div className="stack bluebird-service-note">
@@ -587,10 +601,16 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               </Button>
             </form>
           )}
-          {!apiMode && entryMode && !companyAccount && (
+          {entryMode && (apiMode || !companyAccount) && (
             <GoogleSignIn
-              disabled={mode === "register" && !accepted}
-              returnTo={registrationReturnTo}
+              disabled={busy}
+              returnTo={
+                companyRegistration && companyName.trim()
+                  ? `/company/settings?name=${encodeURIComponent(companyName.trim())}`
+                  : registrationReturnTo
+              }
+              mode={mode}
+              companyAccount={companyAccount}
             />
           )}
           {!oidcEntry && (

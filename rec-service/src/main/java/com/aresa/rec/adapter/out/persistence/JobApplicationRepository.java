@@ -23,7 +23,10 @@ public interface JobApplicationRepository extends JpaRepository<JobApplicationEn
                 a.id, a.job.title, a.status, a.answers, a.shortlisted, a.submittedAt)
             from JobApplicationEntity a
             where a.job.jobId = :jobId
-              and (:hiredOnly = false or a.status = com.aresa.rec.domain.model.ApplicationStatus.HIRED)
+              and (:hiredOnly = false or a.status in (
+                    com.aresa.rec.domain.model.ApplicationStatus.HIRED,
+                    com.aresa.rec.domain.model.ApplicationStatus.ACCEPTED
+                  ))
             order by a.submittedAt desc, a.id desc
             """)
     List<ApplicationExportRow> exportForJob(@Param("jobId") UUID jobId, @Param("hiredOnly") boolean hiredOnly);

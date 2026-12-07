@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const accessCookie =
   process.env.IAM_AUTH_MODE === "oidc"
-    ? process.env.IAM_AUTH_COOKIE_NAME?.trim() || "ARESA_AUTH"
+    ? process.env.IAM_AUTH_COOKIE_NAME?.trim() || "APP_SESSION"
     : "aresa_api_access";
 export const noStore = { "Cache-Control": "no-store" };
 
@@ -61,12 +61,29 @@ export function upstreamUrl(base: string, path: string) {
 export async function iamOidcSession(token: string) {
   const base = process.env.IAM_API_URL;
   if (!base) return apiProblem(503, "IAM chưa được cấu hình.");
-  return fetch(upstreamUrl(base, "/api/v1/auth/session"), {
+  const upstream = await fetch(upstreamUrl(base, "/api/session"), {
     headers: { Cookie: `${accessCookie}=${token}`, Accept: "application/json" },
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
   });
+  if (!upstream.ok) return upstream;
+  let payload: { authenticated?: boolean; locked?: boolean } | undefined;
+  try {
+    const text = await readLimitedText(upstream, 65536);
+    payload = text
+      ? (JSON.parse(text) as { authenticated?: boolean; locked?: boolean })
+      : undefined;
+  } catch {
+    return apiProblem(502, "Phản hồi phiên đăng nhập từ IAM không hợp lệ.");
+  }
+  if (payload?.locked) {
+    return apiProblem(403, "Tài khoản đang bị khóa hoặc hạn chế truy cập.");
+  }
+  if (!payload?.authenticated) {
+    return apiProblem(401, "Phiên đăng nhập đã hết hạn.");
+  }
+  return NextResponse.json(payload, { status: 200, headers: noStore });
 }
 
 export async function iamSession(token: string) {

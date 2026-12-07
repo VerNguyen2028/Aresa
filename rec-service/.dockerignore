@@ -1,0 +1,17 @@
+target
+build
+.gradle
+.git
+.idea
+.vscode
+.env
+.env.*
+src/test
+docs
+*.md
+*.tar
+*.tar.gz
+*.zip
+docker-compose*.yml
+k8s
+docker

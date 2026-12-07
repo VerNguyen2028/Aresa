@@ -45,8 +45,9 @@ export function CvPicker({
   }, []);
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
     if (!file || uploading || disabled) return;
     setError("");
     if (
@@ -108,6 +109,22 @@ export function CvPicker({
           </select>
         </label>
       )}
+      {onSelect && selected && (
+        <div className="between wrap notice-box" role="status">
+          <span>
+            Đang đính kèm CV: <strong>{selected.cvFileName}</strong> (
+            {formatSize(selected.cvSizeBytes)})
+          </span>
+          <a
+            className="btn btn-secondary"
+            href={cvApi.personalDownload(selected.cvFileId)}
+            target="_blank"
+            rel="noopener"
+          >
+            Xem / Tải CV
+          </a>
+        </div>
+      )}
       {loading && <p role="status">Đang tải danh sách CV…</p>}
       {uploading && <p role="status">Đang tải CV lên…</p>}
       {error && <p role="alert">{error}</p>}
@@ -143,12 +160,17 @@ export function ApplicationCv({
 }) {
   return application.cvFileId ? (
     <p>
-      <a href={cvApi.applicationDownload(application.id)}>
-        Tải CV {application.cvFileName ?? ""}
+      <a
+        className="btn btn-secondary"
+        href={cvApi.applicationDownload(application.id)}
+        target="_blank"
+        rel="noopener"
+      >
+        Tải CV ({application.cvFileName ?? "đính kèm"})
       </a>
     </p>
   ) : (
-    <p>CV chưa được đính kèm.</p>
+    <p className="muted">CV chưa được đính kèm.</p>
   );
 }
 
