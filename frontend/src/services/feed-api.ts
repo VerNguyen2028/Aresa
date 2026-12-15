@@ -38,10 +38,34 @@ export const feedApi = {
   },
   get: (id: string, signal: AbortSignal) =>
     apiRequest<FeedPost>("feed", postPath(id), { signal }),
-  create: (body: string, companyId?: string) =>
-    apiRequest<FeedPost>("feed", "/posts", json("POST", { body, companyId })),
-  update: (id: string, body: string) =>
-    apiRequest<FeedPost>("feed", postPath(id), json("PATCH", { body })),
+  create: (
+    body: string,
+    companyId?: string,
+    media?: { imageUrl?: string | null; imageAlt?: string | null },
+  ) =>
+    apiRequest<FeedPost>(
+      "feed",
+      "/posts",
+      json("POST", {
+        body,
+        companyId,
+        imageUrl: media?.imageUrl || null,
+        imageAlt: media?.imageAlt || null,
+      }),
+    ),
+  update: (
+    id: string,
+    body: string,
+    media?: { imageUrl?: string | null; imageAlt?: string | null },
+  ) =>
+    apiRequest<FeedPost>(
+      "feed",
+      postPath(id),
+      json("PATCH", {
+        body,
+        ...(media ? { imageUrl: media.imageUrl ?? null, imageAlt: media.imageAlt ?? null } : {}),
+      }),
+    ),
   remove: (id: string) =>
     apiRequest<void>("feed", postPath(id), json("DELETE")),
   react: (id: string, liked: boolean) =>

@@ -1,17 +1,17 @@
 server:
-  port: 8086
+  port: ${SERVER_PORT:8086}
 
 spring:
   application:
     name: med-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/meddb
-    username: ${POSTGRES_USERNAME}
-    password: ${POSTGRES_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/meddb}
+    username: ${POSTGRES_USERNAME:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
     show-sql: false
     open-in-view: false
     properties:
@@ -28,6 +28,21 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+app:
+  med:
+    azure:
+      connection-string: ${AZURE_STORAGE_CONNECTION_STRING:}
+      account-name: ${AZURE_STORAGE_ACCOUNT_NAME:}
+      account-key: ${AZURE_STORAGE_ACCOUNT_KEY:}
+      endpoint: ${AZURE_STORAGE_ENDPOINT:}
+      container: ${AZURE_STORAGE_CONTAINER:aresa-media}
+    local-dir: ${MED_LOCAL_STORAGE_DIR:/var/tmp/aresa-med-blobs}
+    internal-token: ${MED_INTERNAL_TOKEN:aresa-internal-med-service-token-2026}
+    jwt-issuer: ${JWT_ISSUER_URI:}
+    jwt-audience: ${JWT_AUDIENCE:aresa-api}
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    jwt-hmac-secret: ${JWT_HMAC_SECRET_BASE64:}
 
 # Giới hạn purpose (CT-MED mục 8): CV=5.000.000 byte thập phân (baseline
 # test 4.999.999/5.000.000/5.000.001, cần PO xác nhận trước production).

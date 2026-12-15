@@ -6,6 +6,8 @@ import { ArrowRight } from "lucide-react";
 import { AdminIdentity, AdminStatus } from "@/components/admin-display";
 import { useApp } from "@/components/provider";
 import { demoCompanyCover, companyLogoUrl } from "@/lib/company-logo";
+import { envoyUrl } from "@/services/backend-api";
+import { mediaApi } from "@/services/media-api";
 import {
   Avatar,
   Badge,
@@ -420,6 +422,7 @@ function CompanyEditor({
     ...signupDraft,
   }));
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [error, setError] = useState("");
   const [deactivating, setDeactivating] = useState(false);
   const [reason, setReason] = useState("");
@@ -543,10 +546,44 @@ function CompanyEditor({
           maxLength={10000}
           disabled={saving || blocked}
         />
-        <p className="muted small">
-          Ảnh đại diện và ảnh bìa hiện tại được giữ nguyên. Dịch vụ tải ảnh chưa
-          được kết nối.
-        </p>
+        <div className="row gap-sm wrap">
+          <Avatar
+            name={profile.name || "Doanh nghiệp"}
+            src={companyLogoUrl(profile.logoFileId)}
+            square
+            size="lg"
+          />
+          <div className="stack-sm">
+            <label className="btn btn-secondary" style={{ width: "fit-content", cursor: "pointer" }}>
+              {uploadingLogo ? "Đang tải logo…" : "Tải logo doanh nghiệp"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                hidden
+                disabled={saving || blocked || uploadingLogo}
+                onChange={async (event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  setUploadingLogo(true);
+                  setError("");
+                  try {
+                    const uploaded = await mediaApi.upload(file, "COMPANY_LOGO");
+                    set("logoFileId", uploaded.fileId);
+                    toast("Đã tải logo doanh nghiệp lên.");
+                  } catch (failure) {
+                    setError(errorText(failure));
+                  } finally {
+                    setUploadingLogo(false);
+                  }
+                }}
+              />
+            </label>
+            <span className="muted small">
+              {profile.logoFileId ? `Logo hiện tại: ${profile.logoFileId}` : "Chọn ảnh PNG, JPG hoặc WEBP làm logo."}
+            </span>
+          </div>
+        </div>
         {error && <p role="alert">{error}</p>}
         <FormActions>
           {onCancel && (
@@ -738,8 +775,10 @@ export function ApiCompany({ mode }: { mode?: string }) {
 
 function VerificationDocuments({
   evidence,
+  companyId,
 }: {
   evidence: OrgVerification["evidence"];
+  companyId?: string;
 }) {
   const documents = (Array.isArray(evidence) ? evidence : [evidence]).filter(
     (value): value is Record<string, unknown> =>
@@ -751,31 +790,42 @@ function VerificationDocuments({
     <section className="stack-sm" aria-label="Giấy tờ xác minh đã gửi">
       <h3>Giấy chứng nhận đăng ký doanh nghiệp</h3>
       {documents.length > 0 ? (
-        documents.map((document, index) => (
-          <dl className="info-list" key={index}>
-            <div>
-              <dt>Tên tài liệu{documents.length > 1 ? ` ${index + 1}` : ""}</dt>
-              <dd>{text(document.fileName ?? document.name)}</dd>
+        documents.map((document, index) => {
+          const docId = typeof document.fileId === "string" ? document.fileId.trim() : "";
+          const downloadHref = companyId
+            ? envoyUrl(`/svc/org/api/v1/admin/verifications/${encodeURIComponent(companyId)}/document`)
+            : isOrgId(docId)
+              ? envoyUrl(`/svc/med/api/v1/med/files/${encodeURIComponent(docId)}/content`)
+              : "";
+          return (
+            <div className="stack-sm" key={index}>
+              <dl className="info-list">
+                <div>
+                  <dt>Tên tài liệu{documents.length > 1 ? ` ${index + 1}` : ""}</dt>
+                  <dd>{text(document.fileName ?? document.name)}</dd>
+                </div>
+                <div>
+                  <dt>Mã tài liệu</dt>
+                  <dd>{text(document.fileId)}</dd>
+                </div>
+                {typeof document.mimeType === "string" && (
+                  <div>
+                    <dt>Định dạng</dt>
+                    <dd>{text(document.mimeType)}</dd>
+                  </div>
+                )}
+              </dl>
+              {downloadHref && (
+                <a className="btn btn-secondary" href={downloadHref} target="_blank" rel="noreferrer" style={{ width: "fit-content" }}>
+                  Mở / Tải tài liệu xác minh
+                </a>
+              )}
             </div>
-            <div>
-              <dt>Mã tài liệu</dt>
-              <dd>{text(document.fileId)}</dd>
-            </div>
-            {typeof document.mimeType === "string" && (
-              <div>
-                <dt>Định dạng</dt>
-                <dd>{text(document.mimeType)}</dd>
-              </div>
-            )}
-          </dl>
-        ))
+          );
+        })
       ) : (
         <p className="muted small">Chưa có thông tin tài liệu để hiển thị.</p>
       )}
-      <p className="muted small">
-        Hồ sơ hiện lưu tham chiếu tệp. Chưa có dịch vụ mở nội dung giấy tờ; quản
-        trị viên cần đối chiếu chứng từ trước khi duyệt.
-      </p>
     </section>
   );
 }
@@ -811,6 +861,8 @@ function VerificationForm({
     }),
   );
   const [fileId, setFileId] = useState("");
+  const [docMeta, setDocMeta] = useState<{ fileName?: string; mimeType?: string }>({});
+  const [uploadingDoc, setUploadingDoc] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState<{ fingerprint: string; key: string }>();
@@ -843,7 +895,13 @@ function VerificationForm({
       return;
     }
     const businessInfo = { ...normalizeVerificationInfo(information) };
-    const evidence = [{ fileId: fileId.trim() }];
+    const evidence = [
+      {
+        fileId: fileId.trim(),
+        ...(docMeta.fileName ? { fileName: docMeta.fileName } : {}),
+        ...(docMeta.mimeType ? { mimeType: docMeta.mimeType } : {}),
+      },
+    ];
     const fingerprint = JSON.stringify({ businessInfo, evidence });
     const key =
       retry?.fingerprint === fingerprint ? retry.key : crypto.randomUUID();
@@ -914,15 +972,43 @@ function VerificationForm({
                   onChange={setInformation}
                   disabled={saving}
                 />
-                <Field
-                  label="Mã tài liệu xác minh"
-                  value={fileId}
-                  onChange={(event) => setFileId(event.target.value)}
-                  required
-                  maxLength={36}
-                  hint="UUID của tài liệu đã có trong dịch vụ lưu trữ tệp. Chưa hỗ trợ tải tài liệu mới tại đây."
-                  disabled={saving}
-                />
+                <div className="stack-sm">
+                  <label className="btn btn-secondary" style={{ width: "fit-content", cursor: "pointer" }}>
+                    {uploadingDoc ? "Đang tải giấy tờ…" : "Tải lên Giấy phép ĐKKD / Tài liệu xác minh"}
+                    <input
+                      type="file"
+                      accept="application/pdf,image/jpeg,image/png,image/webp"
+                      hidden
+                      disabled={saving || uploadingDoc}
+                      onChange={async (event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (!file) return;
+                        setUploadingDoc(true);
+                        setError("");
+                        try {
+                          const uploaded = await mediaApi.upload(file, "VERIFICATION_DOC");
+                          setFileId(uploaded.fileId);
+                          setDocMeta({ fileName: uploaded.fileName, mimeType: uploaded.mimeType });
+                          toast("Đã tải lên tài liệu xác minh.");
+                        } catch (failure) {
+                          setError(errorText(failure));
+                        } finally {
+                          setUploadingDoc(false);
+                        }
+                      }}
+                    />
+                  </label>
+                  <Field
+                    label="Mã tài liệu xác minh"
+                    value={fileId}
+                    onChange={(event) => setFileId(event.target.value)}
+                    required
+                    maxLength={36}
+                    hint="Tự động điền sau khi tải tệp lên (hoặc nhập UUID tệp từ MED)."
+                    disabled={saving || uploadingDoc}
+                  />
+                </div>
                 <p className="muted small">
                   Hồ sơ được gửi đến quản trị viên xét duyệt. Gửi hồ sơ không tự
                   mở quyền tuyển dụng.
@@ -1062,7 +1148,7 @@ function VerificationReview({
                     .businessInfo as Partial<CompanyVerificationInfo>
                 }
               />
-              <VerificationDocuments evidence={state.value.request.evidence} />
+              <VerificationDocuments evidence={state.value.request.evidence} companyId={id} />
               {state.value.request.status === "PENDING" &&
               state.value.company.company.status !== "DEACTIVATED" ? (
                 <>

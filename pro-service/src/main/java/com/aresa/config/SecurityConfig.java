@@ -129,6 +129,9 @@ public class SecurityConfig {
             var supplied = request.getHeaders("X-Account-Id");
             while (supplied.hasMoreElements()) {
                 String value = supplied.nextElement();
+                if (value == null || value.isBlank()) {
+                    continue;
+                }
                 if (!(authentication instanceof JwtAuthenticationToken token)
                         || !token.getToken().getSubject().equalsIgnoreCase(value)) {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN);

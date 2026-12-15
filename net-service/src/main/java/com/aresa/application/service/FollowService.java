@@ -2,7 +2,9 @@ package com.aresa.application.service;
 
 import com.aresa.application.port.in.FollowUseCase;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,14 +15,30 @@ import com.aresa.application.exception.BadRequestException;
 import com.aresa.application.port.out.BlockStore;
 import com.aresa.application.port.out.FollowStore;
 
-import lombok.RequiredArgsConstructor;
-
-@RequiredArgsConstructor
 public class FollowService implements FollowUseCase {
 
     private final FollowStore followRepository;
     private final BlockStore blockRepository;
     private final com.aresa.application.port.out.InvitationPairLockPort pairLock;
+    private final OutboxWriter outbox;
+
+    public FollowService(
+            FollowStore followRepository,
+            BlockStore blockRepository,
+            com.aresa.application.port.out.InvitationPairLockPort pairLock) {
+        this(followRepository, blockRepository, pairLock, null);
+    }
+
+    public FollowService(
+            FollowStore followRepository,
+            BlockStore blockRepository,
+            com.aresa.application.port.out.InvitationPairLockPort pairLock,
+            OutboxWriter outbox) {
+        this.followRepository = followRepository;
+        this.blockRepository = blockRepository;
+        this.pairLock = pairLock;
+        this.outbox = outbox;
+    }
 
     @Transactional
     public FollowEdge follow(
@@ -88,7 +106,21 @@ public class FollowService implements FollowUseCase {
         edge.setTargetId(targetId);
 
         FollowEdge saved = followRepository.saveFollowEdge(edge);
-        if (targetType == TargetType.USER) pairLock.bumpVersion(currentUserId,targetId);
+        if (targetType == TargetType.USER) {
+            pairLock.bumpVersion(currentUserId, targetId);
+            if (outbox != null) {
+                Long versionVal = pairLock.currentVersion(currentUserId, targetId);
+                long ver = versionVal != null ? Math.max(1L, versionVal) : 1L;
+                String edgeId = saved.getId() != null ? saved.getId() : UUID.randomUUID().toString();
+                outbox.append("UserFollowed", "network.follow.created.v1",
+                        edgeId, ver, edgeId, Map.of(
+                            "followerId", currentUserId,
+                            "targetId", targetId,
+                            "recipientId", targetId,
+                            "resourceId", currentUserId,
+                            "title", "Có thành viên mới vừa theo dõi bạn trên Aresa"));
+            }
+        }
         return saved;
     }
 

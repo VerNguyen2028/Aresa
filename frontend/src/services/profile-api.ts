@@ -34,4 +34,12 @@ export const profileApi = {
       })
     ).data;
   },
+  async updateAvatar(fileId: string): Promise<string> {
+    return (
+      await apiRequest<{ data: string }>("pro", `${path}/avatar/${encodeURIComponent(fileId)}`, {
+        method: "PUT",
+        body: "{}",
+      })
+    ).data;
+  },
 };

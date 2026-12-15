@@ -16,8 +16,8 @@ public class ApplicationServiceConfiguration {
     }
 
     @Bean
-    FollowService followService(FollowStore follows, BlockStore blocks, InvitationPairLockPort pairLock) {
-        return new FollowService(follows, blocks, pairLock);
+    FollowService followService(FollowStore follows, BlockStore blocks, InvitationPairLockPort pairLock, OutboxWriter outbox) {
+        return new FollowService(follows, blocks, pairLock, outbox);
     }
 
     @Bean

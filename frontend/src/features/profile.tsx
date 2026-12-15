@@ -20,8 +20,10 @@ import {
 import { useApp } from "@/components/provider";
 import { service, validateFile } from "@/services/aresa-service";
 import { CandidateProfile } from "./candidate-profile";
-import { apiMode } from "@/services/backend-api";
+import { apiMode, envoyUrl, getCurrentAccountId } from "@/services/backend-api";
 import { loadBackendProfile } from "@/services/backend-service";
+import { mediaApi } from "@/services/media-api";
+import { profileApi } from "@/services/profile-api";
 
 export default function Profile({ mode }: { mode?: string }) {
   if (!apiMode) return <ProfileScreen mode={mode} />;
@@ -65,10 +67,17 @@ function BackendProfile({ mode }: { mode?: string }) {
 }
 
 function ProfileScreen({ mode }: { mode?: string }) {
-  const { data, run, busy } = useApp();
+  const { data, run, busy, toast } = useApp();
   const router = useRouter();
   const [profile, setProfile] = useState({ ...data.profile });
   const [skills, setSkills] = useState(data.profile.skills.join(", "));
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarRevision, setAvatarRevision] = useState(0);
+  const accountId = getCurrentAccountId();
+  const portraitUrl =
+    apiMode && accountId
+      ? `${envoyUrl(`/svc/pro/api/v1/candidate-directory/${encodeURIComponent(accountId)}/portrait`)}?v=${avatarRevision}`
+      : undefined;
   const edit = (key: string, value: string | boolean) =>
     setProfile((p) => ({ ...p, [key]: value }));
   if (mode === "edit" || mode === "preferences")
@@ -101,9 +110,41 @@ function ProfileScreen({ mode }: { mode?: string }) {
           >
             {mode === "edit" ? (
               <>
-                <div className="row">
-                  <Avatar name={profile.name} size="lg" />
-                  <p className="small muted">Ảnh đại diện của bạn</p>
+                <div className="row gap-sm wrap">
+                  <Avatar name={profile.name} src={portraitUrl} size="lg" />
+                  {apiMode ? (
+                    <div className="stack-sm">
+                      <label className="btn btn-secondary" style={{ width: "fit-content", cursor: "pointer" }}>
+                        <Upload size={15} aria-hidden="true" />{" "}
+                        {uploadingAvatar ? "Đang tải ảnh…" : "Tải ảnh đại diện mới"}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          hidden
+                          disabled={busy || uploadingAvatar}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            setUploadingAvatar(true);
+                            try {
+                              const uploaded = await mediaApi.upload(file, "PROFILE_PHOTO");
+                              await profileApi.updateAvatar(uploaded.fileId);
+                              setAvatarRevision((value) => value + 1);
+                              toast("Đã cập nhật ảnh đại diện.");
+                            } catch (err) {
+                              toast(err instanceof Error ? err.message : "Không thể tải ảnh đại diện.", true);
+                            } finally {
+                              setUploadingAvatar(false);
+                            }
+                          }}
+                        />
+                      </label>
+                      <span className="small muted">Hỗ trợ PNG, JPG, WEBP tối đa 8 MB</span>
+                    </div>
+                  ) : (
+                    <p className="small muted">Ảnh đại diện của bạn</p>
+                  )}
                 </div>
                 <div className="form-grid">
                   <Field

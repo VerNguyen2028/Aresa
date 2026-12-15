@@ -1,5 +1,6 @@
 package com.aresa.adapter.outbound.persistence;
 
+import com.aresa.adapter.outbound.med.MedMediaClient;
 import com.aresa.core.port.in.CandidateDirectory;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -7,17 +8,18 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 class PostgresCandidateDirectory implements CandidateDirectory {
     private static final String SELECT = """
-            select p.account_id, p.display_name, p.headline, p.location, d.featured,
+            select p.account_id, p.display_name, p.headline, p.location, coalesce(d.featured, true) as featured,
                    work.company_text, work.description,
                    array(select s.name from skills s where s.account_id = p.account_id order by s.sort_order, s.id) as skills
-            from candidate_directory d
-            join profiles p on p.account_id = d.account_id
+            from profiles p
+            left join candidate_directory d on d.account_id = p.account_id
             left join lateral (
                 select e.company_text, e.description
                 from experiences e
@@ -29,13 +31,20 @@ class PostgresCandidateDirectory implements CandidateDirectory {
             """;
 
     private final JdbcTemplate jdbc;
+    private final MedMediaClient medClient;
 
     PostgresCandidateDirectory(JdbcTemplate jdbc) {
+        this(jdbc, null);
+    }
+
+    @Autowired
+    PostgresCandidateDirectory(JdbcTemplate jdbc, MedMediaClient medClient) {
         this.jdbc = jdbc;
+        this.medClient = medClient;
     }
 
     public List<Candidate> list() {
-        return jdbc.query(SELECT + " order by d.featured desc, p.display_name, p.account_id",
+        return jdbc.query(SELECT + " order by coalesce(d.featured, true) desc, p.display_name, p.account_id",
                 (rs, row) -> candidate(rs));
     }
 
@@ -63,11 +72,22 @@ class PostgresCandidateDirectory implements CandidateDirectory {
     }
 
     public Optional<byte[]> portrait(UUID accountId) {
+        Optional<UUID> avatarFileId = jdbc.query("""
+                select avatar_file_id from profiles where active and account_id = ?
+                """, (rs, row) -> rs.getObject(1, UUID.class), accountId).stream().findFirst();
+        if (avatarFileId.isPresent() && medClient != null) {
+            Optional<byte[]> fetched = medClient.fetch(avatarFileId.get());
+            if (fetched.isPresent()) {
+                return fetched;
+            }
+        }
         return jdbc.query("""
                 select d.photo from candidate_directory d
                 join profiles p on p.account_id = d.account_id
                 where p.active and d.account_id = ?
-                """, (rs, row) -> rs.getBytes(1), accountId).stream().findFirst();
+                """, (rs, row) -> rs.getBytes(1), accountId).stream()
+                .filter(bytes -> bytes != null && bytes.length > 0)
+                .findFirst();
     }
 
     private static Candidate candidate(ResultSet rs) throws SQLException {

@@ -2,11 +2,12 @@ import { apiRequest } from "./backend-api";
 
 export type RecruitmentConversation = {
   id: string;
-  applicationId: string;
-  candidateName: string;
-  companyName: string;
-  jobTitle: string;
+  applicationId?: string | null;
+  candidateName?: string | null;
+  companyName?: string | null;
+  jobTitle?: string | null;
   contactName?: string | null;
+  type?: string | null;
 };
 
 export type ChatMessage = {
@@ -18,7 +19,7 @@ export type ChatMessage = {
 };
 
 const inboxPath = "/recruitment/conversations";
-const messagesPath = (id: string) => inboxPath + "/" + encodeURIComponent(id) + "/messages";
+const messagesPath = (id: string) => "/conversations/" + encodeURIComponent(id) + "/messages";
 
 export const messagingApi = {
   inbox: (signal?: AbortSignal) => apiRequest<RecruitmentConversation[]>("msg", inboxPath, { signal }),
@@ -26,7 +27,11 @@ export const messagingApi = {
     method: "POST",
     body: JSON.stringify({ applicationId }),
   }),
-  openDirectory: (targetId: string) => apiRequest<{ id: string }>("msg", "/recruitment/directory-conversations", {
+  openDirectory: (targetId: string) => apiRequest<RecruitmentConversation>("msg", "/recruitment/directory-conversations", {
+    method: "POST",
+    body: JSON.stringify({ targetId }),
+  }),
+  openDirect: (targetId: string) => apiRequest<RecruitmentConversation>("msg", "/conversations/direct", {
     method: "POST",
     body: JSON.stringify({ targetId }),
   }),
@@ -36,6 +41,11 @@ export const messagingApi = {
     if (options.beforeSeq !== undefined) query.set("beforeSeq", String(options.beforeSeq));
     return apiRequest<ChatMessage[]>("msg", messagesPath(id) + (query.size ? "?" + query : ""), { signal: options.signal });
   },
+  sendHttp: (id: string, body: string, clientMessageId: string) =>
+    apiRequest<ChatMessage>("msg", messagesPath(id), {
+      method: "POST",
+      body: JSON.stringify({ body, clientMessageId }),
+    }),
   socketTicket: (signal?: AbortSignal) =>
     apiRequest<{ url: string; ticket: string }>("msg", "/recruitment/socket-ticket", {
       method: "POST",

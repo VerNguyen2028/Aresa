@@ -22,6 +22,11 @@ public class NotificationController {
     private final NotificationUseCase service;
     private final JdbcTemplate jdbc;
 
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "UP");
+    }
+
     @GetMapping("/health/ready")
     public Map<String, String> ready() {
         jdbc.queryForObject("SELECT count(*) FROM (SELECT 1 FROM notifications LIMIT 1) probe", Integer.class);

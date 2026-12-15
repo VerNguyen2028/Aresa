@@ -10,6 +10,7 @@ import com.aresa.rec.domain.model.*;
 import com.aresa.rec.security.Actor;
 import java.time.Instant;
 import java.util.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -25,10 +26,18 @@ public class RecruitmentService implements RecruitmentUseCases {
     private final JsonMapper mapper;
     private final CandidateCvStore cvs;
     private final InterviewEvents interviewEvents;
+    private final InterviewEventDelivery notifications;
 
     public RecruitmentService(Jobs jobs, Applicants applicants,
             JobApplications applications, RecruitmentAccess org, JsonMapper mapper, CandidateCvStore cvs,
             InterviewEvents interviewEvents) {
+        this(jobs, applicants, applications, org, mapper, cvs, interviewEvents, null);
+    }
+
+    @Autowired
+    public RecruitmentService(Jobs jobs, Applicants applicants,
+            JobApplications applications, RecruitmentAccess org, JsonMapper mapper, CandidateCvStore cvs,
+            InterviewEvents interviewEvents, InterviewEventDelivery notifications) {
         this.jobs = jobs;
         this.applicants = applicants;
         this.applications = applications;
@@ -36,6 +45,7 @@ public class RecruitmentService implements RecruitmentUseCases {
         this.mapper = mapper;
         this.cvs = cvs;
         this.interviewEvents = interviewEvents;
+        this.notifications = notifications;
     }
 
     public PageResponse<JobResponse> publishedJobs(int page, int size) {
@@ -351,7 +361,16 @@ public class RecruitmentService implements RecruitmentUseCases {
                     : "Ứng viên từ chối phê duyệt.";
             application.declineApproval(updatedAnswers, reason, now);
         }
-        return applicationResponse(applications.store(application));
+        var saved = applications.store(application);
+        if (notifications != null && saved.getJob() != null && saved.getJob().getCreatedByUserId() != null) {
+            String jobTitle = saved.getJob().getTitle() != null ? saved.getJob().getTitle() : "tin tuyển dụng";
+            String title = request.accepted()
+                    ? "Ứng viên đã đồng ý nhận việc cho vị trí " + jobTitle
+                    : "Ứng viên đã từ chối đề nghị phê duyệt cho vị trí " + jobTitle;
+            notifications.publishAsyncBestEffort(saved.getJob().getCreatedByUserId(), saved.getId(),
+                    "CandidateApprovalResponded", title);
+        }
+        return applicationResponse(saved);
     }
 
     @Transactional
@@ -381,7 +400,23 @@ public class RecruitmentService implements RecruitmentUseCases {
             var now = Instant.now();
             application.status(after, now);
             application = applications.store(application);
-            if (after == ApplicationStatus.INTERVIEW) interviewEvents.recordSelection(application.getId(), now);
+            if (after == ApplicationStatus.INTERVIEW) {
+                interviewEvents.recordSelection(application.getId(), now);
+            } else if (notifications != null && application.getApplicant() != null
+                    && application.getApplicant().getCandidateUserId() != null
+                    && Set.of(ApplicationStatus.REVIEWING, ApplicationStatus.APPROVED, ApplicationStatus.HIRED, ApplicationStatus.REJECTED).contains(after)) {
+                String jobTitle = application.getJob() != null && application.getJob().getTitle() != null
+                        ? application.getJob().getTitle() : "vị trí ứng tuyển";
+                String title = switch (after) {
+                    case REVIEWING -> "Hồ sơ của bạn cho vị trí " + jobTitle + " đang được doanh nghiệp xem xét";
+                    case APPROVED -> "Hồ sơ ứng tuyển vị trí " + jobTitle + " đã được doanh nghiệp phê duyệt";
+                    case HIRED -> "Chúc mừng! Bạn đã được tuyển cho vị trí " + jobTitle;
+                    case REJECTED -> "Cập nhật kết quả ứng tuyển vị trí " + jobTitle;
+                    default -> "Trạng thái hồ sơ ứng tuyển của bạn đã được cập nhật";
+                };
+                notifications.publishAsyncBestEffort(application.getApplicant().getCandidateUserId(),
+                        application.getId(), "ApplicationStatusChanged", title);
+            }
         }
         return applicationResponse(application);
     }

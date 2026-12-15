@@ -31,6 +31,11 @@ public class FeedController {
         this.jdbc = jdbc;
     }
 
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "UP");
+    }
+
     @GetMapping("/health/ready")
     public Map<String, String> ready() {
         jdbc.queryForObject("SELECT count(*) FROM (SELECT 1 FROM feed_post LIMIT 1) probe", Integer.class);
@@ -51,13 +56,15 @@ public class FeedController {
     @PostMapping("/posts")
     @ResponseStatus(HttpStatus.CREATED)
     public Post create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody NewPost request) {
-        return feed.create(actor(jwt), jwt.getTokenValue(), request.companyId(), request.body());
+        return feed.create(actor(jwt), jwt.getTokenValue(), request.companyId(), request.body(),
+                request.imageUrl(), request.imageAlt());
     }
 
     @PatchMapping("/posts/{id}")
     public Post update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
                        @Valid @RequestBody EditPost request) {
-        return feed.update(actor(jwt), jwt.getTokenValue(), id, request.body());
+        return feed.update(actor(jwt), jwt.getTokenValue(), id, request.body(),
+                request.imageUrl(), request.imageAlt());
     }
 
     @DeleteMapping("/posts/{id}")
@@ -103,7 +110,9 @@ public class FeedController {
 
     private static UUID actor(Jwt jwt) { return jwt == null ? null : UUID.fromString(jwt.getSubject()); }
 
-    public record NewPost(UUID companyId, @NotBlank @Size(max = 5000) String body) {}
-    public record EditPost(@NotBlank @Size(max = 5000) String body) {}
+    public record NewPost(UUID companyId, @NotBlank @Size(max = 5000) String body,
+                          @Size(max = 2048) String imageUrl, @Size(max = 300) String imageAlt) {}
+    public record EditPost(@NotBlank @Size(max = 5000) String body,
+                           @Size(max = 2048) String imageUrl, @Size(max = 300) String imageAlt) {}
     public record NewComment(@NotBlank @Size(max = 1000) String body) {}
 }

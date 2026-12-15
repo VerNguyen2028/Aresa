@@ -63,6 +63,14 @@ export const screens: Screen[] = [
     mode: "onboarding",
   },
   {
+    id: 50,
+    path: "/link-gmail",
+    title: "Liên kết tài khoản Gmail",
+    area: "auth",
+    feature: "auth",
+    mode: "link-gmail",
+  },
+  {
     id: 7,
     path: "/settings",
     title: "Cài đặt",

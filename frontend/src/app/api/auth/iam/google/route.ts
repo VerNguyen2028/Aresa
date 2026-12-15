@@ -14,6 +14,7 @@ export function GET(request: NextRequest) {
       "google",
       "google-register",
       "google-company-register",
+      "link-google",
       "register",
       "login",
       "company",

@@ -1,5 +1,11 @@
 export type Role = "member" | "company" | "admin";
-export type Session = { name: string; email: string; role: Role };
+export type Session = {
+  name: string;
+  email: string;
+  role: Role;
+  requiresGmailLink?: boolean;
+  linkedGmail?: string | null;
+};
 export type Profile = {
   name: string;
   headline: string;

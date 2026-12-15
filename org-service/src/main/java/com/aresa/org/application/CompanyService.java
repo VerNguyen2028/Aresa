@@ -1,5 +1,7 @@
 package com.aresa.org.application;
 
+import com.aresa.org.adapter.out.med.MedMediaClient;
+import com.aresa.org.adapter.out.med.MedMediaClient.MediaPayload;
 import com.aresa.org.application.port.in.CompanyUseCases;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
@@ -23,6 +25,7 @@ import com.aresa.org.security.Actor;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -32,10 +35,17 @@ import tools.jackson.databind.JsonNode;
 public class CompanyService implements CompanyUseCases {
     private final CompanyPages companies;
     private final VerificationRequests verifications;
+    private final MedMediaClient medClient;
 
     public CompanyService(CompanyPages companies, VerificationRequests verifications) {
+        this(companies, verifications, null);
+    }
+
+    @Autowired
+    public CompanyService(CompanyPages companies, VerificationRequests verifications, MedMediaClient medClient) {
         this.companies = companies;
         this.verifications = verifications;
+        this.medClient = medClient;
     }
 
     public PageResponse<CompanyResponse> list(int page, int size) {
@@ -44,7 +54,37 @@ public class CompanyService implements CompanyUseCases {
     }
 
     public byte[] publicLogo(UUID fileId) {
-        return companies.findPublicLogo(fileId).orElseThrow(() -> new OrgException(404, "Không tìm thấy logo doanh nghiệp."));
+        return companies.findPublicLogo(fileId)
+                .or(() -> medClient == null ? java.util.Optional.empty()
+                        : medClient.fetch(fileId).map(MediaPayload::bytes))
+                .orElseThrow(() -> new OrgException(404, "Không tìm thấy logo doanh nghiệp."));
+    }
+
+    @Override
+    public MediaPayload verificationDocument(UUID companyId, Actor actor) {
+        var company = company(companyId, false);
+        if (!actor.isAdmin()) {
+            requireOwner(company, actor);
+        }
+        var verification = verifications.load(companyId)
+                .orElseThrow(() -> new OrgException(404, "Doanh nghiệp chưa gửi hồ sơ xác minh."));
+        String docIdRaw = verification.getEvidence() != null
+                ? verification.getEvidence().path("documentFileId").asText("")
+                : "";
+        if (docIdRaw.isBlank()) {
+            throw new OrgException(404, "Hồ sơ chưa đính kèm tệp xác minh.");
+        }
+        UUID docFileId;
+        try {
+            docFileId = UUID.fromString(docIdRaw.trim());
+        } catch (IllegalArgumentException ex) {
+            throw new OrgException(404, "Mã tệp xác minh không hợp lệ.");
+        }
+        if (medClient == null) {
+            throw new OrgException(503, "Dịch vụ lưu trữ media chưa được kết nối.");
+        }
+        return medClient.fetch(docFileId)
+                .orElseThrow(() -> new OrgException(404, "Không tìm thấy tệp tài liệu xác minh."));
     }
 
     public CompanyResponse get(UUID companyId) {

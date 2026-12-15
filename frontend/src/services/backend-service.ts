@@ -1,5 +1,6 @@
 import { initialData } from "@/lib/seed";
 import {
+  apiMode,
   jsonRequest,
   setCachedCsrfToken,
   setCurrentAccountId,
@@ -8,7 +9,14 @@ import type { DemoData, Role } from "@/types";
 import { profileApi, type OwnProfile } from "./profile-api";
 import type { LocalService } from "./aresa-service";
 
-type Identity = { id: string; name: string; email: string; roles: Role[] };
+type Identity = {
+  id: string;
+  name: string;
+  email: string;
+  roles: Role[];
+  requiresGmailLink?: boolean;
+  linkedGmail?: string | null;
+};
 type IamSessionResponse = {
   authenticated?: boolean;
   locked?: boolean;
@@ -20,6 +28,23 @@ type IamSessionResponse = {
   roles?: unknown;
   appRoles?: unknown;
   csrfToken?: string | null;
+  gmailLinked?: boolean;
+  linkedGmail?: string | null;
+  requiresGmailLink?: boolean;
+};
+
+type AuthSuccessResponse = {
+  requiresGmailLink?: boolean;
+  linkedGmail?: string | null;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    roles: unknown;
+    gmailLinked?: boolean;
+    linkedGmail?: string | null;
+    requiresGmailLink?: boolean;
+  };
 };
 
 function mapRoles(raw: unknown): Role[] {
@@ -94,6 +119,31 @@ function emptyData(): DemoData {
 
 let state = emptyData();
 let profileVersion = -1;
+let profileEnsuredFor = "";
+
+async function ensureMemberProfileInitialized(user: Identity): Promise<void> {
+  if (!apiMode || !user.id || user.requiresGmailLink) return;
+  const roles = mapRoles(user.roles);
+  if (roles.includes("admin") || roles.includes("company")) return;
+  if (profileEnsuredFor === user.id) return;
+  profileEnsuredFor = user.id;
+  try {
+    const existing = await profileApi.get();
+    if (existing) {
+      receiveProfile(existing);
+      return;
+    }
+    const created = await profileApi.save({
+      displayName: user.name?.trim() || "Thành viên Aresa",
+      headline: null,
+      location: null,
+      expectedVersion: -1,
+    });
+    receiveProfile(created);
+  } catch {
+    // Non-fatal: users can still navigate and edit their profile manually.
+  }
+}
 
 function receiveProfile(profile: OwnProfile | null) {
   profileVersion = profile?.version ?? -1;
@@ -119,10 +169,17 @@ function receive(user: Identity | null): DemoData {
       : roles.includes("company")
         ? "company"
         : "member";
-    state.session = { name: user.name, email: user.email, role };
+    state.session = {
+      name: user.name,
+      email: user.email,
+      role,
+      requiresGmailLink: Boolean(user.requiresGmailLink),
+      linkedGmail: user.linkedGmail ?? null,
+    };
     state.profile.name = user.name;
     setCurrentAccountId(user.id);
   } else {
+    profileEnsuredFor = "";
     setCurrentAccountId(null);
   }
   return structuredClone(state);
@@ -139,24 +196,45 @@ async function refreshCsrfFromSession(): Promise<void> {
   }
 }
 
+function persistCompanySignupCookie(companyName?: string, email?: string) {
+  if (typeof document === "undefined" || !companyName?.trim()) return;
+  try {
+    const draft = JSON.stringify({
+      name: companyName.trim(),
+      email: (email || "").trim(),
+    });
+    const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(draft)));
+    document.cookie = `aresa_company_signup=${encoded}; Path=/company/settings; Max-Age=3600; SameSite=Lax`;
+  } catch {
+    // Ignore cookie encoding errors
+  }
+}
+
 export async function initializeBackend() {
   const session = await jsonRequest<IamSessionResponse>("/api/session");
   setCachedCsrfToken(session.csrfToken ?? null);
   if (!session.authenticated) {
     return receive(null);
   }
-  const email = session.email?.trim() || "";
+  const email = session.email?.trim() || session.linkedGmail?.trim() || "";
   const name =
     session.name?.trim() ||
     session.preferredUsername?.trim() ||
     email.split("@")[0] ||
     "Aresa";
-  return receive({
+  const identity: Identity = {
     id: session.appUserId || session.subject || "",
     name,
     email,
     roles: mapRoles(session.appRoles ?? session.roles),
-  });
+    requiresGmailLink: Boolean(
+      session.requiresGmailLink ?? (session.gmailLinked === false),
+    ),
+    linkedGmail: session.linkedGmail ?? null,
+  };
+  const nextState = receive(identity);
+  void ensureMemberProfileInitialized(identity);
+  return nextState;
 }
 
 export function createBackendService(local: LocalService): LocalService {
@@ -169,32 +247,68 @@ export function createBackendService(local: LocalService): LocalService {
       typeof window === "undefined" ? emptyData() : structuredClone(state),
     update: unavailable,
     reset: unavailable,
-    async login(email, password, entry) {
-      const response = await jsonRequest<{
-        user: { id: string; name: string; email: string; roles: unknown };
-      }>("/svc/iam/api/v1/auth/login", {
+    async login(identifier, password, entry) {
+      const normalized = identifier.trim();
+      const response = await jsonRequest<AuthSuccessResponse>("/svc/iam/api/v1/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          email: email.trim(),
+          username: normalized,
+          email: normalized,
           password,
           ...(entry ? { entry } : {}),
         }),
       });
       await refreshCsrfFromSession();
-      return receive({
+      const identity: Identity = {
         id: response.user.id,
         name: response.user.name,
         email: response.user.email,
         roles: mapRoles(response.user.roles),
-      });
+        requiresGmailLink: Boolean(
+          response.requiresGmailLink ?? response.user.requiresGmailLink ?? (response.user.gmailLinked === false),
+        ),
+        linkedGmail: response.linkedGmail ?? response.user.linkedGmail ?? null,
+      };
+      const nextState = receive(identity);
+      void ensureMemberProfileInitialized(identity);
+      return nextState;
     },
     loginWithGoogle: async () => {
       throw new Error("Vui lòng sử dụng nút Tiếp tục với Google để đăng nhập.");
     },
-    register: async () => {
-      throw new Error(
-        "Đăng ký trực tiếp bằng email và mật khẩu hiện chưa mở. Vui lòng nhấn 'Tiếp tục với Google' bên dưới để tạo tài khoản.",
-      );
+    async register(name, identifier, password, options) {
+      const normalized = identifier.trim();
+      const role = options?.role === "company" ? "company" : "member";
+      const companyName = options?.companyName?.trim();
+      if (role === "company" && !companyName) {
+        throw new Error("Hãy nhập tên doanh nghiệp để tạo tài khoản.");
+      }
+      if (role === "company") {
+        persistCompanySignupCookie(companyName, normalized);
+      }
+      const response = await jsonRequest<AuthSuccessResponse>("/svc/iam/api/v1/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          username: normalized,
+          ...(normalized.includes("@") ? { email: normalized } : {}),
+          fullName: name.trim(),
+          password,
+          role,
+          ...(companyName ? { companyName } : {}),
+        }),
+      });
+      await refreshCsrfFromSession();
+      const identity: Identity = {
+        id: response.user.id,
+        name: response.user.name,
+        email: response.user.email,
+        roles: mapRoles(response.user.roles),
+        requiresGmailLink: Boolean(
+          response.requiresGmailLink ?? response.user.requiresGmailLink ?? true,
+        ),
+        linkedGmail: response.linkedGmail ?? response.user.linkedGmail ?? null,
+      };
+      return receive(identity);
     },
     async logout() {
       await jsonRequest("/api/logout", { method: "POST", body: "{}" });

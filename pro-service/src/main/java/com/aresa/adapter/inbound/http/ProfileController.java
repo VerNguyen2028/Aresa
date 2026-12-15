@@ -49,7 +49,7 @@ public class ProfileController {
             @AuthenticationPrincipal Jwt jwt) {
         // Relationship-based visibility requires a verified relationship from NET.
         return ResponseEntity.ok(ApiResponse.ok(profiles.viewProfile(
-                accountId, UUID.fromString(jwt.getSubject()), false)));
+                accountId, jwt != null ? UUID.fromString(jwt.getSubject()) : null, false)));
     }
 
     @GetMapping("/me/profile")

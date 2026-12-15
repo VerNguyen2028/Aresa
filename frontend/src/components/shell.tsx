@@ -36,7 +36,7 @@ import {
   Skeleton,
 } from "./ui";
 import { service } from "@/services/aresa-service";
-import { apiMode } from "@/services/backend-api";
+import { apiMode, envoyUrl, getCurrentAccountId } from "@/services/backend-api";
 import { inboxChangedEvent, notificationsApi } from "@/services/interview-api";
 import { isOrgId, orgApi, type OrgCompany } from "@/services/org-api";
 import { companyLogoUrl } from "@/lib/company-logo";
@@ -117,7 +117,15 @@ export function Shell({
   const trigger = useRef<HTMLButtonElement>(null);
   const role = data.session?.role;
   const guest = !data.session;
-  const inboxOwner = apiMode && ready && role === "member" ? data.session?.email : undefined;
+  const currentAccountId = getCurrentAccountId();
+  const memberPortraitUrl =
+    apiMode && role === "member" && currentAccountId
+      ? envoyUrl(`/svc/pro/api/v1/candidate-directory/${encodeURIComponent(currentAccountId)}/portrait`)
+      : undefined;
+  const inboxOwner =
+    apiMode && ready && !data.session?.requiresGmailLink && (role === "member" || role === "company")
+      ? data.session?.email
+      : undefined;
   const [unreadFor, setUnreadFor] = useState<{ owner: string; unread: boolean }>();
   useEffect(() => {
     if (!inboxOwner) return;
@@ -197,6 +205,15 @@ export function Shell({
   }, [accountOpen]);
   useEffect(() => {
     if (!ready) return;
+    if (apiMode && data.session?.requiresGmailLink && screen.path !== "/link-gmail") {
+      router.replace(
+        withReturnTo(
+          "/link-gmail",
+          window.location.pathname + window.location.search,
+        ),
+      );
+      return;
+    }
     if (!data.session && screen.area === "admin")
       router.replace(
         withReturnTo(
@@ -212,6 +229,7 @@ export function Shell({
       router.replace(signedInHome(data.session.role));
   }, [ready, data.session, screen.path, screen.area, router]);
   if (!ready) return <Skeleton />;
+  if (apiMode && data.session?.requiresGmailLink && screen.path !== "/link-gmail") return <Skeleton />;
   if (guest && !canVisitAsGuest(screen.path)) return <Skeleton />;
   if (data.session && screen.area === "public") return <Skeleton />;
   if (
@@ -377,7 +395,7 @@ export function Shell({
               >
                 <Avatar
                   name={role === "company" ? companyName : data.session.name}
-                  src={role === "company" ? workspaceLogo : undefined}
+                  src={role === "company" ? workspaceLogo : memberPortraitUrl}
                   square={role === "company"}
                   size="sm"
                 />
@@ -389,7 +407,7 @@ export function Shell({
                   <div className="account-summary">
                     <Avatar
                       name={role === "company" ? companyName : data.session.name}
-                      src={role === "company" ? workspaceLogo : undefined}
+                      src={role === "company" ? workspaceLogo : memberPortraitUrl}
                       square={role === "company"}
                     />
                     <div>
@@ -433,6 +451,11 @@ export function Shell({
                           {label}
                         </Link>
                       ))}
+                      {role === "company" && (
+                        <Link href="/notifications">
+                          <Bell size={17} /> Thông báo{hasUnread ? " (mới)" : ""}
+                        </Link>
+                      )}
                       <button
                         onClick={() => {
                           setAccountOpen(false);
@@ -561,7 +584,7 @@ export function Shell({
             <>
               <div className="sidebar-profile">
                 <div className="profile-banner" />
-                <Avatar name={data.profile.name} size="lg" />
+                <Avatar name={data.profile.name} src={memberPortraitUrl} size="lg" />
                 <Link href="/profile">
                   <strong>{data.profile.name}</strong>
                 </Link>

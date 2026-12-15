@@ -17,8 +17,10 @@ import {
   EyeOff,
   FileText,
   LockKeyhole,
+  LogOut,
   Mail,
   MapPin,
+  ShieldCheck,
   UserRound,
   Users,
   type LucideIcon,
@@ -27,7 +29,7 @@ import { Brand } from "@/components/shell";
 import { Button, Field } from "@/components/ui";
 import { useApp } from "@/components/provider";
 import { service } from "@/services/aresa-service";
-import { apiMode } from "@/services/backend-api";
+import { apiMode, envoyUrl } from "@/services/backend-api";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { safeReturnTo, signedInDestination, withReturnTo } from "@/lib/access";
 import "./auth-bluebird.css";
@@ -92,9 +94,12 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     "member" | "company"
   >(params.get("role") === "company" || companyReturnTo ? "company" : "member");
   const adminLogin = mode === "admin";
+  const linkGmailMode = mode === "link-gmail";
   const signInError: Record<string, string> = {
     AUTH_SESSION_UNAVAILABLE: "Chưa thể xác minh phiên đăng nhập. Vui lòng thử lại sau.",
     AUTH_GOOGLE_UNCONFIGURED: "Đăng nhập Google chưa được cấu hình. Bạn có thể dùng tên tài khoản và mật khẩu.",
+    AUTH_GMAIL_INVALID: "Vui lòng chọn tài khoản Google sử dụng địa chỉ @gmail.com hợp lệ để liên kết.",
+    AUTH_GMAIL_ALREADY_LINKED: "Tài khoản Gmail này đã được liên kết với một tài khoản Aresa khác. Vui lòng chọn Gmail khác.",
     AUTH_ACCOUNT_DISABLED: adminLogin
       ? "Tài khoản đang bị khóa hoặc chưa được cấp quyền quản trị."
       : "Tài khoản đang bị hạn chế truy cập. Vui lòng liên hệ quản trị viên.",
@@ -142,6 +147,12 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   const [location, setLocation] = useState(data.profile.location);
   const [headline, setHeadline] = useState(data.profile.headline);
 
+  useEffect(() => {
+    if (linkGmailMode && apiMode && data.session && !data.session.requiresGmailLink) {
+      router.replace(signedInDestination(data.session.role, returnTo));
+    }
+  }, [linkGmailMode, data.session, router, returnTo]);
+
   if (forwarding) {
     return <p className="bluebird-sr-only" role="status">Đang mở biểu mẫu Aresa…</p>;
   }
@@ -156,6 +167,10 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
       "Tiếp tục kết nối và tìm cơ hội dành cho bạn.",
     ],
     register: ["Bắt đầu hành trình mới", "Một hồ sơ, nhiều kết nối và cơ hội."],
+    "link-gmail": [
+      "Liên kết tài khoản Gmail",
+      "Hoàn tất liên kết với một tài khoản Gmail để bảo mật và mở khóa đầy đủ tính năng Aresa.",
+    ],
     verify: [
       "Xác minh email",
       "Hoàn tất bước xác minh để hồ sơ đáng tin cậy hơn.",
@@ -167,6 +182,13 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
       "Giới thiệu một chút về bản thân để bắt đầu.",
     ],
   };
+
+  const linkGoogleUrl = envoyUrl(
+    `/oauth2/authorization/keycloak?entry=link-google${
+      returnTo ? `&next=${encodeURIComponent(returnTo)}` : ""
+    }`,
+  );
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (loginMode) {
@@ -175,8 +197,12 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
           service.login(email, password, adminLogin ? "admin" : undefined),
         )
       ) {
-        const role = service.read().session?.role;
-        router.push(signedInDestination(role ?? "member", returnTo));
+        const session = service.read().session;
+        if (apiMode && session?.requiresGmailLink) {
+          router.push(withReturnTo("/link-gmail", returnTo));
+        } else {
+          router.push(signedInDestination(session?.role ?? "member", returnTo));
+        }
       }
     } else if (mode === "register") {
       if (password !== confirm) {
@@ -193,19 +219,21 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
             ? "Đã tạo tài khoản doanh nghiệp"
             : "Đã tạo tài khoản",
         )
-      )
-        router.push(
-          companyRegistration
-            ? apiMode
-              ? `/company/settings?name=${encodeURIComponent(companyName.trim())}`
-              : "/company/verification"
-            : apiMode
-              ? signedInDestination(
-                  service.read().session?.role ?? "member",
-                  registrationReturnTo,
-                )
-              : withReturnTo("/verify-email", registrationReturnTo),
-        );
+      ) {
+        const session = service.read().session;
+        const postLinkDestination = companyRegistration
+          ? apiMode
+            ? `/company/settings?name=${encodeURIComponent(companyName.trim())}`
+            : "/company/verification"
+          : apiMode
+            ? signedInDestination(session?.role ?? "member", registrationReturnTo)
+            : withReturnTo("/verify-email", registrationReturnTo);
+        if (apiMode && session?.requiresGmailLink) {
+          router.push(withReturnTo("/link-gmail", postLinkDestination));
+        } else {
+          router.push(postLinkDestination);
+        }
+      }
     } else if (mode === "verify") {
       if (apiMode) {
         toast("Xác minh email chưa có API trong ba service này.", true);
@@ -238,6 +266,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
         signedInDestination(service.read().session?.role ?? "member", returnTo),
       );
   };
+
   return (
     <div className="bluebird-auth">
       <aside className="bluebird-visual">
@@ -254,16 +283,20 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
             <h2>
               {adminLogin
                 ? "Không gian quản trị Aresa."
-                : companyAccount
-                  ? "Nền tảng kết nối cho doanh nghiệp hiện đại."
-                  : "Làm việc thông minh hơn, mỗi ngày."}
+                : linkGmailMode
+                  ? "Bảo vệ và xác thực danh tính tài khoản."
+                  : companyAccount
+                    ? "Nền tảng kết nối cho doanh nghiệp hiện đại."
+                    : "Làm việc thông minh hơn, mỗi ngày."}
             </h2>
             <p>
               {adminLogin
                 ? "Quản lý hệ thống và xét duyệt doanh nghiệp trong một không gian riêng dành cho quản trị viên."
-                : companyAccount
-                  ? "Xây dựng thương hiệu, đăng tin tuyển dụng và tìm những người phù hợp để cùng phát triển."
-                  : "Tìm công việc bạn yêu thích, kết nối với những người cùng chí hướng và phát triển sự nghiệp cùng Aresa."}
+                : linkGmailMode
+                  ? "Liên kết một tài khoản Gmail cố định giúp khôi phục truy cập an toàn và đồng bộ đăng nhập một chạm."
+                  : companyAccount
+                    ? "Xây dựng thương hiệu, đăng tin tuyển dụng và tìm những người phù hợp để cùng phát triển."
+                    : "Tìm công việc bạn yêu thích, kết nối với những người cùng chí hướng và phát triển sự nghiệp cùng Aresa."}
             </p>
             <div className="bluebird-feature-glass">
               <div className="bluebird-feature-icons" aria-hidden="true">
@@ -281,16 +314,20 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                 <strong>
                   {adminLogin
                     ? "Quản lý tập trung."
-                    : companyAccount
-                      ? "Đội ngũ tốt. Cơ hội mới."
-                      : "Một hồ sơ. Nhiều cơ hội."}
+                    : linkGmailMode
+                      ? "Liên kết Gmail 1-1."
+                      : companyAccount
+                        ? "Đội ngũ tốt. Cơ hội mới."
+                        : "Một hồ sơ. Nhiều cơ hội."}
                 </strong>
                 <span>
                   {adminLogin
                     ? "Truy cập theo quyền được cấp"
-                    : companyAccount
-                      ? "Kết nối doanh nghiệp với ứng viên"
-                      : "Kết nối để đi xa hơn"}
+                    : linkGmailMode
+                      ? "Bắt buộc cho tài khoản mật khẩu"
+                      : companyAccount
+                        ? "Kết nối doanh nghiệp với ứng viên"
+                        : "Kết nối để đi xa hơn"}
                 </span>
               </div>
             </div>
@@ -402,7 +439,40 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                   : "Không thể đăng nhập. Vui lòng kiểm tra tài khoản và thử lại."}
             </div>
           )}
-          {oidcEntry ? (
+          {linkGmailMode ? (
+            <div className="stack bluebird-fields">
+              <div className="notice-box">
+                <ShieldCheck size={18} aria-hidden="true" />{" "}
+                <span>
+                  Tài khoản <strong>{data.session?.name || data.session?.email || "Aresa"}</strong>{" "}
+                  đăng ký bằng mật khẩu cần liên kết cố định với <strong>1 địa chỉ Gmail (@gmail.com)</strong>{" "}
+                  trước khi sử dụng các tính năng của hệ thống.
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn google-placeholder full"
+                disabled={busy}
+                onClick={() => window.location.assign(linkGoogleUrl)}
+              >
+                <span className="google-letter" aria-hidden="true">
+                  G
+                </span>{" "}
+                Liên kết với tài khoản Gmail
+              </button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="full"
+                disabled={busy}
+                onClick={async () => {
+                  if (await run(service.logout())) router.push("/login");
+                }}
+              >
+                <LogOut size={16} aria-hidden="true" /> Đăng xuất / Dùng tài khoản khác
+              </Button>
+            </div>
+          ) : oidcEntry ? (
             <div className="stack bluebird-service-note">
               {googleRegistrationRequired && (
                 <a className="btn btn-secondary full" href="/register">Đăng ký tài khoản</a>
@@ -463,15 +533,30 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               {(loginMode || ["register", "forgot"].includes(mode)) && (
                 <AuthInput
                   icon={companyAccount ? Building2 : Mail}
-                  label={companyAccount ? "Email công việc" : "Email"}
-                  type="email"
-                  autoComplete="email"
+                  label={
+                    adminLogin
+                      ? "Email quản trị"
+                      : mode === "register"
+                        ? companyAccount
+                          ? "Tên đăng nhập hoặc Email công việc"
+                          : "Tên đăng nhập hoặc Email"
+                        : mode === "login"
+                          ? "Email hoặc tên đăng nhập"
+                          : "Email"
+                  }
+                  type={mode === "forgot" ? "email" : "text"}
+                  autoComplete="username"
                   placeholder={
-                    companyAccount ? "ten@congty.vn" : "ban@email.com"
+                    adminLogin
+                      ? "admin@aresa.vn"
+                      : companyAccount
+                        ? "Congty hoặc ten@congty.vn"
+                        : "tendangnhap hoặc ban@email.com"
                   }
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  minLength={3}
                   maxLength={254}
                   disabled={busy}
                 />
@@ -556,10 +641,11 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                   </div>
                 </>
               )}
-              {companyRegistration && (
+              {mode === "register" && (
                 <p className="bluebird-verification-note">
-                  Hoàn thiện hồ sơ xác minh sau khi đăng ký. Tính năng tuyển
-                  dụng sẽ mở khi doanh nghiệp được duyệt.
+                  {companyRegistration
+                    ? "Sau khi tạo tài khoản, bạn sẽ liên kết với 1 tài khoản Gmail và hoàn thiện hồ sơ xác minh doanh nghiệp."
+                    : "Sau khi đăng ký bằng mật khẩu, bạn cần liên kết với một tài khoản @gmail.com cố định để xác thực."}
                 </p>
               )}
               {mode === "register" && (
@@ -613,7 +699,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               companyAccount={companyAccount}
             />
           )}
-          {!oidcEntry && (
+          {!oidcEntry && !linkGmailMode && (
             <div className="bluebird-switch">
               {mode === "login" ? (
                 <>

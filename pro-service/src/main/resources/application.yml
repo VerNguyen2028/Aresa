@@ -17,6 +17,9 @@ spring:
     open-in-view: false
 
 app:
+  med:
+    base-url: ${MED_API_URL:}
+    token: ${MED_INTERNAL_TOKEN:aresa-internal-med-service-token-2026}
   security:
     issuer-uri: ${JWT_ISSUER_URI:}
     jwk-set-uri: ${JWT_JWK_SET_URI:}

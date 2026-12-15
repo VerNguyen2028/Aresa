@@ -54,9 +54,11 @@ export const signedInHome = (role: "member" | "company" | "admin") =>
 
 export const canAccessScreen = (role: Role, screen: Screen) =>
   isPublicFeedPost(screen.path) ||
+  (role === "company" && screen.path === "/notifications") ||
   screen.area === role ||
   (screen.area === "auth" &&
-    (role === "member" ||
+    (screen.mode === "link-gmail" ||
+      role === "member" ||
       !["verify", "onboarding"].includes(screen.mode ?? "")));
 
 export function signedInDestination(role: Role, value?: string | null) {

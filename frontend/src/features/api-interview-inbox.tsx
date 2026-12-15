@@ -158,14 +158,38 @@ export default function ApiInterviewInbox() {
         <InvitationPopup key={selectedInvitation} resourceId={selectedInvitation} onClose={() => setSelected(undefined)} />
       ) : (
         <Modal title={selected.title} onClose={() => setSelected(undefined)}>
-          {selected.type === "InterviewSelected" && (
-            <div className="stack-sm">
-              <p>Bạn có thể theo dõi hồ sơ và xem thư mời tại đây khi doanh nghiệp gửi lịch phỏng vấn.</p>
-              <ButtonLink href={selected.resourceId ? `/applications?id=${encodeURIComponent(selected.resourceId)}` : "/applications"}>
-                Xem hồ sơ đã ứng tuyển
+          <div className="stack-sm">
+            {selected.type === "InterviewSelected" && (
+              <>
+                <p>Bạn có thể theo dõi hồ sơ và xem thư mời tại đây khi doanh nghiệp gửi lịch phỏng vấn.</p>
+                <ButtonLink href={selected.resourceId ? `/applications?id=${encodeURIComponent(selected.resourceId)}` : "/applications"}>
+                  Xem hồ sơ đã ứng tuyển
+                </ButtonLink>
+              </>
+            )}
+            {selected.type === "ConnectionInvited" && (
+              <ButtonLink href="/network/invitations">Xem lời mời kết nối</ButtonLink>
+            )}
+            {(selected.type === "ConnectionAccepted" || selected.type === "UserFollowed") && (
+              <ButtonLink href="/network?tab=connected">Xem mạng lưới</ButtonLink>
+            )}
+            {selected.type === "ChatMessageSent" && (
+              <ButtonLink href={selected.resourceId ? `/messages?id=${encodeURIComponent(selected.resourceId)}` : "/messages"}>
+                Mở cuộc trò chuyện
               </ButtonLink>
-            </div>
-          )}
+            )}
+            {(selected.type === "PostLiked" || selected.type === "PostCommented") && (
+              <ButtonLink href={selected.resourceId ? `/posts/detail?id=${encodeURIComponent(selected.resourceId)}` : "/feed"}>
+                Xem bài viết
+              </ButtonLink>
+            )}
+            {selected.type === "ApplicationStatusChanged" && (
+              <ButtonLink href="/applications">Xem hồ sơ đã ứng tuyển</ButtonLink>
+            )}
+            {selected.type === "CandidateApprovalResponded" && (
+              <ButtonLink href="/company/candidates">Xem danh sách ứng viên</ButtonLink>
+            )}
+          </div>
         </Modal>
       ))}
     </>

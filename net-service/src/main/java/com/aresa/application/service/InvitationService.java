@@ -82,7 +82,16 @@ public class InvitationService implements InvitationUseCase {
         invitation.setMessage(request.message());
         invitation.setStatus(InvitationStatus.PENDING);
         invitation = invitations.saveInvitation(invitation);
-        // Invitation notification schema/route is HOLD, do NOT invent a domain event.
+        if (outbox != null) {
+            outbox.append("ConnectionInvited", "network.invitation.created.v1",
+                    invitation.getId(), 1L, invitation.getId(), Map.of(
+                        "invitationId", invitation.getId(),
+                        "senderId", senderId,
+                        "receiverId", receiverId,
+                        "recipientId", receiverId,
+                        "resourceId", invitation.getId(),
+                        "title", "Bạn nhận được lời mời kết nối mới trên Aresa"));
+        }
         return ApplicationModelMapper.invitation(invitation);
     }
 
@@ -108,6 +117,9 @@ public class InvitationService implements InvitationUseCase {
                 connection.getId(), pairVersion, invitation.getId(), Map.of(
                     "connectionId", connection.getId(),
                     "invitationId", invitation.getId(),
+                    "recipientId", invitation.getSenderId(),
+                    "resourceId", connection.getId(),
+                    "title", "Lời mời kết nối của bạn đã được chấp nhận",
                     "pair", Map.of("lowUserId",low,"highUserId",high),
                     "pairVersion", Long.toString(pairVersion)));
         // Accept + connection + exactly one logical event: same local transaction.

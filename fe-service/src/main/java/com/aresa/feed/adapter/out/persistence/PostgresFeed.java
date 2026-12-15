@@ -41,14 +41,24 @@ public class PostgresFeed implements FeedStore {
     }
 
     @Override
-    public void create(UUID id, UUID actor, UUID company, String name, String body) {
-        jdbc.update("INSERT INTO feed_post(id, author_id, company_id, author_name, body) VALUES (?, ?, ?, ?, ?)",
-                id, actor, company, name, body);
+    public Optional<UUID> postAuthor(UUID post) {
+        return jdbc.query("SELECT author_id FROM feed_post WHERE id = ?",
+                        (row, index) -> row.getObject("author_id", UUID.class), post)
+                .stream().findFirst();
     }
 
     @Override
-    public boolean update(UUID post, UUID actor, String body) {
-        return jdbc.update("UPDATE feed_post SET body = ? WHERE id = ? AND author_id = ?", body, post, actor) == 1;
+    public void create(UUID id, UUID actor, UUID company, String name, String authorLogoUrl, String body, String imageUrl, String imageAlt) {
+        jdbc.update("""
+                INSERT INTO feed_post(id, author_id, company_id, author_name, author_logo_url, body, image_url, image_alt)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, id, actor, company, name, authorLogoUrl, body, imageUrl, imageAlt);
+    }
+
+    @Override
+    public boolean update(UUID post, UUID actor, String body, String imageUrl, String imageAlt) {
+        return jdbc.update("UPDATE feed_post SET body = ?, image_url = ?, image_alt = ? WHERE id = ? AND author_id = ?",
+                body, imageUrl, imageAlt, post, actor) == 1;
     }
 
     @Override
@@ -57,12 +67,12 @@ public class PostgresFeed implements FeedStore {
     }
 
     @Override
-    public void react(UUID post, UUID actor, boolean liked) {
+    public boolean react(UUID post, UUID actor, boolean liked) {
         if (liked) {
-            jdbc.update("INSERT INTO feed_reaction(post_id, actor_id) VALUES (?, ?) ON CONFLICT DO NOTHING", post, actor);
-        } else {
-            jdbc.update("DELETE FROM feed_reaction WHERE post_id = ? AND actor_id = ?", post, actor);
+            return jdbc.update("INSERT INTO feed_reaction(post_id, actor_id) VALUES (?, ?) ON CONFLICT DO NOTHING", post, actor) == 1;
         }
+        jdbc.update("DELETE FROM feed_reaction WHERE post_id = ? AND actor_id = ?", post, actor);
+        return false;
     }
 
     @Override

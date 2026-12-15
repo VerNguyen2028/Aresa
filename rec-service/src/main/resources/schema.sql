@@ -69,9 +69,14 @@ CREATE TABLE IF NOT EXISTS candidate_cv (
     file_name varchar(255) NOT NULL,
     mime_type varchar(100) NOT NULL,
     size_bytes int NOT NULL CHECK (size_bytes BETWEEN 1 AND 5000000),
-    content bytea NOT NULL CHECK (octet_length(content) = size_bytes),
+    content bytea,
+    med_file_id uuid,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE candidate_cv ADD COLUMN IF NOT EXISTS med_file_id uuid;
+ALTER TABLE candidate_cv ALTER COLUMN content DROP NOT NULL;
+ALTER TABLE candidate_cv DROP CONSTRAINT IF EXISTS candidate_cv_content_check;
 
 CREATE INDEX IF NOT EXISTS candidate_cv_owner_latest
     ON candidate_cv (owner_user_id, created_at DESC, file_id DESC);

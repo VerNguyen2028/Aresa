@@ -8,7 +8,12 @@ import com.aresa.org.application.port.in.CompanyUseCases;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +37,16 @@ public class VerificationAdminController {
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size,
             @AuthenticationPrincipal Jwt jwt) {
         return service.verificationQueue(status, page, size, JwtActor.from(jwt));
+    }
+
+    @GetMapping("/{companyId}/document")
+    public ResponseEntity<byte[]> document(@PathVariable UUID companyId, @AuthenticationPrincipal Jwt jwt) {
+        var doc = service.verificationDocument(companyId, JwtActor.from(jwt));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(doc.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(doc.fileName(), StandardCharsets.UTF_8).build().toString())
+                .body(doc.bytes());
     }
 
     @PostMapping("/{companyId}/decision")

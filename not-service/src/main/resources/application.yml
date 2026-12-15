@@ -20,16 +20,17 @@ spring:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
     listener:
       simple:
-        acknowledge-mode: manual
+        acknowledge-mode: auto
+        default-requeue-rejected: false
         prefetch: 10
-        concurrency: 2
-        max-concurrency: 4
+        concurrency: 1
+        max-concurrency: 2
 
 springdoc:
   api-docs:
@@ -44,6 +45,6 @@ app:
     jwk-set-uri: ${JWT_JWK_SET_URI:}
     jwt-hmac-secret: ${JWT_HMAC_SECRET_BASE64:}
     event-token: ${NOT_EVENT_TOKEN:}
-    rabbit-enabled: ${NOT_RABBIT_ENABLED:false}
+    rabbit-enabled: ${NOT_RABBIT_ENABLED:true}
     max-retries: 5
     otp-resend-guard: true

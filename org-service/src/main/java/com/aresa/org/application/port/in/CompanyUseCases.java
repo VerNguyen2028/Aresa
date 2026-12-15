@@ -1,5 +1,6 @@
 package com.aresa.org.application.port.in;
 
+import com.aresa.org.adapter.out.med.MedMediaClient.MediaPayload;
 import com.aresa.org.application.dto.*;
 import com.aresa.org.domain.model.VerificationStatus;
 import com.aresa.org.security.Actor;
@@ -9,6 +10,9 @@ public interface CompanyUseCases {
     PageResponse<CompanyResponse> list(int page, int size);
     CompanyResponse get(UUID companyId);
     byte[] publicLogo(UUID fileId);
+    default MediaPayload verificationDocument(UUID companyId, Actor actor) {
+        throw new UnsupportedOperationException();
+    }
     PageResponse<CompanyManagementResponse> managedCompanies(int page, int size, Actor actor);
     CompanyManagementResponse manage(UUID companyId, Actor actor);
     RecruitmentAccessResponse recruitmentAccess(UUID companyId, Actor actor);

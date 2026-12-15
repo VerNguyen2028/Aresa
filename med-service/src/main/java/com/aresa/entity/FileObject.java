@@ -64,6 +64,9 @@ public class FileObject {
     @Column(name = "detected_mime", length = 128)
     private String detectedMime;
 
+    @Column(name = "file_name", length = 255)
+    private String fileName;
+
     @Column(name = "reason_code", columnDefinition = "TEXT")
     private String reasonCode;
 

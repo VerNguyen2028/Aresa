@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Globe2, MessageCircle, Send, Share2, ThumbsUp } from "lucide-react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Globe2, ImagePlus, MessageCircle, Send, Share2, ThumbsUp, Trash2 } from "lucide-react";
 import { useApp } from "@/components/provider";
 import {
   Avatar,
@@ -11,6 +11,7 @@ import {
   ButtonLink,
   Card,
   Empty,
+  Field,
   Modal,
   PageHeading,
   TextArea,
@@ -18,6 +19,7 @@ import {
 import { loginHref } from "@/lib/access";
 import { ApiError } from "@/services/backend-api";
 import { feedApi, type FeedPost } from "@/services/feed-api";
+import { mediaApi } from "@/services/media-api";
 import { isOrgId } from "@/services/org-api";
 import { ManagedPicker, useManagedCompany } from "./api-company";
 import "./feed-posts.css";
@@ -451,19 +453,43 @@ function PostEditor({
   initial?: FeedPost;
 }) {
   const [body, setBody] = useState(initial?.body ?? "");
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
+  const [imageAlt, setImageAlt] = useState(initial?.imageAlt ?? "");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [busy, setBusy] = useState(false);
   const { toast } = useApp();
   const router = useRouter();
   const back = companyId ? `/company/posts?companyId=${companyId}` : "/feed";
 
+  async function handleImagePick(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const uploaded = await mediaApi.upload(file, "POST_IMAGE");
+      setImageUrl(uploaded.publicUrl);
+      if (!imageAlt.trim()) setImageAlt(file.name.replace(/\.[^.]+$/, ""));
+      toast("Đã tải ảnh bài viết lên Azure/MED.");
+    } catch (error) {
+      toast(message(error), true);
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!body.trim() || busy) return;
+    if (!body.trim() || busy || uploadingImage) return;
     setBusy(true);
     try {
+      const media = {
+        imageUrl: imageUrl.trim() || null,
+        imageAlt: imageAlt.trim() || null,
+      };
       const post = initial
-        ? await feedApi.update(initial.id, body.trim())
-        : await feedApi.create(body.trim(), companyId);
+        ? await feedApi.update(initial.id, body.trim(), media)
+        : await feedApi.create(body.trim(), companyId, media);
       toast(initial ? "Đã cập nhật bài viết." : "Đã đăng bài viết công khai.");
       router.push(companyId ? back : detailHref(post.id));
     } catch (error) {
@@ -490,8 +516,50 @@ function PostEditor({
             value={body}
             onChange={(event) => setBody(event.target.value)}
           />
+          <div className="stack-sm">
+            <label className="btn btn-secondary" style={{ width: "fit-content", cursor: "pointer" }}>
+              <ImagePlus size={16} aria-hidden="true" />
+              {uploadingImage ? "Đang tải ảnh…" : imageUrl ? "Đổi ảnh đính kèm" : "Thêm ảnh bài viết"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                hidden
+                disabled={busy || uploadingImage}
+                onChange={handleImagePick}
+              />
+            </label>
+            {imageUrl && (
+              <div className="stack-sm">
+                <figure className="api-post-image">
+                  <img src={imageUrl} alt={imageAlt || "Ảnh xem trước"} />
+                </figure>
+                <div className="row gap-sm wrap">
+                  <div className="grow">
+                    <Field
+                      label="Mô tả ảnh (tùy chọn)"
+                      value={imageAlt}
+                      maxLength={300}
+                      onChange={(event) => setImageAlt(event.target.value)}
+                      disabled={busy}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => {
+                      setImageUrl("");
+                      setImageAlt("");
+                    }}
+                  >
+                    <Trash2 size={15} aria-hidden="true" /> Xóa ảnh
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
           <div className="form-actions">
-            <Button type="submit" disabled={busy || !body.trim()}>
+            <Button type="submit" disabled={busy || uploadingImage || !body.trim()}>
               {initial ? "Lưu thay đổi" : "Đăng công khai"}
             </Button>
           </div>
