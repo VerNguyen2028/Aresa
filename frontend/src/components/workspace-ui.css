@@ -1,0 +1,391 @@
+/* Shared admin and employer surfaces */
+.app-grid.workspace-grid,
+.workspace-topbar,
+.modal.verification-review {
+  --border: #dce5ef;
+  --muted: #536780;
+  --font-size-body: 15px;
+  --font-size-small: 14px;
+  --font-size-title: 20px;
+  --font-size-page: 28px;
+  --radius: 12px;
+  --admin-shadow: none;
+  --admin-gradient: #0869cc;
+  color: #192d45;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.topbar.workspace-topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+.workspace-topbar .top-nav > a {
+  font-size: 14px;
+  font-weight: 550;
+  color: #50627b;
+}
+.workspace-topbar .top-nav > a.active {
+  color: #075eb5;
+}
+.workspace-grid .sidebar .side-nav {
+  gap: 4px;
+}
+.workspace-grid .sidebar .side-nav > a {
+  min-height: 44px;
+  padding: 10px 12px;
+  gap: 11px;
+  border-radius: 8px;
+  color: #445970;
+  font-size: 14px;
+  font-weight: 530;
+}
+.workspace-grid .sidebar .side-nav > a:hover {
+  background: #f1f6fb;
+}
+.workspace-grid .sidebar .side-nav > a.active {
+  background: #e3efff;
+  color: #0759ac;
+  box-shadow: none;
+  font-weight: 660;
+}
+.workspace-grid .sidebar .side-nav > a .admin-nav-icon {
+  background: transparent;
+  color: inherit;
+  width: 20px;
+  height: 20px;
+}
+.workspace-grid .workspace-identity {
+  font-size: 16px;
+  font-weight: 650;
+}
+.workspace-grid .main-content {
+  min-width: 0;
+}
+.workspace-grid .main-content .page-heading {
+  margin-bottom: 12px;
+}
+.workspace-grid .page-heading h1 {
+  color: #102740;
+  font-size: clamp(23px, 2vw, 28px);
+  letter-spacing: -0.03em;
+}
+.workspace-grid .page-heading p {
+  font-size: 15px;
+  color: var(--muted);
+}
+.workspace-grid .card {
+  border-color: var(--border);
+  border-radius: 12px;
+}
+.workspace-grid .card h2 {
+  font-size: 19px;
+}
+:is(.workspace-grid, .verification-review) .btn {
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+:is(.workspace-grid, .verification-review) .btn-secondary {
+  background: #f4f8ff;
+  color: #0759ac;
+  border-color: #c6d9ef;
+}
+:is(.workspace-grid, .verification-review) .btn-secondary:hover:not(:disabled) {
+  background: #e2edff;
+}
+:is(.workspace-grid, .verification-review) .field {
+  font-size: 14px;
+  min-width: 0;
+}
+:is(.workspace-grid, .verification-review) .field > span {
+  font-weight: 600;
+  color: #344d68;
+}
+:is(.workspace-grid, .verification-review)
+  .field
+  :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  font-size: 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.workspace-grid .data-table :is(td, th) {
+  font-size: 14px;
+}
+.workspace-grid .data-table th {
+  color: #495f78;
+  background: #f5f8fc;
+}
+.workspace-grid .data-table tbody tr:hover {
+  background: #f5f9ff;
+}
+.workspace-grid .data-table td {
+  overflow-wrap: anywhere;
+}
+.workspace-grid .admin-verifications > .field {
+  width: min(100%, 320px);
+}
+
+.admin-workspace .admin-live-grid {
+  gap: 12px;
+}
+.admin-workspace .admin-live-card {
+  padding: 20px;
+  gap: 16px;
+  background: #f4f7fb;
+  border: none;
+  box-shadow: none;
+}
+.admin-workspace .admin-live-title {
+  gap: 9px;
+}
+.admin-workspace .admin-live-title h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.admin-live-title svg {
+  width: 20px;
+}
+.admin-workspace .admin-live-metrics div {
+  color: #48607c;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.admin-workspace .admin-live-metrics dd {
+  color: #152e49;
+  font-weight: 600;
+  font-size: 20px;
+}
+.admin-workspace .admin-live-metrics dd[data-empty="true"] {
+  color: #63758d;
+}
+.admin-workspace .admin-live-card > a,
+.admin-review-list :is(.between a, span) {
+  color: #0759ac;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 5px;
+}
+.admin-review-list {
+  margin-top: 14px;
+}
+.admin-review-list h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.admin-review-list .between {
+  margin-bottom: 14px;
+}
+.admin-review-list > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 24px;
+  border-top: 1px solid var(--border);
+  padding: 16px 4px;
+  overflow-wrap: anywhere;
+}
+.admin-review-list > a:hover {
+  background: #f7faff;
+}
+.admin-review-list time {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.workspace-grid .hiring-job-title h2 {
+  font-size: 18px;
+  color: #152f4a;
+}
+.workspace-grid .hiring-job-meta,
+.workspace-grid .hiring-count {
+  font-size: 14px;
+  color: #51687f;
+}
+.workspace-grid .hiring-job .hiring-status {
+  font-size: 12px;
+}
+@media (min-width: 1200px) {
+  .workspace-grid .hiring-job {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 196px;
+    align-items: center;
+  }
+  .workspace-grid .hiring-job-actions {
+    padding: 16px 20px 16px 0;
+    flex-direction: column;
+    border-top: 0;
+    align-items: stretch;
+  }
+  .workspace-grid .hiring-action-menu {
+    margin: 0;
+  }
+  .workspace-grid .hiring-job-actions .btn {
+    width: 100%;
+  }
+}
+.modal.verification-review {
+  width: min(1120px, 100%);
+  padding: clamp(16px, 2.3vw, 30px);
+}
+.verification-review .modal-header h2 {
+  font-size: 21px;
+}
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.review-layout > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.review-company h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.review-company > p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.review-layout .verification-info-details {
+  gap: 16px;
+}
+.review-layout .verification-info-details section {
+  padding-bottom: 14px;
+}
+.review-layout .verification-info-details dl {
+  gap: 12px 18px;
+}
+.review-layout .verification-info-details dd {
+  font-size: 14px;
+  font-weight: 550;
+}
+.review-layout .verification-info-details dt {
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.review-layout .verification-info-details h3,
+.verification-document h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.verification-document {
+  padding: 17px;
+  background: #f5f8fc;
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.review-company .info-list,
+.verification-document .info-list {
+  margin: 8px 0 16px;
+  gap: 10px;
+}
+.review-company .info-list > div,
+.verification-document .info-list > div {
+  font-size: 13px;
+  gap: 10px;
+}
+.review-company .info-list dt,
+.verification-document .info-list dt {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.verification-document .info-list dd {
+  font-weight: 550;
+}
+.document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.document-actions .btn {
+  flex: 1 0 auto;
+}
+.review-actions > .field {
+  width: 100%;
+  max-width: none;
+}
+.review-actions .field textarea {
+  width: 100%;
+  min-height: 96px;
+}
+.review-actions .row {
+  align-items: flex-start;
+  font-size: 14px;
+}
+.review-actions .row input {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-review-list > a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .review-company .info-list > div,
+  .verification-document .info-list > div {
+    display: grid;
+    gap: 2px;
+  }
+  .review-company .info-list dd,
+  .verification-document .info-list dd {
+    text-align: left;
+  }
+  .verification-document {
+    padding: 14px;
+  }
+  .review-actions .form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.workspace-grid:not(.admin-workspace) .workspace-identity {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-grid:not(.admin-workspace) .workspace-identity .avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+@media (min-width: 1101px) {
+  .app-grid.workspace-grid:not(.admin-workspace) {
+    max-width: 1500px;
+    padding: 24px 32px 56px;
+    grid-template-columns: 238px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .workspace-grid:not(.admin-workspace) > .sidebar {
+    background: #fff;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    gap: 6px;
+  }
+  .workspace-grid:not(.admin-workspace) .side-nav {
+    padding: 6px;
+    border: 0;
+  }
+  .workspace-grid:not(.admin-workspace) .sidebar-foot {
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+}

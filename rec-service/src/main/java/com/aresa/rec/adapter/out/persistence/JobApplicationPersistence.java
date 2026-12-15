@@ -6,7 +6,6 @@ import com.aresa.rec.adapter.out.persistence.entity.JobEntity;
 import com.aresa.rec.application.dto.ApplicationExportRow;
 import com.aresa.rec.application.dto.PageResponse;
 import com.aresa.rec.application.port.out.JobApplications;
-import com.aresa.rec.domain.model.ApplicationStatus;
 import com.aresa.rec.domain.model.JobApplication;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -42,13 +41,8 @@ class JobApplicationPersistence implements JobApplications {
     }
 
     @Override
-    public boolean existsByApplicant_CandidateUserIdAndJob_JobId(UUID candidateId, UUID jobId) {
-        return repository.existsByApplicant_CandidateUserIdAndJob_JobId(candidateId, jobId);
-    }
-
-    @Override
-    public boolean existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(UUID candidateId, UUID jobId, ApplicationStatus status) {
-        return repository.existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(candidateId, jobId, status);
+    public List<Round> roundsForCandidate(UUID candidateId, UUID companyId, UUID rootId) {
+        return repository.roundsForCandidate(candidateId, companyId, rootId);
     }
 
     @Override

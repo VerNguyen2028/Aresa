@@ -120,7 +120,7 @@ export function JobCard({
           <Avatar name={job.company} color={job.color} square size="lg" src={job.companyLogoUrl} />
           <p className="company-line">{job.company}</p>
         </div>
-        <div className="job-salary">
+        <div className="job-salary" data-missing={!job.salary}>
           <CircleDollarSign size={22} />
           <strong>
             {job.salary || "Chưa có thông tin lương"}

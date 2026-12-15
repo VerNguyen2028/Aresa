@@ -13,6 +13,9 @@ import com.aresa.org.domain.model.VerificationStatus;
 import com.aresa.org.application.CompanyService;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
+import com.aresa.org.application.port.out.VerificationDocuments;
+import com.aresa.org.application.dto.VerificationDocument;
+import java.nio.charset.StandardCharsets;
 import com.aresa.org.application.dto.PageResponse;
 import java.util.List;
 import com.aresa.org.security.Actor;
@@ -32,7 +35,8 @@ import static org.mockito.Mockito.*;
 class CompanyServiceTests {
     private final CompanyPages companies = mock(CompanyPages.class);
     private final VerificationRequests verifications = mock(VerificationRequests.class);
-    private final CompanyService service = new CompanyService(companies, verifications);
+    private final VerificationDocuments documents = mock(VerificationDocuments.class);
+    private final CompanyService service = new CompanyService(companies, verifications, documents);
     private final JsonMapper mapper = JsonMapper.builder().build();
     private final Actor owner = new Actor(UUID.randomUUID(), Set.of("company"), "token");
     private final Actor admin = new Actor(UUID.randomUUID(), Set.of("admin"), "token");
@@ -143,9 +147,12 @@ class CompanyServiceTests {
         var verification = pendingVerification("submit-1");
         company.markPending(Instant.now());
         when(verifications.load(company.getCompanyId())).thenReturn(Optional.of(verification));
-        var decision = new VerificationDecisionRequest(0L, 0L, true, null);
+        var document = submission("submit-1", 0L).document();
+        var decision = new VerificationDecisionRequest(0L, 0L, true, null, document.id());
         assertStatus(403, () -> service.decide(company.getCompanyId(), decision, owner));
 
+        assertStatus(400, () -> service.decide(company.getCompanyId(), decision, admin));
+        when(documents.exists(company.getCompanyId(), document.id())).thenReturn(true);
         var response = service.decide(company.getCompanyId(), decision, admin);
 
         assertEquals(VerificationStatus.APPROVED, response.status());
@@ -212,8 +219,12 @@ class CompanyServiceTests {
     }
 
     private VerificationSubmissionRequest submission(String key, long version) {
-        return new VerificationSubmissionRequest(version, key, mapper.readTree("{\"taxId\":\"123\"}"),
-                mapper.readTree("[{\"fileId\":\"proof\"}]"));
+        var document = VerificationDocument.fromUpload(company.getCompanyId(), key, "company.pdf",
+                "%PDF-1.4\n%%EOF\n".getBytes(StandardCharsets.US_ASCII));
+        return new VerificationSubmissionRequest(version, key, mapper.readTree("""
+                {"legalName":"Aresa QA","taxId":"0123456789","registeredAddress":"12 Nguyễn Văn Linh",
+                 "province":"Đà Nẵng","industry":"Phần mềm","contactEmail":"qa@example.test","contactPhone":"0901234567"}
+                """), document.evidence(), document);
     }
 
     private static CompanyProfileRequest profile(String slug) {

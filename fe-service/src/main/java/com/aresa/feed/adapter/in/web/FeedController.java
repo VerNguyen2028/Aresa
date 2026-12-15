@@ -9,7 +9,13 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.io.IOException;
 import java.util.Map;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -48,10 +54,32 @@ public class FeedController {
         return feed.post(actor(jwt), id);
     }
 
-    @PostMapping("/posts")
+    @PostMapping(value = "/posts", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public Post create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody NewPost request) {
-        return feed.create(actor(jwt), jwt.getTokenValue(), request.companyId(), request.body());
+        return feed.create(actor(jwt), jwt.getTokenValue(), request.companyId(), request.body(), null);
+    }
+
+    @PostMapping(value = "/posts", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Post createWithImage(@AuthenticationPrincipal Jwt jwt, @Valid @RequestPart("post") NewPost request,
+                                @RequestPart("image") MultipartFile file) throws IOException {
+        if (request.companyId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần chọn doanh nghiệp để đăng bài kèm ảnh.");
+        }
+        return feed.create(actor(jwt), jwt.getTokenValue(), request.companyId(), request.body(), PostImageUpload.read(file));
+    }
+
+    @GetMapping("/posts/{id}/image")
+    public ResponseEntity<byte[]> image(@PathVariable UUID id) {
+        var image = feed.image(id);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(image.contentType()))
+                .header("X-Content-Type-Options", "nosniff").body(image.bytes());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail imageTooLarge() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "Ảnh vượt quá 5 MB.");
     }
 
     @PatchMapping("/posts/{id}")

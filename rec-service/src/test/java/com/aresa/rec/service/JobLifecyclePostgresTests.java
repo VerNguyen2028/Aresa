@@ -2,6 +2,7 @@ package com.aresa.rec.service;
 
 import com.aresa.rec.adapter.out.org.OrgClient;
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
+import com.aresa.rec.application.port.out.InterviewEvents;
 import com.aresa.rec.application.dto.*;
 import com.aresa.rec.domain.model.Job;
 import com.aresa.rec.exception.BusinessException;
@@ -26,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=create")
+@SpringBootTest(properties = {"spring.jpa.hibernate.ddl-auto=create", "app.not.delivery-enabled=false"})
 @EnabledIfEnvironmentVariable(named = "REC_POSTGRES_TESTS", matches = "1")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @DirtiesContext
@@ -41,6 +42,7 @@ class JobLifecyclePostgresTests {
     @Autowired JobApplicationRepository applications;
     @Autowired ConfigurableApplicationContext context;
     @MockitoBean OrgClient org;
+    @MockitoBean InterviewEvents interviewEvents;
 
     @DynamicPropertySource
     static void isolatedSchema(DynamicPropertyRegistry properties) throws Exception {
@@ -111,6 +113,9 @@ class JobLifecyclePostgresTests {
         var published = service.publish(draft.jobId(), new VersionRequest(draft.version()), recruiter);
         assertEquals(JobStatus.PUBLISHED, service.publishedJob(published.jobId()).status());
         var application = service.apply(published.jobId(), "postgres-lifecycle", new ApplyRequest(mapper.createObjectNode(), null, null, null, null, null), candidate);
+        var interview = service.applicationStatus(application.id(),
+                new ApplicationStatusRequest(application.version(), ApplicationStatus.INTERVIEW), recruiter);
+        verify(interviewEvents).recordSelection(eq(application.id()), eq(recruiter.userId()), any());
         var paused = service.pause(published.jobId(), new VersionRequest(published.version()), recruiter);
         assertEquals(JobStatus.PAUSED, paused.status());
         assertEquals(0, service.publishedJobs(0, 10).total());
@@ -157,6 +162,15 @@ class JobLifecyclePostgresTests {
         var manuallyClosed = service.close(renewed.jobId(), new VersionRequest(renewed.version()), recruiter);
         var reposted = service.repost(manuallyClosed.jobId(), new JobDeadlineRequest(now.plusSeconds(10800), manuallyClosed.version()), recruiter);
         assertNotEquals(published.jobId(), reposted.jobId());
+        assertEquals(new ApplicationCheck(true, false), service.checkApplication(published.jobId(), candidate));
+        assertEquals(new ApplicationCheck(true, true), service.checkApplication(reposted.jobId(), candidate));
+        var another = new Actor(UUID.randomUUID(), Set.of("member"), "test");
+        assertFalse(service.checkApplication(reposted.jobId(), another).alreadyApplied());
+        assertEquals(409, assertThrows(BusinessException.class, () -> service.apply(reposted.jobId(), "duplicate-round",
+                new ApplyRequest(mapper.createObjectNode(), null, null, null, null, null), candidate)).status());
+        service.withdraw(application.id(), new WithdrawRequest(interview.version(), "Đổi đợt tuyển"), candidate);
+        assertFalse(service.checkApplication(reposted.jobId(), candidate).alreadyApplied());
+        assertTrue(service.checkApplication(published.jobId(), candidate).alreadyApplied(), "Original policy is NEVER");
         assertEquals(0, service.jobApplications(reposted.jobId(), recruiter, 0, 10).total());
         assertEquals(1, service.jobApplications(manuallyClosed.jobId(), recruiter, 0, 10).total());
         var history = service.companyJobs(company, recruiter, JobListing.HISTORY, 0, 10).items().getFirst();

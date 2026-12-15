@@ -12,7 +12,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -66,8 +65,8 @@ public class ApplicationController {
     }
 
     @GetMapping("/jobs/{jobId}/application-status")
-    public Map<String, Boolean> applicationStatus(@PathVariable UUID jobId, @AuthenticationPrincipal Jwt jwt) {
-        return Map.of("alreadyApplied", service.alreadyApplied(jobId, JwtActor.from(jwt)));
+    public ApplicationCheck applicationStatus(@PathVariable UUID jobId, @AuthenticationPrincipal Jwt jwt) {
+        return service.checkApplication(jobId, JwtActor.from(jwt));
     }
 
     @GetMapping("/applications/mine")
@@ -75,6 +74,11 @@ public class ApplicationController {
             @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
         return service.myApplications(JwtActor.from(jwt), page, size);
+    }
+
+    @GetMapping("/applications/{id}/interview-contact")
+    public InterviewContact interviewContact(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return service.interviewContact(id, JwtActor.from(jwt));
     }
 
     @GetMapping("/applications/{id}")

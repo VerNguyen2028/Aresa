@@ -22,6 +22,7 @@ import com.aresa.entity.ReportTargetType;
 import com.aresa.exception.ConflictException;
 import com.aresa.repository.AbuseReportRepository;
 import com.aresa.repository.ModerationCaseRepository;
+import com.aresa.repository.ModerationDecisionRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ReportServiceTest {
@@ -32,11 +33,14 @@ class ReportServiceTest {
     @Mock
     private ModerationCaseRepository moderationCaseRepository;
 
+    @Mock
+    private ModerationDecisionRepository decisions;
+
     private ReportService reportService;
 
     @BeforeEach
     void setUp() {
-        reportService = new ReportService(abuseReportRepository, moderationCaseRepository);
+        reportService = new ReportService(abuseReportRepository, moderationCaseRepository, decisions);
     }
 
     @Test

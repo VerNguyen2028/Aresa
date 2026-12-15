@@ -22,12 +22,14 @@ import {
   applicationLabels,
   recApi,
   screeningQuestion,
+  type ApplicationCheck,
   type ApplicationStatus,
   type PageResult,
   type RecApplication,
   type RecJob,
 } from "@/services/rec-api";
 import ApplicationInfoFields from "./application-info-fields";
+import InterviewChatButton from "./interview-chat-button";
 import { ApplicationCv, CvPicker } from "./api-cv";
 import type { SavedCv } from "@/services/cv-api";
 import { deadlineExpired } from "@/lib/job-deadline";
@@ -155,7 +157,8 @@ function ApplyForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<RecApplication | null>(null);
-  const [alreadyApplied, setAlreadyApplied] = useState(false);
+  const [applicationCheck, setApplicationCheck] = useState<ApplicationCheck>();
+  const alreadyApplied = applicationCheck?.alreadyApplied;
   const [information, setInformation] = useState<
     Omit<ApplicationDetails, "consent">
   >({
@@ -178,8 +181,9 @@ function ApplyForm() {
     setLoading(true);
     setError("");
     setJob(null);
+    setCv(null);
     setSent(null);
-    setAlreadyApplied(false);
+    setApplicationCheck(undefined);
     setAnswers([]);
     setConsent(false);
     attempt.current = null;
@@ -195,7 +199,7 @@ function ApplyForm() {
       .then(([result, status]) => {
         if (controller.signal.aborted) return;
         setJob(result);
-        setAlreadyApplied(status.alreadyApplied);
+        setApplicationCheck(status);
       })
       .catch((cause) => {
         if (!controller.signal.aborted) setError(message(cause));
@@ -257,7 +261,7 @@ function ApplyForm() {
       if (cause instanceof ApiError && cause.status === 409) {
         const status = await recApi.applicationStatus(job.jobId).catch(() => null);
         if (status?.alreadyApplied) {
-          setAlreadyApplied(true);
+          setApplicationCheck(status);
           return;
         }
       }
@@ -298,6 +302,9 @@ function ApplyForm() {
       ) : alreadyApplied ? (
         <Empty
           title="Bạn đã ứng tuyển công việc này"
+          description={applicationCheck.otherRound
+            ? "Hồ sơ ở đợt tuyển trước vẫn đang được xử lý."
+            : "Bạn có thể theo dõi tiến trình trong mục Đã ứng tuyển."}
           action={<ButtonLink href="/applications">Xem hồ sơ đã nộp</ButtonLink>}
         />
       ) : !accepting ? (
@@ -308,7 +315,7 @@ function ApplyForm() {
       ) : (
         <Card>
           <form onSubmit={submit} className="stack">
-            <CvPicker selected={cv} onSelect={setCv} onUploading={setCvUploading} disabled={busy} />
+            <CvPicker key={job.jobId} position={job.title} selected={cv} onSelect={setCv} onUploading={setCvUploading} disabled={busy} />
             <ApplicationInfoFields
               value={information}
               onChange={setInformation}
@@ -510,9 +517,12 @@ function MyApplications() {
                         </time>
                       </td>
                       <td>
-                        <Button variant="secondary" disabled={busy} onClick={() => void open(application.id)}>
-                          Xem hồ sơ <ArrowUpRight size={15} aria-hidden="true" />
-                        </Button>
+                        <div className="row wrap">
+                          <Button variant="secondary" disabled={busy} onClick={() => void open(application.id)}>
+                            Xem hồ sơ <ArrowUpRight size={15} aria-hidden="true" />
+                          </Button>
+                          {application.status === "INTERVIEW" && <InterviewChatButton applicationId={application.id} />}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -574,7 +584,10 @@ function MyApplications() {
             </p>
             <div className="file-row"><ApplicationCv application={selected} /></div>
             {selected.status === "INTERVIEW" && (
-              <ButtonLink href="/notifications" variant="secondary">Xem thông báo phỏng vấn</ButtonLink>
+              <div className="row wrap">
+                <ButtonLink href="/notifications" variant="secondary">Xem thông báo phỏng vấn</ButtonLink>
+                <InterviewChatButton key={selected.id} applicationId={selected.id} />
+              </div>
             )}
             <h3>Thông tin đã gửi</h3>
             <ApplicationAnswers answers={selected.answers} />

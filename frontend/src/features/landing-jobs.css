@@ -204,10 +204,6 @@
   box-shadow: none;
 }
 
-.landing-jobs-section .landing-job-company .avatar-logo img {
-  padding: 3px;
-}
-
 .landing-jobs-section .landing-job-company > div {
   display: flex;
   flex-direction: column;

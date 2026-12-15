@@ -93,6 +93,9 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
   >(params.get("role") === "company" || companyReturnTo ? "company" : "member");
   const adminLogin = mode === "admin";
   const signInError: Record<string, string> = {
+    AUTH_TRANSACTION_EXPIRED: "Lượt đăng nhập đã hết hạn. Chọn Đăng nhập để bắt đầu lại.",
+    AUTH_STATE_INVALID: "Lượt đăng nhập này không còn hợp lệ. Chọn Đăng nhập để bắt đầu lại.",
+    AUTH_REPLAYED: "Lượt đăng nhập này đã được xử lý. Chọn Đăng nhập để bắt đầu lại.",
     AUTH_SESSION_UNAVAILABLE: "Chưa thể xác minh phiên đăng nhập. Vui lòng thử lại sau.",
     AUTH_GOOGLE_UNCONFIGURED: "Đăng nhập Google chưa được cấu hình. Bạn có thể dùng tên tài khoản và mật khẩu.",
     AUTH_ACCOUNT_DISABLED: adminLogin
@@ -115,9 +118,12 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     : "/api/auth/iam/google?entry=" +
       (companyRegistration ? "google-company-register" : mode === "register" ? "google-register" : "google");
   const forwarding = oidcEntry && localKeycloak && !authError;
+  const destination = loginMode && data.session
+    ? signedInDestination(data.session.role, returnTo)
+    : iamHref;
   useEffect(() => {
-    if (forwarding) window.location.replace(iamHref);
-  }, [forwarding, iamHref]);
+    if (forwarding) window.location.replace(destination);
+  }, [forwarding, destination]);
   const registrationReturnTo =
     !companyAccount && companyReturnTo ? null : returnTo;
   const authHref = (path: "/login" | "/register") => {

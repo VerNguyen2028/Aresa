@@ -5,6 +5,7 @@ import com.aresa.feed.application.port.out.FeedStore;
 import com.aresa.feed.domain.Feed.Comment;
 import com.aresa.feed.domain.Feed.Page;
 import com.aresa.feed.domain.Feed.Post;
+import com.aresa.feed.domain.PostImage;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -30,12 +31,16 @@ public class FeedService {
         return store.post(viewer, id).orElseThrow(NoSuchElementException::new);
     }
 
+    public PostImage image(UUID id) {
+        return store.image(id).orElseThrow(NoSuchElementException::new);
+    }
+
     @Transactional
-    public Post create(UUID actor, String token, UUID company, String body) {
+    public Post create(UUID actor, String token, UUID company, String body, PostImage image) {
         String account = identity.accountName(actor, token);
         String name = company == null ? account : identity.verifiedCompanyName(company, token);
         UUID id = UUID.randomUUID();
-        store.create(id, actor, company, name, body.strip());
+        store.create(id, actor, company, name, body.strip(), image);
         return post(actor, id);
     }
 

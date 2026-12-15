@@ -25,7 +25,7 @@ HTTP và lịch tự đóng tin cùng gọi inbound port `RecruitmentUseCases`. 
 
 ## Database và cấu hình
 
-1. Tạo database `aresa_rec` và tài khoản backend của bạn. Đối chiếu [docs/postgresql-schema.sql](docs/postgresql-schema.sql) với DDL thiết kế gốc rồi áp dụng thủ công.
+1. Tạo database `aresa_rec` và tài khoản backend của bạn. Đối chiếu [docs/postgresql-schema.sql](docs/postgresql-schema.sql) với DDL thiết kế gốc rồi áp dụng thủ công. Nếu đã có bảng `candidate_cv`, áp dụng [cv-library-delete.sql](docs/cv-library-delete.sql) trước khi cập nhật REC. `DELETE /api/v1/me/cvs/{id}` xóa CV khỏi thư viện cá nhân và giữ tệp đã gắn với đơn ứng tuyển.
 2. Sao chép `.env.example` thành `.env` trong thư mục `rec-service`, điền `DB_USERNAME`, `DB_PASSWORD` và `DB_NAME`/`DB_HOST`/`DB_PORT` hoặc `DB_URL` đầy đủ.
 3. Đặt `ORG_BASE_URL` đến ORG, mặc định `http://127.0.0.1:8082`.
 4. Cấu hình JWT issuer, JWK Set URI và audience do IAM cấp. Không lấy user ID/quyền từ body hoặc các header do client tự đặt.
@@ -142,3 +142,13 @@ Lượt nộp mới kiểm tra lại công ty qua public `GET ORG/api/v1/compani
 CV là metadata tham chiếu, tùy chọn. Khi có `cvFileId`, phải có phiên bản, tên, MIME PDF/DOC/DOCX và dung lượng 1 byte đến 20 MiB. Chưa có FILE service để xác minh quyền sở hữu nội dung file; API này không tải lên hoặc cung cấp link tải file. Trước khi bật dùng CV thật cần nối quyền file vào FILE service.
 
 Chưa tích hợp API vào web/mobile và chưa đồng bộ REC sang chỉ mục `job-search-service`. Không tạo thêm Kafka, gateway, auth server hoặc database của các miền khác trong phạm vi này.
+
+### Các đợt tuyển lại
+
+Với cơ sở dữ liệu đã có bảng `job`, chạy [job-recruitment-rounds.sql](docs/job-recruitment-rounds.sql) trên `aresa_rec` trước khi khởi động REC. Mỗi tin tuyển lại lưu mã của tin gốc vào `original_job_id`. Với dữ liệu cũ, chỉ gán mã gốc sau khi xác nhận quan hệ đăng lại. Tên vị trí không đủ để xác định hai tin cùng đợt tuyển.
+
+Mỗi đợt có danh sách hồ sơ riêng. Nếu ứng viên còn hồ sơ đang xử lý ở một đợt khác của cùng tin, API kiểm tra trả về `alreadyApplied=true` và `otherRound=true`. Gửi đơn mới trả HTTP 409. Khi hồ sơ cũ đã rút, bị từ chối hoặc đã tuyển, ứng viên có thể nộp vào đợt mới. Với chính tin đã nộp, REC vẫn áp dụng `reapplyPolicy`.
+
+### Nhắn tin sau khi xác nhận phỏng vấn
+
+Với cơ sở dữ liệu đã có bảng `interview_event`, chạy [interview-chat.sql](docs/interview-chat.sql) trên `aresa_rec` trước khi nâng cấp REC. MSG gọi API REC để kiểm tra chủ hồ sơ và trạng thái `INTERVIEW` khi ứng viên mở cuộc trò chuyện. Với sự kiện cũ chưa lưu người xác nhận, REC dùng người gửi thư mời hoặc người tạo tin tuyển dụng.

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MAX_CV_BYTES } from "@/services/cv-api";
+import { MAX_POST_IMAGE_BYTES } from "@/services/feed-api";
 import {
   accessCookie,
   apiProblem,
@@ -18,6 +19,7 @@ export const dynamic = "force-dynamic";
 const bases = () => ({
   feed: process.env.FEED_API_URL || "http://127.0.0.1:8084",
   pro: process.env.PRO_API_URL || "http://127.0.0.1:8081",
+  gov: process.env.GOV_API_URL || "http://127.0.0.1:8089",
   org: process.env.ORG_API_URL || "http://127.0.0.1:8082",
   rec: process.env.REC_API_URL || "http://127.0.0.1:8083",
   not: process.env.NOT_API_URL || "http://127.0.0.1:8088",
@@ -65,6 +67,14 @@ async function proxy(request: NextRequest, context: Context) {
     return apiProblem(400, "Đường dẫn API không hợp lệ.");
   if (service === "search" && request.method !== "GET")
     return apiProblem(405, "Tìm kiếm chỉ hỗ trợ đọc dữ liệu.");
+  if (service === "gov") {
+    const endpoint = path.join("/");
+    const allowed = request.method === "GET"
+      ? new RegExp(`^admin/reports(?:/(?:summary|${accountPath}))?$`, "i").test(endpoint)
+      : request.method === "POST" && (endpoint === "reports" ||
+        new RegExp(`^gov/moderation-cases/${accountPath}/decisions$`, "i").test(endpoint));
+    if (!allowed) return apiProblem(404, "Không tìm thấy API báo cáo vi phạm.");
+  }
   if (service === "pro") {
     const profile = path.join("/") === "me/profile";
     const directory = candidatePath.test(path.join("/"));
@@ -99,6 +109,16 @@ async function proxy(request: NextRequest, context: Context) {
   const write = request.method !== "GET";
   const candidatePortrait = service === "pro" && path[0] === "candidate-directory" && path[2] === "portrait";
   const recPath = service === "rec" ? path.join("/") : "";
+  const requestType = request.headers.get("content-type") ?? "";
+  const orgPath = service === "org" ? path.join("/") : "";
+  const uploadPostImage = service === "feed" && request.method === "POST" &&
+    path.join("/") === "posts" && /^multipart\/form-data;/i.test(requestType);
+  const postImage = service === "feed" && !write &&
+    new RegExp(`^posts/${accountPath}/image$`, "i").test(path.join("/"));
+  const uploadVerification = request.method === "POST" && /^multipart\/form-data;/i.test(requestType) &&
+    new RegExp(`^companies/${accountPath}/verification$`, "i").test(orgPath);
+  const verificationDocument = !write &&
+    new RegExp(`^companies/${accountPath}/verification/documents/${accountPath}$`, "i").test(orgPath);
   const companyLogo = service === "org" && !write && path.length === 3 &&
     path[0] === "companies" && path[1] === "logos" && /^[a-f0-9-]{36}$/i.test(path[2]);
   const uploadCv = request.method === "POST" && recPath === "me/cvs";
@@ -110,8 +130,7 @@ async function proxy(request: NextRequest, context: Context) {
   const downloadCv = request.method === "GET" &&
     (/^me\/cvs\/[a-f0-9-]{36}\/content$/i.test(recPath) ||
      /^applications\/[a-f0-9-]{36}\/cv$/i.test(recPath));
-  const contentType = uploadCv ? "application/octet-stream" : uploadLetter ? "multipart/form-data" : "application/json";
-  const requestType = request.headers.get("content-type") ?? "";
+  const contentType = uploadCv ? "application/octet-stream" : uploadLetter || uploadVerification || uploadPostImage ? "multipart/form-data" : "application/json";
   if (
     write &&
     (!validWriteOrigin(request) ||
@@ -120,7 +139,7 @@ async function proxy(request: NextRequest, context: Context) {
     return apiProblem(403, "Yêu cầu không hợp lệ.");
   const token = request.cookies.get(accessCookie)?.value;
   const jobRead = service === "search" || (service === "rec" && !write && path[0] === "jobs");
-  if ((jobRead || write || service === "pro" || service === "not" || service === "msg" || service === "net" || downloadCv || downloadLetter || recPath === "me/cvs") && !token)
+  if ((jobRead || write || verificationDocument || service === "gov" || service === "pro" || service === "not" || service === "msg" || service === "net" || downloadCv || downloadLetter || recPath === "me/cvs") && !token)
     return apiProblem(401, "Đăng nhập để tiếp tục thao tác này.");
   const headers = new Headers({ Accept: "application/json" });
   if (requestSocketTicket) headers.set("Origin", request.headers.get("origin")!);
@@ -138,6 +157,24 @@ async function proxy(request: NextRequest, context: Context) {
     }
     headers.set("Content-Type", contentType);
     headers.set("X-CV-Name", name);
+  } else if (uploadPostImage) {
+    try {
+      body = await readBinary(request, MAX_POST_IMAGE_BYTES + 100_000);
+    } catch (error) {
+      return error instanceof BodyLimitError
+        ? apiProblem(413, "Ảnh vượt quá 5 MB.")
+        : apiProblem(400, "Không thể đọc ảnh bài viết.");
+    }
+    headers.set("Content-Type", requestType);
+  } else if (uploadVerification) {
+    try {
+      body = await readBinary(request, 5 * 1024 * 1024 + 100_000);
+    } catch (error) {
+      return error instanceof BodyLimitError
+        ? apiProblem(413, "Tệp xác minh vượt quá 5 MB.")
+        : apiProblem(400, "Không thể đọc tệp xác minh.");
+    }
+    headers.set("Content-Type", requestType);
   } else if (uploadLetter) {
     const key = request.headers.get("Idempotency-Key");
     if (!key || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key))
@@ -165,7 +202,7 @@ async function proxy(request: NextRequest, context: Context) {
     if (key) headers.set("Idempotency-Key", key);
   }
   try {
-    if (token && (jobRead || requestSocketTicket || service === "net" || process.env.IAM_AUTH_MODE === "oidc")) {
+    if (token && service !== "gov" && (jobRead || requestSocketTicket || service === "net" || process.env.IAM_AUTH_MODE === "oidc")) {
       const session = await iamSession(token);
       const networkUser = service === "net" && session.ok
         ? JSON.parse(await readLimitedText(session, 32768))
@@ -187,6 +224,22 @@ async function proxy(request: NextRequest, context: Context) {
       `/api/v1/${path.join("/")}`,
     );
     url.search = request.nextUrl.search;
+    if (postImage) {
+      const result = await fetch(url, {
+        headers: { Accept: "image/jpeg, image/png" },
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      const type = result.headers.get("Content-Type") ?? "";
+      if (!result.ok || !["image/jpeg", "image/png"].includes(type)) {
+        await result.body?.cancel();
+        return apiProblem(result.ok ? 502 : result.status, "Không thể tải ảnh bài viết.");
+      }
+      return new NextResponse(result.body, {
+        headers: { ...noStore, "Content-Type": type, "X-Content-Type-Options": "nosniff" },
+      });
+    }
     if (companyLogo || candidatePortrait) {
       const imageType = companyLogo ? "image/png" : "image/jpeg";
       const imageHeaders = companyLogo ? new Headers() : headers;
@@ -206,6 +259,26 @@ async function proxy(request: NextRequest, context: Context) {
           ...noStore,
           "Content-Type": imageType,
           "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+    if (verificationDocument) {
+      headers.set("Accept", "application/pdf, image/png, image/jpeg");
+      const result = await fetch(url, {
+        headers, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000),
+      });
+      const type = result.headers.get("Content-Type") ?? "";
+      if (!result.ok || !["application/pdf", "image/png", "image/jpeg"].includes(type)) {
+        await result.body?.cancel();
+        return apiProblem(result.ok ? 502 : result.status, "Không thể mở giấy tờ xác minh.");
+      }
+      return new NextResponse(result.body, {
+        headers: {
+          ...noStore,
+          "Content-Type": type,
+          "Content-Disposition": result.headers.get("Content-Disposition") || "inline",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "sandbox; default-src 'none'",
         },
       });
     }

@@ -3,7 +3,7 @@ package com.aresa.rec.adapter.out.persistence;
 
 import com.aresa.rec.adapter.out.persistence.entity.JobApplicationEntity;
 import com.aresa.rec.application.dto.ApplicationExportRow;
-import com.aresa.rec.domain.model.ApplicationStatus;
+import com.aresa.rec.application.port.out.JobApplications.Round;
 import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +33,14 @@ public interface JobApplicationRepository extends JpaRepository<JobApplicationEn
     Optional<JobApplicationEntity> lock(@Param("id") UUID id);
 
     Optional<JobApplicationEntity> findByApplicant_IdAndIdempotencyKey(UUID applicantId, String key);
-    boolean existsByApplicant_CandidateUserIdAndJob_JobId(UUID candidateId, UUID jobId);
-    boolean existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(UUID candidateId, UUID jobId, ApplicationStatus status);
+
+    @Query("""
+            select new com.aresa.rec.application.port.out.JobApplications$Round(a.job.jobId, a.status)
+            from JobApplicationEntity a
+            where a.applicant.candidateUserId = :candidateId
+              and a.job.companyId = :companyId
+              and (a.job.jobId = :rootId or a.job.originalJobId = :rootId)
+            """)
+    List<Round> roundsForCandidate(@Param("candidateId") UUID candidateId,
+            @Param("companyId") UUID companyId, @Param("rootId") UUID rootId);
 }

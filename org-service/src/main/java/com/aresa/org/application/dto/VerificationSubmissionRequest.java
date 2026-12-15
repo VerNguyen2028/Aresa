@@ -6,4 +6,8 @@ public record VerificationSubmissionRequest(
         Long companyVersion,
         String idempotencyKey,
         JsonNode businessInfo,
-        JsonNode evidence) {}
+        JsonNode evidence, VerificationDocument document) {
+    public VerificationSubmissionRequest(Long version, String key, JsonNode businessInfo, JsonNode evidence) {
+        this(version, key, businessInfo, evidence, null);
+    }
+}

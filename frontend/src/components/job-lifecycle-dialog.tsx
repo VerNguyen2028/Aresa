@@ -94,7 +94,7 @@ export function JobLifecycleDialog({
               ? "Đổi hạn nhận hồ sơ. Tin tiếp tục tuyển và giữ nguyên các hồ sơ đã nộp."
               : "Mở lại tin hiện tại với hạn tuyển mới. Các hồ sơ đã nộp được giữ nguyên."
             : action === "repost"
-              ? "Tạo tin mới từ nội dung này với đợt tuyển mới. Tin cũ và lịch sử ứng tuyển được giữ lại."
+              ? "Đợt mới có danh sách ứng viên riêng. Ứng viên có hồ sơ đang xử lý ở đợt trước chưa thể nộp lại."
               : draft
                 ? "Bản nháp sẽ được gỡ khỏi danh sách tin tuyển dụng."
                 : "Tin sẽ được gỡ khỏi danh sách đang quản lý. Tin và hồ sơ vẫn xem được trong lịch sử."}

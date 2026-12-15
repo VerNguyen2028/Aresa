@@ -5,6 +5,7 @@ import { Briefcase, Check, Mail } from "lucide-react";
 import { Button, ButtonLink, Card, Empty, IconButton, Modal, PageHeading, Tabs } from "@/components/ui";
 import { inboxChangedEvent, interviewApi, notificationsApi, type CandidateInvitation, type InboxNotice } from "@/services/interview-api";
 import InterviewInvitationDetails from "./interview-invitation-details";
+import InterviewChatButton from "./interview-chat-button";
 import "./interview-notifications.css";
 
 const errorMessage = (error: unknown) =>
@@ -164,6 +165,7 @@ export default function ApiInterviewInbox() {
               <ButtonLink href={selected.resourceId ? `/applications?id=${encodeURIComponent(selected.resourceId)}` : "/applications"}>
                 Xem hồ sơ đã ứng tuyển
               </ButtonLink>
+              {selected.resourceId && <InterviewChatButton applicationId={selected.resourceId} />}
             </div>
           )}
         </Modal>

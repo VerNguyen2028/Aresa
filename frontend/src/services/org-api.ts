@@ -137,22 +137,23 @@ export const orgApi = {
       companyVersion: number;
       idempotencyKey: string;
       businessInfo: Record<string, unknown>;
-      evidence: Record<string, unknown> | unknown[];
     },
-  ) =>
-    apiRequest<OrgVerification>(
-      "org",
-      `${companyPath(id)}/verification`,
-      json("POST", request),
-    ),
+    document: File,
+  ) => {
+    const body = new FormData();
+    body.set("request", new Blob([JSON.stringify(request)], { type: "application/json" }));
+    body.set("document", document);
+    return apiRequest<OrgVerification>("org", `${companyPath(id)}/verification`, { method: "POST", body });
+  },
   verifications: (
     status: OrgVerification["status"] = "PENDING",
     page = 0,
     signal?: AbortSignal,
+    size = 20,
   ) =>
     apiRequest<OrgPage<OrgVerification>>(
       "org",
-      `/admin/verifications?status=${status}&page=${page}&size=20`,
+      `/admin/verifications?status=${status}&page=${page}&size=${size}`,
       { signal },
     ),
   decide: (
@@ -162,6 +163,7 @@ export const orgApi = {
       verificationVersion: number;
       approved: boolean;
       reason: string;
+      reviewedDocumentId?: string;
     },
   ) =>
     apiRequest<OrgVerification>(

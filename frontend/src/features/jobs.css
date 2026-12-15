@@ -359,3 +359,31 @@
     grid-column: 1 / -1;
   }
 }
+
+.jobs-list .job-card .job-title-link h3,
+.job-detail-hero h1 {
+  color: #112540;
+  font-weight: 750;
+}
+.jobs-list .job-card-selected .job-title-link h3,
+.jobs-list .job-title-link:hover h3 {
+  color: #075cb1;
+}
+.jobs-list .job-card .company-line,
+.jobs-grid .job-detail-embedded .job-detail-company {
+  color: #354f6c;
+  font-weight: 600;
+}
+.jobs-list .job-card .job-facts,
+.jobs-list .job-card .job-posted {
+  color: #536781;
+}
+.jobs-list .job-card .job-salary[data-missing="true"] strong,
+.jobs-grid .job-detail-embedded .job-detail-salary[data-missing="true"] strong {
+  color: #576a80;
+  font-weight: 500;
+  font-size: 15px;
+}
+.jobs-list .job-card .job-salary[data-missing="false"] strong {
+  color: #087052;
+}

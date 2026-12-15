@@ -3,6 +3,10 @@ package com.aresa.service;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import jakarta.persistence.EntityManager;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,9 +47,15 @@ public class ModerationDecisionService {
     private final ModerationDecisionRepository moderationDecisionRepository;
     private final IdempotencyService idempotencyService;
     private final AbuseReportRepository abuseReportRepository;
+    private final EntityManager entityManager;
 
     @Transactional
-    public DecideModerationCaseResponse decide(UUID caseId, DecideModerationCaseRequest request) {
+    public DecideModerationCaseResponse decide(UUID caseId, DecideModerationCaseRequest request, UUID actor) {
+        var context = request.getCommandContext();
+        var operationId = UUID.fromString(context.getOperationId()).toString();
+        context.setIdempotencyKey(operationId);
+        context.setPayloadHash(hash(actor + ":" + caseId + ":" + request.getExpectedVersion() + ":"
+                + request.getAction() + ":" + request.getReason()));
         Optional<OperationLog> existingLog = idempotencyService.begin(request.getCommandContext());
         if (existingLog.isPresent()) {
             return replay(existingLog.get());
@@ -54,6 +64,8 @@ public class ModerationDecisionService {
         ModerationCase moderationCase = moderationCaseRepository.findById(caseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy case: " + caseId));
 
+        abuseReportRepository.lock("case:" + moderationCase.getTargetType() + ":" + moderationCase.getTargetId());
+        entityManager.refresh(moderationCase);
         if (moderationCase.getStatus() == CaseStatus.CLOSED) {
             throw new ConflictException("Case đã được xử lý trước đó");
         }
@@ -75,7 +87,7 @@ public class ModerationDecisionService {
 
         ModerationDecision decision = new ModerationDecision();
         decision.setModerationCase(moderationCase);
-        decision.setDecidedBy(UUID.fromString("00000000-0000-0000-0000-000000000000")); // TODO: lấy từ principal thật khi có IAM auth
+        decision.setDecidedBy(actor);
         decision.setAction(action);
         decision.setReason(request.getReason());
         decision.setOperationId(request.getCommandContext().getOperationId());
@@ -118,6 +130,15 @@ public class ModerationDecisionService {
                 .caseVersion(String.valueOf(decision.getModerationCase().getVersion()))
                 .enforcementState(decision.getEnforcementState().name())
                 .build();
+    }
+
+    private static String hash(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     private long parseVersion(String raw) {

@@ -22,9 +22,10 @@ public interface RecruitmentUseCases {
     JobResponse repost(UUID id, JobDeadlineRequest request, Actor actor);
     void deleteJob(UUID id, VersionRequest request, Actor actor);
     ApplicationResponse apply(UUID jobId, String key, ApplyRequest request, Actor actor);
-    boolean alreadyApplied(UUID jobId, Actor actor);
+    ApplicationCheck checkApplication(UUID jobId, Actor actor);
     PageResponse<ApplicationResponse> myApplications(Actor actor, int page, int size);
     ApplicationResponse application(UUID id, Actor actor);
+    InterviewContact interviewContact(UUID id, Actor actor);
     PageResponse<ApplicationResponse> jobApplications(UUID jobId, Actor actor, int page, int size);
     List<ApplicationExportRow> exportJobApplications(UUID jobId, Actor actor, boolean hiredOnly);
     ApplicationResponse withdraw(UUID id, WithdrawRequest request, Actor actor);

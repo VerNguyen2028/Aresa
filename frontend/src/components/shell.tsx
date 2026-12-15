@@ -62,6 +62,7 @@ import {
 } from "@/features/company-verification";
 import "./workspace-shell.css";
 import "./admin-workspace.css";
+import "./workspace-ui.css";
 
 const memberNav = [
   { href: "/feed", label: "Bảng tin", icon: Home },

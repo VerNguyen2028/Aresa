@@ -26,6 +26,7 @@ async function accounts(request: NextRequest, write: boolean) {
 
   const params = request.nextUrl.searchParams;
   const id = params.get("id");
+  const summary = !write && !id && params.get("summary") === "1";
   if ((write || id !== null) && !accountId.test(id ?? ""))
     return apiProblem(400, "Mã tài khoản không hợp lệ.");
 
@@ -34,9 +35,9 @@ async function accounts(request: NextRequest, write: boolean) {
     Cookie: `${accessCookie}=${token}`,
   });
   try {
-    const target = upstreamUrl(base, id ? `${accountPath}/${id}` : accountPath);
+    const target = upstreamUrl(base, id ? `${accountPath}/${id}` : summary ? `${accountPath}/summary` : accountPath);
     if (!write) {
-      if (!id) {
+      if (!id && !summary) {
         for (const key of ["type", "status", "q", "page"]) {
           const value = params.get(key);
           if (value !== null) target.searchParams.set(key, value);

@@ -3,6 +3,10 @@ package com.aresa.org.application;
 import com.aresa.org.application.port.in.CompanyUseCases;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
+import com.aresa.org.application.port.out.VerificationDocuments;
+import com.aresa.org.application.dto.VerificationDocument;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 import com.aresa.org.application.dto.CompanyManagementResponse;
 import com.aresa.org.application.dto.CompanyProfileRequest;
@@ -33,9 +37,12 @@ public class CompanyService implements CompanyUseCases {
     private final CompanyPages companies;
     private final VerificationRequests verifications;
 
-    public CompanyService(CompanyPages companies, VerificationRequests verifications) {
+    private final VerificationDocuments documents;
+
+    public CompanyService(CompanyPages companies, VerificationRequests verifications, VerificationDocuments documents) {
         this.companies = companies;
         this.verifications = verifications;
+        this.documents = documents;
     }
 
     public PageResponse<CompanyResponse> list(int page, int size) {
@@ -97,6 +104,12 @@ public class CompanyService implements CompanyUseCases {
                 .orElseThrow(() -> new OrgException(404, "Doanh nghiệp chưa gửi hồ sơ xác minh.")));
     }
 
+    public VerificationDocument verificationDocument(UUID companyId, UUID documentId, Actor actor) {
+        requireOwner(company(companyId, false), actor);
+        return documents.find(companyId, documentId)
+                .orElseThrow(() -> new OrgException(404, "Không tìm thấy giấy tờ xác minh."));
+    }
+
     @Transactional
     public VerificationResponse submitVerification(UUID companyId, VerificationSubmissionRequest request, Actor actor) {
         var company = company(companyId, true);
@@ -117,6 +130,11 @@ public class CompanyService implements CompanyUseCases {
         if (company.getStatus() == CompanyStatus.PENDING || company.isVerified()) {
             throw new OrgException(409, "Trang đang chờ xét duyệt hoặc đã được xác minh.");
         }
+        if (request.document() == null) {
+            throw new OrgException(400, "Vui lòng tải lên giấy tờ xác minh.");
+        }
+        validateBusinessInfo(request.businessInfo());
+        documents.store(companyId, request.document());
         // shortcut: only the latest verification key is retained; add history before requiring permanent retries.
         if (current == null) current = new PageVerificationRequest(companyId);
         var now = Instant.now();
@@ -148,6 +166,9 @@ public class CompanyService implements CompanyUseCases {
         }
         if (!request.approved() && (request.reason() == null || request.reason().isBlank())) {
             throw new OrgException(400, "Cần nêu lý do từ chối xác minh.");
+        }
+        if (request.approved() && !hasReviewedDocument(companyId, request.reviewedDocumentId(), verification.getEvidence())) {
+            throw new OrgException(400, "Cần mở và xác nhận giấy tờ của hồ sơ trước khi phê duyệt.");
         }
         var now = Instant.now();
         verification.decide(actor.userId(), request.approved(), request.reason(), now);
@@ -198,6 +219,34 @@ public class CompanyService implements CompanyUseCases {
 
     private static void validatePage(int page, int size) {
         if (page < 0 || page > 100_000 || size < 1 || size > 50) throw new OrgException(400, "Phân trang không hợp lệ.");
+    }
+
+    private boolean hasReviewedDocument(UUID companyId, UUID id, JsonNode evidence) {
+        if (id == null || !evidence.isArray() || evidence.isEmpty()) return false;
+        var file = evidence.get(0);
+        return "org".equals(file.path("storage").asString()) && id.toString().equals(file.path("fileId").asString())
+                && documents.exists(companyId, id);
+    }
+
+    private static final Map<String, Integer> REQUIRED_BUSINESS_FIELDS = Map.of("legalName", 200, "taxId", 13,
+            "registeredAddress", 500, "province", 120, "industry", 160, "contactEmail", 254, "contactPhone", 24);
+    private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
+
+    private static void validateBusinessInfo(JsonNode info) {
+        for (var field : REQUIRED_BUSINESS_FIELDS.entrySet()) {
+            var value = info.path(field.getKey());
+            if (!value.isString() || value.asString().isBlank() || value.asString().length() > field.getValue()
+                    || value.asString().chars().anyMatch(Character::isISOControl)) {
+                throw new OrgException(400, "Thông tin xác minh bắt buộc bị thiếu hoặc không hợp lệ: " + field.getKey());
+            }
+        }
+        String taxId = info.path("taxId").asString().strip();
+        String email = info.path("contactEmail").asString().strip();
+        String phone = info.path("contactPhone").asString().strip();
+        if (!taxId.matches("[0-9]{10,13}") || !EMAIL.matcher(email).matches()
+                || !phone.matches("\\+?[0-9 ().-]+") || !phone.replaceAll("[^0-9]", "").matches("[0-9]{8,15}")) {
+            throw new OrgException(400, "Mã số thuế, email hoặc số điện thoại xác minh không hợp lệ.");
+        }
     }
 
     private static void validateJson(JsonNode node, boolean objectOnly) {

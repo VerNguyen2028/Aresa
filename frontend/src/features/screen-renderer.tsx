@@ -69,6 +69,7 @@ const ApiCompanyVerification = dynamic(
   () => import("./api-company").then((m) => m.ApiCompanyVerification),
   { loading: Skeleton },
 );
+const ApiAdmin = dynamic(() => import("./api-admin").then((m) => m.ApiAdmin), { loading: Skeleton });
 const ApiOrganizationAdmin = dynamic(
   () => import("./api-company").then((m) => m.ApiOrganizationAdmin),
   { loading: Skeleton },
@@ -103,9 +104,11 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
       : CompanyVerification,
     recruitment: apiMode || screen.mode === "history" ? ApiRecruitment : Recruitment,
     admin:
-      apiMode && screen.mode !== "accounts" && screen.mode !== "account"
-        ? ApiOrganizationAdmin
-        : Admin,
+      !apiMode || screen.mode === "accounts" || screen.mode === "account"
+        ? Admin
+        : screen.mode === "requests" || screen.mode === "request"
+          ? ApiOrganizationAdmin
+          : ApiAdmin,
   };
   const Component = components[screen.feature];
   return (

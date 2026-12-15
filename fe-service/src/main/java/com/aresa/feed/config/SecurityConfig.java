@@ -29,7 +29,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/health/ready", "/api/v1/feed",
-                                "/api/v1/posts/{id}", "/api/v1/posts/{id}/comments").permitAll()
+                                "/api/v1/posts/{id}", "/api/v1/posts/{id}/comments", "/api/v1/posts/{id}/image").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {})).build();
     }

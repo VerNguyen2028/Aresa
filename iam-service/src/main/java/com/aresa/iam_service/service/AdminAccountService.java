@@ -22,6 +22,10 @@ public class AdminAccountService {
         this.sessions = sessions;
     }
 
+    public AdminAccountRepository.AccountTotals totals() {
+        return accounts.totals();
+    }
+
     public AccountPage list(String type, String status, String query, int page) {
         var rows = accounts.list(type, status, query.strip(), page * PAGE_SIZE, PAGE_SIZE + 1);
         return new AccountPage(rows.subList(0, Math.min(rows.size(), PAGE_SIZE)), rows.size() > PAGE_SIZE);

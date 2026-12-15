@@ -17,7 +17,7 @@ import {
   type SearchResult,
   type Suggestion,
 } from "@/services/search-api";
-import { recApi, screeningQuestion } from "@/services/rec-api";
+import { recApi, screeningQuestion, type ApplicationCheck } from "@/services/rec-api";
 import { orgApi } from "@/services/org-api";
 import type { Job } from "@/types";
 import { JobCard } from "./jobs";
@@ -53,8 +53,8 @@ function ApiJobDetail({
   embedded?: boolean;
 }) {
   const { data } = useApp();
-  const candidateEmail = data.session?.role === "member" ? data.session.email : undefined;
-  const [result, setResult] = useState<{ job: Job; applied: boolean }>();
+  const candidateEmail = data.session?.role === "member" ? data.session.email ?? "" : undefined;
+  const [result, setResult] = useState<{ job: Job; status: ApplicationCheck; candidateEmail?: string }>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -69,7 +69,7 @@ function ApiJobDetail({
       const source = await recApi.publishedJob(id, controller.signal);
       const [company, status] = await Promise.all([
         orgApi.get(source.companyId, controller.signal),
-        candidateEmail
+        candidateEmail !== undefined
           ? recApi.applicationStatus(id, controller.signal)
           : Promise.resolve({ alreadyApplied: false }),
       ]);
@@ -103,7 +103,7 @@ function ApiJobDetail({
         questions: source.screeningQuestions.map(screeningQuestion),
         criteria: "",
       };
-      setResult({ job, applied: status.alreadyApplied });
+      setResult({ job, status, candidateEmail });
     })().catch((reason) => {
       if (!controller.signal.aborted)
         setError(
@@ -112,6 +112,27 @@ function ApiJobDetail({
     });
     return () => controller.abort();
   }, [id, attempt, candidateEmail]);
+  useEffect(() => {
+    if (candidateEmail === undefined || !result) return;
+    // Refresh only this candidate's status after submitting in another tab.
+    let pending: AbortController | undefined;
+    const refresh = async () => {
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
+      try {
+        const status = await recApi.applicationStatus(id, controller.signal);
+        if (!controller.signal.aborted) setResult({ ...result, status });
+      } catch {
+        if (!controller.signal.aborted) setError("Không thể kiểm tra trạng thái ứng tuyển.");
+      }
+    };
+    window.addEventListener("focus", refresh);
+    return () => {
+      pending?.abort();
+      window.removeEventListener("focus", refresh);
+    };
+  }, [candidateEmail, id, result]);
   if (error)
     return (
       <Card>
@@ -126,13 +147,13 @@ function ApiJobDetail({
         />
       </Card>
     );
-  if (!result)
+  if (!result || result.job.id !== id || result.candidateEmail !== candidateEmail)
     return (
       <div role="status" aria-label="Đang tải chi tiết công việc">
         <Skeleton />
       </div>
     );
-  return <JobDetail job={result.job} alreadyApplied={result.applied} embedded={embedded} />;
+  return <JobDetail job={result.job} {...result.status} embedded={embedded} />;
 }
 
 export default function ApiJobs({ mode }: { mode?: string }) {

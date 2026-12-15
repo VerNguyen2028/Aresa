@@ -44,8 +44,13 @@ class AuthCookiesTest {
     @Test
     void transactionCookieIsAlwaysLaxAndScopedToCallback() {
         MockEnvironment env = new MockEnvironment().withProperty("iam.auth-cookie.same-site", "Strict");
-        ResponseCookie c = cookies(env).transactionCookie("b", Duration.ofMinutes(5), "/api/v1/auth/google/callback");
-        assertThat(c.toString()).contains("SameSite=Lax", "Path=/api/v1/auth/google/callback", "HttpOnly");
+        AuthCookies cookies = cookies(env);
+        String path = "/api/v1/auth/google/callback";
+        ResponseCookie c = cookies.transactionCookie("first", "binding", Duration.ofMinutes(5), path);
+        assertThat(c.toString()).contains("SameSite=Lax", "Path=" + path, "HttpOnly", "Max-Age=300");
+        assertThat(c.getName()).isNotEqualTo(cookies.transactionCookieName("second"));
+        assertThat(cookies.clearTransactionCookie("first", path).toString())
+                .startsWith(c.getName() + "=;").contains("Max-Age=0");
     }
 
     @Test

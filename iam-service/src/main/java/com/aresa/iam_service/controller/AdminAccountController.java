@@ -2,6 +2,7 @@ package com.aresa.iam_service.controller;
 
 import com.aresa.iam_service.exception.IamException;
 import com.aresa.iam_service.repository.AdminAccountRepository.ManagedAccount;
+import com.aresa.iam_service.repository.AdminAccountRepository.AccountTotals;
 import com.aresa.iam_service.service.AdminAccountService;
 import com.aresa.iam_service.service.AdminAccountService.AccountPage;
 import com.aresa.iam_service.service.AdminAccountService.Action;
@@ -47,6 +48,9 @@ public class AdminAccountController {
                             @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page) {
         return accounts.list(type, status, q, page);
     }
+
+    @GetMapping("/summary")
+    public AccountTotals totals() { return accounts.totals(); }
 
     @GetMapping("/{id}")
     public ManagedAccount detail(@PathVariable UUID id) {

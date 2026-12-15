@@ -173,7 +173,19 @@ test("ORG verification retries the same request key and never approves itself", 
       expect(path).toBe(
         `/api/services/org/companies/${companyId}/verification`,
       );
-      submissions.push(request.postDataJSON());
+      const raw = request.postDataBuffer();
+      if (!raw) throw new Error("Verification submission is missing its multipart body");
+      const form = await new Request(request.url(), {
+        method: "POST",
+        headers: request.headers(),
+        body: new Uint8Array(raw),
+      }).formData();
+      const details = form.get("request");
+      const document = form.get("document");
+      if (!(details instanceof File) || !(document instanceof File)) throw new Error("Missing verification form part");
+      expect(document.name).toBe("registration.pdf");
+      expect(await document.text()).toBe("%PDF-1.4\n%%EOF\n");
+      submissions.push(JSON.parse(await details.text()));
       if (submissions.length === 1)
         return route.fulfill({
           status: 503,
@@ -200,7 +212,11 @@ test("ORG verification retries the same request key and never approves itself", 
   });
   await page.goto(`/company/verification?companyId=${companyId}`);
   await fillVerificationInfo(page, verification.businessInfo);
-  await page.getByLabel("Mã tài liệu xác minh", { exact: true }).fill(fileId);
+  await page.getByLabel("Giấy chứng nhận đăng ký doanh nghiệp", { exact: true }).setInputFiles({
+    name: "registration.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n%%EOF\n"),
+  });
   await page
     .getByRole("button", { name: "Gửi hồ sơ xác minh", exact: true })
     .click();
@@ -218,7 +234,6 @@ test("ORG verification retries the same request key and never approves itself", 
   expect(submissions[0]).toMatchObject({
     companyVersion: 7,
     businessInfo: verification.businessInfo,
-    evidence: [{ fileId }],
   });
   expect(submissions[0]).not.toHaveProperty("approved");
   await expect(

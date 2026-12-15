@@ -15,6 +15,7 @@ public interface CompanyUseCases {
     CompanyManagementResponse create(CompanyProfileRequest request, Actor actor);
     CompanyManagementResponse update(UUID companyId, UpdateCompanyRequest request, Actor actor);
     VerificationResponse verification(UUID companyId, Actor actor);
+    VerificationDocument verificationDocument(UUID companyId, UUID documentId, Actor actor);
     VerificationResponse submitVerification(UUID companyId, VerificationSubmissionRequest request, Actor actor);
     PageResponse<VerificationResponse> verificationQueue(VerificationStatus status, int page, int size, Actor actor);
     VerificationResponse decide(UUID companyId, VerificationDecisionRequest request, Actor actor);

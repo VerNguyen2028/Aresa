@@ -20,21 +20,37 @@ public class PostgresCandidateCvs implements CandidateCvStore {
 
     @Override
     public List<FileRef> list(UUID owner) {
-        return jdbc.query("SELECT " + FIELDS + " FROM candidate_cv WHERE owner_user_id = ? "
+        return jdbc.query("SELECT " + FIELDS + " FROM candidate_cv WHERE owner_user_id = ? AND deleted_at IS NULL "
                 + "ORDER BY created_at DESC, file_id DESC", PostgresCandidateCvs::reference, owner);
     }
 
     @Override
     public Optional<FileRef> find(UUID owner, UUID fileId) {
-        return jdbc.query("SELECT " + FIELDS + " FROM candidate_cv WHERE owner_user_id = ? AND file_id = ?",
-                PostgresCandidateCvs::reference, owner, fileId).stream().findFirst();
+        return jdbc.query("SELECT " + FIELDS + " FROM candidate_cv WHERE owner_user_id = ? AND file_id = ? "
+                + "AND deleted_at IS NULL FOR SHARE", PostgresCandidateCvs::reference, owner, fileId).stream().findFirst();
     }
 
     @Override
-    public Optional<Content> content(UUID owner, UUID fileId) {
-        return jdbc.query("SELECT " + FIELDS + ", content FROM candidate_cv WHERE owner_user_id = ? AND file_id = ?",
+    public Optional<Content> content(UUID owner, UUID fileId, boolean includeArchived) {
+        return jdbc.query("SELECT " + FIELDS + ", content FROM candidate_cv WHERE owner_user_id = ? AND file_id = ? "
+                + (includeArchived ? "" : "AND deleted_at IS NULL"),
                 (row, index) -> new Content(reference(row, index), row.getBytes("content")), owner, fileId)
                 .stream().findFirst();
+    }
+
+    @Override
+    public boolean remove(UUID owner, UUID fileId) {
+        // Wait for any concurrent application holding the shared CV lock to commit.
+        int removed = jdbc.update("""
+                UPDATE candidate_cv SET deleted_at = now()
+                WHERE owner_user_id = ? AND file_id = ? AND deleted_at IS NULL
+                """, owner, fileId);
+        if (removed == 0) return false;
+        jdbc.update("""
+                DELETE FROM candidate_cv c WHERE owner_user_id = ? AND file_id = ?
+                  AND NOT EXISTS (SELECT 1 FROM job_application a WHERE a.cv_file_id = c.file_id)
+                """, owner, fileId);
+        return true;
     }
 
     @Override

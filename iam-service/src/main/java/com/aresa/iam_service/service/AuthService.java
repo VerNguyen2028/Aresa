@@ -38,6 +38,7 @@ public class AuthService {
     private static final int MAX_STATE_LENGTH = 256;
     private static final int MAX_CODE_LENGTH = 4096;
     private static final String ADMIN_ENTRY = "app:admin";
+    private static final String COMPANY_LOGIN = "app:company-login";
     private static final String COMPANY_REGISTRATION = "app:company-registration";
     private static final String REGISTER_MEMBER_AFTER_LOGOUT = "aresa-register-member";
     private static final String REGISTER_COMPANY_AFTER_LOGOUT = "aresa-register-company";
@@ -115,6 +116,7 @@ public class AuthService {
         String transactionEntry = switch (entry) {
             case "google-register" -> GOOGLE_REGISTER;
             case "google-company-register" -> GOOGLE_COMPANY_REGISTER;
+            case "company-login" -> hostedLocally ? COMPANY_LOGIN : GOOGLE_LOGIN;
             default -> admin ? ADMIN_ENTRY
                     : register && "company".equals(entry) ? COMPANY_REGISTRATION
                     : alias != null ? GOOGLE_LOGIN : null;
@@ -128,13 +130,19 @@ public class AuthService {
             location = UriComponentsBuilder.fromUri(location).queryParam("prompt", "create").build(true).toUri();
         }
         log.info("OIDC login transaction {} started", tx.id());
-        return new LoginStart(location, cookies.transactionCookie(binding, ttl, callbackPath(callback)));
+        return new LoginStart(location, cookies.transactionCookie(state, binding, ttl, callbackPath(callback)));
     }
 
 
     private boolean isLocalHostedLogin() {
         return "127.0.0.1".equals(frontendUrl().getHost())
                 && "127.0.0.1".equals(URI.create(KeycloakIdentityProvider.issuer(props)).getHost());
+    }
+
+    public List<ResponseCookie> freshLocalLoginCookies(String entry) {
+        return isLocalHostedLogin() && List.of("login", "company-login", "admin").contains(entry)
+                ? cookies.clearKeycloakBrowserSession(URI.create(KeycloakIdentityProvider.issuer(props)).getRawPath() + "/")
+                : List.of();
     }
 
     private static boolean usesGoogle(String entry) {
@@ -188,17 +196,19 @@ public class AuthService {
         URI callback = callbackUri();
         URI frontend = frontendUrl();
         List<ResponseCookie> out = new ArrayList<>();
-        out.add(cookies.clearTransactionCookie(callbackPath(callback)));
+        out.add(cookies.clearTransactionCookie(request.state(), callbackPath(callback)));
 
         String txId = null;
+        String entry = null;
         try {
-            OidcTransaction tx = validateTransaction(request, callback);
+            OidcTransaction tx = findTransaction(request.state());
             txId = tx.id();
+            entry = tx.providerAlias();
+            validateTransaction(request, tx, callback);
 
             IdentityProvider.Tokens kcTokens = exchange(request.code(), tx);
             IdentityProvider.Identity identity = kcTokens.identity();
 
-            String entry = tx.providerAlias();
             boolean admin = ADMIN_ENTRY.equals(entry);
             boolean company = COMPANY_REGISTRATION.equals(entry) || GOOGLE_COMPANY_REGISTER.equals(entry);
             if (admin && identity.providerAlias() != null) {
@@ -216,29 +226,30 @@ public class AuthService {
             return new CallbackResult(destination, out, null);
         } catch (AuthFlowException e) {
             log.warn("OIDC login transaction {} failed: {} ({})", txId == null ? "-" : txId, e.error, e.getMessage());
-            return new CallbackResult(errorRedirect(e.error), out, e.error);
+            return new CallbackResult(errorRedirect(e.error, entry), out, e.error);
         }
     }
 
-    private OidcTransaction validateTransaction(CallbackRequest request, URI callback) {
-        String state = request.state();
+    private OidcTransaction findTransaction(String state) {
         if (state == null || state.isBlank() || state.length() > MAX_STATE_LENGTH) {
             throw new AuthFlowException(AuthError.AUTH_STATE_INVALID, "missing state");
         }
-        OidcTransaction tx = auth.findByStateHash(CryptoSupport.sha256(state))
+        return auth.findByStateHash(CryptoSupport.sha256(state))
                 .orElseThrow(() -> new AuthFlowException(AuthError.AUTH_STATE_INVALID, "unknown state"));
+    }
 
-        // Browser binding: the callback must come from the browser that started the transaction (login CSRF).
+    private void validateTransaction(CallbackRequest request, OidcTransaction tx, URI callback) {
+        if (tx.expired()) {
+            auth.markFailed(tx.id());
+            throw new AuthFlowException(AuthError.AUTH_TRANSACTION_EXPIRED, "transaction expired");
+        }
+        // The callback must come from the browser that started this transaction.
         if (request.bindingCookie() == null
                 || !CryptoSupport.constantEquals(CryptoSupport.sha256(request.bindingCookie()), tx.browserBindingHash())) {
             throw new AuthFlowException(AuthError.AUTH_STATE_INVALID, "browser binding mismatch");
         }
         if (!tx.pending()) {
             throw new AuthFlowException(AuthError.AUTH_REPLAYED, "transaction already " + tx.status());
-        }
-        if (tx.expired()) {
-            auth.markFailed(tx.id());
-            throw new AuthFlowException(AuthError.AUTH_TRANSACTION_EXPIRED, "transaction expired");
         }
         if (request.error() != null && !request.error().isBlank()) {
             auth.markFailed(tx.id());
@@ -262,7 +273,6 @@ public class AuthService {
         if (!auth.consume(tx.id())) {
             throw new AuthFlowException(AuthError.AUTH_REPLAYED, "transaction consumed concurrently");
         }
-        return tx;
     }
 
     private IdentityProvider.Tokens exchange(String code, OidcTransaction tx) {
@@ -385,9 +395,19 @@ public class AuthService {
     }
 
     private URI errorRedirect(AuthError error) {
+        return errorRedirect(error, null);
+    }
+
+    private URI errorRedirect(AuthError error, String entry) {
+        if (ADMIN_ENTRY.equals(entry)) {
+            return UriComponentsBuilder.fromUri(frontendUrl().resolve("/admin"))
+                    .queryParam("auth_error", error.name()).build(true).toUri();
+        }
         String configured = props.get("frontend-error-url", "");
         URI base = configured == null || configured.isBlank() ? frontendUrl() : requiredUri("frontend-error-url", "IAM_FRONTEND_ERROR_URL");
-        return UriComponentsBuilder.fromUri(base).replaceQueryParam("auth_error", error.name()).build(true).toUri();
+        var redirect = UriComponentsBuilder.fromUri(base).replaceQueryParam("auth_error", error.name());
+        if (COMPANY_LOGIN.equals(entry)) redirect.replaceQueryParam("role", "company");
+        return redirect.build(true).toUri();
     }
 
     private String googleAlias() {

@@ -29,7 +29,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import java.util.List;
 import java.util.Map;
+import org.springframework.http.ResponseCookie;
 
 
 @RestController
@@ -60,7 +62,7 @@ public class AuthController {
      * HttpOnly login-transaction binding cookie.
      */
     @GetMapping("/auth/google")
-    public ResponseEntity<Void> google(@RequestParam(defaultValue = "login") String entry) {
+    public ResponseEntity<Void> google(@RequestParam(defaultValue = "login") String entry, HttpServletRequest request) {
         var redirect = auth.googleConfigurationError(entry).or(() -> auth.signOutBeforeAccountEntry(entry));
         if (redirect.isPresent()) {
             return ResponseEntity.status(HttpStatus.FOUND)
@@ -68,15 +70,18 @@ public class AuthController {
                     .cacheControl(CacheControl.noStore())
                     .build();
         }
-        return redirectToHostedForm(auth.startGoogleLogin(entry));
+        List<ResponseCookie> browserCookies = cookies.read(request, cookies.authCookieName()).isEmpty()
+                ? auth.freshLocalLoginCookies(entry) : List.of();
+        return redirectToHostedForm(auth.startGoogleLogin(entry), browserCookies);
     }
 
-    private ResponseEntity<Void> redirectToHostedForm(AuthService.LoginStart start) {
-        return ResponseEntity.status(HttpStatus.FOUND)
+    private ResponseEntity<Void> redirectToHostedForm(AuthService.LoginStart start, List<ResponseCookie> browserCookies) {
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.FOUND)
                 .location(start.location())
                 .header(HttpHeaders.SET_COOKIE, start.transactionCookie().toString())
-                .cacheControl(CacheControl.noStore())
-                .build();
+                .cacheControl(CacheControl.noStore());
+        browserCookies.forEach(cookie -> response.header(HttpHeaders.SET_COOKIE, cookie.toString()));
+        return response.build();
     }
 
     /**
@@ -91,11 +96,12 @@ public class AuthController {
                                                HttpServletRequest request) {
         if (code == null && error == null && issuer == null) {
             var next = auth.resumeAccountEntry(state);
-            if (next.isPresent()) return redirectToHostedForm(next.get());
+            if (next.isPresent()) return redirectToHostedForm(next.get(), List.of());
         }
         AuthService.CallbackResult result = auth.completeCallback(new AuthService.CallbackRequest(
                 code, state, error, issuer,
-                cookies.read(request, cookies.transactionCookieName()).orElse(null),
+                cookies.read(request, cookies.transactionCookieName(state))
+                        .or(() -> cookies.read(request, cookies.transactionCookieName())).orElse(null),
                 request.getRemoteAddr(),
                 request.getHeader(HttpHeaders.USER_AGENT)));
 

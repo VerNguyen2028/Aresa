@@ -78,7 +78,7 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
         assertThat(callback.getHeader("Location")).isEqualTo(FRONTEND_URL);
         String setCookie = authSetCookie(callback);
         assertThat(setCookie).contains("HttpOnly", "Secure", "SameSite=Lax", "Path=/", "Max-Age=");
-        assertThat(callback.getHeaders("Set-Cookie")).anyMatch(h -> h.startsWith("ARESA_AUTH_TX=;") && h.contains("Max-Age=0"));
+        assertThat(callback.getHeaders("Set-Cookie")).anyMatch(h -> h.startsWith(started.txCookie().getName() + "=;") && h.contains("Max-Age=0"));
         assertThat(callback.getContentAsString()).isEmpty();
 
         // Account linked by (issuer, subject) with the default role, onboarding/policy pending.
@@ -155,6 +155,20 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
     // ------------------------------------------------------------------ state / transaction errors
 
     @Test
+    void twoTabsCanCompleteIndependentTransactions() throws Exception {
+        Started first = start();
+        Started second = start();
+        assertThat(first.txCookie().getName()).isNotEqualTo(second.txCookie().getName());
+        String code = KEYCLOAK.authorize(first.authorizationUrl(), UUID.randomUUID().toString(), "first@example.com");
+        var result = mvc.perform(get("/api/v1/auth/google/callback").secure(true).cookie(first.txCookie(), second.txCookie())
+                .param("code", code).param("state", first.state())).andReturn().getResponse();
+        assertThat(result.getHeader("Location")).isEqualTo(FRONTEND_URL);
+        assertThat(result.getHeaders("Set-Cookie")).noneMatch(header -> header.startsWith(second.txCookie().getName() + "="));
+        assertThat(callback(second, KEYCLOAK.authorize(second.authorizationUrl(), UUID.randomUUID().toString(), "second@example.com"))
+                .getHeader("Location")).isEqualTo(FRONTEND_URL);
+    }
+
+    @Test
     void replayedCallbackIsRejected() throws Exception {
         Started started = start();
         String code = KEYCLOAK.authorize(started.authorizationUrl(), UUID.randomUUID().toString(), "r@example.com");
@@ -188,7 +202,8 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
         String code = KEYCLOAK.authorize(started.authorizationUrl(), UUID.randomUUID().toString(), "e@example.com");
         jdbc.update("UPDATE iam.oidc_transaction SET created_at = now() - interval '20 minutes', expires_at = now() - interval '1 minute' "
                 + "WHERE state_hash = encode(sha256(?::bytea), 'hex')", started.state());
-        assertError(callback(started, code), "AUTH_TRANSACTION_EXPIRED");
+        assertError(mvc.perform(get("/api/v1/auth/google/callback").secure(true)
+                .param("code", code).param("state", started.state())).andReturn().getResponse(), "AUTH_TRANSACTION_EXPIRED");
     }
 
     @Test
@@ -336,10 +351,10 @@ class GoogleLoginFlowIntegrationTest extends IntegrationTestSupport {
         MockHttpServletResponse response = mvc.perform(get("/api/v1/auth/google").param("entry", entry).secure(true))
                 .andExpect(status().isFound()).andReturn().getResponse();
         URI location = URI.create(response.getHeader("Location"));
-        String txHeader = response.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ARESA_AUTH_TX=")).findFirst().orElseThrow();
+        String txHeader = response.getHeaders("Set-Cookie").stream().filter(h -> h.startsWith("ARESA_AUTH_TX_")).findFirst().orElseThrow();
         assertThat(txHeader).contains("HttpOnly", "Secure", "SameSite=Lax", "Path=/api/v1/auth/google/callback");
-        String value = txHeader.substring("ARESA_AUTH_TX=".length(), txHeader.indexOf(';'));
-        return new Started(location, StubKeycloak.query(location.getRawQuery()), new Cookie("ARESA_AUTH_TX", value));
+        String[] cookie = txHeader.substring(0, txHeader.indexOf(';')).split("=", 2);
+        return new Started(location, StubKeycloak.query(location.getRawQuery()), new Cookie(cookie[0], cookie[1]));
     }
 
     private MockHttpServletResponse callback(Started started, String code) throws Exception {

@@ -39,6 +39,18 @@ public class AdminAccountRepository {
         this.jdbc = jdbc;
     }
 
+    public record AccountTotals(long members, long companies, long locked) {}
+
+    public AccountTotals totals() {
+        return jdbc.queryForObject("""
+                SELECT count(*) FILTER (WHERE account_type = 'MEMBER') AS members,
+                       count(*) FILTER (WHERE account_type = 'COMPANY') AS companies,
+                       count(*) FILTER (WHERE status = 'LOCKED') AS locked
+                FROM (%s) managed
+                """.formatted(SELECT), (row, n) -> new AccountTotals(row.getLong("members"),
+                        row.getLong("companies"), row.getLong("locked")));
+    }
+
     public List<ManagedAccount> list(String type, String status, String query, int offset, int limit) {
         return jdbc.query("""
                 SELECT * FROM (%s) managed

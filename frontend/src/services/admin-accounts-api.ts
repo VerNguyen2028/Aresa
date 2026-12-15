@@ -42,6 +42,8 @@ function display(account: IamAccount): ManagedAccount {
 }
 
 export const adminAccountsApi = {
+  summary: (signal: AbortSignal) =>
+    jsonRequest<{ members: number; companies: number; locked: number }>(`${path}?summary=1`, { signal }),
   async list(
     group: string,
     status: string,

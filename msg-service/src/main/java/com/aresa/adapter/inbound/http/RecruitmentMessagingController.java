@@ -63,17 +63,27 @@ class RecruitmentMessagingController {
 
     @PostMapping("/recruitment/conversations")
     Mono<Conversation> open(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody OpenRequest request) {
-        UUID recruiter = account(jwt);
-        if (jwt.getClaimAsStringList("roles").stream().noneMatch(role ->
-                role.equalsIgnoreCase("company") || role.equalsIgnoreCase("employer"))) {
-            throw new ForbiddenException("Chỉ nhà tuyển dụng có thể mở cuộc trò chuyện từ hồ sơ ứng tuyển.");
-        }
+        UUID actor = account(jwt);
+        var roles = jwt.getClaimAsStringList("roles");
+        boolean recruiter = roles != null && roles.stream().anyMatch(role ->
+                role.equalsIgnoreCase("company") || role.equalsIgnoreCase("employer"));
         return Mono.fromCallable(() -> {
-            var application = applications.forRecruiter(request.applicationId(), jwt.getTokenValue());
-            var conversation = messaging.openRecruitment(recruiter, application);
-            hub.inboxChanged(List.of(recruiter, application.candidateId()));
-            return conversation;
+            if (recruiter) {
+                var application = applications.forRecruiter(request.applicationId(), jwt.getTokenValue());
+                return openThread(actor, application);
+            }
+            var contact = applications.forCandidate(request.applicationId(), jwt.getTokenValue());
+            if (!actor.equals(contact.application().candidateId())) {
+                throw new ForbiddenException("Bạn không có quyền nhắn tin từ hồ sơ này.");
+            }
+            return openThread(contact.recruiterId(), contact.application());
         }).subscribeOn(jpaScheduler);
+    }
+
+    private Conversation openThread(UUID recruiter, RecruitmentApplications.Application application) {
+        var conversation = messaging.openRecruitment(recruiter, application);
+        hub.inboxChanged(List.of(recruiter, application.candidateId()));
+        return conversation;
     }
 
     @PostMapping("/recruitment/directory-conversations")

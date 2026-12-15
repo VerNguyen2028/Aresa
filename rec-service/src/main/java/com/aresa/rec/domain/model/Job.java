@@ -5,6 +5,7 @@ import java.util.UUID;
 
 public class Job {
     private UUID jobId;
+    private UUID originalJobId;
     private UUID companyId;
     private UUID createdByUserId;
     private String title;
@@ -58,7 +59,13 @@ public class Job {
     public void pause(Instant now) { status = JobStatus.PAUSED; updatedAt = now; }
     public void reopen(Instant now) { status = JobStatus.PUBLISHED; closedAt = null; updatedAt = now; }
     public void postpone(Instant deadline, Instant now) { applicationDeadline = deadline; updatedAt = now; }
-    public void recordRepost(Instant now) { updatedAt = now; }
+    public Job startNewRound(UUID userId, Instant now) {
+        updatedAt = now;
+        var copy = draft(companyId, userId, now);
+        copy.originalJobId = recruitmentRootId();
+        return copy;
+    }
+    public UUID recruitmentRootId() { return originalJobId == null ? jobId : originalJobId; }
     public void renew(Instant deadline, Instant now) {
         applicationDeadline = deadline;
         reopen(now);
@@ -86,6 +93,7 @@ public class Job {
 
     public Job(State state) {
         this.jobId = state.jobId();
+        this.originalJobId = state.originalJobId();
         this.companyId = state.companyId();
         this.createdByUserId = state.createdByUserId();
         this.title = state.title();
@@ -108,7 +116,7 @@ public class Job {
 
     public State state() {
         return new State(
-            jobId, companyId, createdByUserId,
+            jobId, originalJobId, companyId, createdByUserId,
             title, description, requirements,
             location, employmentType, workMode,
             skills, applicationDeadline, status,
@@ -118,7 +126,7 @@ public class Job {
     }
 
     public record State(
-            UUID jobId, UUID companyId, UUID createdByUserId,
+            UUID jobId, UUID originalJobId, UUID companyId, UUID createdByUserId,
             String title, String description, String requirements,
             String location, String employmentType, String workMode,
             String[] skills, Instant applicationDeadline, JobStatus status,

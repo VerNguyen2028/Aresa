@@ -19,6 +19,11 @@ public interface AbuseReportRepository extends JpaRepository<AbuseReport, UUID> 
 
     List<AbuseReport> findByStatus(ReportStatus status);
 
+    long countByStatus(ReportStatus status);
+
+    org.springframework.data.domain.Page<AbuseReport> findByStatus(ReportStatus status,
+            org.springframework.data.domain.Pageable page);
+
     List<AbuseReport> findByModerationCase_Id(UUID caseId);
 
     /**

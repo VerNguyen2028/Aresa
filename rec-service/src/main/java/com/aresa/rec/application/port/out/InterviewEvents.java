@@ -13,7 +13,8 @@ public interface InterviewEvents {
     record Letter(String filename, byte[] bytes) {}
     record Event(UUID id, UUID recipientId, UUID resourceId, String eventType, String title) {}
 
-    void recordSelection(UUID applicationId, Instant now);
+    void recordSelection(UUID applicationId, UUID recruiterId, Instant now);
+    Optional<UUID> recruiterForInterview(UUID applicationId);
     Optional<SentInvitation> latestInvitation(UUID applicationId);
     Optional<StoredInvitation> findSent(UUID applicationId, UUID key);
     SentInvitation sendInvitation(UUID applicationId, UUID key, UUID senderId, InterviewInvitation invitation,

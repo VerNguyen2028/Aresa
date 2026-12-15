@@ -13,6 +13,7 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "job")
 public class JobEntity {
     @Id @Column(name = "job_id", nullable = false) private UUID jobId;
+    @Column(name = "original_job_id", updatable = false) private UUID originalJobId;
     @Column(name = "company_id", nullable = false) private UUID companyId;
     @Column(name = "created_by_user_id", nullable = false) private UUID createdByUserId;
     @Column(nullable = false, columnDefinition = "text") private String title;
@@ -36,7 +37,7 @@ public class JobEntity {
 
     public Job toDomain() {
         return new Job(new Job.State(
-            jobId, companyId, createdByUserId,
+            jobId, originalJobId, companyId, createdByUserId,
             title, description, requirements,
             location, employmentType, workMode,
             skills, applicationDeadline, status,
@@ -49,6 +50,7 @@ public class JobEntity {
         var state = value.state();
         var entity = new JobEntity();
         entity.jobId = state.jobId();
+        entity.originalJobId = state.originalJobId();
         entity.companyId = state.companyId();
         entity.createdByUserId = state.createdByUserId();
         entity.title = state.title();

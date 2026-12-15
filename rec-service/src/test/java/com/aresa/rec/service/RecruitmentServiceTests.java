@@ -44,7 +44,25 @@ class RecruitmentServiceTests {
         assertEquals(ApplicationStatus.INTERVIEW, service.applicationStatus(application.getId(), request, recruiter).status());
         assertEquals(ApplicationStatus.INTERVIEW, service.applicationStatus(application.getId(), request, recruiter).status());
 
-        verify(interviewEvents).recordSelection(eq(application.getId()), any());
+        verify(interviewEvents).recordSelection(eq(application.getId()), eq(recruiter.userId()), any());
+    }
+
+    @Test
+    void onlyTheCandidateInInterviewCanResolveTheirRecruiter() {
+        var application = application();
+        when(applications.load(application.getId())).thenReturn(Optional.of(application));
+        assertEquals(409, assertThrows(BusinessException.class,
+                () -> service.interviewContact(application.getId(), candidate)).status());
+
+        application.status(ApplicationStatus.INTERVIEW, Instant.now());
+        var other = new Actor(UUID.randomUUID(), Set.of("member"), "other-token");
+        assertEquals(403, assertThrows(BusinessException.class,
+                () -> service.interviewContact(application.getId(), other)).status());
+        assertEquals(recruiter.userId(), service.interviewContact(application.getId(), candidate).recruiterId());
+
+        var interviewer = UUID.randomUUID();
+        when(interviewEvents.recruiterForInterview(application.getId())).thenReturn(Optional.of(interviewer));
+        assertEquals(interviewer, service.interviewContact(application.getId(), candidate).recruiterId());
     }
 
     @BeforeEach
@@ -197,7 +215,8 @@ class RecruitmentServiceTests {
     void existingApplicationPreventsApplyingTwiceWithDifferentKeys() {
         readyForNewApplication();
         job.publish(Instant.now());
-        when(applications.existsByApplicant_CandidateUserIdAndJob_JobId(applicant.getCandidateUserId(), job.getJobId())).thenReturn(true);
+        when(applications.roundsForCandidate(candidate.userId(), job.getCompanyId(), job.getJobId()))
+                .thenReturn(List.of(new JobApplications.Round(job.getJobId(), ApplicationStatus.SUBMITTED)));
         assertEquals(409, assertThrows(BusinessException.class, () -> service.apply(job.getJobId(), "new-key", apply(), candidate)).status());
         verify(applications, never()).store(any());
     }

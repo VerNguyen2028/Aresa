@@ -211,7 +211,7 @@ export const screens: Screen[] = [
   {
     id: 27,
     path: "/cv/editor",
-    title: "Cải thiện CV",
+    title: "Tạo CV mới",
     area: "member",
     feature: "cv",
     mode: "editor",

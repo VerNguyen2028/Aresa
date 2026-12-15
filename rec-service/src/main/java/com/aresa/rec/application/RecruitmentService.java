@@ -173,9 +173,8 @@ public class RecruitmentService implements RecruitmentUseCases {
         // Keep the old posting and its applications as the history of that recruitment round.
         requireDescription(original);
         if (expired(original)) original.close(original.getApplicationDeadline());
-        original.recordRepost(now);
+        var copy = original.startNewRound(actor.userId(), now);
         jobs.store(original);
-        var copy = Job.draft(original.getCompanyId(), actor.userId(), now);
         copy.content(original.getTitle(), original.getDescription(), original.getRequirements(), original.getLocation(),
                 original.getEmploymentType(), original.getWorkMode(), original.getSkills(), request.applicationDeadline(),
                 original.getReapplyPolicy(), original.getScreeningQuestions(), now);
@@ -250,7 +249,7 @@ public class RecruitmentService implements RecruitmentUseCases {
             throw conflict("Đã hết hạn nhận hồ sơ.");
         }
         var company = org.requirePublicRecruiting(job.getCompanyId());
-        if (hasBlockingApplication(job, actor.userId())) throw conflict("Bạn đã ứng tuyển công việc này.");
+        if (checkApplication(job, actor.userId()).alreadyApplied()) throw conflict("Bạn đã ứng tuyển công việc này.");
         var snapshot = mapper.valueToTree(jobResponse(job));
         var snapshotObject = (tools.jackson.databind.node.ObjectNode) snapshot;
         snapshotObject.put("companyName", company.name());
@@ -260,16 +259,25 @@ public class RecruitmentService implements RecruitmentUseCases {
         return applicationResponse(applications.store(application));
     }
 
-    public boolean alreadyApplied(UUID jobId, Actor actor) {
+    @Override
+    public ApplicationCheck checkApplication(UUID jobId, Actor actor) {
         requireMember(actor);
         var job = jobs.findPublicDetail(jobId).orElseThrow(() -> missing("công việc"));
-        return hasBlockingApplication(job, actor.userId());
+        return checkApplication(job, actor.userId());
     }
 
-    private boolean hasBlockingApplication(Job job, UUID candidateId) {
-        return job.getReapplyPolicy() == ReapplyPolicy.AFTER_WITHDRAWAL
-                ? applications.existsByApplicant_CandidateUserIdAndJob_JobIdAndStatusNot(candidateId, job.getJobId(), ApplicationStatus.WITHDRAWN)
-                : applications.existsByApplicant_CandidateUserIdAndJob_JobId(candidateId, job.getJobId());
+    private ApplicationCheck checkApplication(Job job, UUID candidateId) {
+        boolean otherRound = false;
+        for (var round : applications.roundsForCandidate(candidateId, job.getCompanyId(), job.recruitmentRootId())) {
+            if (job.getJobId().equals(round.jobId())) {
+                if (job.getReapplyPolicy() != ReapplyPolicy.AFTER_WITHDRAWAL || round.status() != ApplicationStatus.WITHDRAWN) {
+                    return new ApplicationCheck(true, false);
+                }
+            } else if (!terminal(round.status())) {
+                otherRound = true;
+            }
+        }
+        return new ApplicationCheck(otherRound, otherRound);
     }
 
     public PageResponse<ApplicationResponse> myApplications(Actor actor, int page, int size) {
@@ -284,6 +292,22 @@ public class RecruitmentService implements RecruitmentUseCases {
             org.requireRecruiter(application.getCompanyId(), actor);
         }
         return applicationResponse(application);
+    }
+
+    @Override
+    public InterviewContact interviewContact(UUID id, Actor actor) {
+        requireMember(actor);
+        var application = requireApplication(id);
+        if (!application.getApplicant().getCandidateUserId().equals(actor.userId())) {
+            throw new BusinessException(403, "Chỉ ứng viên sở hữu hồ sơ có thể mở cuộc trò chuyện này.");
+        }
+        if (application.getStatus() != ApplicationStatus.INTERVIEW) {
+            throw conflict("Doanh nghiệp cần xác nhận phỏng vấn trước khi bạn có thể mở cuộc trò chuyện.");
+        }
+        org.requirePublicRecruiting(application.getCompanyId());
+        UUID recruiter = interviewEvents.recruiterForInterview(id)
+                .orElseGet(() -> application.getJob().getCreatedByUserId());
+        return new InterviewContact(recruiter, applicationResponse(application));
     }
 
     public PageResponse<ApplicationResponse> jobApplications(UUID jobId, Actor actor, int page, int size) {
@@ -345,7 +369,10 @@ public class RecruitmentService implements RecruitmentUseCases {
             var now = Instant.now();
             application.status(after, now);
             application = applications.store(application);
-            if (after == ApplicationStatus.INTERVIEW) interviewEvents.recordSelection(application.getId(), now);
+            if (after == ApplicationStatus.INTERVIEW) {
+                UUID recruiter = actor.isCompany() && !actor.isAdmin() ? actor.userId() : application.getJob().getCreatedByUserId();
+                interviewEvents.recordSelection(application.getId(), recruiter, now);
+            }
         }
         return applicationResponse(application);
     }

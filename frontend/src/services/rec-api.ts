@@ -44,6 +44,7 @@ export type JobContent = Pick<
   | "screeningQuestions"
 > & { version?: number };
 
+export type ApplicationCheck = { alreadyApplied: boolean; otherRound?: boolean };
 export type ApplicationStatus =
   "SUBMITTED" | "REVIEWING" | "INTERVIEW" | "HIRED" | "REJECTED" | "WITHDRAWN";
 export type RecApplication = {
@@ -136,7 +137,7 @@ export const recApi = {
   publishedJob: (jobId: string, signal?: AbortSignal) =>
     apiRequest<RecJob>("rec", `/jobs/${id(jobId)}`, { signal }),
   applicationStatus: (jobId: string, signal?: AbortSignal) =>
-    apiRequest<{ alreadyApplied: boolean }>("rec", `/jobs/${id(jobId)}/application-status`, { signal }),
+    apiRequest<ApplicationCheck>("rec", `/jobs/${id(jobId)}/application-status`, { signal }),
   companyJobs: (companyId: string, page = 0, signal?: AbortSignal, listing: "ALL" | "ACTIVE" | "HISTORY" = "ALL") =>
     apiRequest<PageResult<RecJob>>(
       "rec",
@@ -222,12 +223,6 @@ export const recApi = {
       "rec",
       `/applications/${id(applicationId)}/withdraw`,
       json("POST", { version, reason }),
-    ),
-  shortlist: (applicationId: string, version: number, shortlisted: boolean) =>
-    apiRequest<RecApplication>(
-      "rec",
-      `/applications/${id(applicationId)}/shortlist`,
-      json("PATCH", { version, shortlisted }),
     ),
   status: (applicationId: string, version: number, status: ApplicationStatus) =>
     apiRequest<RecApplication>(

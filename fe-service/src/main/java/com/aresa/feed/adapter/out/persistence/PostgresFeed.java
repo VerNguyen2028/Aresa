@@ -3,6 +3,7 @@ package com.aresa.feed.adapter.out.persistence;
 import com.aresa.feed.application.port.out.FeedStore;
 import com.aresa.feed.domain.Feed.Comment;
 import com.aresa.feed.domain.Feed.Post;
+import com.aresa.feed.domain.PostImage;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -41,9 +42,22 @@ public class PostgresFeed implements FeedStore {
     }
 
     @Override
-    public void create(UUID id, UUID actor, UUID company, String name, String body) {
-        jdbc.update("INSERT INTO feed_post(id, author_id, company_id, author_name, body) VALUES (?, ?, ?, ?, ?)",
-                id, actor, company, name, body);
+    public void create(UUID id, UUID actor, UUID company, String name, String body, PostImage image) {
+        jdbc.update("""
+                INSERT INTO feed_post(id, author_id, company_id, author_name, body,
+                                      image_url, image_content_type, image_bytes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, id, actor, company, name, body,
+                image == null ? null : "/api/services/feed/posts/" + id + "/image",
+                image == null ? null : image.contentType(), image == null ? null : image.bytes());
+    }
+
+    @Override
+    public Optional<PostImage> image(UUID post) {
+        return jdbc.query("""
+                SELECT image_content_type, image_bytes FROM feed_post WHERE id = ? AND image_bytes IS NOT NULL
+                """, (row, index) -> new PostImage(row.getString("image_content_type"), row.getBytes("image_bytes")), post)
+                .stream().findFirst();
     }
 
     @Override

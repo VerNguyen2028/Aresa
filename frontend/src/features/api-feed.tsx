@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Globe2, MessageCircle, Send, Share2, ThumbsUp } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Flag, Globe2, ImagePlus, MessageCircle, Send, Share2, ThumbsUp, X } from "lucide-react";
 import { useApp } from "@/components/provider";
 import {
   Avatar,
@@ -16,9 +16,11 @@ import {
   TextArea,
 } from "@/components/ui";
 import { loginHref } from "@/lib/access";
+import { companyLogoUrl } from "@/lib/company-logo";
 import { ApiError } from "@/services/backend-api";
-import { feedApi, type FeedPost } from "@/services/feed-api";
-import { isOrgId } from "@/services/org-api";
+import { feedApi, MAX_POST_IMAGE_BYTES, type FeedPost } from "@/services/feed-api";
+import { govApi } from "@/services/gov-api";
+import { isOrgId, orgApi } from "@/services/org-api";
 import { ManagedPicker, useManagedCompany } from "./api-company";
 import "./feed-posts.css";
 
@@ -165,10 +167,12 @@ function PostComments({ id, onPosted }: { id: string; onPosted: () => void }) {
 
 function ApiPostCard({
   initial,
+  companyLogo,
   expanded = false,
   onRemoved,
 }: {
   initial: FeedPost;
+  companyLogo?: string;
   expanded?: boolean;
   onRemoved?: () => void;
 }) {
@@ -178,6 +182,7 @@ function ApiPostCard({
   const [showComments, setShowComments] = useState(expanded);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const href = detailHref(post.id);
   const editHref = post.companyId
     ? `/company/posts/new?companyId=${post.companyId}&id=${post.id}`
@@ -243,7 +248,7 @@ function ApiPostCard({
               ? post.authorName.replace(/\s+\(Demo\)$/i, "")
               : post.authorName
           }
-          src={post.authorLogoUrl ?? undefined}
+          src={post.authorLogoUrl || companyLogo}
           square={!!post.companyId}
         />
         <div className="grow">
@@ -334,6 +339,13 @@ function ApiPostCard({
           }
         />
       )}
+      {!post.own && (
+        <button type="button" className="post-comment-count" onClick={() => {
+          if (!data.session) router.push(loginHref(href));
+          else setReporting(true);
+        }}><Flag size={14} aria-hidden="true" /> Báo cáo bài viết</button>
+      )}
+      {reporting && <PostReport id={post.id} onClose={() => setReporting(false)} />}
       {post.own && (
         <div className="form-actions">
           <ButtonLink href={editHref} variant="secondary">
@@ -374,6 +386,49 @@ function ApiPostCard({
   );
 }
 
+function PostReport({ id, onClose }: { id: string; onClose: () => void }) {
+  const { toast } = useApp();
+  const [reason, setReason] = useState("SPAM");
+  const [description, setDescription] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError("");
+    try {
+      await govApi.submit("POST", id, reason, description.trim());
+      toast("Đã gửi báo cáo.");
+      onClose();
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Modal title="Báo cáo bài viết" onClose={() => { if (!pending) onClose(); }}>
+      <form className="stack" onSubmit={submit}>
+        <label className="field">
+          <span>Lý do báo cáo</span>
+          <select value={reason} onChange={(event) => setReason(event.target.value)} disabled={pending}>
+            <option value="SPAM">Spam</option>
+            <option value="FRAUD">Lừa đảo</option>
+            <option value="INAPPROPRIATE">Nội dung không phù hợp</option>
+            <option value="OTHER">Lý do khác</option>
+          </select>
+        </label>
+        <TextArea label="Mô tả bổ sung" value={description} disabled={pending}
+          onChange={(event) => setDescription(event.target.value)} maxLength={2000} />
+        {error && <p role="alert">{error}</p>}
+        <Button type="submit" disabled={pending}>{pending ? "Đang gửi…" : "Gửi báo cáo"}</Button>
+      </form>
+    </Modal>
+  );
+}
+
 export function ApiFeedPosts({
   companyId,
   detail,
@@ -399,6 +454,31 @@ export function ApiFeedPosts({
     [companyId, detail, id, page],
   );
   const resource = useFeedResource(load);
+  const posts = resource.value?.items;
+  const [companyLogos, setCompanyLogos] = useState<Record<string, string>>({});
+  useEffect(() => {
+    setCompanyLogos({});
+    if (!posts) return;
+    const controller = new AbortController();
+    const companyIds = new Set(
+      posts.flatMap(({ companyId, authorLogoUrl }) =>
+        companyId && isOrgId(companyId) && !authorLogoUrl ? [companyId] : [],
+      ),
+    );
+
+    for (const id of companyIds) {
+      void orgApi.get(id, controller.signal).then(
+        (company) => {
+          if (!controller.signal.aborted && company.logoFileId) {
+            setCompanyLogos((logos) => ({ ...logos, [id]: companyLogoUrl(company.logoFileId) }));
+          }
+        },
+        () => { /* The author's initials remain available if ORG is unavailable. */ },
+      );
+    }
+    return () => controller.abort();
+  }, [posts]);
+
   return (
     <div className="api-feed-posts">
       {resource.error ? (
@@ -421,6 +501,7 @@ export function ApiFeedPosts({
             <ApiPostCard
               key={post.id}
               initial={post}
+              companyLogo={post.companyId ? companyLogos[post.companyId] : undefined}
               expanded={detail}
               onRemoved={
                 detail
@@ -451,6 +532,34 @@ function PostEditor({
   initial?: FeedPost;
 }) {
   const [body, setBody] = useState(initial?.body ?? "");
+  const [image, setImage] = useState<File>();
+  const [preview, setPreview] = useState("");
+  const [imageError, setImageError] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!image) {
+      setPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+
+  function selectImage(file: File | undefined) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png"].includes(file.type) || file.size === 0) {
+      setImageError("Vui lòng chọn ảnh JPG hoặc PNG hợp lệ.");
+      return;
+    }
+    if (file.size > MAX_POST_IMAGE_BYTES) {
+      setImageError("Ảnh vượt quá 5 MB.");
+      return;
+    }
+    setImageError("");
+    setImage(file);
+  }
   const [busy, setBusy] = useState(false);
   const { toast } = useApp();
   const router = useRouter();
@@ -463,7 +572,7 @@ function PostEditor({
     try {
       const post = initial
         ? await feedApi.update(initial.id, body.trim())
-        : await feedApi.create(body.trim(), companyId);
+        : await feedApi.create(body.trim(), companyId, image);
       toast(initial ? "Đã cập nhật bài viết." : "Đã đăng bài viết công khai.");
       router.push(companyId ? back : detailHref(post.id));
     } catch (error) {
@@ -489,10 +598,47 @@ function PostEditor({
             placeholder="Bạn muốn chia sẻ điều gì?"
             value={body}
             onChange={(event) => setBody(event.target.value)}
+            disabled={busy}
           />
+          {companyId && !initial && (
+            <div className="post-image-picker">
+              <input
+                ref={input}
+                type="file"
+                accept="image/jpeg,image/png"
+                aria-label="Chọn ảnh bài viết"
+                hidden
+                disabled={busy}
+                onChange={(event) => {
+                  selectImage(event.currentTarget.files?.[0]);
+                  event.currentTarget.value = "";
+                }}
+              />
+              <div className="row wrap">
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
+                  <ImagePlus size={18} aria-hidden="true" /> {image ? "Đổi ảnh" : "Thêm ảnh từ máy"}
+                </Button>
+                <small className="muted">JPG hoặc PNG, tối đa 5 MB</small>
+              </div>
+              {imageError && <p role="alert">{imageError}</p>}
+              {image && preview && (
+                <figure className="post-image-preview">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={preview} alt="Ảnh xem trước của bài viết" />
+                  <figcaption>
+                    <span>{image.name}</span>
+                    <Button type="button" variant="ghost" disabled={busy}
+                      onClick={() => { setImage(undefined); setImageError(""); }}>
+                      <X size={16} aria-hidden="true" /> Gỡ ảnh
+                    </Button>
+                  </figcaption>
+                </figure>
+              )}
+            </div>
+          )}
           <div className="form-actions">
             <Button type="submit" disabled={busy || !body.trim()}>
-              {initial ? "Lưu thay đổi" : "Đăng công khai"}
+              {busy ? "Đang lưu…" : initial ? "Lưu thay đổi" : "Đăng công khai"}
             </Button>
           </div>
         </form>

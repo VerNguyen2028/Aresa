@@ -30,12 +30,22 @@ public class PostgresInterviewEvents implements InterviewEvents {
     }
 
     @Override
-    public void recordSelection(UUID applicationId, Instant now) {
+    public void recordSelection(UUID applicationId, UUID recruiterId, Instant now) {
         jdbc.update("""
-                INSERT INTO interview_event (id, application_id, kind, dedupe_key, created_at)
-                VALUES (?, ?, 'INTERVIEW_SELECTED', ?, ?)
+                INSERT INTO interview_event (id, application_id, kind, dedupe_key, sender_user_id, created_at)
+                VALUES (?, ?, 'INTERVIEW_SELECTED', ?, ?, ?)
                 ON CONFLICT (application_id, kind, dedupe_key) DO NOTHING
-                """, UUID.randomUUID(), applicationId, applicationId, Timestamp.from(now));
+                """, UUID.randomUUID(), applicationId, applicationId, recruiterId, Timestamp.from(now));
+    }
+
+    @Override
+    public Optional<UUID> recruiterForInterview(UUID applicationId) {
+        return jdbc.query("""
+                SELECT sender_user_id FROM interview_event
+                WHERE application_id = ? AND sender_user_id IS NOT NULL
+                    AND kind IN ('INTERVIEW_SELECTED', 'INVITATION_SENT')
+                ORDER BY (kind = 'INTERVIEW_SELECTED') DESC, created_at DESC, id DESC LIMIT 1
+                """, (row, index) -> row.getObject("sender_user_id", UUID.class), applicationId).stream().findFirst();
     }
 
     @Override

@@ -1,6 +1,8 @@
 package com.aresa.controller;
 
 import java.util.UUID;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import com.aresa.config.GovSessionFilter;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,8 +31,9 @@ public class ModerationDecisionController {
     @PostMapping("/api/v1/gov/moderation-cases/{caseId}/decisions")
     @Operation(summary = "Quyết định case (KEEP/REMOVE)", description = "Bắt buộc expectedVersion + CommandContext idempotent")
     public ResponseEntity<ApiResponse<DecideModerationCaseResponse>> decide(
-            @PathVariable UUID caseId, @Valid @RequestBody DecideModerationCaseRequest request) {
-        DecideModerationCaseResponse response = moderationDecisionService.decide(caseId, request);
+            @PathVariable UUID caseId, @Valid @RequestBody DecideModerationCaseRequest request,
+            @RequestAttribute(GovSessionFilter.ACTOR) UUID actor) {
+        DecideModerationCaseResponse response = moderationDecisionService.decide(caseId, request, actor);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(response));
     }
 }

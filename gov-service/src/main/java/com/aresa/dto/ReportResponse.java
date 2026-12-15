@@ -14,6 +14,10 @@ import lombok.Data;
 @Builder
 public class ReportResponse {
     private UUID id;
+    private UUID caseId;
+    private Long caseVersion;
+    private String description;
+    private String enforcementState;
     private String targetType;
     private UUID targetId;
     private String reasonCode;

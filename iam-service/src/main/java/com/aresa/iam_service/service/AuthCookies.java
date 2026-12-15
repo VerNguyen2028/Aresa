@@ -8,6 +8,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -47,6 +48,10 @@ public class AuthCookies {
         return name + "_TX";
     }
 
+    public String transactionCookieName(String state) {
+        return state == null ? transactionCookieName() : transactionCookieName() + "_" + CryptoSupport.sha256(state);
+    }
+
     public ResponseCookie authCookie(String token, Duration maxAge) {
         return base(name, token, "/", domain, sameSite).maxAge(maxAge).build();
     }
@@ -59,12 +64,18 @@ public class AuthCookies {
      * Browser binding for the login transaction. Host-only, scoped to the callback path and always SameSite=Lax:
      * Keycloak redirects back with a cross-site top-level GET, for which Lax (but not Strict) sends the cookie.
      */
-    public ResponseCookie transactionCookie(String value, Duration maxAge, String callbackPath) {
-        return base(transactionCookieName(), value, callbackPath, null, "Lax").maxAge(maxAge).build();
+    public ResponseCookie transactionCookie(String state, String value, Duration maxAge, String callbackPath) {
+        return base(transactionCookieName(state), value, callbackPath, null, "Lax").maxAge(maxAge).build();
     }
 
-    public ResponseCookie clearTransactionCookie(String callbackPath) {
-        return base(transactionCookieName(), "", callbackPath, null, "Lax").maxAge(Duration.ZERO).build();
+    public ResponseCookie clearTransactionCookie(String state, String callbackPath) {
+        return base(transactionCookieName(state), "", callbackPath, null, "Lax").maxAge(Duration.ZERO).build();
+    }
+
+    public List<ResponseCookie> clearKeycloakBrowserSession(String realmPath) {
+        return List.of(
+                base("KEYCLOAK_IDENTITY", "", realmPath, null, "Lax").maxAge(Duration.ZERO).build(),
+                base("KEYCLOAK_SESSION", "", realmPath, null, "Lax").httpOnly(false).maxAge(Duration.ZERO).build());
     }
 
     /** CSRF double-submit cookie (readable by the SPA, sent back in the X-XSRF-TOKEN header). */

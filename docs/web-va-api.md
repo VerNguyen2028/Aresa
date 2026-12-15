@@ -51,6 +51,14 @@ Ví dụ, màn hình Đã ứng tuyển gọi `GET /api/services/rec/application
 
 [Job Search HTTP](../job-search-service/app/adapters/inbound/http.py) · [ORG controller](../org-service/src/main/java/com/aresa/org/adapter/in/web/CompanyController.java) · [FE controller](../fe-service/src/main/java/com/aresa/feed/adapter/in/web/FeedController.java) · [NOT controller](../not-service/src/main/java/com/aresa/adapter/inbound/http/NotificationController.java) · [IAM controller](../iam-service/src/main/java/com/aresa/iam_service/auth/AuthController.java)
 
+## Quản trị hệ thống
+
+Trang `/admin` đọc số tài khoản từ IAM, số hồ sơ xác minh từ ORG và số báo cáo từ GOV. GOV nghe cổng `8089` khi chạy cục bộ. Cấu hình `GOV_API_URL` trong frontend và `IAM_SERVICE_URL` trong GOV để kết nối đúng môi trường.
+
+ORG lưu giấy đăng ký doanh nghiệp theo hồ sơ trong PostgreSQL. Với cơ sở dữ liệu ORG có sẵn, chạy migration trước khi khởi động phiên bản này. Doanh nghiệp tải PDF, PNG hoặc JPEG tối đa 5 MB, Admin mở giấy tờ để đối chiếu trước khi duyệt. [Migration giấy tờ xác minh](../org-service/docs/verification-documents.sql)
+
+GOV lưu quyết định giữ nội dung hoặc yêu cầu gỡ. Yêu cầu gỡ ở trạng thái chờ thực thi đến khi dịch vụ sở hữu nội dung thực hiện thao tác.
+
 ## Tra cứu hợp đồng API
 
 **OpenAPI** lưu mô tả endpoint, schema và phương thức xác thực dưới dạng máy đọc được. **Swagger UI** hiển thị mô tả và cho phép gọi thử. REC dùng `springdoc-openapi` để sinh tài liệu từ controller và DTO.

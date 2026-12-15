@@ -1,6 +1,11 @@
 package com.aresa.service;
 
 import java.util.List;
+import java.util.Map;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import com.aresa.exception.ResourceNotFoundException;
+import com.aresa.repository.ModerationDecisionRepository;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -33,6 +38,7 @@ public class ReportService {
 
     private final AbuseReportRepository abuseReportRepository;
     private final ModerationCaseRepository moderationCaseRepository;
+    private final ModerationDecisionRepository decisions;
 
     @Transactional
     public ReportResponse createReport(CreateReportRequest request) {
@@ -71,9 +77,12 @@ public class ReportService {
         report.setModerationCase(moderationCase);
 
         AbuseReport saved = abuseReportRepository.save(report);
-        return toResponse(saved);
+        return ReportResponse.builder().id(saved.getId()).targetType(saved.getTargetType().name())
+                .targetId(saved.getTargetId()).reasonCode(saved.getReasonCode()).status(saved.getStatus().name())
+                .createdAt(saved.getCreatedAt()).build();
     }
 
+    @Transactional(readOnly = true)
     public List<ReportResponse> listReports(String statusParam) {
         List<AbuseReport> reports;
         if (statusParam == null || statusParam.isBlank()) {
@@ -82,6 +91,35 @@ public class ReportService {
             reports = abuseReportRepository.findByStatus(parseStatus(statusParam));
         }
         return reports.stream().map(this::toResponse).toList();
+    }
+
+    public record ReportPage(List<ReportResponse> items, int totalPages) {}
+
+    @Transactional(readOnly = true)
+    public ReportPage page(String status, int page) {
+        if (page < 0 || page > 100_000) throw new BadRequestException("Trang không hợp lệ");
+        var request = PageRequest.of(page, 20, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        var result = status == null || status.isBlank() ? abuseReportRepository.findAll(request)
+                : abuseReportRepository.findByStatus(parseStatus(status), request);
+        return new ReportPage(result.stream().map(this::toResponse).toList(), result.getTotalPages());
+    }
+
+    @Transactional(readOnly = true)
+    public ReportResponse detail(UUID id) {
+        var report = abuseReportRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy báo cáo"));
+        var result = toResponse(report);
+        if (result.getCaseId() != null) {
+            decisions.findFirstByModerationCase_IdOrderByDecidedAtDesc(result.getCaseId())
+                    .ifPresent(decision -> result.setEnforcementState(decision.getEnforcementState().name()));
+        }
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<ReportStatus, Long> summary() {
+        return java.util.Arrays.stream(ReportStatus.values())
+                .collect(java.util.stream.Collectors.toMap(status -> status, abuseReportRepository::countByStatus));
     }
 
     private ReportTargetType parseTargetType(String raw) {
@@ -103,6 +141,9 @@ public class ReportService {
     private ReportResponse toResponse(AbuseReport report) {
         return ReportResponse.builder()
                 .id(report.getId())
+                .caseId(report.getModerationCase() == null ? null : report.getModerationCase().getId())
+                .caseVersion(report.getModerationCase() == null ? null : report.getModerationCase().getVersion())
+                .description(report.getDescription())
                 .targetType(report.getTargetType().name())
                 .targetId(report.getTargetId())
                 .reasonCode(report.getReasonCode())

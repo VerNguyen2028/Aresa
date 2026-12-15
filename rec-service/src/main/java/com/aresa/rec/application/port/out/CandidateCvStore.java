@@ -12,6 +12,7 @@ public interface CandidateCvStore {
 
     List<FileRef> list(UUID owner);
     Optional<FileRef> find(UUID owner, UUID fileId);
-    Optional<Content> content(UUID owner, UUID fileId);
+    Optional<Content> content(UUID owner, UUID fileId, boolean includeArchived);
+    boolean remove(UUID owner, UUID fileId);
     FileRef create(UUID owner, String name, String mimeType, byte[] content);
 }

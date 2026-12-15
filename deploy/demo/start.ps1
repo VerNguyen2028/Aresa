@@ -22,6 +22,7 @@ if (-not (Test-Path -LiteralPath $stateFile)) {
         DEMO_ORG_DB_PASSWORD = New-DemoSecret
         DEMO_REC_DB_PASSWORD = New-DemoSecret
         DEMO_MSG_DB_PASSWORD = New-DemoSecret
+        DEMO_GOV_DB_PASSWORD = New-DemoSecret
         DEMO_KEYCLOAK_DB_PASSWORD = New-DemoSecret
         DEMO_KEYCLOAK_SECRET = New-DemoSecret 32
         DEMO_JWT_KEY = New-DemoSecret 48
@@ -33,6 +34,10 @@ if (-not (Test-Path -LiteralPath $stateFile)) {
 $secrets = Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json
 if (-not $secrets.DEMO_MSG_DB_PASSWORD) {
     $secrets | Add-Member -NotePropertyName DEMO_MSG_DB_PASSWORD -NotePropertyValue (New-DemoSecret) -Force
+    [IO.File]::WriteAllText($stateFile, ($secrets | ConvertTo-Json), $encoding)
+}
+if (-not $secrets.DEMO_GOV_DB_PASSWORD) {
+    $secrets | Add-Member -NotePropertyName DEMO_GOV_DB_PASSWORD -NotePropertyValue (New-DemoSecret)
     [IO.File]::WriteAllText($stateFile, ($secrets | ConvertTo-Json), $encoding)
 }
 $envFile = Join-Path $runtime 'compose.env'
@@ -53,6 +58,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL was not ready for MSG setup.' }
     & $docker.Source compose --env-file $envFile exec -T postgres bash /docker-entrypoint-initdb.d/20-aresa-msg.sh
     if ($LASTEXITCODE -ne 0) { throw 'The MSG database could not be initialized.' }
+    & $docker.Source compose --env-file $envFile exec -T -e "DEMO_GOV_DB_PASSWORD=$($secrets.DEMO_GOV_DB_PASSWORD)" postgres bash /docker-entrypoint-initdb.d/30-aresa-admin.sh
+    if ($LASTEXITCODE -ne 0) { throw 'The GOV or ORG database could not be initialized.' }
     & $docker.Source compose --env-file $envFile up -d --build --wait --wait-timeout 300
     if ($LASTEXITCODE -ne 0) { throw 'The Compose demo did not finish starting. Check docker compose ps and logs.' }
     & $docker.Source compose --env-file $envFile ps

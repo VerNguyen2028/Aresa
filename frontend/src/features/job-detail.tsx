@@ -31,10 +31,12 @@ export default function JobDetail({
   job,
   embedded = false,
   alreadyApplied,
+  otherRound,
 }: {
   job: Job;
   embedded?: boolean;
   alreadyApplied?: boolean;
+  otherRound?: boolean;
 }) {
   const { data, run, requireAuth } = useApp();
   const now = useDeadlineClock([job.deadline]);
@@ -93,7 +95,7 @@ export default function JobDetail({
               ) : (
                 <p className="job-detail-company">{job.company}</p>
               )}
-              <div className="job-detail-salary">
+              <div className="job-detail-salary" data-missing={!job.salary}>
                 <CircleDollarSign size={24} />
                 <strong>
                   {job.salary || "Chưa có thông tin lương"}
@@ -105,9 +107,9 @@ export default function JobDetail({
 
           <div className="job-detail-actions">
             {applied ? (
-              <ButtonLink href="/applications" variant="secondary">
+              <Button disabled className="job-applied" variant="secondary">
                 <Check size={20} /> Đã ứng tuyển
-              </ButtonLink>
+              </Button>
             ) : apiMode && data.session?.role !== "member" ? (
               <Button disabled>Chỉ ứng viên mới có thể ứng tuyển</Button>
             ) : accepting ? (
@@ -136,6 +138,12 @@ export default function JobDetail({
             >
               <Heart size={32} fill={saved ? "currentColor" : "none"} />
             </button>
+            {applied && (
+              <p className="job-applied-info">
+                {otherRound && "Hồ sơ ở đợt tuyển trước vẫn đang được xử lý. "}
+                <Link href="/applications">Xem hồ sơ đã nộp</Link>
+              </p>
+            )}
           </div>
 
           <div className="job-detail-location">

@@ -1,60 +1,54 @@
+/* The decorative image stays inside its grid cell even during route changes. */
 .hiring-header {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  min-height: 218px;
+  grid-template-columns: minmax(0, 1fr) 32%;
   overflow: hidden;
-  border-radius: 22px;
-  background: #142b47;
-  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
 }
-
 .hiring-header-copy {
   align-self: center;
-  padding: clamp(24px, 3.5vw, 46px);
+  padding: 22px 26px;
 }
-
 .hiring-header h1 {
-  margin: 0 0 8px;
-  color: inherit;
-  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
-  font-weight: 750;
-  letter-spacing: -.045em;
-  line-height: 1.12;
-}
-
-.hiring-header-copy p {
-  max-width: 39ch;
   margin: 0;
-  color: #deebfa;
-  line-height: 1.55;
+  font-size: clamp(24px, 2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  color: #122940;
 }
-
+.hiring-header-copy p {
+  margin: 6px 0 0;
+  color: #516680;
+  font-size: 15px;
+}
 .hiring-header-photo {
-  position: relative;
+  background: #eaf2fa url("/landing/team-collaboration-wide.webp") center 51% / cover no-repeat;
   min-width: 0;
-  background: #d5dce3;
+  margin: 10px;
+  border-radius: 9px;
 }
-
-.hiring-header-photo img {
-  object-fit: cover;
-  object-position: center 63%;
+.hiring-archive-photo {
+  background-image: url("/landing/career-workspace.webp");
 }
-
 .hiring-create {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 21px;
+  gap: 7px;
+  min-height: 40px;
+  margin-top: 16px;
   padding: 0 16px;
-  border-radius: 10px;
-  background: #fff;
-  color: #153b64;
-  font-weight: 700;
+  border-radius: 8px;
+  background: #0764bf;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
 }
-
 .hiring-create:hover {
-  background: #eef6ff;
+  background: #064f99;
+  color: white;
 }
 
 .hiring-tabs {
@@ -115,14 +109,24 @@
 
 .hiring-list {
   display: grid;
-  gap: 14px;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
 }
 
+.hiring-job + .hiring-job {
+  border-top: 1px solid var(--border);
+}
+.hiring-job:focus-within {
+  background: #f6faff;
+}
+.hiring-job:first-child { border-radius: 14px 14px 0 0; }
+.hiring-job:last-child { border-radius: 0 0 14px 14px; }
+.hiring-job:only-child { border-radius: 14px; }
 .hiring-job {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: #fff;
+  background: transparent;
 }
 
 .hiring-job-body {
@@ -366,15 +370,21 @@
   outline-offset: 2px;
 }
 
+@media (min-width: 701px) {
+  .hiring-toolbar > .field {
+    flex-basis: 380px;
+    flex-direction: row;
+    gap: 14px;
+    align-items: center;
+  }
+  .hiring-toolbar > .field > span { flex: none; }
+}
+@media (max-width: 700px) {
+  .hiring-header { grid-template-columns: minmax(0, 1fr); }
+  .hiring-header-copy { padding: 18px; }
+  .hiring-header-photo { display: none; }
+}
 @media (max-width: 600px) {
-  .hiring-header {
-    grid-template-columns: 1fr;
-    border-radius: 16px;
-  }
-
-  .hiring-header-photo {
-    min-height: 112px;
-  }
 
   .hiring-tabs {
     flex-wrap: nowrap;

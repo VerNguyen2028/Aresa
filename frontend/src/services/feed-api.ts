@@ -1,5 +1,7 @@
 import { apiRequest } from "./backend-api";
 
+export const MAX_POST_IMAGE_BYTES = 5 * 1024 * 1024;
+
 export type FeedPost = {
   id: string;
   companyId: string | null;
@@ -38,8 +40,13 @@ export const feedApi = {
   },
   get: (id: string, signal: AbortSignal) =>
     apiRequest<FeedPost>("feed", postPath(id), { signal }),
-  create: (body: string, companyId?: string) =>
-    apiRequest<FeedPost>("feed", "/posts", json("POST", { body, companyId })),
+  create(body: string, companyId?: string, image?: File) {
+    if (!image) return apiRequest<FeedPost>("feed", "/posts", json("POST", { body, companyId }));
+    const form = new FormData();
+    form.set("post", new Blob([JSON.stringify({ body, companyId })], { type: "application/json" }));
+    form.set("image", image);
+    return apiRequest<FeedPost>("feed", "/posts", { method: "POST", body: form });
+  },
   update: (id: string, body: string) =>
     apiRequest<FeedPost>("feed", postPath(id), json("PATCH", { body })),
   remove: (id: string) =>

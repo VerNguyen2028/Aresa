@@ -2,6 +2,7 @@
 -- No service runs this script or creates/updates the production schema automatically.
 CREATE TABLE job (
     job_id uuid PRIMARY KEY,
+    original_job_id uuid REFERENCES job(job_id),
     company_id uuid NOT NULL,
     created_by_user_id uuid NOT NULL,
     title text NOT NULL,
@@ -53,6 +54,7 @@ CREATE TABLE job_application (
 );
 
 -- Additional integrity/index requirements for the API behavior, not extra business tables.
+CREATE INDEX job_original_job_idx ON job (original_job_id) WHERE original_job_id IS NOT NULL;
 CREATE INDEX job_public_updated_idx ON job (updated_at DESC, job_id DESC) WHERE status = 'PUBLISHED';
 CREATE INDEX job_company_updated_idx ON job (company_id, updated_at DESC, job_id DESC);
 CREATE INDEX job_expiry_idx ON job (application_deadline) WHERE status = 'PUBLISHED';
@@ -73,6 +75,8 @@ CREATE TABLE IF NOT EXISTS candidate_cv (
     content bytea NOT NULL CHECK (octet_length(content) = size_bytes),
     created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Retain submitted attachments outside the candidate's active library.
+ALTER TABLE candidate_cv ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
 CREATE INDEX IF NOT EXISTS candidate_cv_owner_latest
     ON candidate_cv (owner_user_id, created_at DESC, file_id DESC);
 
@@ -89,9 +93,9 @@ CREATE TABLE IF NOT EXISTS interview_event (
     invitation jsonb,
     content bytea,
     UNIQUE (application_id, kind, dedupe_key),
-    CHECK (
+    CONSTRAINT interview_event_check CHECK (
         (kind = 'INTERVIEW_SELECTED' AND dedupe_key = application_id
-            AND invitation IS NULL AND content IS NULL AND sender_user_id IS NULL)
+            AND invitation IS NULL AND content IS NULL)
         OR
         (kind = 'INVITATION_SENT' AND invitation IS NOT NULL AND content IS NOT NULL
             AND sender_user_id IS NOT NULL AND octet_length(content) BETWEEN 1 AND 5000000)

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CandidateCvService {
@@ -33,21 +34,24 @@ public class CandidateCvService {
         return store.create(actor.userId(), document.filename(), document.mimeType(), bytes);
     }
 
+    @Transactional
+    public void remove(Actor actor, UUID id) {
+        requireMember(actor);
+        if (!store.remove(actor.userId(), id)) throw missingCv();
+    }
+
     public Content ownContent(Actor actor, UUID id) {
         requireMember(actor);
-        return content(actor.userId(), id);
+        return store.content(actor.userId(), id, false).orElseThrow(CandidateCvService::missingCv);
     }
 
     public Content applicationContent(Actor actor, UUID id) {
         var application = recruitment.application(id, actor);
         if (application.cvFileId() == null) throw missingCv();
-        Content cv = content(application.candidateUserId(), application.cvFileId());
+        Content cv = store.content(application.candidateUserId(), application.cvFileId(), true)
+                .orElseThrow(CandidateCvService::missingCv);
         if (!Objects.equals(cv.file().cvFileVersion(), application.cvFileVersion())) throw missingCv();
         return cv;
-    }
-
-    private Content content(UUID owner, UUID id) {
-        return store.content(owner, id).orElseThrow(CandidateCvService::missingCv);
     }
 
     private static BusinessException missingCv() {

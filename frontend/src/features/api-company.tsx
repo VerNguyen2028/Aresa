@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download, Eye } from "lucide-react";
 import { AdminIdentity, AdminStatus } from "@/components/admin-display";
 import { useApp } from "@/components/provider";
 import { demoCompanyCover, companyLogoUrl } from "@/lib/company-logo";
@@ -27,6 +27,7 @@ import {
   type OrgProfile,
   type OrgVerification,
 } from "@/services/org-api";
+import { ApiError } from "@/services/backend-api";
 import type { CompanyVerificationInfo } from "@/types";
 import {
   emptyVerificationInfo,
@@ -57,7 +58,7 @@ const errorText = (error: unknown) =>
 const displayDate = (value: string | null) =>
   value ? new Date(value).toLocaleString("vi-VN") : "—";
 
-function useOrgResource<T>(load: (signal: AbortSignal) => Promise<T>) {
+export function useOrgResource<T>(load: (signal: AbortSignal) => Promise<T>) {
   const [value, setValue] = useState<T>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -82,11 +83,11 @@ function useOrgResource<T>(load: (signal: AbortSignal) => Promise<T>) {
     value,
     loading,
     error,
-    reload: () => setRevision((current) => current + 1),
+    reload: useCallback(() => setRevision((current) => current + 1), []),
   };
 }
 
-function ResourceStatus({
+export function ResourceStatus({
   loading,
   error,
   reload,
@@ -95,7 +96,7 @@ function ResourceStatus({
   error: string;
   reload: () => void;
 }) {
-  if (loading) return <p role="status">Đang tải thông tin doanh nghiệp…</p>;
+  if (loading) return <p role="status">Đang tải dữ liệu…</p>;
   return error ? (
     <div className="stack-sm">
       <p role="alert">{error}</p>
@@ -736,11 +737,75 @@ export function ApiCompany({ mode }: { mode?: string }) {
   return mode === "public" ? <CompanyPublic /> : <CompanyManaged mode={mode} />;
 }
 
+function documentId(evidence: OrgVerification["evidence"]) {
+  const file = Array.isArray(evidence) ? evidence[0] : evidence;
+  if (!file || typeof file !== "object" || !("storage" in file) || !("fileId" in file)) return;
+  return file.storage === "org" && typeof file.fileId === "string" && isOrgId(file.fileId) ? file.fileId : undefined;
+}
+
 function VerificationDocuments({
+  companyId,
   evidence,
+  onViewed,
 }: {
+  companyId: string;
   evidence: OrgVerification["evidence"];
+  onViewed?: (id: string) => void;
 }) {
+  const id = documentId(evidence);
+  const [resource, setResource] = useState<{ url: string; type: string }>();
+  const [visible, setVisible] = useState(false);
+  const preview = visible && resource;
+  const [failure, setFailure] = useState("");
+  const [loading, setLoading] = useState<"view" | "save">();
+  const download = useRef<AbortController | null>(null);
+  useEffect(() => () => download.current?.abort(), []);
+  useEffect(() => () => {
+    if (resource) URL.revokeObjectURL(resource.url);
+  }, [resource]);
+
+  async function openDocument(action: "view" | "save") {
+    if (!id || loading) return;
+    const controller = new AbortController();
+    download.current = controller;
+    setLoading(action);
+    setFailure("");
+    try {
+      let current = resource;
+      if (!current) {
+        const response = await fetch(`/api/services/org/companies/${companyId}/verification/documents/${id}`, {
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        });
+        if (!response.ok) throw new Error("Không thể tải giấy tờ xác minh.");
+        const file = await response.blob();
+        if (!file.size || !["application/pdf", "image/jpeg", "image/png"].includes(file.type))
+          throw new Error("Nội dung giấy tờ không hợp lệ.");
+        if (controller.signal.aborted) return;
+        current = { url: URL.createObjectURL(file), type: file.type };
+        setResource(current);
+      }
+      if (action === "view") {
+        setVisible(true);
+        return;
+      }
+      const ext = current.type === "image/jpeg" ? "jpg" : current.type.split("/")[1];
+      const original = documents[0]?.fileName ?? documents[0]?.name;
+      const safe = typeof original === "string" ? original.trim().replace(/[\\/:*?"<>|]/g, "_") : "";
+      const suffix = safe.split(".").pop()?.toLowerCase();
+      const link = document.createElement("a");
+      link.href = current.url;
+      link.download = safe.includes(".") && (suffix === ext || (ext === "jpg" && suffix === "jpeg"))
+        ? safe : "giay-dang-ky-" + id + "." + ext;
+      document.body.append(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      if (!controller.signal.aborted) setFailure(errorText(error));
+    } finally {
+      if (!controller.signal.aborted) setLoading(undefined);
+    }
+  }
   const documents = (Array.isArray(evidence) ? evidence : [evidence]).filter(
     (value): value is Record<string, unknown> =>
       !!value && typeof value === "object" && !Array.isArray(value),
@@ -748,7 +813,7 @@ function VerificationDocuments({
   const text = (value: unknown) =>
     typeof value === "string" && value.trim() ? value : "Chưa cung cấp";
   return (
-    <section className="stack-sm" aria-label="Giấy tờ xác minh đã gửi">
+    <section className="stack-sm verification-document" aria-label="Giấy tờ xác minh đã gửi">
       <h3>Giấy chứng nhận đăng ký doanh nghiệp</h3>
       {documents.length > 0 ? (
         documents.map((document, index) => (
@@ -772,10 +837,27 @@ function VerificationDocuments({
       ) : (
         <p className="muted small">Chưa có thông tin tài liệu để hiển thị.</p>
       )}
-      <p className="muted small">
-        Hồ sơ hiện lưu tham chiếu tệp. Chưa có dịch vụ mở nội dung giấy tờ; quản
-        trị viên cần đối chiếu chứng từ trước khi duyệt.
-      </p>
+      {id ? (
+        <>
+          <div className="document-actions">
+            {!preview && <Button type="button" variant="secondary" onClick={() => openDocument("view")} disabled={!!loading}>
+              <Eye size={17}/>{loading === "view" ? "Đang mở…" : "Xem giấy tờ"}
+            </Button>}
+            <Button type="button" variant="secondary" onClick={() => openDocument("save")} disabled={!!loading}>
+              <Download size={17}/>{loading === "save" ? "Đang tải…" : "Tải về"}
+            </Button>
+          </div>
+          {preview && (preview.type.startsWith("image/") ? (
+            <img className="verification-preview" src={preview.url} alt="Giấy đăng ký doanh nghiệp"
+              onLoad={() => onViewed?.(id)} onError={() => setFailure("Không thể hiển thị ảnh giấy tờ.")} />
+          ) : (
+            <iframe className="verification-preview verification-pdf" src={preview.url}
+              title="Giấy đăng ký doanh nghiệp PDF" onLoad={() => onViewed?.(id)} />
+          ))}
+          {preview && <a href={preview.url} target="_blank" rel="noopener noreferrer">Mở ở tab mới</a>}
+          {failure && <p role="alert">{failure}</p>}
+        </>
+      ) : <p className="muted small">Hồ sơ cũ chưa có nội dung giấy tờ. Có thể yêu cầu doanh nghiệp tải lên khi gửi lại.</p>}
     </section>
   );
 }
@@ -810,10 +892,10 @@ function VerificationForm({
         : {}),
     }),
   );
-  const [fileId, setFileId] = useState("");
+  const [document, setDocument] = useState<File>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [retry, setRetry] = useState<{ fingerprint: string; key: string }>();
+  const [retry, setRetry] = useState<{ fingerprint: string; file: File; key: string }>();
   const request = state.value;
   const editable =
     record.company.status === "UNVERIFIED" ||
@@ -838,16 +920,14 @@ function VerificationForm({
       setError(informationError);
       return;
     }
-    if (!isOrgId(fileId.trim())) {
-      setError("Mã tài liệu xác minh phải là UUID của tệp đã tải lên.");
+    if (!document || !document.size || document.size > 5 * 1024 * 1024) {
+      setError("Vui lòng chọn giấy tờ PDF, PNG hoặc JPEG, tối đa 5 MB.");
       return;
     }
     const businessInfo = { ...normalizeVerificationInfo(information) };
-    const evidence = [{ fileId: fileId.trim() }];
-    const fingerprint = JSON.stringify({ businessInfo, evidence });
-    const key =
-      retry?.fingerprint === fingerprint ? retry.key : crypto.randomUUID();
-    setRetry({ fingerprint, key });
+    const fingerprint = JSON.stringify(businessInfo);
+    const key = retry?.fingerprint === fingerprint && retry.file === document ? retry.key : crypto.randomUUID();
+    setRetry({ fingerprint, file: document, key });
     setSaving(true);
     setError("");
     try {
@@ -855,8 +935,7 @@ function VerificationForm({
         companyVersion: record.version,
         idempotencyKey: key,
         businessInfo,
-        evidence,
-      });
+      }, document);
       toast("Đã gửi hồ sơ xác minh.");
       state.reload();
       onSubmitted();
@@ -881,7 +960,7 @@ function VerificationForm({
             {request && (
               <>
                 <p>
-                  {verificationStatuses[request.status]} · Gửi lúc{" "}
+                  Kết quả hồ sơ gần nhất · {verificationStatuses[request.status]} · Gửi lúc{" "}
                   {displayDate(request.submittedAt)}
                 </p>
                 <VerificationInfoDetails
@@ -889,9 +968,12 @@ function VerificationForm({
                     request.businessInfo as Partial<CompanyVerificationInfo>
                   }
                 />
-                <VerificationDocuments evidence={request.evidence} />
+                <VerificationDocuments companyId={record.company.companyId} evidence={request.evidence} />
                 {request.decisionReason && (
-                  <p className="pre-line">{request.decisionReason}</p>
+                  <div>
+                    <strong>Phản hồi của quản trị viên</strong>
+                    <p className="pre-line">{request.decisionReason}</p>
+                  </div>
                 )}
               </>
             )}
@@ -915,13 +997,13 @@ function VerificationForm({
                   disabled={saving}
                 />
                 <Field
-                  label="Mã tài liệu xác minh"
-                  value={fileId}
-                  onChange={(event) => setFileId(event.target.value)}
+                  label="Giấy chứng nhận đăng ký doanh nghiệp"
+                  hint="PDF, PNG hoặc JPEG. Tối đa 5 MB."
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg"
                   required
-                  maxLength={36}
-                  hint="UUID của tài liệu đã có trong dịch vụ lưu trữ tệp. Chưa hỗ trợ tải tài liệu mới tại đây."
                   disabled={saving}
+                  onChange={(event) => setDocument(event.target.files?.[0])}
                 />
                 <p className="muted small">
                   Hồ sơ được gửi đến quản trị viên xét duyệt. Gửi hồ sơ không tự
@@ -951,11 +1033,19 @@ function VerificationForm({
 export function ApiCompanyVerification(_props: { mode?: string }) {
   const state = useManagedCompany();
   const record = state.value?.company;
+  const { reload } = state;
+  const awaitingReview = record?.company.status === "PENDING";
+  useEffect(() => {
+    if (!awaitingReview) return;
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, [awaitingReview, reload]);
   return (
     <div className="stack">
       <PageHeading
         title="Xác minh doanh nghiệp"
         description="Theo dõi trạng thái hồ sơ và gửi thông tin xác minh."
+        action={awaitingReview && <Button variant="secondary" onClick={reload} disabled={state.loading}>Cập nhật trạng thái</Button>}
       />
       <ResourceStatus {...state} />
       {!state.loading && !state.error && (
@@ -1008,11 +1098,14 @@ function VerificationReview({
   );
   const state = useOrgResource(load);
   const [reason, setReason] = useState("");
+  const [viewedDocument, setViewedDocument] = useState<string>();
+  const [documentChecked, setDocumentChecked] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [stale, setStale] = useState(false);
   const [error, setError] = useState("");
   async function decide(approved: boolean) {
     const review = state.value;
-    if (!review?.request || (!approved && !reason.trim())) return;
+    if (saving || !review?.request || (approved ? !viewedDocument || !documentChecked : !reason.trim())) return;
     setSaving(true);
     setError("");
     try {
@@ -1021,6 +1114,7 @@ function VerificationReview({
         verificationVersion: review.request.version,
         approved,
         reason: reason.trim(),
+        reviewedDocumentId: approved ? viewedDocument : undefined,
       });
       toast(
         approved
@@ -1030,12 +1124,14 @@ function VerificationReview({
       onDecided();
     } catch (failure) {
       setError(errorText(failure));
+      setStale(failure instanceof ApiError && failure.status === 409);
     } finally {
       setSaving(false);
     }
   }
   return (
     <Modal
+      className="verification-review"
       title="Xét duyệt xác minh doanh nghiệp"
       onClose={() => !saving && onClose()}
     >
@@ -1044,7 +1140,8 @@ function VerificationReview({
         {!state.loading &&
           !state.error &&
           (state.value?.request ? (
-            <>
+            <div className="review-layout">
+              <div className="review-company stack-sm">
               <h2>{state.value.company.company.name}</h2>
               <p>
                 {verificationStatuses[state.value.request.status]} ·{" "}
@@ -1062,9 +1159,11 @@ function VerificationReview({
                     .businessInfo as Partial<CompanyVerificationInfo>
                 }
               />
-              <VerificationDocuments evidence={state.value.request.evidence} />
+              </div>
+              <div className="review-actions stack">
+              <VerificationDocuments key={documentId(state.value.request.evidence)} companyId={id} evidence={state.value.request.evidence} onViewed={setViewedDocument} />
               {state.value.request.status === "PENDING" &&
-              state.value.company.company.status !== "DEACTIVATED" ? (
+              state.value.company.company.status === "PENDING" ? (
                 <>
                   <TextArea
                     label="Lý do xét duyệt"
@@ -1073,24 +1172,41 @@ function VerificationReview({
                     maxLength={2000}
                     disabled={saving}
                   />
+                  <label className="row">
+                    <input type="checkbox" disabled={!viewedDocument || saving}
+                      checked={documentChecked} onChange={(event) => setDocumentChecked(event.target.checked)} />
+                    Đã đối chiếu giấy tờ với thông tin doanh nghiệp
+                  </label>
                   <FormActions>
                     <Button
                       variant="secondary"
                       onClick={() => decide(false)}
-                      disabled={saving || !reason.trim()}
+                      disabled={saving || stale || !reason.trim()}
                     >
                       Yêu cầu bổ sung
                     </Button>
-                    <Button onClick={() => decide(true)} disabled={saving}>
+                    <Button onClick={() => decide(true)} disabled={saving || stale || !viewedDocument || !documentChecked}>
                       Phê duyệt doanh nghiệp
                     </Button>
                   </FormActions>
                 </>
               ) : (
-                <p>Hồ sơ này không còn chờ xét duyệt.</p>
+                <div>
+                  {state.value.request.reviewedAt && <p>Xét duyệt lúc {displayDate(state.value.request.reviewedAt)}</p>}
+                  {state.value.request.decisionReason && <p className="pre-line">{state.value.request.decisionReason}</p>}
+                </div>
               )}
               {error && <p role="alert">{error}</p>}
-            </>
+              {stale && <Button variant="secondary" onClick={() => {
+                setViewedDocument(undefined);
+                setDocumentChecked(false);
+                setReason("");
+                setStale(false);
+                setError("");
+                state.reload();
+              }}>Tải lại hồ sơ</Button>}
+              </div>
+            </div>
           ) : (
             <Empty title="Không tìm thấy hồ sơ xác minh" />
           ))}
@@ -1099,9 +1215,7 @@ function VerificationReview({
   );
 }
 
-export function ApiOrganizationAdmin({ mode }: { mode?: string }) {
-  if (mode && !["requests", "request"].includes(mode))
-    return <Unavailable title="Quản trị hệ thống" />;
+export function ApiOrganizationAdmin() {
   return <OrganizationQueue />;
 }
 
@@ -1118,11 +1232,22 @@ function OrganizationQueue() {
       [status, page],
     ),
   );
+  const { reload } = state;
+  const lastPage = Math.max(0, (state.value?.totalPages ?? 1) - 1);
+  useEffect(() => {
+    if (!state.loading && !state.error && page > lastPage) setPage(lastPage);
+  }, [state.loading, state.error, page, lastPage]);
+  useEffect(() => {
+    if (selected) return;
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, [selected, reload]);
   return (
     <div className="admin-verifications stack">
       <PageHeading
         title="Yêu cầu xác minh doanh nghiệp"
         description="Kiểm tra hồ sơ và quyết định quyền tuyển dụng của doanh nghiệp."
+        action={<Button variant="secondary" onClick={reload} disabled={state.loading}>Làm mới danh sách</Button>}
       />
       <label className="field">
         <span>Trạng thái hồ sơ</span>
@@ -1196,7 +1321,7 @@ function OrganizationQueue() {
             ) : (
               <Empty
                 title="Không có hồ sơ trong trạng thái này"
-                description="Hồ sơ mới sẽ xuất hiện khi doanh nghiệp gửi xác minh."
+                description={status === "PENDING" ? "Hồ sơ mới xuất hiện sau khi doanh nghiệp gửi đủ thông tin và giấy tờ." : "Chưa có quyết định nào thuộc trạng thái đã chọn."}
               />
             )}
           </Card>

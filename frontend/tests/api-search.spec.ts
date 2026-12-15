@@ -242,3 +242,35 @@ test("a legacy search-only identifier cannot produce a fabricated REC applicatio
   );
   expect(recRequests).toEqual([]);
 });
+
+test("an active application in a previous round blocks the detail and direct apply routes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await session(page);
+  await page.route("**/api/services/search/**", (route) =>
+    route.fulfill({ json: result([resultJob()]) }),
+  );
+  let applied = false;
+  await page.route("**/api/services/rec/**", (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith("/application-status")
+        ? { alreadyApplied: applied, otherRound: applied }
+        : recJob(jobId),
+    }),
+  );
+  await page.goto("/jobs");
+  const apply = page.getByRole("link", { name: "Ứng tuyển ngay" });
+  await expect(apply).toBeVisible();
+  applied = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  const locked = page.getByRole("button", { name: "Đã ứng tuyển", exact: true });
+  await expect(locked).toBeDisabled();
+  await expect(apply).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Xem hồ sơ đã nộp" })).toHaveAttribute("href", "/applications");
+  await page.goto(`/jobs/detail?id=${jobId}`);
+  await expect(locked).toBeDisabled();
+  await expect(apply).toHaveCount(0);
+  await page.goto(`/jobs/apply?id=${jobId}`);
+  await expect(page.getByText("Bạn đã ứng tuyển công việc này")).toBeVisible();
+  await expect(page.getByText("Hồ sơ ở đợt tuyển trước vẫn đang được xử lý.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Gửi hồ sơ ứng tuyển" })).toHaveCount(0);
+});

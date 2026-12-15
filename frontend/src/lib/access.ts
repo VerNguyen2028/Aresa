@@ -54,6 +54,7 @@ export const signedInHome = (role: "member" | "company" | "admin") =>
 
 export const canAccessScreen = (role: Role, screen: Screen) =>
   isPublicFeedPost(screen.path) ||
+  (role === "admin" && process.env.NEXT_PUBLIC_DATA_SOURCE === "api" && screen.path === "/companies/lumi") ||
   screen.area === role ||
   (screen.area === "auth" &&
     (role === "member" ||

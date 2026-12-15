@@ -35,6 +35,6 @@ WORKDIR /app
 ENV PATH=/opt/jre/bin:$PATH \
     JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -XX:MaxRAMPercentage=70 -XX:TieredStopAtLevel=1 -Xss512k -XX:-UsePerfData" \
     SPRING_JPA_OPEN_IN_VIEW=false
-EXPOSE 8085
+EXPOSE 8089
 # DB/credential truyền lúc chạy: SPRING_DATASOURCE_URL, POSTGRES_USERNAME, POSTGRES_PASSWORD
 ENTRYPOINT ["java","-jar","/app/app.jar"]

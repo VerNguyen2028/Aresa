@@ -53,6 +53,12 @@ public class CandidateCvController {
         return cvs.upload(actor, filename, bytes);
     }
 
+    @DeleteMapping("/me/cvs/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        cvs.remove(JwtActor.from(jwt), id);
+    }
+
     @GetMapping("/me/cvs/{id}/content")
     public ResponseEntity<byte[]> own(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return download(cvs.ownContent(JwtActor.from(jwt), id));

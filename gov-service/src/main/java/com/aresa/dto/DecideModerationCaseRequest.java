@@ -15,6 +15,7 @@ public class DecideModerationCaseRequest {
     private String action; // KEEP | REMOVE
 
     /** Bắt buộc 1-500 ký tự khi action=REMOVE — validate ở service, không ở đây vì tùy action. */
+    @jakarta.validation.constraints.Size(max = 500)
     private String reason;
 
     @NotNull(message = "commandContext không được để trống")

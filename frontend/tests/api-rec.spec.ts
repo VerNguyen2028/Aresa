@@ -375,7 +375,7 @@ test("REC API candidate retries the same submission key and withdraws the submit
   ).toHaveCount(0);
 });
 
-test("REC API recruiter shortlist and stage updates use the latest version", async ({
+test("REC API recruiter stage updates use the latest version", async ({
   page,
 }) => {
   await mockIdentity(page, "company");
@@ -405,14 +405,68 @@ test("REC API recruiter shortlist and stage updates use the latest version", asy
   await expect(page.getByRole("row", { name: /Nguyễn Minh Châu/ })).toBeVisible();
   await page.getByRole("link", { name: "Xem hồ sơ", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Nguyễn Minh Châu" })).toBeVisible();
-  await page
-    .getByRole("button", { name: "Thêm vào danh sách chọn", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Bỏ khỏi danh sách chọn", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /danh sách chọn/i })).toHaveCount(0);
   await page.getByLabel("Trạng thái").selectOption("REVIEWING");
   await page.getByRole("button", { name: "Lưu trạng thái", exact: true }).click();
   await expect(page.getByRole("button", { name: "Lưu trạng thái", exact: true })).toBeDisabled();
+  await page.getByLabel("Trạng thái").selectOption("REJECTED");
+  await page.getByRole("button", { name: "Lưu trạng thái", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Lưu trạng thái", exact: true })).toHaveCount(0);
   expect(versions).toEqual([0, 1]);
+});
+
+test("REC creates role-specific CVs and submits just the chosen saved file", async ({ page }) => {
+  await mockIdentity(page, "member");
+  const files: import("../src/services/cv-api").SavedCv[] = [];
+  let submitted: Record<string, unknown> | undefined;
+  await page.route("**/api/services/rec/**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith("/me/cvs")) {
+      if (request.method() === "GET") return route.fulfill({ json: files });
+      const bytes = request.postDataBuffer()!;
+      expect(bytes.subarray(0, 2).toString()).toBe("PK");
+      const cv = {
+        cvFileId: crypto.randomUUID(),
+        cvFileName: decodeURIComponent(request.headers()["x-cv-name"]),
+        cvFileVersion: "v1",
+        cvSizeBytes: bytes.length,
+        cvMimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        createdAt: now,
+      };
+      files.unshift(cv);
+      return route.fulfill({ json: cv });
+    }
+    if (path.endsWith("/application-status")) return route.fulfill({ json: { alreadyApplied: false } });
+    if (path.endsWith("/applications") && request.method() === "POST") {
+      submitted = request.postDataJSON();
+      return route.fulfill({ json: { ...initialApplication(), ...submitted } });
+    }
+    return route.fulfill({ json: initialJob() });
+  });
+  await page.goto("/cv");
+  for (const position of ["Java Developer", "Data Scientist"]) {
+    await page.getByRole("link", { name: "Tạo CV mới" }).click();
+    await page.getByLabel("Vị trí ứng tuyển").fill(position);
+    await page.getByLabel("Giới thiệu", { exact: true }).fill("   ");
+    await page.getByRole("button", { name: "Lưu CV" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("ít nhất một mục");
+    await page.getByLabel("Kỹ năng", { exact: true }).fill("SQL và phân tích dữ liệu");
+    await page.getByRole("button", { name: "Lưu CV" }).click();
+    await expect(page.locator(".cv-list")).toContainText(position);
+  }
+  await page.reload();
+  await expect(page.locator(".cv-list li")).toHaveCount(2);
+  await page.goto(`/jobs/apply?id=${jobId}`);
+  const picker = page.getByLabel("Chọn CV đã lưu");
+  await expect(picker.locator("option").nth(1)).toContainText("Java Developer");
+  await expect(picker).toHaveValue("");
+  await picker.selectOption(files[1].cvFileId);
+  await fillApplicationInfo(page);
+  await page.getByLabel("Khi nào bạn có thể bắt đầu?").fill("Trong hai tuần");
+  await page.getByRole("checkbox", { name: /Tôi đồng ý gửi thông tin ứng tuyển/ }).check();
+  await page.getByRole("button", { name: "Gửi hồ sơ ứng tuyển" }).click();
+  await expect(page.getByRole("heading", { name: "Đã gửi hồ sơ ứng tuyển" })).toBeVisible();
+  const { createdAt: _, ...attachment } = files[1];
+  expect(submitted).toMatchObject(attachment);
 });

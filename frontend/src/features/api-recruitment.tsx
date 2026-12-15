@@ -4,7 +4,6 @@ import { ApplicationCv } from "./api-cv";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { Archive, BriefcaseBusiness, CalendarDays, ChevronDown, Download, History, MapPin, Pause, Plus, Trash2, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { useApp } from "@/components/provider";
@@ -404,14 +403,7 @@ function RecruitmentJobs({ editor, history }: { editor: boolean; history: boolea
                 </Link>
               )}
             </div>
-            <div className="hiring-header-photo">
-              <Image
-                src={history ? "/landing/career-workspace.webp" : "/landing/team-collaboration-wide.webp"}
-                alt=""
-                fill
-                sizes="(max-width: 600px) 100vw, (max-width: 1200px) 260px, 420px"
-              />
-            </div>
+            <div className={history ? "hiring-header-photo hiring-archive-photo" : "hiring-header-photo"} aria-hidden="true" />
           </section>
           <nav className="hiring-tabs" aria-label="Quản lý tin tuyển dụng">
             <Link href={activeUrl} aria-current={!history ? "page" : undefined}>
@@ -426,7 +418,7 @@ function RecruitmentJobs({ editor, history }: { editor: boolean; history: boolea
       <div className={editor ? undefined : "hiring-toolbar"}>
         <CompanyPicker state={state} locked={editor && !!id} />
         {!editor && state.result && !state.loading && (
-          <span className="hiring-count">{state.result.total} tin tuyển dụng</span>
+          <span className="hiring-count"><strong>{state.result.total}</strong> {history ? "tin trong lịch sử" : "tin tuyển dụng"}</span>
         )}
       </div>
       {state.company?.canRecruit &&
@@ -840,7 +832,7 @@ function CandidateProgress({
 }: {
   application: RecApplication;
   busy: boolean;
-  update: (next: ApplicationStatus | boolean) => void;
+  update: (next: ApplicationStatus) => void;
 }) {
   const [status, setStatus] = useState(application.status);
   const next = nextApplicationStatuses[application.status];
@@ -867,14 +859,6 @@ function CandidateProgress({
           </label>
           <Button type="submit" disabled={busy || status === application.status}>
             Lưu trạng thái
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={busy}
-            onClick={() => update(!application.shortlisted)}
-          >
-            {application.shortlisted ? "Bỏ khỏi danh sách chọn" : "Thêm vào danh sách chọn"}
           </Button>
         </form>
       ) : (
@@ -1023,16 +1007,13 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
   }, [state.company, jobId, page, applicationId, revision, detail, requestedSelection, requestedDetail]);
   const update = async (
     application: RecApplication,
-    next: ApplicationStatus | boolean,
+    next: ApplicationStatus,
   ) => {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      const value =
-        typeof next === "boolean"
-          ? await recApi.shortlist(application.id, application.version, next)
-          : await recApi.status(application.id, application.version, next);
+      const value = await recApi.status(application.id, application.version, next);
       setApplications((current) =>
         current
           ? {

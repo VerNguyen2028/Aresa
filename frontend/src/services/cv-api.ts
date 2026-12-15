@@ -22,6 +22,11 @@ export const cvApi = {
       },
       body: file,
     }),
+  remove: (id: string) =>
+    apiRequest<void>("rec", `${cvPath}/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      body: "{}",
+    }),
   personalDownload: (id: string) =>
     `${proxy}${cvPath}/${encodeURIComponent(id)}/content`,
   applicationDownload: (id: string) =>
