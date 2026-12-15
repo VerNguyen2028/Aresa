@@ -4,6 +4,7 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { Card, Field, PageHeading } from "@/components/ui";
 import { cvApi, MAX_CV_BYTES, type SavedCv } from "@/services/cv-api";
 import type { RecApplication } from "@/services/rec-api";
+import { CvEvaluateButton } from "./ai-assistant";
 
 const formatSize = (size: number) =>
   `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(size / 1000)} KB`;
@@ -133,16 +134,19 @@ export function CvPicker({
         (files.length ? (
           <ul className="stack-sm">
             {files.map((file) => (
-              <li key={file.cvFileId} className="between wrap">
-                <span>
-                  {file.cvFileName} · {formatSize(file.cvSizeBytes)}
-                </span>
-                <a
-                  className="btn btn-secondary"
-                  href={cvApi.personalDownload(file.cvFileId)}
-                >
-                  Tải xuống
-                </a>
+              <li key={file.cvFileId} className="stack-sm">
+                <div className="between wrap">
+                  <span>
+                    {file.cvFileName} · {formatSize(file.cvSizeBytes)}
+                  </span>
+                  <a
+                    className="btn btn-secondary"
+                    href={cvApi.personalDownload(file.cvFileId)}
+                  >
+                    Tải xuống
+                  </a>
+                </div>
+                <CvEvaluateButton cv={file} />
               </li>
             ))}
           </ul>

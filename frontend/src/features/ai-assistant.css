@@ -1,0 +1,139 @@
+.ai-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ai-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-side h3 {
+  font-size: 16px;
+}
+.ai-session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ai-session-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+}
+.ai-session-list li[aria-current] {
+  background: var(--accent-soft);
+}
+.ai-session-list button {
+  border: 0;
+  background: none;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 15px;
+}
+.ai-session-list button:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: clamp(460px, 72dvh, 860px);
+}
+.ai-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.ai-msg-user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+}
+.ai-msg-assistant {
+  align-self: flex-start;
+  background: var(--accent-soft);
+}
+.ai-empty {
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--accent-dark);
+  text-align: center;
+}
+.ai-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.ai-suggest button {
+  border: 1px solid var(--accent-border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+.ai-approval {
+  border: 1px solid #f0c36d;
+  background: #fff8e6;
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.ai-composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.ai-composer select {
+  max-width: 180px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.ai-composer textarea {
+  flex: 1;
+  resize: none;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ai-error {
+  color: var(--danger);
+}
+.ai-cv-eval {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (max-width: 860px) {
+  .ai-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-composer {
+    flex-wrap: wrap;
+  }
+}

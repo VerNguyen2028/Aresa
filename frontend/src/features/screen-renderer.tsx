@@ -77,6 +77,7 @@ const ApiOrganizationAdmin = dynamic(
 const ApiCv = dynamic(() => import("./api-cv").then((m) => m.ApiCv), {
   loading: Skeleton,
 });
+const AiAssistant = dynamic(() => import("./ai-assistant"), { loading: Skeleton });
 export default function ScreenRenderer({ screen }: { screen: Screen }) {
   const { ready, data } = useApp();
   const params = useSearchParams();
@@ -92,6 +93,7 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
     profile: Profile,
     settings: Settings,
     cv: apiMode ? ApiCv : CV,
+    assistant: AiAssistant,
     network: apiMode ? ApiCandidateNetwork : Network,
     "network-person": apiMode ? ApiCandidateNetwork : PersonProfile,
     messages: apiMode ? RecruitmentInbox : Messages,

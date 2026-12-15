@@ -29,6 +29,7 @@ import {
 } from "@/services/rec-api";
 import ApplicationInfoFields from "./application-info-fields";
 import { ApplicationCv, CvPicker } from "./api-cv";
+import { AiMatchPanel } from "./ai-assistant";
 import type { SavedCv } from "@/services/cv-api";
 import { deadlineExpired } from "@/lib/job-deadline";
 import { ApiError } from "@/services/backend-api";
@@ -311,6 +312,7 @@ function ApplyForm() {
         <Card>
           <form onSubmit={submit} className="stack">
             <CvPicker selected={cv} onSelect={setCv} onUploading={setCvUploading} disabled={busy} />
+            <AiMatchPanel jobId={job.jobId} cv={cv} />
             <ApplicationInfoFields
               value={information}
               onChange={setInformation}

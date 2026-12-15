@@ -1,0 +1,23 @@
+[
+  "tests/test_api_endpoints.py::test_cv_job_match_computes_similarity_and_skill_gaps",
+  "tests/test_api_endpoints.py::test_evaluate_cv_from_rec_and_upload",
+  "tests/test_api_endpoints.py::test_evaluate_profile_integrates_pro_service",
+  "tests/test_api_endpoints.py::test_health_endpoints_are_public",
+  "tests/test_api_endpoints.py::test_smart_job_search_combines_search_service_and_personalization",
+  "tests/test_auth_and_prompt_authz.py::test_company_only_role_forbidden_403",
+  "tests/test_auth_and_prompt_authz.py::test_missing_or_invalid_jwt_rejected_401",
+  "tests/test_auth_and_prompt_authz.py::test_prompt_authz_blocks_cross_tenant_and_privileged_intents",
+  "tests/test_auth_and_prompt_authz.py::test_spoofed_identity_headers_rejected_403",
+  "tests/test_context_memory_and_rag.py::test_context_memory_compresses_long_history",
+  "tests/test_context_memory_and_rag.py::test_rag_retriever_selects_most_relevant_chunks",
+  "tests/test_context_memory_and_rag.py::test_session_isolation_between_candidates",
+  "tests/test_execution_loop_and_hitl.py::test_execution_loop_records_reason_act_observe_traces",
+  "tests/test_execution_loop_and_hitl.py::test_execution_loop_stops_at_max_steps_with_mock_llm",
+  "tests/test_execution_loop_and_hitl.py::test_hitl_pauses_apply_to_job_and_executes_only_after_owner_approval",
+  "tests/test_execution_loop_and_hitl.py::test_hitl_reject_never_calls_rec_service",
+  "tests/test_guardrails_and_sandbox.py::test_guardrail_output_redacts_secrets",
+  "tests/test_guardrails_and_sandbox.py::test_guardrails_block_dangerous_commands_and_prompt_injection",
+  "tests/test_guardrails_and_sandbox.py::test_sandbox_blocks_xxe_and_invalid_files",
+  "tests/test_guardrails_and_sandbox.py::test_sandbox_extracts_pdf_and_docx_safely",
+  "tests/test_guardrails_and_sandbox.py::test_sandbox_python_analysis_blocks_escapes_and_strips_env"
+]

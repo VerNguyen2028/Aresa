@@ -17,7 +17,8 @@ export type ApiService =
   | "gov"
   | "med"
   | "iam"
-  | "export";
+  | "export"
+  | "ai";
 
 export type ApiPage<T> = {
   items: T[];

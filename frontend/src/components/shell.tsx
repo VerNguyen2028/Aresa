@@ -501,6 +501,9 @@ export function Shell({
                       <Link href="/profile?tab=activity">
                         <FileText size={17} /> Bài đăng và hoạt động
                       </Link>
+                      <Link href="/assistant">
+                        <Sparkles size={17} /> Trợ lý AI
+                      </Link>
                       <Link href="/cv">
                         <FileText size={17} /> CV của tôi
                       </Link>
@@ -616,6 +619,9 @@ export function Shell({
                   </Link>
                 ))}
                 <div className="nav-separator" />
+                <Link className={path === "/assistant" ? "active" : ""} href="/assistant">
+                  <Sparkles size={19} /> Trợ lý AI
+                </Link>
                 <Link className={path === "/cv" ? "active" : ""} href="/cv">
                   <FileText size={19} /> CV của tôi
                 </Link>

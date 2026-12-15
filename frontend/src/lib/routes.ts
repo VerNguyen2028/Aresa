@@ -217,6 +217,13 @@ export const screens: Screen[] = [
     feature: "applications",
   },
   {
+    id: 51,
+    path: "/assistant",
+    title: "Trợ lý AI",
+    area: "member",
+    feature: "assistant",
+  },
+  {
     id: 27,
     path: "/cv/editor",
     title: "Cải thiện CV",
