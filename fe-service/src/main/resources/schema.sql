@@ -12,7 +12,8 @@ ALTER TABLE feed_post
     ADD COLUMN IF NOT EXISTS image_url text,
     ADD COLUMN IF NOT EXISTS image_alt text,
     ADD COLUMN IF NOT EXISTS image_content_type text,
-    ADD COLUMN IF NOT EXISTS image_bytes bytea;
+    ADD COLUMN IF NOT EXISTS image_bytes bytea,
+    ADD COLUMN IF NOT EXISTS removed_at timestamptz;
 
 CREATE INDEX IF NOT EXISTS feed_post_latest ON feed_post (published_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS feed_post_company_latest ON feed_post (company_id, published_at DESC, id DESC);

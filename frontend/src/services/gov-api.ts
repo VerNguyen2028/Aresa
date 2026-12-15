@@ -1,12 +1,14 @@
 import { apiRequest } from "./backend-api";
 
 export type ReportStatus = "PENDING" | "IN_REVIEW" | "RESOLVED" | "DISMISSED";
+export type ModerationAction = "KEEP" | "REMOVE" | "REMOVE_NOW";
 export type Report = {
   id: string;
   caseId: string | null;
   caseVersion: number | null;
   description: string | null;
   enforcementState: "PENDING" | "APPLIED" | "FAILED" | null;
+  decisionAction?: ModerationAction | null;
   targetType: "POST" | "COMPANY";
   targetId: string;
   reasonCode: string;
@@ -27,7 +29,7 @@ export const govApi = {
   detail: (id: string, signal: AbortSignal) => gov<Report>(`/admin/reports/${id}`, { signal }),
   submit: (targetType: Report["targetType"], targetId: string, reasonCode: string, description: string) =>
     gov<Report>("/reports", json({ targetType, targetId, reasonCode, description })),
-  decide: (caseId: string, version: number, action: "KEEP" | "REMOVE", reason: string, operationId: string) =>
+  decide: (caseId: string, version: number, action: ModerationAction, reason: string, operationId: string) =>
     gov<{ enforcementState: Report["enforcementState"] }>(
       `/gov/moderation-cases/${caseId}/decisions`,
       json({

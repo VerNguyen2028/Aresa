@@ -29,7 +29,7 @@ public class ModerationDecisionController {
     private final ModerationDecisionService moderationDecisionService;
 
     @PostMapping("/api/v1/gov/moderation-cases/{caseId}/decisions")
-    @Operation(summary = "Quyết định case (KEEP/REMOVE)", description = "Bắt buộc expectedVersion + CommandContext idempotent")
+    @Operation(summary = "Quyết định case (KEEP/REMOVE/REMOVE_NOW)", description = "Bắt buộc expectedVersion + CommandContext idempotent")
     public ResponseEntity<ApiResponse<DecideModerationCaseResponse>> decide(
             @PathVariable UUID caseId, @Valid @RequestBody DecideModerationCaseRequest request,
             @RequestAttribute(GovSessionFilter.ACTOR) UUID actor) {

@@ -18,6 +18,7 @@ public class ReportResponse {
     private Long caseVersion;
     private String description;
     private String enforcementState;
+    private String decisionAction;
     private String targetType;
     private UUID targetId;
     private String reasonCode;

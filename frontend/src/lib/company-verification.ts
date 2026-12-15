@@ -61,6 +61,7 @@ export function companyScreenNeedsApproval(screen: Screen): boolean {
       "/company/settings",
       "/company/verification",
       "/company/preview",
+      "/company/notifications",
     ].includes(screen.path)
   );
 }

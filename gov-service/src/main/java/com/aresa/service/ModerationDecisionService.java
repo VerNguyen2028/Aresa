@@ -34,10 +34,7 @@ import lombok.RequiredArgsConstructor;
  * 1-500 ký tự. expectedVersion phải khớp ModerationCase.version (JPA
  * optimistic lock) — sai version -> 409 STATE_CONFLICT.
  *
- * Gap: action=REMOVE lẽ ra phải gọi sang FE (owner nội dung) để gỡ bài
- * thật, tương tự cách IAM enforce account. Contract phần đó không nằm
- * trong đoạn CT-GOV được trích — enforcementState=PENDING cho tới khi
- * có luồng gọi FE thật, không tự nhận APPLIED.
+ * REMOVE gửi yêu cầu tự gỡ. REMOVE_NOW đưa việc gỡ bài và thông báo vào hàng đợi thực thi.
  */
 @Service
 @RequiredArgsConstructor
@@ -66,7 +63,16 @@ public class ModerationDecisionService {
 
         abuseReportRepository.lock("case:" + moderationCase.getTargetType() + ":" + moderationCase.getTargetId());
         entityManager.refresh(moderationCase);
-        if (moderationCase.getStatus() == CaseStatus.CLOSED) {
+        boolean directRemoval = "REMOVE_NOW".equalsIgnoreCase(request.getAction());
+        boolean post = moderationCase.getTargetType() == com.aresa.entity.ReportTargetType.POST;
+        if (directRemoval && !post) {
+            throw new BadRequestException("Chỉ có thể gỡ trực tiếp bài viết bị báo cáo.");
+        }
+        boolean closed = moderationCase.getStatus() == CaseStatus.CLOSED;
+        if (closed && !(directRemoval && moderationDecisionRepository
+                .findFirstByModerationCase_IdOrderByDecidedAtDesc(caseId)
+                .filter(previous -> previous.getAction() == ModerationAction.REMOVE && !previous.isDirectRemoval())
+                .isPresent())) {
             throw new ConflictException("Case đã được xử lý trước đó");
         }
 
@@ -76,7 +82,7 @@ public class ModerationDecisionService {
             throw new ConflictException("expectedVersion không khớp, case đã bị đổi bởi request khác");
         }
 
-        ModerationAction action = parseAction(request.getAction());
+        ModerationAction action = directRemoval ? ModerationAction.REMOVE : parseAction(request.getAction());
         if (action == ModerationAction.REMOVE) {
             String reason = request.getReason();
             if (reason == null || reason.isBlank() || reason.length() > 500) {
@@ -89,17 +95,20 @@ public class ModerationDecisionService {
         decision.setModerationCase(moderationCase);
         decision.setDecidedBy(actor);
         decision.setAction(action);
-        decision.setReason(request.getReason());
+        decision.setDirectRemoval(directRemoval);
+        decision.setReason(request.getReason() == null ? null : request.getReason().strip());
         decision.setOperationId(request.getCommandContext().getOperationId());
-        // KEEP không cần enforce gì thêm -> coi như APPLIED ngay; REMOVE chờ FE thực thi thật.
+        // Chỉ đánh dấu APPLIED sau khi dịch vụ đích xác nhận việc thực thi.
         decision.setEnforcementState(action == ModerationAction.KEEP
                 ? com.aresa.entity.EnforcementState.APPLIED
                 : com.aresa.entity.EnforcementState.PENDING);
 
         ModerationDecision saved = moderationDecisionRepository.save(decision);
 
-        moderationCase.setStatus(CaseStatus.CLOSED);
-        moderationCase.setClosedAt(OffsetDateTime.now());
+        if (!closed) {
+            moderationCase.setStatus(CaseStatus.CLOSED);
+            moderationCase.setClosedAt(OffsetDateTime.now());
+        }
         ModerationCase savedCase = moderationCaseRepository.saveAndFlush(moderationCase); // flush: bắt xung đột @Version ngay
 
         // Đóng các báo cáo của case; nếu không, báo cáo kẹt PENDING mãi và người dùng không báo cáo lại được.
@@ -153,7 +162,7 @@ public class ModerationDecisionService {
         try {
             return ModerationAction.valueOf(raw.toUpperCase());
         } catch (IllegalArgumentException ex) {
-            throw new BadRequestException("action không hợp lệ, chỉ nhận KEEP hoặc REMOVE");
+            throw new BadRequestException("action không hợp lệ, chỉ nhận KEEP, REMOVE hoặc REMOVE_NOW");
         }
     }
 }

@@ -4,6 +4,7 @@ import com.aresa.feed.application.port.out.FeedStore;
 import com.aresa.feed.domain.Feed.Comment;
 import com.aresa.feed.domain.Feed.Post;
 import com.aresa.feed.domain.PostImage;
+import com.aresa.feed.domain.ModerationPost;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -30,14 +31,14 @@ public class PostgresFeed implements FeedStore {
     @Override
     public List<Post> posts(UUID viewer, UUID company, int offset, int limit) {
         return jdbc.query(SELECT + """
-                WHERE (CAST(? AS uuid) IS NULL OR p.company_id = ?)
+                WHERE p.removed_at IS NULL AND (CAST(? AS uuid) IS NULL OR p.company_id = ?)
                 ORDER BY p.published_at DESC, p.id DESC LIMIT ? OFFSET ?
                 """, PostgresFeed::mapPost, viewer, viewer, company, company, limit, offset);
     }
 
     @Override
     public Optional<Post> post(UUID viewer, UUID post) {
-        return jdbc.query(SELECT + " WHERE p.id = ?", PostgresFeed::mapPost, viewer, viewer, post)
+        return jdbc.query(SELECT + " WHERE p.id = ? AND p.removed_at IS NULL", PostgresFeed::mapPost, viewer, viewer, post)
                 .stream().findFirst();
     }
 
@@ -55,19 +56,35 @@ public class PostgresFeed implements FeedStore {
     @Override
     public Optional<PostImage> image(UUID post) {
         return jdbc.query("""
-                SELECT image_content_type, image_bytes FROM feed_post WHERE id = ? AND image_bytes IS NOT NULL
+                SELECT image_content_type, image_bytes FROM feed_post WHERE id = ? AND removed_at IS NULL AND image_bytes IS NOT NULL
                 """, (row, index) -> new PostImage(row.getString("image_content_type"), row.getBytes("image_bytes")), post)
                 .stream().findFirst();
     }
 
     @Override
     public boolean update(UUID post, UUID actor, String body) {
-        return jdbc.update("UPDATE feed_post SET body = ? WHERE id = ? AND author_id = ?", body, post, actor) == 1;
+        return jdbc.update("UPDATE feed_post SET body = ? WHERE id = ? AND author_id = ? AND removed_at IS NULL", body, post, actor) == 1;
     }
 
     @Override
     public boolean delete(UUID post, UUID actor) {
-        return jdbc.update("DELETE FROM feed_post WHERE id = ? AND author_id = ?", post, actor) == 1;
+        return jdbc.update("""
+                UPDATE feed_post SET removed_at = now() WHERE id = ? AND author_id = ? AND removed_at IS NULL
+                """, post, actor) == 1;
+    }
+
+    @Override
+    public Optional<ModerationPost> moderationPost(UUID post) {
+        return jdbc.query("""
+                SELECT id, author_id, company_id, removed_at IS NOT NULL AS removed FROM feed_post WHERE id = ?
+                """, (row, index) -> new ModerationPost(row.getObject("id", UUID.class),
+                        row.getObject("author_id", UUID.class), row.getObject("company_id", UUID.class),
+                        row.getBoolean("removed")), post).stream().findFirst();
+    }
+
+    @Override
+    public void removeModeratedPost(UUID post) {
+        jdbc.update("UPDATE feed_post SET removed_at = now() WHERE id = ? AND removed_at IS NULL", post);
     }
 
     @Override

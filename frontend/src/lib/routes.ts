@@ -294,6 +294,13 @@ export const screens: Screen[] = [
     mode: "editor",
   },
   {
+    id: 50,
+    path: "/company/notifications",
+    title: "Thông báo doanh nghiệp",
+    area: "company",
+    feature: "notifications",
+  },
+  {
     id: 34,
     path: "/company/jobs/new",
     title: "Đăng tin tuyển dụng",

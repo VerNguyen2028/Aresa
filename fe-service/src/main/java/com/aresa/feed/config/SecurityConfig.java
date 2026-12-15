@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/health/ready", "/api/v1/feed",
                                 "/api/v1/posts/{id}", "/api/v1/posts/{id}/comments", "/api/v1/posts/{id}/image").permitAll()
+                        .requestMatchers("/internal/moderation/posts/{id}").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {})).build();
     }

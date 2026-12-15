@@ -61,6 +61,16 @@ public class ModerationDecision {
     @Column(name = "decided_at", nullable = false, updatable = false)
     private OffsetDateTime decidedAt;
 
+    @Column(name = "direct_removal", nullable = false, columnDefinition = "boolean default false")
+    private boolean directRemoval;
+
+    @Column(name = "retry_at")
+    private OffsetDateTime retryAt;
+
+    public String getActionCode() {
+        return directRemoval ? "REMOVE_NOW" : action.name();
+    }
+
     @Column(name = "applied_at")
     private OffsetDateTime appliedAt;
 }

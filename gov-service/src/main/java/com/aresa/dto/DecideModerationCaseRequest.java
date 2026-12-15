@@ -12,7 +12,7 @@ public class DecideModerationCaseRequest {
     private String expectedVersion;
 
     @NotBlank(message = "action không được để trống")
-    private String action; // KEEP | REMOVE
+    private String action; // KEEP | REMOVE | REMOVE_NOW
 
     /** Bắt buộc 1-500 ký tự khi action=REMOVE — validate ở service, không ở đây vì tùy action. */
     @jakarta.validation.constraints.Size(max = 500)

@@ -118,7 +118,7 @@ export function Shell({
   const trigger = useRef<HTMLButtonElement>(null);
   const role = data.session?.role;
   const guest = !data.session;
-  const inboxOwner = apiMode && ready && role === "member" ? data.session?.email : undefined;
+  const inboxOwner = apiMode && ready && (role === "member" || role === "company") ? data.session?.email : undefined;
   const [unreadFor, setUnreadFor] = useState<{ owner: string; unread: boolean }>();
   useEffect(() => {
     if (!inboxOwner) return;
@@ -247,6 +247,7 @@ export function Shell({
           { href: "/company/posts", label: "Bài viết", icon: FileText },
           { href: "/company/candidates", label: "Ứng viên", icon: Users },
           { href: "/company/inbox", label: "Hộp thư", icon: MessageSquare },
+          ...(apiMode ? [{ href: "/company/notifications", label: "Thông báo", icon: Bell }] : []),
           {
             href: "/company/settings",
             label: "Thông tin trang",
@@ -271,7 +272,7 @@ export function Shell({
     (["messages", "notifications", "network-person"].includes(screen.feature) ||
       screen.path === "/profile" ||
       screen.path === "/profile/edit");
-  const primaryNav = isWork ? businessNav.slice(0, 4) : memberNav;
+  const primaryNav = isWork ? businessNav.slice(0, role === "company" && apiMode ? 5 : 4) : memberNav;
   const logout = async () => {
     if (await run(service.logout()))
       router.push(role === "admin" ? "/admin" : "/");
@@ -353,7 +354,7 @@ export function Shell({
                     ) : (
                       <Icon size={21} strokeWidth={2.5} aria-hidden="true" />
                     )}
-                    {href === "/notifications" && hasUnread && <i />}
+                    {href === "/company/notifications" && hasUnread && <i aria-label="Có thông báo chưa đọc" />}
                   </span>
                   <span>{label}</span>
                 </Link>

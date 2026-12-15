@@ -6,6 +6,7 @@ import com.aresa.feed.domain.Feed.Comment;
 import com.aresa.feed.domain.Feed.Page;
 import com.aresa.feed.domain.Feed.Post;
 import com.aresa.feed.domain.PostImage;
+import com.aresa.feed.domain.ModerationPost;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -59,6 +60,12 @@ public class FeedService {
     public void delete(UUID actor, String token, UUID id) {
         identity.accountName(actor, token);
         if (!store.delete(id, actor)) throw new NoSuchElementException();
+    }
+
+    @Transactional
+    public ModerationPost moderate(UUID postId, boolean remove) {
+        if (remove) store.removeModeratedPost(postId);
+        return store.moderationPost(postId).orElseThrow(NoSuchElementException::new);
     }
 
     @Transactional

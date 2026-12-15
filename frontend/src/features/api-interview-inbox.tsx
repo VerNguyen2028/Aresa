@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Briefcase, Check, Mail } from "lucide-react";
+import { Briefcase, Check, Mail, ShieldAlert } from "lucide-react";
 import { Button, ButtonLink, Card, Empty, IconButton, Modal, PageHeading, Tabs } from "@/components/ui";
 import { inboxChangedEvent, interviewApi, notificationsApi, type CandidateInvitation, type InboxNotice } from "@/services/interview-api";
 import InterviewInvitationDetails from "./interview-invitation-details";
+import { usePathname } from "next/navigation";
 import InterviewChatButton from "./interview-chat-button";
 import "./interview-notifications.css";
 
@@ -57,7 +58,10 @@ function InvitationPopup({
   );
 }
 
+const isPostModeration = (type: string) => type === "PostRemovalRequested" || type === "ModeratedPostRemoved";
+
 export default function ApiInterviewInbox() {
+  const companyInbox = usePathname() === "/company/notifications";
   const [notices, setNotices] = useState<InboxNotice[]>();
   const [tab, setTab] = useState("Tất cả");
   const [selected, setSelected] = useState<InboxNotice>();
@@ -110,7 +114,7 @@ export default function ApiInterviewInbox() {
   return (
     <>
       <PageHeading
-        title="Thông báo"
+        title={companyInbox ? "Thông báo doanh nghiệp" : "Thông báo"}
         action={(
           <Button variant="secondary" disabled={!notices?.some((notice) => !notice.readAt)}
                   onClick={() => void change(notificationsApi.readAll)}>
@@ -131,7 +135,8 @@ export default function ApiInterviewInbox() {
           {visible.map((notice) => (
             <div className={`notification ${notice.readAt ? "" : "unread"}`} key={notice.id}>
               <span className="interview-notice-icon" aria-hidden="true">
-                {notice.type === "InterviewInvitationSent" ? <Mail size={21} /> : <Briefcase size={21} />}
+                {isPostModeration(notice.type) ? <ShieldAlert size={21} />
+                  : notice.type === "InterviewInvitationSent" ? <Mail size={21} /> : <Briefcase size={21} />}
               </span>
               <button
                 type="button"
@@ -158,7 +163,16 @@ export default function ApiInterviewInbox() {
       {selected && (selectedInvitation ? (
         <InvitationPopup key={selectedInvitation} resourceId={selectedInvitation} onClose={() => setSelected(undefined)} />
       ) : (
-        <Modal title={selected.title} onClose={() => setSelected(undefined)}>
+        <Modal title={isPostModeration(selected.type) ? "Kiểm duyệt bài viết" : selected.title} onClose={() => setSelected(undefined)}>
+          {isPostModeration(selected.type) && (
+            <div className="stack-sm">
+              <p>{selected.title}</p>
+              {selected.type === "PostRemovalRequested" && selected.resourceId && (
+                <ButtonLink href={`/posts/detail?id=${encodeURIComponent(selected.resourceId)}`}>Xem bài viết</ButtonLink>
+              )}
+              {companyInbox && <ButtonLink variant="secondary" href="/company/posts">Quản lý bài viết</ButtonLink>}
+            </div>
+          )}
           {selected.type === "InterviewSelected" && (
             <div className="stack-sm">
               <p>Bạn có thể theo dõi hồ sơ và xem thư mời tại đây khi doanh nghiệp gửi lịch phỏng vấn.</p>

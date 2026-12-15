@@ -57,7 +57,9 @@ Trang `/admin` đọc số tài khoản từ IAM, số hồ sơ xác minh từ O
 
 ORG lưu giấy đăng ký doanh nghiệp theo hồ sơ trong PostgreSQL. Với cơ sở dữ liệu ORG có sẵn, chạy migration trước khi khởi động phiên bản này. Doanh nghiệp tải PDF, PNG hoặc JPEG tối đa 5 MB, Admin mở giấy tờ để đối chiếu trước khi duyệt. [Migration giấy tờ xác minh](../org-service/docs/verification-documents.sql)
 
-GOV lưu quyết định giữ nội dung hoặc yêu cầu gỡ. Yêu cầu gỡ ở trạng thái chờ thực thi đến khi dịch vụ sở hữu nội dung thực hiện thao tác.
+Với báo cáo bài viết, quản trị viên có thể gửi yêu cầu để chủ bài tự gỡ hoặc gỡ bài trực tiếp. Khi gỡ trực tiếp, FE ẩn bài cùng ảnh đính kèm và giữ bản ghi để đối chiếu quyết định. GOV ghi nhận quyết định là đã thực thi sau khi NOT xác nhận đã lưu thông báo. Doanh nghiệp xem thông báo tại `/company/notifications`.
+
+Để bật xử lý bài viết, đặt `GOV_POST_MODERATION_ENABLED=true` trong môi trường GOV. Dùng cùng `GOV_MODERATION_TOKEN` có ít nhất 32 ký tự cho GOV, FE và ORG. GOV dùng `NOT_EVENT_TOKEN` do NOT cấu hình và gọi các dịch vụ qua `FEED_API_URL`, `ORG_API_URL` và `NOT_API_URL`. Giữ các API `/internal/` trong mạng nội bộ.
 
 ## Tra cứu hợp đồng API
 

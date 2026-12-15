@@ -111,7 +111,10 @@ public class ReportService {
         var result = toResponse(report);
         if (result.getCaseId() != null) {
             decisions.findFirstByModerationCase_IdOrderByDecidedAtDesc(result.getCaseId())
-                    .ifPresent(decision -> result.setEnforcementState(decision.getEnforcementState().name()));
+                    .ifPresent(decision -> {
+                        result.setEnforcementState(decision.getEnforcementState().name());
+                        result.setDecisionAction(decision.getActionCode());
+                    });
         }
         return result;
     }
