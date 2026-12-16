@@ -17,6 +17,8 @@ ALTER TABLE feed_post
 
 CREATE INDEX IF NOT EXISTS feed_post_latest ON feed_post (published_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS feed_post_company_latest ON feed_post (company_id, published_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS feed_post_author_latest ON feed_post (author_id, published_at DESC, id DESC)
+    WHERE company_id IS NULL AND removed_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS feed_reaction (
     post_id uuid NOT NULL REFERENCES feed_post(id) ON DELETE CASCADE,

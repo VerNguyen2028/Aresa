@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useApp } from "@/components/provider";
-import { Avatar, Badge, Button, ButtonLink, Card, Empty, Modal, PageHeading, SearchInput, Tabs } from "@/components/ui";
+import { Avatar, Badge, Button, ButtonLink, Card, Empty, PageHeading, SearchInput, Tabs } from "@/components/ui";
 import { apiRequest } from "@/services/backend-api";
 import { messagingApi } from "@/services/messaging-api";
 import "./network.css";
 
-type Candidate = {
+export type Candidate = {
   accountId: string;
   name: string;
   headline: string | null;
@@ -20,12 +21,9 @@ type Candidate = {
 };
 type Relationship = { targetUserId: string; following: boolean; blocked: boolean };
 type NetworkOverview = { pendingSent: number; connections: number; following: number };
-type Career = {
-  experience: { title: string; company: string; description: string; startDate: string; endDate: string | null }[];
-  education: { school: string; degree: string; major: string; startYear: number; endYear: number }[];
-};
+
 const tabs = ["Gợi ý cho bạn", "Tất cả ứng viên", "Đang theo dõi"];
-const portrait = (id: string) => `/api/services/pro/candidate-directory/${encodeURIComponent(id)}/portrait`;
+export const portrait = (id: string) => `/api/services/pro/candidate-directory/${encodeURIComponent(id)}/portrait`;
 
 export default function ApiCandidateNetwork() {
   const router = useRouter();
@@ -38,7 +36,6 @@ export default function ApiCandidateNetwork() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [selected, setSelected] = useState<Candidate | null>(null);
   const [retry, setRetry] = useState(0);
   const [overview, setOverview] = useState<NetworkOverview | null>(null);
   const [overviewError, setOverviewError] = useState(false);
@@ -170,17 +167,20 @@ export default function ApiCandidateNetwork() {
         <div className="people-grid candidate-network-grid section-gap">
           {visible?.map(person => {
             const relation = relations.find(item => item.targetUserId === person.accountId);
+            const profileHref = `/network/profile?id=${encodeURIComponent(person.accountId)}`;
             return (
               <Card key={person.accountId} className="person-card candidate-network-card">
-                <Avatar name={person.name} size="lg" src={portrait(person.accountId)} />
+                <Link href={profileHref} className="candidate-network-portrait" aria-label={`Xem hồ sơ ${person.name}`}>
+                  <Avatar name={person.name} size="lg" src={portrait(person.accountId)} />
+                </Link>
                 <div className="network-person-copy">
-                  <h3>{person.name}</h3>
+                  <h3><Link href={profileHref}>{person.name}</Link></h3>
                   <p>{person.headline}</p>
                   <p className="network-person-company">{[person.company, person.location].filter(Boolean).join(" · ")}</p>
                 </div>
                 <div className="candidate-network-skills">{person.skills.map(skill => <Badge key={skill}>{skill}</Badge>)}</div>
                 <div className="candidate-network-actions">
-                  <Button variant="ghost" onClick={() => setSelected(person)}>Xem hồ sơ</Button>
+                  <ButtonLink variant="ghost" href={profileHref}>Xem hồ sơ</ButtonLink>
                   <Button variant="secondary" disabled={!!busy || !relationsReady} onClick={() => toggleFollow(person, Boolean(relation?.following))}>
                     {relation?.following ? "Bỏ theo dõi" : "Theo dõi"}
                   </Button>
@@ -192,54 +192,6 @@ export default function ApiCandidateNetwork() {
         </div>
       </Card>
       </div>
-      {selected && (
-        <Modal title={selected.name} onClose={() => setSelected(null)}>
-          <div className="row gap-sm">
-            <Avatar name={selected.name} size="lg" src={portrait(selected.accountId)} />
-            <div>
-              <strong>{selected.headline}</strong>
-              <p>{[selected.company, selected.location].filter(Boolean).join(" · ")}</p>
-            </div>
-          </div>
-          <div className="row gap-sm wrap">{selected.skills.map(skill => <Badge key={skill}>{skill}</Badge>)}</div>
-          <CandidateCareer key={selected.accountId} person={selected} />
-        </Modal>
-      )}
     </>
-  );
-}
-
-function CandidateCareer({ person }: { person: Candidate }) {
-  const [career, setCareer] = useState<Career | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const request = new AbortController();
-    apiRequest<{data: Career}>("pro", `/candidate-directory/${encodeURIComponent(person.accountId)}/career`,
-      { signal: request.signal })
-      .then(result => { if (!request.signal.aborted) setCareer(result.data); })
-      .catch(cause => { if (!request.signal.aborted) setError(cause.message); });
-    return () => request.abort();
-  }, [person.accountId]);
-
-  if (error) return <p role="alert">{error}</p>;
-  if (!career) return <p role="status">Đang tải kinh nghiệm và học vấn…</p>;
-  return (
-    <div className="stack-sm section-gap">
-      <h3>Kinh nghiệm</h3>
-      {career.experience.map((job, i) => (
-        <Card key={i}>
-          <strong>{job.title}</strong>
-          <p>{job.company} · {job.startDate?.slice(0, 4)} – {job.endDate?.slice(0, 4) ?? "Hiện tại"}</p>
-          {job.description && <p>{job.description}</p>}
-        </Card>
-      ))}
-      <h3>Học vấn</h3>
-      {career.education.map((course, i) => (
-        <Card key={i}>
-          <strong>{course.school}</strong>
-          <p>{course.degree} {course.major} · {course.startYear} – {course.endYear}</p>
-        </Card>
-      ))}
-    </div>
   );
 }

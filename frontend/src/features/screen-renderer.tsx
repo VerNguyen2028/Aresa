@@ -25,6 +25,7 @@ const Network = dynamic(() => import("./community").then((m) => m.Network), {
   loading: Skeleton,
 });
 const ApiCandidateNetwork = dynamic(() => import("./api-candidate-network"), { loading: Skeleton });
+const ApiNetworkProfile = dynamic(() => import("./api-network-profile"), { loading: Skeleton });
 const PersonProfile = dynamic(
   () => import("./community").then((m) => m.PersonProfile),
   { loading: Skeleton },
@@ -94,7 +95,7 @@ export default function ScreenRenderer({ screen }: { screen: Screen }) {
     settings: Settings,
     cv: apiMode ? ApiCv : CV,
     network: apiMode && screen.path === "/network" && params.get("tab") !== "connected" ? ApiCandidateNetwork : Network,
-    "network-person": PersonProfile,
+    "network-person": apiMode ? ApiNetworkProfile : PersonProfile,
     messages: apiMode ? RecruitmentInbox : Messages,
     notifications: apiMode ? ApiInterviewInbox : Notifications,
     company: apiMode ? ApiCompany : Company,

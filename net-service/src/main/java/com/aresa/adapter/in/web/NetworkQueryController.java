@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class NetworkQueryController {
 
     private final NetworkQueryUseCase networkQueryService;
+    private final com.aresa.application.port.in.FollowUseCase follows;
     private final com.aresa.application.port.in.SuggestionUseCase suggestionService;
 
     @GetMapping("/overview")
@@ -68,8 +69,9 @@ public class NetworkQueryController {
     public ApiResponse<Map<String, Long>> stats(
             @RequestHeader("X-User-Id") String currentUserId,
             @PathVariable String userId) {
-        return ApiResponse.ok(Map.of("connectionCount",
-                networkQueryService.connectionCount(currentUserId, userId)));
+        long connections = networkQueryService.connectionCount(currentUserId, userId);
+        long followers = follows.state(currentUserId, com.aresa.domain.TargetType.USER, userId).followerCount();
+        return ApiResponse.ok(Map.of("connectionCount", connections, "followerCount", followers));
     }
 
     @GetMapping("/{userId}/relationship")

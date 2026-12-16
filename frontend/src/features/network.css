@@ -723,9 +723,12 @@
   height: 44px;
 }
 
-.candidate-network-card > .avatar {
+.candidate-network-portrait {
   position: relative;
   z-index: 1;
+}
+
+.candidate-network-portrait > .avatar {
   flex-shrink: 0;
   width: 60px;
   height: 60px;

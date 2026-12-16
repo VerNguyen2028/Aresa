@@ -82,7 +82,7 @@ function receive(user: Identity | null): DemoData {
       : user.roles.includes("company")
         ? "company"
         : "member";
-    state.session = { name: user.name, email: user.email, role };
+    state.session = { name: user.name, email: user.email, role, accountId: user.id };
     state.profile.name = user.name;
   }
   return structuredClone(state);

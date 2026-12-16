@@ -24,8 +24,8 @@ public class FeedService {
         this.identity = identity;
     }
 
-    public Page<Post> posts(UUID viewer, UUID company, int page) {
-        return page(store.posts(viewer, company, page * PAGE_SIZE, PAGE_SIZE + 1));
+    public Page<Post> posts(UUID viewer, UUID company, UUID author, boolean withImage, int page) {
+        return page(store.posts(viewer, company, author, withImage, page * PAGE_SIZE, PAGE_SIZE + 1));
     }
 
     public Post post(UUID viewer, UUID id) {

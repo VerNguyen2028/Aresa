@@ -1,5 +1,5 @@
 export type Role = "member" | "company" | "admin";
-export type Session = { name: string; email: string; role: Role };
+export type Session = { name: string; email: string; role: Role; accountId?: string };
 export type Profile = {
   name: string;
   headline: string;

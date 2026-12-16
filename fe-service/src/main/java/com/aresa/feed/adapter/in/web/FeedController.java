@@ -15,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -45,8 +44,10 @@ public class FeedController {
 
     @GetMapping("/feed")
     public Page<Post> posts(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) UUID companyId,
+                            @RequestParam(required = false) UUID authorId,
+                            @RequestParam(defaultValue = "false") boolean withImage,
                             @RequestParam(defaultValue = "0") @Min(0) @Max(10000) int page) {
-        return feed.posts(actor(jwt), companyId, page);
+        return feed.posts(actor(jwt), companyId, authorId, withImage, page);
     }
 
     @GetMapping("/posts/{id}")
@@ -64,9 +65,6 @@ public class FeedController {
     @ResponseStatus(HttpStatus.CREATED)
     public Post createWithImage(@AuthenticationPrincipal Jwt jwt, @Valid @RequestPart("post") NewPost request,
                                 @RequestPart("image") MultipartFile file) throws IOException {
-        if (request.companyId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần chọn doanh nghiệp để đăng bài kèm ảnh.");
-        }
         return feed.create(actor(jwt), jwt.getTokenValue(), request.companyId(), request.body(), PostImageUpload.read(file));
     }
 

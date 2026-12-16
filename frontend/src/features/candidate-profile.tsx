@@ -33,6 +33,8 @@ import {
 import { service } from "@/services/aresa-service";
 import type { Person } from "@/types";
 import { PostCard } from "./feed";
+import { ApiFeedPosts } from "./api-feed";
+import { apiMode } from "@/services/backend-api";
 import {
   getCandidateDetails,
   type CandidateDetails,
@@ -51,6 +53,7 @@ export function CandidateProfile({
   const { data, run, requireAuth, toast, busy } = useApp();
   const params = useSearchParams();
   const own = personId === undefined;
+  const personalActivityId = apiMode && own ? data.session?.accountId : undefined;
   const person = data.people.find((item) => item.id === personId);
   const name = own ? data.profile.name : (person?.name ?? "");
   const headline = own ? data.profile.headline : (person?.headline ?? "");
@@ -557,9 +560,7 @@ export function CandidateProfile({
             <div className="candidate-section-heading">
               <div>
                 <h2>Hoạt động</h2>
-                <p>
-                  {posts.length} bài đăng · {comments.length} bình luận
-                </p>
+                {!apiMode && <p>{posts.length} bài đăng · {comments.length} bình luận</p>}
               </div>
               {own ? (
                 <Link href="/posts/new">
@@ -571,12 +572,14 @@ export function CandidateProfile({
             </div>
             <div className="candidate-activity-tabs">
               <Tabs
-                items={["Bài đăng", "Bình luận"]}
+                items={personalActivityId ? ["Bài đăng", "Ảnh"] : ["Bài đăng", "Bình luận"]}
                 value={activityTab}
                 onChange={setActivityTab}
               />
             </div>
-            {activityTab === "Bài đăng" ? (
+            {personalActivityId ? (
+              <ApiFeedPosts key={activityTab} authorId={personalActivityId} withImage={activityTab === "Ảnh"} />
+            ) : activityTab === "Bài đăng" ? (
               posts.length ? (
                 <div className="candidate-activity-grid">
                   {posts.map((post) => (

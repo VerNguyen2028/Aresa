@@ -13,11 +13,18 @@ import org.springframework.stereotype.Component;
 @Component
 class PostgresCandidateDirectory implements CandidateDirectory {
     private static final String SELECT = """
-            select p.account_id, p.display_name, p.headline, p.location, d.featured,
+            select p.account_id, p.display_name,
+                   case when coalesce(headline_visibility.level, 'PUBLIC') = 'PUBLIC' then p.headline end as headline,
+                   case when coalesce(location_visibility.level, 'PUBLIC') = 'PUBLIC' then p.location end as location,
+                   d.featured,
                    work.company_text, work.description,
                    array(select s.name from skills s where s.account_id = p.account_id order by s.sort_order, s.id) as skills
             from candidate_directory d
             join profiles p on p.account_id = d.account_id
+            left join field_visibility headline_visibility on headline_visibility.account_id = p.account_id
+                and headline_visibility.field_name = 'headline'
+            left join field_visibility location_visibility on location_visibility.account_id = p.account_id
+                and location_visibility.field_name = 'location'
             left join lateral (
                 select e.company_text, e.description
                 from experiences e
@@ -58,7 +65,13 @@ class PostgresCandidateDirectory implements CandidateDirectory {
                     order by end_year desc, id
                     """, (rs, row) -> new Education(rs.getString(1), rs.getString(2), rs.getString(3),
                     rs.getObject(4, Integer.class), rs.getObject(5, Integer.class)), accountId);
-            return new Career(experience, education);
+            var openToWork = jdbc.query("""
+                    select desired_role, location, work_mode
+                    from job_seeking_preferences
+                    where account_id = ? and enabled and audience = 'PUBLIC'
+                    """, (rs, row) -> new OpenToWork(rs.getString(1), rs.getString(2), rs.getString(3)), accountId)
+                    .stream().findFirst().orElse(null);
+            return new Career(experience, education, openToWork);
         });
     }
 

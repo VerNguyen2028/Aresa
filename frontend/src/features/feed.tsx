@@ -625,9 +625,8 @@ export default function Feed({ mode }: { mode?: string }) {
                     </button>
                   </div>
                   <div className="composer-bottom">
-                    <Link href="/posts/new">
-                      {apiMode ? <Pencil size={16} /> : <ImagePlus size={16} />}
-                      {apiMode ? "Bài viết" : "Ảnh / Bài viết"}
+                    <Link href={apiMode ? "/posts/new#post-image-picker" : "/posts/new"}>
+                      <ImagePlus size={16} /> {apiMode ? "Ảnh" : "Ảnh / Bài viết"}
                     </Link>
                     <Link href="/jobs">
                       <BriefcaseIcon />

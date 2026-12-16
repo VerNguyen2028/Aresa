@@ -33,9 +33,11 @@ const json = (method: string, body: object = {}) => ({
 });
 
 export const feedApi = {
-  list(page: number, signal: AbortSignal, companyId?: string) {
+  list(page: number, signal: AbortSignal, companyId?: string, authorId?: string, withImage = false) {
     const query = new URLSearchParams({ page: String(page) });
     if (companyId) query.set("companyId", companyId);
+    if (authorId) query.set("authorId", authorId);
+    if (withImage) query.set("withImage", "true");
     return apiRequest<Page<FeedPost>>("feed", `/feed?${query}`, { signal });
   },
   get: (id: string, signal: AbortSignal) =>

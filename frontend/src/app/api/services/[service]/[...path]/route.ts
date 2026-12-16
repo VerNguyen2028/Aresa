@@ -55,7 +55,8 @@ async function readBinary(request: NextRequest, maxBytes: number): Promise<Array
 type Context = { params: Promise<{ service: string; path: string[] }> };
 const accountPath = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const accountPattern = new RegExp(`^${accountPath}$`, "i");
-const candidatePath = new RegExp(`^candidate-directory(?:/${accountPath}/(?:portrait|career))?$`, "i");
+const candidatePath = new RegExp(`^candidate-directory(?:/${accountPath}(?:/(?:portrait|career))?)?$`, "i");
+const networkProfilePath = new RegExp(`^network/${accountPath}/(?:stats|relationship)$`, "i");
 const followPath = new RegExp(`^follows/USER/${accountPath}$`, "i");
 
 async function proxy(request: NextRequest, context: Context) {
@@ -87,8 +88,9 @@ async function proxy(request: NextRequest, context: Context) {
     const batch = path.join("/") === "network/relationships/batch";
     const overview = path.join("/") === "network/overview";
     const follow = followPath.test(path.join("/"));
-    if (!batch && !follow && !overview) return apiProblem(404, "Không tìm thấy API mạng lưới.");
-    const methods = overview ? ["GET"] : batch ? ["POST"] : ["PUT", "DELETE"];
+    const networkProfile = networkProfilePath.test(path.join("/"));
+    if (!batch && !follow && !overview && !networkProfile) return apiProblem(404, "Không tìm thấy API mạng lưới.");
+    const methods = overview || networkProfile ? ["GET"] : batch ? ["POST"] : ["PUT", "DELETE"];
     if (!methods.includes(request.method))
       return apiProblem(405, "Phương thức không được hỗ trợ.");
   }

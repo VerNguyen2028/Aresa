@@ -29,11 +29,13 @@ public class PostgresFeed implements FeedStore {
     public PostgresFeed(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     @Override
-    public List<Post> posts(UUID viewer, UUID company, int offset, int limit) {
+    public List<Post> posts(UUID viewer, UUID company, UUID author, boolean withImage, int offset, int limit) {
         return jdbc.query(SELECT + """
                 WHERE p.removed_at IS NULL AND (CAST(? AS uuid) IS NULL OR p.company_id = ?)
+                  AND (CAST(? AS uuid) IS NULL OR (p.author_id = ? AND p.company_id IS NULL))
+                  AND (NOT ? OR p.image_url IS NOT NULL)
                 ORDER BY p.published_at DESC, p.id DESC LIMIT ? OFFSET ?
-                """, PostgresFeed::mapPost, viewer, viewer, company, company, limit, offset);
+                """, PostgresFeed::mapPost, viewer, viewer, company, company, author, author, withImage, limit, offset);
     }
 
     @Override

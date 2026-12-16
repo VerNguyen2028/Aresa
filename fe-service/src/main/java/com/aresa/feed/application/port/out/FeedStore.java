@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface FeedStore {
-    List<Post> posts(UUID viewer, UUID company, int offset, int limit);
+    List<Post> posts(UUID viewer, UUID company, UUID author, boolean withImage, int offset, int limit);
     Optional<Post> post(UUID viewer, UUID post);
     void create(UUID id, UUID actor, UUID company, String name, String body, PostImage image);
     Optional<PostImage> image(UUID post);

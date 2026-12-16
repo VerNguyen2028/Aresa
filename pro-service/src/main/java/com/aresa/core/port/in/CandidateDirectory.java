@@ -13,7 +13,8 @@ public interface CandidateDirectory {
 
     record Candidate(UUID accountId, String name, String headline, String location, String company,
             String summary, List<String> skills, boolean featured) {}
-    record Career(List<Experience> experience, List<Education> education) {}
+    record Career(List<Experience> experience, List<Education> education, OpenToWork openToWork) {}
+    record OpenToWork(String desiredRole, String location, String workMode) {}
     record Experience(String title, String company, String description, LocalDate startDate, LocalDate endDate) {}
     record Education(String school, String degree, String major, Integer startYear, Integer endYear) {}
 }

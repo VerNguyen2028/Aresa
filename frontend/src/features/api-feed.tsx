@@ -168,11 +168,13 @@ function PostComments({ id, onPosted }: { id: string; onPosted: () => void }) {
 function ApiPostCard({
   initial,
   companyLogo,
+  authorPortrait,
   expanded = false,
   onRemoved,
 }: {
   initial: FeedPost;
   companyLogo?: string;
+  authorPortrait?: string;
   expanded?: boolean;
   onRemoved?: () => void;
 }) {
@@ -248,7 +250,7 @@ function ApiPostCard({
               ? post.authorName.replace(/\s+\(Demo\)$/i, "")
               : post.authorName
           }
-          src={post.authorLogoUrl || companyLogo}
+          src={post.authorLogoUrl || (post.companyId ? companyLogo : authorPortrait)}
           square={!!post.companyId}
         />
         <div className="grow">
@@ -431,9 +433,15 @@ function PostReport({ id, onClose }: { id: string; onClose: () => void }) {
 
 export function ApiFeedPosts({
   companyId,
+  authorId,
+  authorPortrait,
+  withImage = false,
   detail,
 }: {
   companyId?: string;
+  authorId?: string;
+  authorPortrait?: string;
+  withImage?: boolean;
   detail?: boolean;
 }) {
   const params = useSearchParams();
@@ -441,7 +449,7 @@ export function ApiFeedPosts({
   const [page, setPage] = useState(0);
   const load = useCallback(
     async (signal: AbortSignal) => {
-      if (!detail) return feedApi.list(page, signal, companyId);
+      if (!detail) return feedApi.list(page, signal, companyId, authorId, withImage);
       if (!id || !isOrgId(id)) return { items: [], hasMore: false };
       try {
         return { items: [await feedApi.get(id, signal)], hasMore: false };
@@ -451,7 +459,7 @@ export function ApiFeedPosts({
         throw error;
       }
     },
-    [companyId, detail, id, page],
+    [authorId, companyId, detail, id, page, withImage],
   );
   const resource = useFeedResource(load);
   const posts = resource.value?.items;
@@ -494,7 +502,7 @@ export function ApiFeedPosts({
         <>
           {!resource.value.items.length && (
             <Empty
-              title={detail ? "Không tìm thấy bài viết" : "Chưa có bài viết"}
+              title={detail ? "Không tìm thấy bài viết" : withImage ? "Chưa có bài viết kèm ảnh" : "Chưa có bài viết"}
             />
           )}
           {resource.value.items.map((post) => (
@@ -502,6 +510,7 @@ export function ApiFeedPosts({
               key={post.id}
               initial={post}
               companyLogo={post.companyId ? companyLogos[post.companyId] : undefined}
+              authorPortrait={authorPortrait}
               expanded={detail}
               onRemoved={
                 detail
@@ -600,8 +609,8 @@ function PostEditor({
             onChange={(event) => setBody(event.target.value)}
             disabled={busy}
           />
-          {companyId && !initial && (
-            <div className="post-image-picker">
+          {!initial && (
+            <div id="post-image-picker" className="post-image-picker">
               <input
                 ref={input}
                 type="file"
