@@ -281,3 +281,23 @@
     transform: none;
   }
 }
+
+.message-unread-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: #0b67c2;
+  color: white;
+  font-size: 0.75rem;
+  line-height: 1;
+  flex: none;
+}
+
+.nav-icon > .nav-message-unread {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.65rem;
+}

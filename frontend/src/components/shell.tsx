@@ -37,6 +37,7 @@ import {
 } from "./ui";
 import { service } from "@/services/aresa-service";
 import { apiMode } from "@/services/backend-api";
+import { messagingApi, messagingReadEvent } from "@/services/messaging-api";
 import { inboxChangedEvent, notificationsApi } from "@/services/interview-api";
 import { isOrgId, orgApi, type OrgCompany } from "@/services/org-api";
 import { companyLogoUrl } from "@/lib/company-logo";
@@ -149,6 +150,35 @@ export function Shell({
   const hasUnread = apiMode
     ? !!inboxOwner && unreadFor?.owner === inboxOwner && unreadFor.unread
     : data.notifications.some((notice) => !notice.read && noticeBelongsToSession(notice, data.session));
+  const [messageUnreadFor, setMessageUnreadFor] = useState<{ owner: string; count: number }>();
+  useEffect(() => {
+    if (!inboxOwner) return;
+    let request: AbortController | undefined;
+    function refresh() {
+      if (!inboxOwner || document.hidden) return;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      void messagingApi.inbox(controller.signal).then((threads) => {
+        if (controller.signal.aborted) return;
+        const count = threads.filter((thread) => (thread.unreadCount ?? 0) > 0).length;
+        setMessageUnreadFor({ owner: inboxOwner, count });
+      }).catch(() => {
+        // Keep the last count while the inbox is temporarily unavailable.
+      });
+    }
+    refresh();
+    const timer = window.setInterval(refresh, 5000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener(messagingReadEvent, refresh);
+    return () => {
+      request?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener(messagingReadEvent, refresh);
+    };
+  }, [inboxOwner, path]);
+  const unreadConversations = inboxOwner && messageUnreadFor?.owner === inboxOwner ? messageUnreadFor.count : 0;
   const companyEmail = ready && role === "company" ? data.session?.email : undefined;
   const companyLookupKey = JSON.stringify([companyEmail, requestedCompanyId, path]);
   const [workspace, setWorkspace] = useState<{
@@ -371,6 +401,7 @@ export function Shell({
                     ) : (
                       <Icon size={21} strokeWidth={2.5} aria-hidden="true" />
                     )}
+                    {href === "/company/inbox" && unreadConversations > 0 && <b className="message-unread-badge nav-message-unread" aria-label={unreadConversations + " cuộc hội thoại chưa đọc"}>{unreadConversations}</b>}
                     {href === "/company/notifications" && hasUnread && <i aria-label="Có thông báo chưa đọc" />}
                   </span>
                   <span>{label}</span>
@@ -382,6 +413,7 @@ export function Shell({
               items={memberNav}
               pathname={path}
               hasUnreadNotifications={hasUnread}
+              unreadConversations={unreadConversations}
             />
           )}
           {data.session ? (

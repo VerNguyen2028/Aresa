@@ -2,6 +2,7 @@ package com.aresa.rec.application;
 
 import com.aresa.rec.application.port.in.RecruitmentUseCases;
 import com.aresa.rec.application.port.out.*;
+import com.aresa.rec.application.port.out.InterviewEvents.ApplicationUpdate;
 
 import com.aresa.rec.application.dto.*;
 import com.aresa.rec.domain.model.*;
@@ -256,7 +257,10 @@ public class RecruitmentService implements RecruitmentUseCases {
         var application = JobApplication.submit(job, applicant, key, mapper.writeValueAsString(snapshot),
                 mapper.writeValueAsString(request.answers()), request.cvFileId(), request.cvFileVersion(),
                 request.cvFileName(), request.cvMimeType(), request.cvSizeBytes(), now);
-        return applicationResponse(applications.store(application));
+        application = applications.store(application);
+        interviewEvents.recordApplicationUpdate(application.getId(), actor.userId(),
+                ApplicationUpdate.APPLICATION_SUBMITTED, now);
+        return applicationResponse(application);
     }
 
     @Override
@@ -381,6 +385,10 @@ public class RecruitmentService implements RecruitmentUseCases {
                 interviewEvents.recordSelection(application.getId(), recruiter, now);
             } else if (after == ApplicationStatus.REJECTED) {
                 interviewEvents.recordRejection(application.getId(), actor.userId(), rejectionReason, now);
+            } else if (after == ApplicationStatus.REVIEWING || after == ApplicationStatus.HIRED) {
+                var update = after == ApplicationStatus.REVIEWING
+                        ? ApplicationUpdate.APPLICATION_REVIEWING : ApplicationUpdate.APPLICATION_HIRED;
+                interviewEvents.recordApplicationUpdate(application.getId(), actor.userId(), update, now);
             }
         }
         return applicationResponse(application);

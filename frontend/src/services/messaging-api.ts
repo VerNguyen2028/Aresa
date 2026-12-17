@@ -8,6 +8,7 @@ export type RecruitmentConversation = {
   jobTitle: string;
   contactName?: string | null;
   previousIds?: string[];
+  unreadCount?: number;
 };
 
 export type ChatMessage = {
@@ -17,6 +18,8 @@ export type ChatMessage = {
   createdAt: string;
   own: boolean;
 };
+
+export const messagingReadEvent = "aresa:messages-read";
 
 const inboxPath = "/recruitment/conversations";
 const messagesPath = (id: string) => inboxPath + "/" + encodeURIComponent(id) + "/messages";
@@ -37,6 +40,12 @@ export const messagingApi = {
     if (options.beforeSeq !== undefined) query.set("beforeSeq", String(options.beforeSeq));
     return apiRequest<ChatMessage[]>("msg", messagesPath(id) + (query.size ? "?" + query : ""), { signal: options.signal });
   },
+  markRead: (id: string, sequence: number, signal?: AbortSignal) =>
+    apiRequest<void>("msg", inboxPath + "/" + encodeURIComponent(id) + "/read", {
+      method: "POST",
+      body: JSON.stringify({ sequence }),
+      signal,
+    }),
   socketTicket: (signal?: AbortSignal) =>
     apiRequest<{ url: string; ticket: string }>("msg", "/recruitment/socket-ticket", {
       method: "POST",

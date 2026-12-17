@@ -156,3 +156,5 @@ Mỗi đợt có danh sách hồ sơ riêng. Nếu ứng viên còn hồ sơ đa
 Áp dụng [application-rejection.sql](docs/application-rejection.sql) sau các bản cập nhật thư mời để lưu lý do khi từ chối hồ sơ. `PATCH /api/v1/applications/{id}/status` yêu cầu `reason` khi chuyển sang `REJECTED`. REC chuyển lý do và mã hồ sơ sang NOT qua sự kiện `ApplicationRejected`.
 
 Với cơ sở dữ liệu đã có bảng `interview_event`, chạy [interview-chat.sql](docs/interview-chat.sql) trên `aresa_rec` trước khi nâng cấp REC. MSG gọi API REC để kiểm tra chủ hồ sơ và trạng thái `INTERVIEW` khi ứng viên mở cuộc trò chuyện. Với sự kiện cũ chưa lưu người xác nhận, REC dùng người gửi thư mời hoặc người tạo tin tuyển dụng.
+
+Áp dụng [application-notifications.sql](docs/application-notifications.sql) trên cơ sở dữ liệu REC đã có trước khi cập nhật service. REC gửi thông báo hồ sơ mới cho tài khoản đăng tin, và thông báo Đang xem xét hoặc Đã tuyển cho ứng viên. Các sự kiện dùng cùng cơ chế chuyển thông báo sang NOT.

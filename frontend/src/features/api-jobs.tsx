@@ -36,7 +36,7 @@ function preview(job: SearchJob): Job {
     color: "blue",
     requirements: "",
     benefits: "",
-    deadline: "",
+    deadline: job.applicationDeadline ?? "",
     status: "Đang tuyển",
     saved: false,
     match: 0,

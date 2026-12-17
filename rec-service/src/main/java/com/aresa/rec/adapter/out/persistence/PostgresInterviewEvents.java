@@ -47,6 +47,15 @@ public class PostgresInterviewEvents implements InterviewEvents {
     }
 
     @Override
+    public void recordApplicationUpdate(UUID applicationId, UUID senderId, ApplicationUpdate update, Instant now) {
+        jdbc.update("""
+                INSERT INTO interview_event (id, application_id, kind, dedupe_key, sender_user_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (application_id, kind, dedupe_key) DO NOTHING
+                """, UUID.randomUUID(), applicationId, update.name(), applicationId, senderId, Timestamp.from(now));
+    }
+
+    @Override
     public void recordSelection(UUID applicationId, UUID recruiterId, Instant now) {
         jdbc.update("""
                 INSERT INTO interview_event (id, application_id, kind, dedupe_key, sender_user_id, created_at)
@@ -187,11 +196,14 @@ public class PostgresInterviewEvents implements InterviewEvents {
     @Override
     public List<Event> pending(int limit, Instant now) {
         return jdbc.query("""
-                SELECT e.id, e.application_id, e.kind, e.rejection_reason, candidate.candidate_user_id,
+                SELECT e.id, e.application_id, e.kind, e.rejection_reason,
+                       CASE WHEN e.kind = 'APPLICATION_SUBMITTED' THEN j.created_by_user_id
+                            ELSE candidate.candidate_user_id END AS recipient_id,
                        a.job_snapshot ->> 'title' AS job_title, a.job_snapshot ->> 'companyName' AS company_name
                 FROM interview_event e
                 JOIN job_application a ON a.id = e.application_id
                 JOIN applicants candidate ON candidate.id = a.applicant_id
+                JOIN job j ON j.job_id = a.job_id
                 WHERE e.delivered_at IS NULL AND e.retry_at <= ?
                 ORDER BY e.retry_at, e.created_at, e.id
                 LIMIT ?
@@ -201,18 +213,28 @@ public class PostgresInterviewEvents implements InterviewEvents {
                     String title = switch (kind) {
                         case "INVITATION_SENT" -> "Thư mời phỏng vấn";
                         case "APPLICATION_REJECTED" -> "Hồ sơ đã được từ chối";
+                        case "APPLICATION_SUBMITTED" -> "Có hồ sơ ứng tuyển mới";
+                        case "APPLICATION_REVIEWING" -> "Hồ sơ của bạn đang được xem xét";
+                        case "APPLICATION_HIRED" -> "Bạn đã được tuyển";
                         default -> "Hồ sơ đã chuyển sang vòng phỏng vấn";
                     };
                     String type = switch (kind) {
                         case "INVITATION_SENT" -> "InterviewInvitationSent";
                         case "APPLICATION_REJECTED" -> "ApplicationRejected";
+                        case "APPLICATION_SUBMITTED" -> "ApplicationSubmitted";
+                        case "APPLICATION_REVIEWING" -> "ApplicationReviewing";
+                        case "APPLICATION_HIRED" -> "ApplicationHired";
                         default -> "InterviewSelected";
                     };
                     String jobTitle = row.getString("job_title");
                     String company = row.getString("company_name");
                     if (jobTitle != null && !jobTitle.isBlank()) title += " · " + jobTitle;
                     if (company != null && !company.isBlank()) title += " tại " + company;
-                    return new Event(id, row.getObject("candidate_user_id", UUID.class),
+                    if (title.length() > 500) {
+                    int end = Character.isHighSurrogate(title.charAt(498)) ? 498 : 499;
+                    title = title.substring(0, end) + "…";
+                }
+                return new Event(id, row.getObject("recipient_id", UUID.class),
                             "INVITATION_SENT".equals(kind) ? id : row.getObject("application_id", UUID.class),
                             type, title, row.getString("rejection_reason"));
                 }, Timestamp.from(now), limit);

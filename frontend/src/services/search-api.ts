@@ -6,6 +6,7 @@ export type SearchJob = {
   company: string;
   companyLogoFileId?: string | null;
   publishedAt?: string | null;
+  applicationDeadline?: string | null;
   location: string;
   salary: string;
   mode: string;

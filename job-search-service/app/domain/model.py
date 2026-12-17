@@ -24,6 +24,7 @@ class Job(BaseModel):
     company: str = Field(max_length=200)
     companyLogoFileId: str | None = Field(default=None, max_length=36)
     publishedAt: str | None = Field(default=None, max_length=40)
+    applicationDeadline: str | None = Field(default=None, max_length=40)
     location: str = Field(max_length=200)
     salary: str = Field(max_length=200)
     mode: str = Field(max_length=32)
@@ -42,14 +43,14 @@ class Job(BaseModel):
             raise ValueError("Job id cannot contain whitespace")
         return value
 
-    @field_validator("publishedAt")
+    @field_validator("publishedAt", "applicationDeadline")
     @classmethod
-    def validate_published_at(cls, value: str | None) -> str | None:
+    def validate_timestamp(cls, value: str | None) -> str | None:
         if value is None:
             return None
         time = datetime.fromisoformat(value)
         if time.tzinfo is None:
-            raise ValueError("Publication time must include a timezone")
+            raise ValueError("Job timestamps must include a timezone")
         return time.astimezone(timezone.utc).isoformat(timespec="microseconds")
 
     @field_validator("skills")

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Send } from "lucide-react";
 import { Avatar, Button } from "@/components/ui";
-import { messagingApi, type ChatMessage, type RecruitmentConversation } from "@/services/messaging-api";
+import { messagingApi, messagingReadEvent, type ChatMessage, type RecruitmentConversation } from "@/services/messaging-api";
 import { useRecruitmentSocket, type RecruitmentSocket } from "./use-recruitment-socket";
 import "./recruitment-inbox.css";
 
@@ -49,6 +49,8 @@ function Conversation({
   const { connected, connectionError, send: sendOverSocket, subscribe } = socket;
   const scroll = useRef<HTMLDivElement>(null);
   const flush = useRef<() => void>(() => {});
+  const [readThrough, setReadThrough] = useState(0);
+  const acknowledged = useRef(0);
   const latestId = messages.at(-1)?.id;
 
   useEffect(() => {
@@ -62,6 +64,7 @@ function Conversation({
       if (cursor === undefined) return;
       for (const seq of received) if (seq <= cursor) received.delete(seq);
       while (received.delete(cursor + 1)) cursor += 1;
+      setReadThrough(cursor);
     }
 
     async function refresh() {
@@ -150,6 +153,30 @@ function Conversation({
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [latestId]);
+
+  useEffect(() => {
+    const request = new AbortController();
+    let pending = false;
+    function markVisibleMessages() {
+      if (document.hidden || pending || readThrough <= acknowledged.current) return;
+      pending = true;
+      void messagingApi.markRead(thread.id, readThrough, request.signal).then(() => {
+        if (request.signal.aborted) return;
+        acknowledged.current = Math.max(acknowledged.current, readThrough);
+        window.dispatchEvent(new Event(messagingReadEvent));
+      }).catch(() => {
+        // The next visible refresh can retry without affecting the open chat.
+      }).finally(() => { pending = false; });
+    }
+    markVisibleMessages();
+    const timer = window.setInterval(markVisibleMessages, 5000);
+    document.addEventListener("visibilitychange", markVisibleMessages);
+    return () => {
+      request.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", markVisibleMessages);
+    };
+  }, [thread.id, readThrough]);
 
   async function loadOlder() {
     if (loadingOlder || !messages.length) return;
@@ -257,11 +284,15 @@ export default function RecruitmentInbox({ mode }: { mode?: string }) {
       }
     }
     const unsubscribe = subscribe((event) => {
-      if (event.type === "ready" || event.type === "inbox") void reload();
+      if (event.type === "ready" || event.type === "inbox" || event.type === "message") void reload();
     });
+    window.addEventListener(messagingReadEvent, reload);
+    const timer = window.setInterval(() => { if (!document.hidden) void reload(); }, 5000);
     void reload();
     return () => {
       unsubscribe();
+      window.removeEventListener(messagingReadEvent, reload);
+      window.clearInterval(timer);
       active?.abort();
     };
   }, [retry, subscribe]);
@@ -297,6 +328,11 @@ export default function RecruitmentInbox({ mode }: { mode?: string }) {
               <strong>{displayName(conversation)}</strong>
               <small>{conversationSubtitle(conversation)}</small>
             </span>
+            {!!conversation.unreadCount && (
+              <b className="message-unread-badge" aria-label={conversation.unreadCount + " tin nhắn chưa đọc"}>
+                {conversation.unreadCount}
+              </b>
+            )}
           </button>
         ))}
       </aside>

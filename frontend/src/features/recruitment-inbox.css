@@ -26,11 +26,11 @@
   background: var(--accent-tint);
 }
 
-.recruitment-chat .thread-item > span:last-child {
+.recruitment-chat .thread-item > span:nth-child(2) {
   min-width: 0;
 }
 
-.recruitment-chat .thread-item > span:last-child > * {
+.recruitment-chat .thread-item > span:nth-child(2) > * {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -106,3 +106,5 @@
     min-height: 44px;
   }
 }
+
+.recruitment-chat .thread-item .message-unread-badge { margin-left: auto; }

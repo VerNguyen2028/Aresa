@@ -16,5 +16,7 @@ public interface ParticipantStore {
 
     Optional<Participant> findByConversationIdAndAccountId(UUID conversationId, UUID accountId);
 
+    int advanceReadSequence(UUID conversationId, UUID accountId, long sequence);
+
     boolean existsByConversationIdAndAccountId(UUID conversationId, UUID accountId);
 }

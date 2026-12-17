@@ -16,11 +16,13 @@ public interface MessagingUseCase {
     Conversation openRecruitment(UUID recruiterId, Application application);
     Conversation openDirectoryChat(UUID senderId, UUID targetId, String token);
 
-    record InboxConversation(Conversation conversation, List<UUID> previousIds) {}
+    record InboxConversation(Conversation conversation, List<UUID> previousIds, long unreadCount) {}
 
     List<InboxConversation> recruitmentInbox(UUID accountId);
 
     List<UUID> recruitmentRecipients(UUID accountId, UUID conversationId);
+
+    void markRecruitmentRead(UUID accountId, UUID conversationId, long sequence);
 
     List<Message> recruitmentHistory(UUID accountId, UUID conversationId, Long afterSeq, Long beforeSeq);
 

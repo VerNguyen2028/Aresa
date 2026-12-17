@@ -121,6 +121,7 @@ class CatalogRepository:
                         "job": {"id": job_id, "title": value["title"], "company": organization["name"],
                                 "companyLogoFileId": _uuid(organization["logoFileId"]) if organization.get("logoFileId") else None,
                                 "publishedAt": value.get("publishedAt"),
+                                "applicationDeadline": value.get("applicationDeadline"),
                                 "location": value["location"] if value["location"] is not None else "",
                                 "salary": "", "mode": mode, "level": "",
                                 "skills": value["skills"], "description": description, "demo": False},

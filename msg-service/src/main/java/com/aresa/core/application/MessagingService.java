@@ -127,8 +127,12 @@ public class MessagingService implements MessagingUseCase {
         var aliases = conversations.findByMergedIntoIdIn(threads.stream().map(Conversation::getId).toList()).stream()
                 .collect(Collectors.groupingBy(Conversation::getMergedIntoId,
                         Collectors.mapping(Conversation::getId, Collectors.toList())));
-        return threads.stream().map(thread ->
-                new InboxConversation(thread, aliases.getOrDefault(thread.getId(), List.of()))).toList();
+        var readSequences = participants.findByAccountId(accountId).stream().collect(Collectors.toMap(
+                Participant::getConversationId, Participant::getLastReadSeq, Math::max));
+        return threads.stream().map(thread -> new InboxConversation(
+                thread, aliases.getOrDefault(thread.getId(), List.of()),
+                messages.countByConversationIdAndSequenceGreaterThanAndSenderIdNotAndRecalledFalse(
+                        thread.getId(), readSequences.getOrDefault(thread.getId(), 0L), accountId))).toList();
     }
 
     @Override
@@ -167,6 +171,16 @@ public class MessagingService implements MessagingUseCase {
         conversations.findRecruitmentByIdForUpdate(conversationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cuộc trò chuyện."));
         return sendMessage(senderId, conversationId, request);
+    }
+
+    @Override
+    @Transactional
+    public void markRecruitmentRead(UUID accountId, UUID conversationId, long sequence) {
+        var thread = requireRecruitmentParticipant(accountId, conversationId);
+        if (sequence <= 0 || !messages.existsByConversationIdAndSequence(thread.getId(), sequence)) {
+            throw new BadRequestException("Mốc đọc tin nhắn không hợp lệ.");
+        }
+        participants.advanceReadSequence(thread.getId(), accountId, sequence);
     }
 
     private Conversation requireRecruitmentParticipant(UUID accountId, UUID conversationId) {

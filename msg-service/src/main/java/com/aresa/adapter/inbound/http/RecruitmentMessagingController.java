@@ -14,6 +14,7 @@ import com.aresa.exception.ForbiddenException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,7 +59,7 @@ class RecruitmentMessagingController {
     Mono<List<InboxThread>> inbox(@AuthenticationPrincipal Jwt jwt) {
         UUID account = account(jwt);
         return Mono.fromCallable(() -> messaging.recruitmentInbox(account).stream()
-                .map(row -> InboxThread.forAccount(row.conversation(), account, row.previousIds())).toList()).subscribeOn(jpaScheduler);
+                .map(row -> InboxThread.forAccount(row.conversation(), account, row.previousIds(), row.unreadCount())).toList()).subscribeOn(jpaScheduler);
     }
 
     @PostMapping("/recruitment/conversations")
@@ -105,6 +106,16 @@ class RecruitmentMessagingController {
                 .subscribeOn(jpaScheduler);
     }
 
+    @PostMapping("/recruitment/conversations/{id}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    Mono<Void> read(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody ReadRequest request) {
+        UUID account = account(jwt);
+        return Mono.fromRunnable(() -> {
+            messaging.markRecruitmentRead(account, id, request.sequence());
+            hub.inboxChanged(List.of(account));
+        }).subscribeOn(jpaScheduler).then();
+    }
+
     @PostMapping("/recruitment/conversations/{id}/messages")
     @ResponseStatus(HttpStatus.CREATED)
     Mono<ChatMessage> send(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody TextRequest text) {
@@ -128,15 +139,17 @@ class RecruitmentMessagingController {
     record DirectoryRequest(@NotNull UUID targetId) {}
 
     record InboxThread(UUID id, UUID applicationId, String candidateName, String companyName, String jobTitle,
-                       String contactName, List<UUID> previousIds) {
-        static InboxThread forAccount(Conversation thread, UUID account, List<UUID> previousIds) {
+                       String contactName, List<UUID> previousIds, long unreadCount) {
+        static InboxThread forAccount(Conversation thread, UUID account, List<UUID> previousIds, long unreadCount) {
             boolean directory = "DIRECTORY".equals(thread.getType());
             String contactName = directory ? (account.equals(thread.getInitiatorId())
                     ? thread.getRecipientName() : thread.getInitiatorName()) : null;
             return new InboxThread(thread.getId(), thread.getApplicationId(), thread.getCandidateName(),
-                    thread.getCompanyName(), directory ? "Liên hệ qua mạng lưới" : thread.getJobTitle(), contactName, previousIds);
+                    thread.getCompanyName(), directory ? "Liên hệ qua mạng lưới" : thread.getJobTitle(), contactName, previousIds, unreadCount);
         }
     }
+
+    record ReadRequest(@Positive long sequence) {}
 
     record TextRequest(@NotNull UUID clientMessageId, @NotBlank @Size(max = 4000) String body) {}
 

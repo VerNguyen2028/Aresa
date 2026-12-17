@@ -111,7 +111,7 @@ async function proxy(request: NextRequest, context: Context) {
   if (requestSocketTicket && request.method !== "POST")
     return apiProblem(405, "Phương thức không được hỗ trợ.");
   if (service === "msg" && !requestSocketTicket && !openDirectoryChat) {
-    if (!/^recruitment\/conversations(?:\/[a-f0-9-]{36}\/messages)?$/i.test(path.join("/")))
+    if (!/^recruitment\/conversations(?:\/[a-f0-9-]{36}\/(?:messages|read))?$/i.test(path.join("/")))
       return apiProblem(404, "Không tìm thấy API trò chuyện.");
     if (request.method !== "GET" && request.method !== "POST")
       return apiProblem(405, "Phương thức không được hỗ trợ.");

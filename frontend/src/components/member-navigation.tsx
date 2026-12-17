@@ -12,10 +12,12 @@ export function MemberNavigation({
   items,
   pathname,
   hasUnreadNotifications,
+  unreadConversations,
 }: {
   items: NavigationItem[];
   pathname: string;
   hasUnreadNotifications: boolean;
+  unreadConversations: number;
 }) {
   const navigationRef = useRef<HTMLElement>(null);
   const [previewHref, setPreviewHref] = useState<string | null>(null);
@@ -120,6 +122,7 @@ export function MemberNavigation({
         >
           <span className="nav-icon">
             <Icon size={21} strokeWidth={2} aria-hidden="true" />
+            {href === "/messages" && unreadConversations > 0 && <b className="message-unread-badge nav-message-unread" aria-label={unreadConversations + " cuộc hội thoại chưa đọc"}>{unreadConversations}</b>}
             {href === "/notifications" && hasUnreadNotifications && <i />}
           </span>
           <span>{label}</span>

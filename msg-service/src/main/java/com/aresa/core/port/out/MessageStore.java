@@ -12,6 +12,11 @@ public interface MessageStore {
 
     Optional<Message> findById(UUID id);
 
+    long countByConversationIdAndSequenceGreaterThanAndSenderIdNotAndRecalledFalse(
+            UUID conversationId, long sequence, UUID senderId);
+
+    boolean existsByConversationIdAndSequence(UUID conversationId, long sequence);
+
     List<Message> findByConversationIdOrderBySequenceAsc(UUID conversationId);
 
     List<Message> findByConversationIdAndSequenceGreaterThanOrderBySequenceAsc(UUID conversationId, long seq);
