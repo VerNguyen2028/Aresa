@@ -80,6 +80,9 @@
             <basic name="title">
                 <column length="500" />
             </basic>
+            <basic name="reason">
+                <column length="2000" />
+            </basic>
             <basic name="status">
                 <column length="24" />
             </basic>

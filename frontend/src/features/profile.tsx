@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FileText, Upload, Download, Trash2 } from "lucide-react";
 import {
@@ -20,8 +20,12 @@ import {
 import { useApp } from "@/components/provider";
 import { service, validateFile } from "@/services/aresa-service";
 import { CandidateProfile } from "./candidate-profile";
+import { PasswordChange } from "./password-change";
 import { apiMode } from "@/services/backend-api";
 import { loadBackendProfile } from "@/services/backend-service";
+import { profileApi } from "@/services/profile-api";
+import { cvApi } from "@/services/cv-api";
+import { ResourceStatus, useOrgResource } from "./api-company";
 
 export default function Profile({ mode }: { mode?: string }) {
   if (!apiMode) return <ProfileScreen mode={mode} />;
@@ -61,7 +65,26 @@ function BackendProfile({ mode }: { mode?: string }) {
         }
       />
     );
-  return <ProfileScreen mode={mode} />;
+  const accountId = data.session?.accountId;
+  return accountId && mode !== "edit"
+    ? <BackendProfileOverview key={accountId} accountId={accountId} />
+    : <ProfileScreen mode={mode} />;
+}
+
+function BackendProfileOverview({ accountId }: { accountId: string }) {
+  const details = useOrgResource(useCallback(
+    (signal: AbortSignal) => profileApi.ownDetails(accountId, signal),
+    [accountId],
+  ));
+  const cvs = useOrgResource(cvApi.list);
+  return (
+    <>
+      <ResourceStatus {...details} />
+      {(!details.loading || details.value) && (
+        <CandidateProfile ownDetails={details.value} reloadOwnDetails={details.reload} cvLibrary={cvs} />
+      )}
+    </>
+  );
 }
 
 function ProfileScreen({ mode }: { mode?: string }) {
@@ -249,9 +272,11 @@ export function Settings() {
               <h3>Thông tin đăng nhập</h3>
               <p className="muted small space-top">{data.session?.email}</p>
             </div>
-            <ButtonLink variant="secondary" href="/reset-password">
-              Xem luồng đổi mật khẩu
-            </ButtonLink>
+            {apiMode && data.session?.email ? (
+              <PasswordChange key={data.session.email} email={data.session.email} />
+            ) : (
+              <ButtonLink variant="secondary" href="/reset-password">Đổi mật khẩu</ButtonLink>
+            )}
           </div>
         ) : tab === "Thông báo" ? (
           <>

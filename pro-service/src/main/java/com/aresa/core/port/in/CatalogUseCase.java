@@ -20,6 +20,10 @@ public interface CatalogUseCase {
 
     Education addEducation(Education e);
 
+    Education updateEducation(UUID ownerId, UUID id, Education values);
+
+    void removeEducation(UUID ownerId, UUID id);
+
     Certificate addCertificate(Certificate c);
 
     List<Certificate> listCertificates(UUID ownerId);

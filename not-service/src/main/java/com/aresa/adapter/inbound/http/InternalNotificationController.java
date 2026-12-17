@@ -43,7 +43,7 @@ public class InternalNotificationController {
         authorize(credential);
         String channel = request.channel() == null ? "INAPP" : request.channel();
         return ApiResponse.ok(service.ingest(request.eventId(), request.eventType(), request.recipientId(),
-                channel, "v1", request.eventType(), request.resourceId(), request.title()));
+                channel, "v1", request.eventType(), request.resourceId(), request.title(), request.reason()));
     }
 
     private void authorize(String credential) {
@@ -56,7 +56,7 @@ public class InternalNotificationController {
     public record IngestEvent(@NotNull UUID eventId, @NotNull UUID recipientId,
                               @NotBlank @Size(max = 64) String eventType, UUID resourceId,
                               @Pattern(regexp = "INAPP|EMAIL") String channel,
-                              @NotBlank @Size(max = 500) String title) {}
+                              @NotBlank @Size(max = 500) String title, @Size(max = 2000) String reason) {}
 
     public record SecurityDelivery(@NotNull UUID eventId, @NotNull UUID recipientId,
                                    @Pattern(regexp = "INAPP|EMAIL") String channel,

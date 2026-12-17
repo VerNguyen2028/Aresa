@@ -3,6 +3,11 @@ server:
   forward-headers-strategy: none
   max-http-request-header-size: 16KB
 spring:
+  mail:
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   config:
     import: optional:file:./.env[.properties]
   application:

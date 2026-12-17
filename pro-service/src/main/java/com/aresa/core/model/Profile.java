@@ -22,6 +22,8 @@ public class Profile {
 
     private String location;
 
+    private String about;
+
     private String contactEmail;
 
     private UUID avatarFileId;

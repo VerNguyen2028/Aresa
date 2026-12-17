@@ -38,6 +38,7 @@ public class AuthService {
     private static final int MAX_STATE_LENGTH = 256;
     private static final int MAX_CODE_LENGTH = 4096;
     private static final String ADMIN_ENTRY = "app:admin";
+    private static final String PASSWORD_CHANGE = "app:password:";
     private static final String COMPANY_LOGIN = "app:company-login";
     private static final String COMPANY_REGISTRATION = "app:company-registration";
     private static final String REGISTER_MEMBER_AFTER_LOGOUT = "aresa-register-member";
@@ -100,20 +101,32 @@ public class AuthService {
     }
 
     public LoginStart startGoogleLogin(String entry) {
+        return startLogin(entry, null);
+    }
+
+    LoginStart startPasswordChange(String accountId) {
+        return startLogin("password", accountId);
+    }
+
+    private LoginStart startLogin(String entry, String passwordAccount) {
         URI callback = callbackUri();
         boolean hostedLocally = isLocalHostedLogin();
         boolean register = hostedLocally && ("register".equals(entry) || "company".equals(entry));
         boolean admin = hostedLocally && "admin".equals(entry);
+        boolean forgot = "forgot".equals(entry);
+        boolean verifyEmail = "verify-email".equals(entry);
 
         String state = CryptoSupport.randomToken();
         String verifier = CryptoSupport.randomToken(); // 32 random bytes -> 43 base64url chars (RFC 7636)
         String nonce = CryptoSupport.randomToken();
         String binding = CryptoSupport.randomToken();
         String challenge = CryptoSupport.s256CodeChallenge(verifier);
-        String alias = !hostedLocally || usesGoogle(entry) ? googleAlias() : null;
-        Duration ttl = props.duration("oidc-transaction-ttl", Duration.ofMinutes(5));
+        String alias = passwordAccount == null && !forgot && !verifyEmail && (!hostedLocally || usesGoogle(entry)) ? googleAlias() : null;
+        Duration ttl = forgot || verifyEmail
+                ? props.duration("oidc-email-transaction-ttl", Duration.ofMinutes(30))
+                : props.duration("oidc-transaction-ttl", Duration.ofMinutes(5));
 
-        String transactionEntry = switch (entry) {
+        String transactionEntry = passwordAccount != null ? PASSWORD_CHANGE + passwordAccount : switch (entry) {
             case "google-register" -> GOOGLE_REGISTER;
             case "google-company-register" -> GOOGLE_COMPANY_REGISTER;
             case "company-login" -> hostedLocally ? COMPANY_LOGIN : GOOGLE_LOGIN;
@@ -125,9 +138,16 @@ public class AuthService {
                 CryptoSupport.sha256(nonce), verifier, callback.toString(), transactionEntry, ttl);
 
         URI location = provider.authorizationUri(callback.toString(), state, nonce, challenge, alias,
-                hostedLocally && !register);
-        if (register) {
+                hostedLocally && !register && !forgot && !verifyEmail && passwordAccount == null);
+        if (passwordAccount != null) {
+            location = UriComponentsBuilder.fromUri(location).queryParam("kc_action", "UPDATE_PASSWORD").build(true).toUri();
+        } else if (register) {
             location = UriComponentsBuilder.fromUri(location).queryParam("prompt", "create").build(true).toUri();
+        } else if (forgot) {
+            location = URI.create(location.toASCIIString().replace(
+                    "/protocol/openid-connect/auth?", "/protocol/openid-connect/forgot-credentials?"));
+        } else if (verifyEmail) {
+            location = UriComponentsBuilder.fromUri(location).queryParam("kc_action", "VERIFY_EMAIL").build(true).toUri();
         }
         log.info("OIDC login transaction {} started", tx.id());
         return new LoginStart(location, cookies.transactionCookie(state, binding, ttl, callbackPath(callback)));
@@ -209,6 +229,12 @@ public class AuthService {
             IdentityProvider.Tokens kcTokens = exchange(request.code(), tx);
             IdentityProvider.Identity identity = kcTokens.identity();
 
+            boolean passwordChange = entry != null && entry.startsWith(PASSWORD_CHANGE);
+            if (passwordChange && accounts.findByIdentity(identity.issuer(), identity.subject())
+                    .filter(account -> (PASSWORD_CHANGE + account.id()).equals(tx.providerAlias())).isEmpty()) {
+                throw new AuthFlowException(AuthError.AUTH_ACCOUNT_DISABLED, "password action account mismatch");
+            }
+
             boolean admin = ADMIN_ENTRY.equals(entry);
             boolean company = COMPANY_REGISTRATION.equals(entry) || GOOGLE_COMPANY_REGISTER.equals(entry);
             if (admin && identity.providerAlias() != null) {
@@ -218,10 +244,11 @@ public class AuthService {
             if (admin && !provisioned.roles().contains("ADMIN")) {
                 throw new AuthFlowException(AuthError.AUTH_ACCOUNT_DISABLED, "admin role required");
             }
+            if (passwordChange) sessions.revokeAll(provisioned.account().id());
             out.add(issueSession(provisioned, kcTokens, request));
 
             log.info("OIDC login transaction {} completed for account {}", txId, provisioned.account().id());
-            URI destination = admin ? frontend.resolve("/admin")
+            URI destination = passwordChange ? frontend.resolve("/settings") : admin ? frontend.resolve("/admin")
                     : company && provisioned.roles().contains("COMPANY") ? frontend.resolve("/company/settings") : frontend;
             return new CallbackResult(destination, out, null);
         } catch (AuthFlowException e) {

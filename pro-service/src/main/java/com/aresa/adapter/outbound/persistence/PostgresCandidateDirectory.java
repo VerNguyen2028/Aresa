@@ -17,7 +17,9 @@ class PostgresCandidateDirectory implements CandidateDirectory {
                    case when coalesce(headline_visibility.level, 'PUBLIC') = 'PUBLIC' then p.headline end as headline,
                    case when coalesce(location_visibility.level, 'PUBLIC') = 'PUBLIC' then p.location end as location,
                    d.featured,
-                   work.company_text, work.description,
+                   work.company_text,
+                   case when coalesce(about_visibility.level, 'PUBLIC') = 'PUBLIC'
+                        then p.about end as summary,
                    array(select s.name from skills s where s.account_id = p.account_id order by s.sort_order, s.id) as skills
             from candidate_directory d
             join profiles p on p.account_id = d.account_id
@@ -25,8 +27,10 @@ class PostgresCandidateDirectory implements CandidateDirectory {
                 and headline_visibility.field_name = 'headline'
             left join field_visibility location_visibility on location_visibility.account_id = p.account_id
                 and location_visibility.field_name = 'location'
+            left join field_visibility about_visibility on about_visibility.account_id = p.account_id
+                and about_visibility.field_name = 'about'
             left join lateral (
-                select e.company_text, e.description
+                select e.company_text
                 from experiences e
                 where e.account_id = p.account_id and e.is_current
                 order by e.start_date desc, e.id
@@ -86,7 +90,7 @@ class PostgresCandidateDirectory implements CandidateDirectory {
     private static Candidate candidate(ResultSet rs) throws SQLException {
         return new Candidate(rs.getObject("account_id", UUID.class), rs.getString("display_name"),
                 rs.getString("headline"), rs.getString("location"), rs.getString("company_text"),
-                rs.getString("description"), List.of((String[]) rs.getArray("skills").getArray()),
+                rs.getString("summary"), List.of((String[]) rs.getArray("skills").getArray()),
                 rs.getBoolean("featured"));
     }
 }

@@ -15,6 +15,7 @@ public class ProfileDto {
     private String displayName;
     private String headline;
     private String location;
+    private String about;
     private Long version;
     private String contactEmail;
     private UUID avatarFileId;

@@ -20,6 +20,7 @@ export type InboxNotice = {
   resourceId: string | null;
   type: string;
   title: string;
+  reason?: string | null;
   createdAt: string;
   readAt: string | null;
 };

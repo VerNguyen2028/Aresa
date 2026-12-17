@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Download, Eye } from "lucide-react";
 import { AdminIdentity, AdminStatus } from "@/components/admin-display";
 import { useApp } from "@/components/provider";
@@ -43,13 +43,13 @@ const companyStatuses = {
   UNVERIFIED: "Chưa xác minh",
   PENDING: "Đang chờ xét duyệt",
   VERIFIED: "Đã xác minh",
-  REJECTED: "Cần bổ sung",
+  REJECTED: "Đã từ chối xác minh",
   DEACTIVATED: "Đã ngừng hoạt động",
 };
 const verificationStatuses = {
   PENDING: "Đang chờ xét duyệt",
   APPROVED: "Đã được duyệt",
-  REJECTED: "Cần bổ sung",
+  REJECTED: "Đã từ chối",
 };
 const errorText = (error: unknown) =>
   error instanceof Error
@@ -149,7 +149,8 @@ export function useManagedCompany() {
   const params = useSearchParams();
   const requested = params.get("companyId") ?? params.get("id") ?? "";
   const [page, setPage] = useState(0);
-  const [chosen, setChosen] = useState(requested);
+  const [selection, setSelection] = useState({ requested, chosen: requested });
+  const chosen = selection.requested === requested ? selection.chosen : requested;
   const load = useCallback(
     async (signal: AbortSignal) => {
       const list = await orgApi.managed(page, signal);
@@ -160,7 +161,8 @@ export function useManagedCompany() {
     [page, chosen],
   );
   const resource = useOrgResource(load);
-  return { ...resource, page, setPage, choose: setChosen };
+  const choose = (id: string) => setSelection({ requested, chosen: id });
+  return { ...resource, page, setPage, choose };
 }
 
 export function ManagedPicker({
@@ -464,8 +466,8 @@ function CompanyEditor({
     <Card>
       <form onSubmit={save} className="stack">
         <h2>{record ? "Thông tin doanh nghiệp" : "Tạo trang doanh nghiệp"}</h2>
-        {signupDraft && (
-          <p>Kiểm tra thông tin đã nhập, sau đó chọn Tạo doanh nghiệp để lưu hồ sơ.</p>
+        {!record && (
+          <p>Kiểm tra thông tin trang. Bước tiếp theo là nhập mã số thuế, tải giấy đăng ký và gửi hồ sơ xét duyệt.</p>
         )}
         {blocked && (
           <p role="status">
@@ -565,7 +567,7 @@ function CompanyEditor({
               ? "Đang lưu…"
               : record
                 ? "Lưu thay đổi"
-                : "Tạo doanh nghiệp"}
+                : "Lưu và tiếp tục xác minh"}
           </Button>
         </FormActions>
         {record && record.company.status !== "DEACTIVATED" && (
@@ -640,6 +642,7 @@ function CompanyEditor({
 
 function CompanyManaged({ mode }: { mode?: string }) {
   const params = useSearchParams();
+  const router = useRouter();
   const { data } = useApp();
   const state = useManagedCompany();
   const [creating, setCreating] = useState(false);
@@ -666,8 +669,7 @@ function CompanyManaged({ mode }: { mode?: string }) {
               signupEmail={!record && data.session?.role === "company" ? data.session.email : undefined}
               onSaved={(result) => {
                 setCreating(false);
-                state.choose(result.company.companyId);
-                state.reload();
+                router.push(`/company/verification?companyId=${encodeURIComponent(result.company.companyId)}`);
               }}
               onCancel={record ? () => setCreating(false) : undefined}
             />
@@ -695,12 +697,11 @@ function CompanyManaged({ mode }: { mode?: string }) {
                 >
                   Thông tin xác minh
                 </ButtonLink>
-                <ButtonLink
-                  href={`/company/jobs?companyId=${record.company.companyId}`}
-                  variant="secondary"
-                >
-                  Quản lý tuyển dụng
-                </ButtonLink>
+                {record.company.canRecruit && (
+                  <ButtonLink href={`/company/jobs?companyId=${record.company.companyId}`} variant="secondary">
+                    Quản lý tuyển dụng
+                  </ButtonLink>
+                )}
               </div>
             </>
           )}
@@ -963,25 +964,24 @@ function VerificationForm({
                   Kết quả hồ sơ gần nhất · {verificationStatuses[request.status]} · Gửi lúc{" "}
                   {displayDate(request.submittedAt)}
                 </p>
+                {request.decisionReason && (
+                  <div className="notice-box">
+                    <strong>{request.status === "REJECTED" ? "Lý do từ chối xác minh" : "Phản hồi của quản trị viên"}</strong>
+                    <p className="pre-line" style={{ overflowWrap: "anywhere" }}>{request.decisionReason}</p>
+                  </div>
+                )}
                 <VerificationInfoDetails
                   info={
                     request.businessInfo as Partial<CompanyVerificationInfo>
                   }
                 />
                 <VerificationDocuments companyId={record.company.companyId} evidence={request.evidence} />
-                {request.decisionReason && (
-                  <div>
-                    <strong>Phản hồi của quản trị viên</strong>
-                    <p className="pre-line">{request.decisionReason}</p>
-                  </div>
-                )}
               </>
             )}
             {record.company.canRecruit ? (
               <>
                 <p>
-                  Doanh nghiệp đã được duyệt và có thể sử dụng công cụ tuyển
-                  dụng.
+                  Doanh nghiệp đã được duyệt và có thể sử dụng các chức năng nghiệp vụ.
                 </p>
                 <ButtonLink
                   href={`/company/jobs?companyId=${record.company.companyId}`}
@@ -1006,8 +1006,7 @@ function VerificationForm({
                   onChange={(event) => setDocument(event.target.files?.[0])}
                 />
                 <p className="muted small">
-                  Hồ sơ được gửi đến quản trị viên xét duyệt. Gửi hồ sơ không tự
-                  mở quyền tuyển dụng.
+                  Các chức năng nghiệp vụ sẽ mở sau khi quản trị viên phê duyệt hồ sơ.
                 </p>
                 {error && <p role="alert">{error}</p>}
                 <FormActions>
@@ -1099,13 +1098,14 @@ function VerificationReview({
   const state = useOrgResource(load);
   const [reason, setReason] = useState("");
   const [viewedDocument, setViewedDocument] = useState<string>();
+  const [rejecting, setRejecting] = useState(false);
   const [documentChecked, setDocumentChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [stale, setStale] = useState(false);
   const [error, setError] = useState("");
   async function decide(approved: boolean) {
     const review = state.value;
-    if (saving || !review?.request || (approved ? !viewedDocument || !documentChecked : !reason.trim())) return;
+    if (saving || stale || !review?.request || (approved ? !viewedDocument || !documentChecked : !reason.trim())) return;
     setSaving(true);
     setError("");
     try {
@@ -1113,13 +1113,13 @@ function VerificationReview({
         companyVersion: review.company.version,
         verificationVersion: review.request.version,
         approved,
-        reason: reason.trim(),
+        reason: approved ? "" : reason.trim(),
         reviewedDocumentId: approved ? viewedDocument : undefined,
       });
       toast(
         approved
           ? "Đã duyệt xác minh doanh nghiệp."
-          : "Đã gửi yêu cầu bổ sung.",
+          : "Đã từ chối xác minh doanh nghiệp.",
       );
       onDecided();
     } catch (failure) {
@@ -1164,42 +1164,66 @@ function VerificationReview({
               <VerificationDocuments key={documentId(state.value.request.evidence)} companyId={id} evidence={state.value.request.evidence} onViewed={setViewedDocument} />
               {state.value.request.status === "PENDING" &&
               state.value.company.company.status === "PENDING" ? (
-                <>
-                  <TextArea
-                    label="Lý do xét duyệt"
-                    value={reason}
-                    onChange={(event) => setReason(event.target.value)}
-                    maxLength={2000}
-                    disabled={saving}
-                  />
-                  <label className="row">
-                    <input type="checkbox" disabled={!viewedDocument || saving}
-                      checked={documentChecked} onChange={(event) => setDocumentChecked(event.target.checked)} />
-                    Đã đối chiếu giấy tờ với thông tin doanh nghiệp
-                  </label>
-                  <FormActions>
-                    <Button
-                      variant="secondary"
-                      onClick={() => decide(false)}
-                      disabled={saving || stale || !reason.trim()}
-                    >
-                      Yêu cầu bổ sung
-                    </Button>
-                    <Button onClick={() => decide(true)} disabled={saving || stale || !viewedDocument || !documentChecked}>
-                      Phê duyệt doanh nghiệp
-                    </Button>
-                  </FormActions>
-                </>
+                rejecting ? (
+                  <>
+                    <TextArea
+                      label="Lý do từ chối xác minh"
+                      placeholder="Nêu rõ lý do để doanh nghiệp có thể chỉnh sửa và gửi lại hồ sơ."
+                      value={reason}
+                      onChange={(event) => setReason(event.target.value)}
+                      maxLength={2000}
+                      required
+                      autoFocus
+                      disabled={saving || stale}
+                    />
+                    <p className="muted">Doanh nghiệp sẽ nhận được lý do này trong mục Thông báo.</p>
+                    <FormActions>
+                      <Button variant="secondary" disabled={saving} onClick={() => {
+                        setRejecting(false);
+                        setReason("");
+                        if (!stale) setError("");
+                      }}>Hủy</Button>
+                      <Button variant="danger" onClick={() => decide(false)} disabled={saving || stale || !reason.trim()}>
+                        {saving ? "Đang xử lý…" : "Xác nhận từ chối"}
+                      </Button>
+                    </FormActions>
+                  </>
+                ) : (
+                  <>
+                    <label className="row">
+                      <input type="checkbox" disabled={!viewedDocument || saving}
+                        checked={documentChecked} onChange={(event) => setDocumentChecked(event.target.checked)} />
+                      Đã đối chiếu giấy tờ với thông tin doanh nghiệp
+                    </label>
+                    <FormActions>
+                      <Button variant="danger" onClick={() => {
+                        setRejecting(true);
+                        setError("");
+                      }} disabled={saving || stale}>
+                        Từ chối xác minh
+                      </Button>
+                      <Button onClick={() => decide(true)} disabled={saving || stale || !viewedDocument || !documentChecked}>
+                        Phê duyệt doanh nghiệp
+                      </Button>
+                    </FormActions>
+                  </>
+                )
               ) : (
                 <div>
                   {state.value.request.reviewedAt && <p>Xét duyệt lúc {displayDate(state.value.request.reviewedAt)}</p>}
-                  {state.value.request.decisionReason && <p className="pre-line">{state.value.request.decisionReason}</p>}
+                  {state.value.request.decisionReason && (
+                    <>
+                      <strong>{state.value.request.status === "REJECTED" ? "Lý do từ chối xác minh" : "Lý do xét duyệt"}</strong>
+                      <p className="pre-line" style={{ overflowWrap: "anywhere" }}>{state.value.request.decisionReason}</p>
+                    </>
+                  )}
                 </div>
               )}
               {error && <p role="alert">{error}</p>}
               {stale && <Button variant="secondary" onClick={() => {
                 setViewedDocument(undefined);
                 setDocumentChecked(false);
+                setRejecting(false);
                 setReason("");
                 setStale(false);
                 setError("");
@@ -1260,7 +1284,7 @@ function OrganizationQueue() {
         >
           <option value="PENDING">Chờ xét duyệt</option>
           <option value="APPROVED">Đã duyệt</option>
-          <option value="REJECTED">Cần bổ sung</option>
+          <option value="REJECTED">Đã từ chối</option>
         </select>
       </label>
       <ResourceStatus {...state} />

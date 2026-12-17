@@ -68,6 +68,11 @@ async function proxy(request: NextRequest, context: Context) {
     return apiProblem(400, "Đường dẫn API không hợp lệ.");
   if (service === "search" && request.method !== "GET")
     return apiProblem(405, "Tìm kiếm chỉ hỗ trợ đọc dữ liệu.");
+  const profileCatalogCollection = service === "pro" &&
+    /^me\/(experiences|education|skills)$/.test(path.join("/"));
+  const profileCatalogEntry = service === "pro" &&
+    new RegExp(`^me/(experiences|education|skills)/${accountPath}$`, "i").test(path.join("/"));
+  const ownProfileCatalog = profileCatalogCollection || profileCatalogEntry;
   if (service === "gov") {
     const endpoint = path.join("/");
     const allowed = request.method === "GET"
@@ -79,9 +84,12 @@ async function proxy(request: NextRequest, context: Context) {
   if (service === "pro") {
     const profile = path.join("/") === "me/profile";
     const directory = candidatePath.test(path.join("/"));
-    if (!profile && !directory)
+    if (!profile && !directory && !ownProfileCatalog)
       return apiProblem(404, "Không tìm thấy API hồ sơ.");
-    if (request.method !== "GET" && !(profile && request.method === "PATCH"))
+    const methods = profile ? ["GET", "PATCH"] : directory ? ["GET"]
+      : profileCatalogCollection ? ["GET", "POST"]
+      : path[1] === "skills" ? ["DELETE"] : ["PUT", "DELETE"];
+    if (!methods.includes(request.method))
       return apiProblem(405, "Phương thức không được hỗ trợ.");
   }
   if (service === "net") {
@@ -204,21 +212,43 @@ async function proxy(request: NextRequest, context: Context) {
     if (key) headers.set("Idempotency-Key", key);
   }
   try {
-    if (token && service !== "gov" && (jobRead || requestSocketTicket || service === "net" || process.env.IAM_AUTH_MODE === "oidc")) {
+    const needsAccountId = service === "net" || ownProfileCatalog;
+    if (token && service !== "gov" && (jobRead || service === "msg" || needsAccountId || process.env.IAM_AUTH_MODE === "oidc")) {
       const session = await iamSession(token);
-      const networkUser = service === "net" && session.ok
+      const account = (needsAccountId || service === "msg") && session.ok
         ? JSON.parse(await readLimitedText(session, 32768))
         : null;
-      if (!networkUser && session.body && !session.bodyUsed) await session.body.cancel();
+      if (!account && session.body && !session.bodyUsed) await session.body.cancel();
       if (session.status === 401 || session.status === 403)
         return apiProblem(401, "Phiên đăng nhập đã hết hiệu lực.");
       if (!session.ok)
         return apiProblem(503, "Không thể xác minh phiên đăng nhập với IAM.");
-      if (service === "net") {
-        const id = networkUser?.accountId ?? networkUser?.id;
+      if (needsAccountId) {
+        const id = account?.accountId ?? account?.id;
         if (typeof id !== "string" || !accountPattern.test(id))
           return apiProblem(401, "Không xác định được tài khoản.");
-        headers.set("X-User-Id", id);
+        headers.set(ownProfileCatalog ? "X-Account-Id" : "X-User-Id", id);
+      }
+      if (service === "msg" && Array.isArray(account?.roles) &&
+          account.roles.some((role: unknown) => typeof role === "string" &&
+            ["company", "employer"].includes(role.toLowerCase()))) {
+        const url = upstreamUrl(config.org, "/api/v1/companies/managed/list");
+        url.searchParams.set("size", "50");
+        for (let page = 0; ; page++) {
+          url.searchParams.set("page", String(page));
+          const managed = await fetch(url, {
+            headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+            redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000),
+          });
+          if (!managed.ok) {
+            await managed.body?.cancel();
+            return apiProblem(503, "Chưa kiểm tra được quyền doanh nghiệp.");
+          }
+          const result = JSON.parse(await readLimitedText(managed, 262144));
+          if (result.items.some((entry: { company: { canRecruit: boolean } }) => entry.company.canRecruit)) break;
+          if (page + 1 >= result.totalPages)
+            return apiProblem(403, "Doanh nghiệp cần được phê duyệt trước khi sử dụng hộp thư.");
+        }
       }
     }
     const url = upstreamUrl(

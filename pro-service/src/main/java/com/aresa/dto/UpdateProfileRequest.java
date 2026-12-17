@@ -17,6 +17,9 @@ public class UpdateProfileRequest {
     @Size(max = 255)
     private String location;
 
+    @Size(max = 2000)
+    private String about;
+
     @Size(max = 255)
     private String contactEmail;
 

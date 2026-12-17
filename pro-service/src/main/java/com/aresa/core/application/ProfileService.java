@@ -56,6 +56,7 @@ public class ProfileService implements ProfileUseCase {
         dto.setDisplayName(p.getDisplayName());
         dto.setHeadline(allowed(vis, "headline", self, isConnection) ? p.getHeadline() : null);
         dto.setLocation(allowed(vis, "location", self, isConnection) ? p.getLocation() : null);
+        dto.setAbout(allowed(vis, "about", self, isConnection) ? p.getAbout() : null);
         if (self) dto.setVersion(p.getVersion());
         // Contact chỉ kết nối cấp 1 hoặc public (BR-PRO-01)
         dto.setContactEmail(allowed(vis, "contactEmail", self, isConnection) ? p.getContactEmail() : null);
@@ -97,6 +98,10 @@ public class ProfileService implements ProfileUseCase {
         p.setDisplayName(req.getDisplayName().strip());
         p.setHeadline(req.getHeadline());
         p.setLocation(req.getLocation());
+        if (req.getAbout() != null) {
+            String about = req.getAbout().strip();
+            p.setAbout(about.isEmpty() ? null : about);
+        }
         profiles.saveAndFlush(p);
         return viewProfile(ownerId, ownerId, true);
     }

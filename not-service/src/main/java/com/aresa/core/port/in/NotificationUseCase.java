@@ -12,6 +12,9 @@ public interface NotificationUseCase {
     Notification ingest(UUID eventId, String eventType, UUID recipientId,
             String channel, String templateVersion, String type, UUID resourceId, String title);
 
+    Notification ingest(UUID eventId, String eventType, UUID recipientId,
+            String channel, String templateVersion, String type, UUID resourceId, String title, String reason);
+
     List<Notification> inbox(UUID ownerId);
 
     Notification markRead(UUID ownerId, UUID id);

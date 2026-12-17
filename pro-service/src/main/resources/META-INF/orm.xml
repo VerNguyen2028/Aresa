@@ -217,6 +217,9 @@
             <basic name="contactEmail">
                 <column name="contact_email" length="255" />
             </basic>
+            <basic name="about">
+                <column length="2000" />
+            </basic>
             <basic name="avatarFileId">
                 <column name="avatar_file_id" />
             </basic>

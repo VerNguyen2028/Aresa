@@ -46,6 +46,9 @@ public class CatalogService implements CatalogUseCase {
         if (name == null || name.isBlank()) {
             throw new BadRequestException("Ten ky nang khong duoc de trong");
         }
+        if (name.strip().length() > 255) {
+            throw new BadRequestException("Tên kỹ năng tối đa 255 ký tự.");
+        }
         String norm = name.trim().toLowerCase();
         if (skills.existsByAccountIdAndNameNorm(ownerId, norm)) {
             throw new ConflictException("Ky nang da ton tai");
@@ -78,13 +81,43 @@ public class CatalogService implements CatalogUseCase {
     @Transactional
     @Override
     public Education addEducation(Education e) {
+        validateEducation(e);
+        return educations.save(e);
+    }
+
+    @Transactional
+    @Override
+    public Education updateEducation(UUID ownerId, UUID id, Education values) {
+        validateEducation(values);
+        Education existing = ownEducation(ownerId, id);
+        existing.setSchoolText(values.getSchoolText());
+        if (values.getOrganizationId() != null) existing.setOrganizationId(values.getOrganizationId());
+        existing.setDegree(values.getDegree());
+        existing.setMajor(values.getMajor());
+        existing.setStartYear(values.getStartYear());
+        existing.setEndYear(values.getEndYear());
+        existing.setDescription(values.getDescription());
+        return educations.save(existing);
+    }
+
+    @Transactional
+    @Override
+    public void removeEducation(UUID ownerId, UUID id) {
+        educations.delete(ownEducation(ownerId, id));
+    }
+
+    private Education ownEducation(UUID ownerId, UUID id) {
+        return educations.findByIdAndAccountId(id, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mục học vấn."));
+    }
+
+    private void validateEducation(Education e) {
         if (e.getDescription() != null && e.getDescription().length() > 3000) {
             throw new BadRequestException("Mo ta hoc van toi da 3000 ky tu");
         }
         if (e.getStartYear() != null && e.getEndYear() != null && e.getEndYear() < e.getStartYear()) {
             throw new BadRequestException("Nam ket thuc phai sau nam bat dau");
         }
-        return educations.save(e);
     }
 
     // ---- Certificates: URL sai là warning vẫn cho lưu (SRS), tên ≤200 ----

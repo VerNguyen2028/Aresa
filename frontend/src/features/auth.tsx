@@ -159,7 +159,9 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
     register: ["Bắt đầu hành trình mới", "Một hồ sơ, nhiều kết nối và cơ hội."],
     verify: [
       "Xác minh email",
-      "Hoàn tất bước xác minh để hồ sơ đáng tin cậy hơn.",
+      apiMode
+        ? "Nhận liên kết xác minh tại địa chỉ email của tài khoản Aresa."
+        : "Hoàn tất bước xác minh để hồ sơ đáng tin cậy hơn.",
     ],
     forgot: ["Quên mật khẩu?", "Nhập email để khôi phục tài khoản."],
     reset: ["Đặt lại mật khẩu", "Chọn mật khẩu mới có ít nhất 8 ký tự."],
@@ -207,11 +209,7 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                 )
               : withReturnTo("/verify-email", registrationReturnTo),
         );
-    } else if (mode === "verify") {
-      if (apiMode) {
-        toast("Xác minh email chưa có API trong ba service này.", true);
-        return;
-      }
+    } else if (mode === "verify" && !apiMode) {
       if (code !== "123456") {
         toast("Mã xác minh không hợp lệ.", true);
         return;
@@ -405,6 +403,20 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
                   : "Tiếp tục với Google"}
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
+              {mode === "login" && (
+                <Link href="/forgot-password">Quên mật khẩu?</Link>
+              )}
+            </div>
+          ) : mode === "verify" && apiMode ? (
+            <div className="stack bluebird-service-note">
+              {data.settings.verified ? (
+                <p role="status">Email của bạn đã được xác minh.</p>
+              ) : (
+                <a className="btn btn-primary full" href="/api/auth/iam/google?entry=verify-email">
+                  Gửi liên kết xác minh
+                  <ArrowRight size={17} aria-hidden="true" />
+                </a>
+              )}
             </div>
           ) : sent ? (
             <div className="stack bluebird-service-note" role="status">
@@ -507,9 +519,6 @@ export default function Auth({ mode = "login" }: { mode?: string }) {
               )}
               {mode === "verify" && (
                 <>
-                  <div className="notice-box">
-                    Dịch vụ gửi mã xác minh email chưa được kết nối.
-                  </div>
                   <AuthInput
                     icon={Mail}
                     label="Mã xác minh"

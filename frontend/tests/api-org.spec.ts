@@ -288,12 +288,19 @@ test("ORG administrator reviews both versions before deciding", async ({
   );
   await expect(dialog.locator("pre")).toHaveCount(0);
   await expect(dialog).toContainText(fileId);
-  await page
-    .getByLabel("Lý do xét duyệt", { exact: true })
-    .fill("Cần tài liệu rõ thông tin đăng ký.");
-  await page
-    .getByRole("button", { name: "Yêu cầu bổ sung", exact: true })
-    .click();
+  const reason = dialog.getByLabel("Lý do từ chối xác minh", { exact: true });
+  const reject = dialog.getByRole("button", { name: "Từ chối xác minh", exact: true });
+  const confirm = dialog.getByRole("button", { name: "Xác nhận từ chối", exact: true });
+  await expect(reason).toBeHidden();
+  await reject.click();
+  await reason.fill("   ");
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("button", { name: "Hủy", exact: true }).click();
+  await expect(reason).toBeHidden();
+  await reject.click();
+  await expect(reason).toHaveValue("");
+  await reason.fill("Cần tài liệu rõ thông tin đăng ký.");
+  await confirm.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(decision).toEqual({
     companyVersion: 12,

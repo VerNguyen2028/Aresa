@@ -4,6 +4,7 @@ import com.aresa.org.application.port.in.CompanyUseCases;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
 import com.aresa.org.application.port.out.VerificationDocuments;
+import com.aresa.org.application.port.out.VerificationNotices;
 import com.aresa.org.application.dto.VerificationDocument;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -38,11 +39,14 @@ public class CompanyService implements CompanyUseCases {
     private final VerificationRequests verifications;
 
     private final VerificationDocuments documents;
+    private final VerificationNotices notices;
 
-    public CompanyService(CompanyPages companies, VerificationRequests verifications, VerificationDocuments documents) {
+    public CompanyService(CompanyPages companies, VerificationRequests verifications,
+                          VerificationDocuments documents, VerificationNotices notices) {
         this.companies = companies;
         this.verifications = verifications;
         this.documents = documents;
+        this.notices = notices;
     }
 
     public PageResponse<CompanyResponse> list(int page, int size) {
@@ -171,9 +175,13 @@ public class CompanyService implements CompanyUseCases {
             throw new OrgException(400, "Cần mở và xác nhận giấy tờ của hồ sơ trước khi phê duyệt.");
         }
         var now = Instant.now();
-        verification.decide(actor.userId(), request.approved(), request.reason(), now);
+        String reason = request.reason() == null ? null : request.reason().strip();
+        verification.decide(actor.userId(), request.approved(), reason, now);
         company.decideVerification(request.approved(), now);
         companies.store(company);
+        if (!request.approved()) {
+            notices.enqueueRejection(companyId, company.getCreatedByUserId(), company.getName(), reason);
+        }
         return VerificationResponse.from(verifications.store(verification));
     }
 

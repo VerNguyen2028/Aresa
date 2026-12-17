@@ -49,6 +49,13 @@ public class NotificationService implements NotificationUseCase {
     @Override
     public Notification ingest(UUID eventId, String eventType, UUID recipientId,
             String channel, String templateVersion, String type, UUID resourceId, String title) {
+        return ingest(eventId, eventType, recipientId, channel, templateVersion, type, resourceId, title, null);
+    }
+
+    @Transactional
+    @Override
+    public Notification ingest(UUID eventId, String eventType, UUID recipientId,
+            String channel, String templateVersion, String type, UUID resourceId, String title, String reason) {
         if (SUPPRESSED_TYPES.contains(eventType)) {
             // Từ chối/thu hồi/hủy kết nối không gửi cho bên kia
             return null;
@@ -66,7 +73,7 @@ public class NotificationService implements NotificationUseCase {
         Notification n = Notification.builder()
                 .eventId(eventId).recipientId(recipientId).channel(channel)
                 .templateVersion(templateVersion == null ? "v1" : templateVersion)
-                .type(type).resourceId(resourceId).title(title)
+                .type(type).resourceId(resourceId).title(title).reason(reason)
                 .status("QUEUED").createdAt(Instant.now())
                 .build();
         Notification saved = notifications.save(n);

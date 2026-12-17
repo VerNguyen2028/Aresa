@@ -14,11 +14,12 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type Identity = { id: string; name: string; email: string; roles: string[] };
+type Identity = { id: string; name: string; email: string; emailVerified: boolean; roles: string[] };
 type OidcSession = {
   accountId: string;
   displayName?: string | null;
   email?: string | null;
+  emailVerified?: boolean;
   roles?: unknown;
 };
 const oidcMode = process.env.IAM_AUTH_MODE === "oidc";
@@ -48,7 +49,7 @@ function oidcIdentity(value: unknown): Identity {
     : [];
   const email = session?.email?.trim() || "";
   const name = session?.displayName?.trim() || email.split("@")[0] || "Aresa";
-  return identity({ id: session?.accountId, name, email, roles });
+  return identity({ id: session?.accountId, name, email, emailVerified: session?.emailVerified, roles });
 }
 function identity(value: unknown): Identity {
   const user = value as Identity;
@@ -71,6 +72,7 @@ function identity(value: unknown): Identity {
     id: user.id,
     name: user.name,
     email: user.email,
+    emailVerified: user.emailVerified === true,
     roles: user.roles.filter((role) =>
       ["member", "company", "admin"].includes(role),
     ),

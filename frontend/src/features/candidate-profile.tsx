@@ -35,6 +35,11 @@ import type { Person } from "@/types";
 import { PostCard } from "./feed";
 import { ApiFeedPosts } from "./api-feed";
 import { apiMode } from "@/services/backend-api";
+import type { OwnProfileDetails } from "@/services/profile-api";
+import { cvApi, type SavedCv } from "@/services/cv-api";
+import { ResourceStatus } from "./api-company";
+import { ProfileSectionEditor, type ProfileSection } from "./profile-section-editor";
+import { CvUpload } from "./cv-upload";
 import {
   getCandidateDetails,
   type CandidateDetails,
@@ -43,26 +48,41 @@ import "./candidate-profile.css";
 
 type Featured = CandidateDetails["featured"][number] & { href?: string };
 
+const careerMonth = new Intl.DateTimeFormat("vi-VN", {
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export function CandidateProfile({
   personId,
   onMessage,
+  ownDetails,
+  reloadOwnDetails,
+  cvLibrary,
 }: {
   personId?: string;
   onMessage?: () => void | Promise<void>;
+  ownDetails?: OwnProfileDetails;
+  reloadOwnDetails?: () => void;
+  cvLibrary?: { value?: SavedCv[]; loading: boolean; error: string; reload: () => void };
 }) {
   const { data, run, requireAuth, toast, busy } = useApp();
   const params = useSearchParams();
   const own = personId === undefined;
+  const professionalDetails = own ? ownDetails : undefined;
+  const portraitUrl = professionalDetails?.portraitUrl;
+  const education = professionalDetails?.education ?? [];
   const personalActivityId = apiMode && own ? data.session?.accountId : undefined;
   const person = data.people.find((item) => item.id === personId);
   const name = own ? data.profile.name : (person?.name ?? "");
   const headline = own ? data.profile.headline : (person?.headline ?? "");
-  const company = own ? data.profile.company : (person?.company ?? "");
+  const company = own ? (professionalDetails?.company ?? data.profile.company) : (person?.company ?? "");
   const details = person ? getCandidateDetails(person) : null;
   const location = own ? data.profile.location : details?.location;
-  const school = own ? data.profile.school : details?.school;
+  const school = own ? (education[0]?.school ?? data.profile.school) : details?.school;
   const about = own ? data.profile.about : details?.about;
-  const skills = own ? data.profile.skills : (details?.skills ?? []);
+  const skills = own ? (professionalDetails?.skills.map((skill) => skill.name) ?? data.profile.skills) : (details?.skills ?? []);
   const posts = data.posts.filter((post) =>
     own
       ? post.own && post.authorType !== "company"
@@ -77,7 +97,16 @@ export function CandidateProfile({
         .filter((comment) => comment.author === name)
         .map((comment) => ({ ...comment, post })),
     );
-  const experience: CandidateDetails["experience"] = own
+  const experience: CandidateDetails["experience"] = professionalDetails
+    ? professionalDetails.experience.map((job) => ({
+        role: job.title,
+        company: job.company ?? "",
+        description: job.description ?? undefined,
+        period: job.startDate
+          ? `${careerMonth.format(new Date(job.startDate))} – ${job.endDate ? careerMonth.format(new Date(job.endDate)) : "Hiện tại"}`
+          : undefined,
+      }))
+    : own
     ? data.profile.experience || company
       ? [
           {
@@ -120,6 +149,15 @@ export function CandidateProfile({
     params.get("tab") === "activity" ? "Hoạt động" : "Giới thiệu",
   );
   const [contactOpen, setContactOpen] = useState(false);
+  const [editingSection, setEditingSection] = useState<ProfileSection | null>(null);
+  const [cvUploadOpen, setCvUploadOpen] = useState(false);
+  const [cvUploading, setCvUploading] = useState(false);
+  const sectionEdit = (section: ProfileSection, label: string) =>
+    professionalDetails ? (
+      <IconButton label={label} onClick={() => setEditingSection(section)}><Pencil size={17} /></IconButton>
+    ) : !apiMode ? (
+      <Link href="/profile/edit" aria-label={label}><Pencil size={17} /></Link>
+    ) : null;
   const [shareOpen, setShareOpen] = useState(false);
   const [preview, setPreview] = useState<Featured | null>(null);
   const [sticky, setSticky] = useState(false);
@@ -339,7 +377,7 @@ export function CandidateProfile({
         >
           <div className="candidate-sticky-inner">
             <div className="candidate-sticky-person">
-              <Avatar name={name} size="sm" />
+              <Avatar name={name} size="sm" src={portraitUrl} />
               <div>
                 <strong>{name}</strong>
                 <p>{headline}</p>
@@ -363,7 +401,7 @@ export function CandidateProfile({
               </div>
               <div className="candidate-hero-body">
                 <div className="candidate-avatar-row">
-                  <Avatar name={name} color={person?.color} size="xl" />
+                  <Avatar name={name} color={person?.color} size="xl" src={portraitUrl} />
                   <div className="candidate-hero-tools">
                     <IconButton
                       label="Thông tin liên hệ"
@@ -475,11 +513,7 @@ export function CandidateProfile({
           <section className="card candidate-section" ref={intro}>
             <div className="candidate-section-heading">
               <h2>Giới thiệu</h2>
-              {own && (
-                <Link href="/profile/edit" aria-label="Chỉnh sửa giới thiệu">
-                  <Pencil size={17} />
-                </Link>
-              )}
+              {own && sectionEdit("about", "Chỉnh sửa giới thiệu")}
             </div>
             <p className="candidate-about pre-line">
               {about ||
@@ -492,12 +526,26 @@ export function CandidateProfile({
             <div className="candidate-section-heading">
               <h2>Nổi bật</h2>
               {own && (
-                <Link href="/cv">
-                  Quản lý CV <ArrowRight size={15} />
-                </Link>
+                <div className="row">
+                  {cvLibrary?.value?.length ? (
+                    <Button variant="secondary" onClick={() => setCvUploadOpen(true)}>Thêm CV</Button>
+                  ) : null}
+                  <Link href="/cv">Quản lý CV <ArrowRight size={15} /></Link>
+                </div>
               )}
             </div>
-            {featured.length ? (
+            {cvLibrary && <ResourceStatus {...cvLibrary} />}
+            {cvLibrary?.value?.length ? (
+              <ul className="stack">
+                {cvLibrary.value.map((cv) => (
+                  <li key={cv.cvFileId}>
+                    <a className="btn btn-secondary" href={cvApi.personalDownload(cv.cvFileId)}>
+                      <FileText size={16} /> {cv.cvFileName}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : featured.length ? (
               <div className="candidate-featured-grid">
                 {featured.map((item) => {
                   const content = (
@@ -536,7 +584,7 @@ export function CandidateProfile({
                   );
                 })}
               </div>
-            ) : (
+            ) : !cvLibrary?.loading && !cvLibrary?.error && (
               <Empty
                 title={
                   own ? "Đặt dấu ấn của bạn ở đây" : "Chưa có nội dung nổi bật"
@@ -547,7 +595,9 @@ export function CandidateProfile({
                     : undefined
                 }
                 action={
-                  own ? (
+                  cvLibrary ? (
+                    <Button variant="secondary" onClick={() => setCvUploadOpen(true)}>Thêm CV</Button>
+                  ) : own ? (
                     <ButtonLink href="/cv" variant="secondary">
                       Thêm CV
                     </ButtonLink>
@@ -578,7 +628,7 @@ export function CandidateProfile({
               />
             </div>
             {personalActivityId ? (
-              <ApiFeedPosts key={activityTab} authorId={personalActivityId} withImage={activityTab === "Ảnh"} />
+              <ApiFeedPosts key={activityTab} authorId={personalActivityId} authorPortrait={portraitUrl} withImage={activityTab === "Ảnh"} />
             ) : activityTab === "Bài đăng" ? (
               posts.length ? (
                 <div className="candidate-activity-grid">
@@ -633,11 +683,7 @@ export function CandidateProfile({
           <Card className="candidate-section">
             <div className="candidate-section-heading">
               <h2>Kinh nghiệm</h2>
-              {own && (
-                <Link href="/profile/edit" aria-label="Chỉnh sửa kinh nghiệm">
-                  <Pencil size={17} />
-                </Link>
-              )}
+              {own && sectionEdit("experience", "Chỉnh sửa kinh nghiệm")}
             </div>
             {experience.length ? (
               <div className="candidate-timeline">
@@ -670,7 +716,9 @@ export function CandidateProfile({
               <Empty
                 title="Chưa có thông tin kinh nghiệm"
                 action={
-                  own ? (
+                  professionalDetails ? (
+                    <Button variant="secondary" onClick={() => setEditingSection("experience")}>Thêm kinh nghiệm</Button>
+                  ) : own && !apiMode ? (
                     <ButtonLink href="/profile/edit" variant="secondary">
                       Thêm kinh nghiệm
                     </ButtonLink>
@@ -682,13 +730,30 @@ export function CandidateProfile({
           <Card className="candidate-section">
             <div className="candidate-section-heading">
               <h2>Học vấn</h2>
-              {own && (
-                <Link href="/profile/edit" aria-label="Chỉnh sửa học vấn">
-                  <Pencil size={17} />
-                </Link>
-              )}
+              {own && sectionEdit("education", "Chỉnh sửa học vấn")}
             </div>
-            {school || (own && data.profile.certificate) ? (
+            {education.length > 0 ? (
+              <div className="candidate-timeline">
+                {education.map((course, index) => {
+                  const qualification = [course.degree, course.major].filter(Boolean).join(" · ");
+                  return (
+                    <div className="candidate-education" key={`${course.school}-${index}`}>
+                      <span className="candidate-school-icon"><GraduationCap size={26} /></span>
+                      <div>
+                        <h3>{course.school}</h3>
+                        {qualification && <p>{qualification}</p>}
+                        {course.description && <p className="pre-line">{course.description}</p>}
+                        {course.startYear && (
+                          <p className="candidate-experience-meta">
+                            {course.startYear} – {course.endYear ?? "Hiện tại"}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : school || (own && data.profile.certificate) ? (
               <div className="candidate-education">
                 <span className="candidate-school-icon">
                   <GraduationCap size={26} />
@@ -703,7 +768,7 @@ export function CandidateProfile({
             ) : (
               <p className="muted">
                 {own
-                  ? "Thêm trường học và chứng chỉ để hoàn thiện hồ sơ."
+                  ? "Thêm trường học, bằng cấp và ngành học để hoàn thiện hồ sơ."
                   : "Ứng viên chưa cập nhật thông tin học vấn."}
               </p>
             )}
@@ -711,11 +776,7 @@ export function CandidateProfile({
           <Card className="candidate-section">
             <div className="candidate-section-heading">
               <h2>Kỹ năng</h2>
-              {own && (
-                <Link href="/profile/edit" aria-label="Chỉnh sửa kỹ năng">
-                  <Pencil size={17} />
-                </Link>
-              )}
+              {own && sectionEdit("skills", "Chỉnh sửa kỹ năng")}
             </div>
             <div className="candidate-skills">
               {skills.length ? (
@@ -765,6 +826,36 @@ export function CandidateProfile({
           <p className="candidate-rail-footer">Aresa · Kết nối để tiến xa</p>
         </aside>
       </div>
+      {cvUploadOpen && cvLibrary && (
+        <Modal title="Thêm CV" onClose={() => { if (!cvUploading) setCvUploadOpen(false); }}>
+          <CvUpload
+            disabled={cvUploading}
+            uploading={cvUploading}
+            onUploading={setCvUploading}
+            onUploaded={() => {
+              cvLibrary.reload();
+              setCvUploadOpen(false);
+            }}
+          />
+        </Modal>
+      )}
+      {editingSection && professionalDetails && (
+        <ProfileSectionEditor
+          key={editingSection}
+          section={editingSection}
+          about={data.profile.about}
+          details={professionalDetails}
+          saveAbout={async (value) => {
+            const saved = await run(service.saveProfile({ ...data.profile, about: value }), "Đã lưu giới thiệu");
+            if (!saved) throw new Error("Chưa lưu được giới thiệu. Vui lòng kiểm tra thông báo và thử lại.");
+          }}
+          onSaved={() => {
+            setEditingSection(null);
+            reloadOwnDetails?.();
+          }}
+          onClose={() => setEditingSection(null)}
+        />
+      )}
       {contactOpen && (
         <Modal title="Thông tin liên hệ" onClose={() => setContactOpen(false)}>
           <div className="stack">

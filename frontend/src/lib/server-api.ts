@@ -88,6 +88,10 @@ export async function forwardJson(url: URL, init: RequestInit) {
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
+  return jsonResponse(upstream);
+}
+
+export async function jsonResponse(upstream: Response) {
   let text: string;
   try {
     text = await readLimitedText(upstream, 4194304);
@@ -116,4 +120,31 @@ export async function forwardJson(url: URL, init: RequestInit) {
   return body === undefined
     ? new NextResponse(null, { status: upstream.status, headers: noStore })
     : NextResponse.json(body, { status: upstream.status, headers: noStore });
+}
+
+export async function iamWriteHeaders(base: string, token: string, headers: Headers) {
+  const csrf = await fetch(upstreamUrl(base, "/api/v1/auth/csrf"), {
+    headers,
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!csrf.ok) return apiProblem(503, "Không thể xác minh yêu cầu với IAM.");
+  const value = JSON.parse(await readLimitedText(csrf, 4096)) as {
+    headerName?: string;
+    token?: string;
+  };
+  if (
+    value.headerName !== "X-XSRF-TOKEN" ||
+    typeof value.token !== "string" ||
+    !/^[A-Za-z0-9._~-]{1,512}$/.test(value.token)
+  )
+    return apiProblem(502, "IAM trả dữ liệu xác minh không hợp lệ.");
+  headers.set(
+    "Cookie",
+    `${accessCookie}=${token}; XSRF-TOKEN=${value.token}`,
+  );
+  headers.set(value.headerName, value.token);
+  headers.set("Content-Type", "application/json");
+  return headers;
 }

@@ -34,6 +34,7 @@ public class Notification {
     private UUID resourceId;
 
     private String title;
+    private String reason;
 
     /** QUEUED | PROVIDER_ACCEPTED | FAILED | READ */
     @Builder.Default

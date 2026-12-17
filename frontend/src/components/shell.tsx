@@ -109,7 +109,6 @@ export function Shell({
   const path = usePathname();
   const router = useRouter();
   const requestedCompanyId = useSearchParams().get("companyId") || "";
-  const [workspaceCompany, setWorkspaceCompany] = useState<OrgCompany>();
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [help, setHelp] = useState(false);
@@ -151,24 +150,40 @@ export function Shell({
     ? !!inboxOwner && unreadFor?.owner === inboxOwner && unreadFor.unread
     : data.notifications.some((notice) => !notice.read && noticeBelongsToSession(notice, data.session));
   const companyEmail = ready && role === "company" ? data.session?.email : undefined;
+  const companyLookupKey = JSON.stringify([companyEmail, requestedCompanyId, path]);
+  const [workspace, setWorkspace] = useState<{
+    key: string;
+    company?: OrgCompany;
+    failed?: boolean;
+  }>();
+  const [workspaceRetry, setWorkspaceRetry] = useState(0);
+  const companyLookup = workspace?.key === companyLookupKey ? workspace : undefined;
+  const workspaceCompany = companyLookup?.company;
   useEffect(() => {
-    if (!apiMode || !companyEmail) {
-      setWorkspaceCompany(undefined);
-      return;
+    if (!apiMode || !companyEmail) return;
+    let controller: AbortController | undefined;
+    function refresh() {
+      controller?.abort();
+      const pending = new AbortController();
+      controller = pending;
+      const request = isOrgId(requestedCompanyId)
+        ? orgApi.manage(requestedCompanyId, pending.signal).then((record) => record.company)
+        : orgApi.managed(0, pending.signal).then((page) => page.items[0]?.company);
+      request
+        .then((company) => {
+          if (!pending.signal.aborted) setWorkspace({ key: companyLookupKey, company });
+        })
+        .catch(() => {
+          if (!pending.signal.aborted) setWorkspace({ key: companyLookupKey, failed: true });
+        });
     }
-    const controller = new AbortController();
-    const request = isOrgId(requestedCompanyId)
-      ? orgApi.manage(requestedCompanyId, controller.signal).then((record) => record.company)
-      : orgApi.managed(0, controller.signal).then((page) => page.items[0]?.company);
-    request
-      .then((company) => {
-        if (!controller.signal.aborted) setWorkspaceCompany(company);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setWorkspaceCompany(undefined);
-      });
-    return () => controller.abort();
-  }, [companyEmail, requestedCompanyId, path]);
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("focus", refresh);
+    };
+  }, [companyEmail, requestedCompanyId, companyLookupKey, workspaceRetry]);
 
   const companyName = (apiMode ? workspaceCompany?.name : data.company.name) || "Doanh nghiệp";
   const workspaceLogo = companyLogoUrl(workspaceCompany?.logoFileId);
@@ -226,6 +241,8 @@ export function Shell({
     role === "company" &&
     !isCompanyApproved(data) &&
     companyScreenNeedsApproval(screen);
+  const restrictedCompanyScreen =
+    apiMode && role === "company" && companyScreenNeedsApproval(screen);
   const businessNav =
     role === "admin"
       ? [
@@ -405,6 +422,12 @@ export function Shell({
                       </p>
                     </div>
                   </div>
+                  {!data.settings.verified && (apiMode || !isWork) && (
+                    <Link className="verify-link" href="/verify-email">
+                      <ShieldCheck size={15} /> Xác minh email
+                      <ChevronRight size={14} />
+                    </Link>
+                  )}
                   {isWork ? (
                     <>
                       <ButtonLink
@@ -453,12 +476,6 @@ export function Shell({
                       >
                         Xem hồ sơ
                       </ButtonLink>
-                      {!data.settings.verified && (
-                        <Link className="verify-link" href="/verify-email">
-                          <ShieldCheck size={15} /> Xác minh email{" "}
-                          <ChevronRight size={14} />
-                        </Link>
-                      )}
                       <div className="menu-divider" />
                       <span className="menu-label">TÀI KHOẢN</span>
                       <Link href="/settings">
@@ -633,7 +650,32 @@ export function Shell({
               <CompanyVerificationBanner />
             )}
           {allowed ? (
-            companyLocked ? (
+            restrictedCompanyScreen && !workspaceCompany?.canRecruit ? (
+              !companyLookup ? <Skeleton /> : (
+                <div className="card access-denied">
+                  <ShieldCheck size={40} />
+                  <h1>{companyLookup.failed ? "Chưa kiểm tra được quyền doanh nghiệp" : "Cần xác minh doanh nghiệp"}</h1>
+                  <p>
+                    {companyLookup.failed
+                      ? "Vui lòng thử lại hoặc mở thông tin để chọn trang doanh nghiệp."
+                      : workspaceCompany?.status === "PENDING"
+                        ? "Hồ sơ đang chờ quản trị viên xét duyệt."
+                        : "Hoàn tất hồ sơ xác minh để mở quyền sử dụng các chức năng doanh nghiệp."}
+                  </p>
+                  <div className="row wrap">
+                    <ButtonLink href={workspaceCompany
+                      ? `/company/verification?companyId=${encodeURIComponent(workspaceCompany.companyId)}`
+                      : "/company/settings"}>
+                      {workspaceCompany ? "Xem hồ sơ xác minh" : "Thông tin doanh nghiệp"}
+                    </ButtonLink>
+                    {companyLookup.failed && <Button variant="secondary" onClick={() => {
+                      setWorkspace(undefined);
+                      setWorkspaceRetry((attempt) => attempt + 1);
+                    }}>Thử lại</Button>}
+                  </div>
+                </div>
+              )
+            ) : companyLocked ? (
               <CompanyVerificationGate featureName={screen.title} />
             ) : (
               children

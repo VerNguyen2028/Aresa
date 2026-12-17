@@ -4,7 +4,7 @@ import type { DemoData, Role } from "@/types";
 import { profileApi, type OwnProfile } from "./profile-api";
 import type { LocalService } from "./aresa-service";
 
-type Identity = { id: string; name: string; email: string; roles: Role[] };
+type Identity = { id: string; name: string; email: string; emailVerified: boolean; roles: Role[] };
 
 function emptyData(): DemoData {
   const data = structuredClone(initialData);
@@ -65,6 +65,7 @@ function receiveProfile(profile: OwnProfile | null) {
   state.profile.name = profile?.displayName ?? state.session?.name ?? "";
   state.profile.headline = profile?.headline ?? "";
   state.profile.location = profile?.location ?? "";
+  state.profile.about = profile?.about ?? "";
   return structuredClone(state);
 }
 
@@ -83,6 +84,7 @@ function receive(user: Identity | null): DemoData {
         ? "company"
         : "member";
     state.session = { name: user.name, email: user.email, role, accountId: user.id };
+    state.settings.verified = user.emailVerified;
     state.profile.name = user.name;
   }
   return structuredClone(state);
@@ -149,6 +151,9 @@ export function createBackendService(local: LocalService): LocalService {
         displayName: profile.name?.trim() ?? "",
         headline: profile.headline?.trim() || null,
         location: profile.location?.trim() || null,
+        ...(typeof profile.about === "string" && profile.about !== current.profile.about
+          ? { about: profile.about.trim() }
+          : {}),
         expectedVersion: profileVersion,
       });
       return state === current ? receiveProfile(saved) : structuredClone(state);

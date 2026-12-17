@@ -33,9 +33,6 @@ public class AccountInformationChange {
 
     }
 
-    @PostMapping("/password-change")
-    public void passwordChange() {}
-
     @PostMapping("/onboarding")
     public void onboarding() {
 

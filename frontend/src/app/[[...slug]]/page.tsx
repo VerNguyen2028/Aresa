@@ -16,6 +16,10 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const screen = findScreen("/" + (slug?.join("/") ?? ""));
   if (!screen) notFound();
+  if (process.env.IAM_AUTH_MODE === "oidc" &&
+      (screen.path === "/forgot-password" || screen.path === "/reset-password")) {
+    redirect("/api/auth/iam/google?entry=forgot");
+  }
   if (process.env.NEXT_PUBLIC_DATA_SOURCE === "api" && !canVisitAsGuest(screen.path)) {
     const token = (await cookies()).get(accessCookie)?.value;
     const session = token ? await iamSession(token).catch(() => null) : null;

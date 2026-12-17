@@ -14,7 +14,8 @@ export function GET(request: NextRequest) {
     const entry = request.nextUrl.searchParams.get("entry");
     const localLogin = process.env.NEXT_PUBLIC_IAM_LOGIN_PROVIDER === "keycloak";
     const googleEntry = entry && ["google", "google-register", "google-company-register"].includes(entry);
-    if (entry && (googleEntry || (localLogin && ["register", "company", "company-login", "admin"].includes(entry)))) {
+    const emailEntry = entry === "forgot" || entry === "verify-email";
+    if (entry && (googleEntry || emailEntry || (localLogin && ["register", "company", "company-login", "admin"].includes(entry)))) {
       destination.searchParams.set("entry", entry);
     }
     const response = NextResponse.redirect(destination, 307);

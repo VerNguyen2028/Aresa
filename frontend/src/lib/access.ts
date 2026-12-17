@@ -58,6 +58,7 @@ export const canAccessScreen = (role: Role, screen: Screen) =>
   screen.area === role ||
   (screen.area === "auth" &&
     (role === "member" ||
+      (process.env.NEXT_PUBLIC_DATA_SOURCE === "api" && screen.mode === "verify") ||
       !["verify", "onboarding"].includes(screen.mode ?? "")));
 
 export function signedInDestination(role: Role, value?: string | null) {

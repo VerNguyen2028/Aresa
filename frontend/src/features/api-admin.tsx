@@ -66,7 +66,7 @@ function Dashboard() {
           <ResourceStatus {...verifications} />
           {verifications.value && !verifications.loading && !verifications.error && <Metrics values={[
             ["Chờ xét duyệt", verifications.value.pending.total], ["Đã duyệt", verifications.value.approved],
-            ["Cần bổ sung", verifications.value.rejected],
+            ["Đã từ chối", verifications.value.rejected],
           ]} />}
           <Link href="/admin/requests">Xem hồ sơ xác minh <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </Card>

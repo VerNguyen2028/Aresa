@@ -59,6 +59,7 @@ function InvitationPopup({
 }
 
 const isPostModeration = (type: string) => type === "PostRemovalRequested" || type === "ModeratedPostRemoved";
+const verificationRejected = "CompanyVerificationRejected";
 
 export default function ApiInterviewInbox() {
   const companyInbox = usePathname() === "/company/notifications";
@@ -135,7 +136,7 @@ export default function ApiInterviewInbox() {
           {visible.map((notice) => (
             <div className={`notification ${notice.readAt ? "" : "unread"}`} key={notice.id}>
               <span className="interview-notice-icon" aria-hidden="true">
-                {isPostModeration(notice.type) ? <ShieldAlert size={21} />
+                {isPostModeration(notice.type) || notice.type === verificationRejected ? <ShieldAlert size={21} />
                   : notice.type === "InterviewInvitationSent" ? <Mail size={21} /> : <Briefcase size={21} />}
               </span>
               <button
@@ -147,6 +148,9 @@ export default function ApiInterviewInbox() {
                 }}
               >
                 <strong>{notice.title}</strong>
+                {notice.type === verificationRejected && notice.reason && (
+                  <span className="verification-reason-preview">{notice.reason}</span>
+                )}
                 <small>{new Date(notice.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</small>
               </button>
               {!notice.readAt && <span className="unread-dot" role="img" aria-label="Chưa đọc" />}
@@ -164,6 +168,17 @@ export default function ApiInterviewInbox() {
         <InvitationPopup key={selectedInvitation} resourceId={selectedInvitation} onClose={() => setSelected(undefined)} />
       ) : (
         <Modal title={isPostModeration(selected.type) ? "Kiểm duyệt bài viết" : selected.title} onClose={() => setSelected(undefined)}>
+          {selected.type === verificationRejected && (
+            <div className="stack-sm">
+              <strong>Lý do từ chối xác minh</strong>
+              <p className="pre-line" style={{ overflowWrap: "anywhere" }}>{selected.reason}</p>
+              {companyInbox && selected.resourceId && (
+                <ButtonLink href={`/company/verification?companyId=${encodeURIComponent(selected.resourceId)}`}>
+                  Xem hồ sơ xác minh
+                </ButtonLink>
+              )}
+            </div>
+          )}
           {isPostModeration(selected.type) && (
             <div className="stack-sm">
               <p>{selected.title}</p>

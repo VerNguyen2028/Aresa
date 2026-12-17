@@ -14,6 +14,7 @@ import com.aresa.org.application.CompanyService;
 import com.aresa.org.application.port.out.CompanyPages;
 import com.aresa.org.application.port.out.VerificationRequests;
 import com.aresa.org.application.port.out.VerificationDocuments;
+import com.aresa.org.application.port.out.VerificationNotices;
 import com.aresa.org.application.dto.VerificationDocument;
 import java.nio.charset.StandardCharsets;
 import com.aresa.org.application.dto.PageResponse;
@@ -36,7 +37,8 @@ class CompanyServiceTests {
     private final CompanyPages companies = mock(CompanyPages.class);
     private final VerificationRequests verifications = mock(VerificationRequests.class);
     private final VerificationDocuments documents = mock(VerificationDocuments.class);
-    private final CompanyService service = new CompanyService(companies, verifications, documents);
+    private final VerificationNotices notices = mock(VerificationNotices.class);
+    private final CompanyService service = new CompanyService(companies, verifications, documents, notices);
     private final JsonMapper mapper = JsonMapper.builder().build();
     private final Actor owner = new Actor(UUID.randomUUID(), Set.of("company"), "token");
     private final Actor admin = new Actor(UUID.randomUUID(), Set.of("admin"), "token");
@@ -156,6 +158,7 @@ class CompanyServiceTests {
         var response = service.decide(company.getCompanyId(), decision, admin);
 
         assertEquals(VerificationStatus.APPROVED, response.status());
+        verifyNoInteractions(notices);
         assertEquals(admin.userId(), response.reviewedByUserId());
         assertTrue(company.canRecruit());
         assertTrue(service.recruitmentAccess(company.getCompanyId(), owner).canRecruit());
@@ -167,7 +170,11 @@ class CompanyServiceTests {
         when(verifications.load(company.getCompanyId())).thenReturn(Optional.of(pendingVerification("submit-1")));
         assertStatus(409, () -> service.decide(company.getCompanyId(), new VerificationDecisionRequest(0L, 9L, true, null), admin));
         assertStatus(400, () -> service.decide(company.getCompanyId(), new VerificationDecisionRequest(0L, 0L, false, " "), admin));
-        service.decide(company.getCompanyId(), new VerificationDecisionRequest(0L, 0L, false, "Cần bổ sung giấy phép"), admin);
+        verifyNoInteractions(notices);
+        var response = service.decide(company.getCompanyId(),
+                new VerificationDecisionRequest(0L, 0L, false, "  Giấy phép đã hết hạn  "), admin);
+        assertEquals("Giấy phép đã hết hạn", response.decisionReason());
+        verify(notices).enqueueRejection(company.getCompanyId(), owner.userId(), company.getName(), response.decisionReason());
         assertEquals(CompanyStatus.REJECTED, company.getStatus());
         assertFalse(company.canRecruit());
     }

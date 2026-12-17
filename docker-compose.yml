@@ -44,6 +44,7 @@ services:
       - ./deploy/demo/init-msg-db.sh:/docker-entrypoint-initdb.d/20-aresa-msg.sh:ro
       - ./deploy/demo/init-admin-db.sh:/docker-entrypoint-initdb.d/30-aresa-admin.sh:ro
       - ./org-service/docs/verification-documents.sql:/demo/org-verification-documents.sql:ro
+      - ./org-service/docs/verification-notices.sql:/demo/org-verification-notices.sql:ro
       - ./deploy/demo/seed.sql:/demo/seed.sql:ro
       - ./org-service/docs/postgresql-schema.sql:/demo/org-schema.sql:ro
       - ./rec-service/docs/postgresql-schema.sql:/demo/rec-schema.sql:ro

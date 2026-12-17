@@ -21,27 +21,28 @@ com.aresa.org
 
 HTTP gọi inbound port `CompanyUseCases`. `CompanyService` triển khai port này và truy cập dữ liệu qua `CompanyPages` và `VerificationRequests`. Adapter JPA triển khai hai outbound port và giữ các truy vấn, khóa và thứ tự phân trang. Các cổng lưu trữ dùng mô hình domain. Adapter persistence giữ ánh xạ JPA, cơ chế khóa và cột version. Xem [kiến trúc chung](../docs/architecture.md).
 
-Theo lựa chọn tối giản của bạn, ORG có **đúng hai bảng** nhìn thấy trong ảnh. Giữ khóa chính `company_page.account_id`; `company_id` là UUID duy nhất để REC tham chiếu. Cả hai UUID do ORG tạo, còn `created_by_user_id` được lấy từ tài khoản đã xác thực. Không suy diễn `account_id` là khóa ngoại IAM khi ảnh chưa quy định. `page_verification_request.company_id` vừa là PK vừa là FK đến `company_page.company_id`, tương ứng một trang có tối đa một yêu cầu xác minh hiện tại. Không thêm bảng thành viên hoặc lịch sử.
+ORG tạo khóa chính `company_page.account_id` và mã `company_id` để REC tham chiếu. Trường `created_by_user_id` lưu mã tài khoản đã tạo trang và xác định người nhận thông báo. Khóa chính `page_verification_request.company_id` cũng là khóa ngoại đến `company_page.company_id`, nên mỗi trang có tối đa một yêu cầu xác minh hiện tại. Bảng `verification_notice_queue` lưu các sự kiện từ chối cho đến khi NOT nhận thành công. NOT lưu riêng lý do của từng lần từ chối, kể cả sau khi doanh nghiệp nộp lại hồ sơ.
 
 ## Database và chạy service
 
 1. Tạo database `aresa_org` (hoặc dùng tên của bạn).
 2. Đối chiếu và áp dụng thủ công [docs/postgresql-schema.sql](docs/postgresql-schema.sql) vào schema mới/đã xác nhận. Đây là hợp đồng tham khảo từ ảnh; không chạy đè lên dữ liệu cũ. Ứng dụng dùng `ddl-auto=validate`, không tạo/sửa/xóa bảng, không tự chạy SQL mẫu.
 3. Sao chép `.env.example` thành `.env` ngay trong thư mục service và điền thông tin PostgreSQL/IAM. `.env` dùng cú pháp Java properties, không thêm `export` hay dấu nháy quanh giá trị; `\` cần viết `\\`. Có thể cấp biến môi trường thay cho file.
-4. Chạy từ thư mục `org-service`:
+4. Áp dụng [verification-notices.sql](docs/verification-notices.sql) cho cả cơ sở dữ liệu mới và đang dùng. Đặt `NOT_API_URL` và `NOT_EVENT_TOKEN` trùng với cấu hình nhận sự kiện của NOT. ORG lưu thông báo từ chối cùng giao dịch xét duyệt và gửi lại nếu NOT tạm thời gián đoạn.
+5. Chạy từ thư mục `org-service`:
 
 ```powershell
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
 
-`DB_URL` có thể thay `DB_HOST`/`DB_PORT`/`DB_NAME`. Tài khoản database ORG chỉ cần quyền nghiệp vụ trên hai bảng của ORG; không dùng tài khoản này trong frontend/mobile. Các UUID người dùng và file là tham chiếu logic đến IAM/MEDIA, không có foreign key xuyên database.
+`DB_URL` có thể thay `DB_HOST`/`DB_PORT`/`DB_NAME`. Cấp cho tài khoản cơ sở dữ liệu ORG quyền đọc và ghi trên các bảng của ORG, bao gồm quyền xóa sự kiện đã gửi trong `verification_notice_queue`. Các UUID người dùng và file là tham chiếu logic đến IAM/MEDIA, không có foreign key xuyên database.
 
 ## Xác thực và quyền quản lý
 
 API ghi và API dữ liệu riêng tư dùng `Authorization: Bearer <JWT>`. Cấu hình `JWT_ISSUER_URI`, `JWT_JWK_SET_URI` và `JWT_AUDIENCE` theo IAM của bạn; chưa cấu hình thì JWT bị từ chối, không có chế độ giả danh qua header. Token phải có chữ ký hợp lệ, `sub` là UUID tài khoản, `roles` là mảng gồm vai trò `member`, `company`, `admin`, và có thời hạn hợp lệ. Service không phát hành token hay tự tạo tài khoản IAM.
 
-Vì thiết kế chỉ có hai bảng, người tạo trang và quản trị viên được quản lý trang. Tài khoản `member` không được tạo/quản lý doanh nghiệp; muốn có nhiều nhân viên cùng quản lý cần bổ sung thiết kế phân quyền sau.
+Người tạo trang và quản trị viên được quản lý trang. Tài khoản `member` không được tạo hoặc quản lý doanh nghiệp.
 
 ## API
 

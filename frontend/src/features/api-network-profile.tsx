@@ -128,6 +128,12 @@ function ProfileDetails({ candidate, initialRelation }: { candidate: Candidate; 
 
       <div className="network-profile-grid">
         <div className="stack">
+          {candidate.summary && (
+            <Card className="network-profile-section">
+              <h2>Giới thiệu</h2>
+              <p className="pre-line">{candidate.summary}</p>
+            </Card>
+          )}
           <ResourceStatus {...career} />
           <Card className="network-profile-section">
             <h2>Kinh nghiệm</h2>

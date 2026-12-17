@@ -29,6 +29,10 @@ import com.aresa.core.port.in.ExperienceUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -109,9 +113,37 @@ public class CatalogController {
     @PostMapping("/education")
     @Operation(summary = "Thêm học vấn: kiểm năm học + mô tả 3000 ký tự")
     public ResponseEntity<ApiResponse<Education>> addEdu(
-            @RequestHeader("X-Account-Id") UUID ownerId, @RequestBody Education e) {
-        e.setAccountId(ownerId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(catalog.addEducation(e)));
+            @RequestHeader("X-Account-Id") UUID ownerId, @Valid @RequestBody EducationRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.created(catalog.addEducation(request.toEducation(ownerId))));
+    }
+
+    @PutMapping("/education/{id}")
+    public ResponseEntity<ApiResponse<Education>> updateEdu(
+            @RequestHeader("X-Account-Id") UUID ownerId, @PathVariable UUID id,
+            @Valid @RequestBody EducationRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(catalog.updateEducation(ownerId, id, request.toEducation(ownerId))));
+    }
+
+    @DeleteMapping("/education/{id}")
+    public ResponseEntity<ApiResponse<Boolean>> deleteEdu(
+            @RequestHeader("X-Account-Id") UUID ownerId, @PathVariable UUID id) {
+        catalog.removeEducation(ownerId, id);
+        return ResponseEntity.ok(ApiResponse.ok(true));
+    }
+
+    public record EducationRequest(
+            @NotBlank @Size(max = 255) String schoolText,
+            UUID organizationId,
+            @Size(max = 255) String degree, @Size(max = 255) String major,
+            @Min(1900) @Max(2200) Integer startYear, @Min(1900) @Max(2200) Integer endYear,
+            @Size(max = 3000) String description) {
+        Education toEducation(UUID ownerId) {
+            return Education.builder()
+                    .accountId(ownerId).schoolText(schoolText.strip()).organizationId(organizationId).degree(degree)
+                    .major(major).startYear(startYear).endYear(endYear).description(description)
+                    .build();
+        }
     }
 
     @PostMapping("/certificates")

@@ -59,3 +59,12 @@
 .interview-notice-link small {
   color: var(--muted);
 }
+
+.verification-reason-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: pre-line;
+}

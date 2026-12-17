@@ -4,6 +4,7 @@ import {
   apiProblem,
   BodyLimitError,
   forwardJson,
+  iamWriteHeaders,
   readLimitedText,
   upstreamUrl,
   validWriteOrigin,
@@ -51,29 +52,8 @@ async function accounts(request: NextRequest, write: boolean) {
     )
       return apiProblem(415, "Yêu cầu phải gửi dữ liệu JSON.");
     const body = await readLimitedText(request, 8192);
-    const csrf = await fetch(upstreamUrl(base, "/api/v1/auth/csrf"), {
-      headers,
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!csrf.ok) return apiProblem(503, "Không thể xác minh yêu cầu với IAM.");
-    const value = JSON.parse(await readLimitedText(csrf, 4096)) as {
-      headerName?: string;
-      token?: string;
-    };
-    if (
-      value.headerName !== "X-XSRF-TOKEN" ||
-      typeof value.token !== "string" ||
-      !/^[A-Za-z0-9._~-]{1,512}$/.test(value.token)
-    )
-      return apiProblem(502, "IAM trả dữ liệu xác minh không hợp lệ.");
-    headers.set(
-      "Cookie",
-      `${accessCookie}=${token}; XSRF-TOKEN=${value.token}`,
-    );
-    headers.set(value.headerName, value.token);
-    headers.set("Content-Type", "application/json");
+    const result = await iamWriteHeaders(base, token, headers);
+    if (result instanceof Response) return result;
     target.pathname += "/status";
     return await forwardJson(target, { method: "PATCH", body, headers });
   } catch (error) {

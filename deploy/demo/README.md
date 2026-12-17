@@ -27,3 +27,11 @@ docker compose --env-file deploy/demo/.runtime/compose.env ps
 docker compose --env-file deploy/demo/.runtime/compose.env restart search
 docker compose --env-file deploy/demo/.runtime/compose.env down
 ```
+
+## Xác minh email và khôi phục mật khẩu
+
+Aresa dùng liên kết có thời hạn do Keycloak gửi. Người dùng đang đăng nhập có thể mở **Xác minh email** từ menu tài khoản. Người quên mật khẩu chọn **Quên mật khẩu?** trên trang đăng nhập, rồi mở liên kết trong email để nhập mật khẩu mới.
+
+- Với realm đã tồn tại, mở **Realm settings → Email**, cấu hình SMTP và dùng **Test connection**. Trong **Realm settings → Login**, bật **Forgot password**. Trong **Authentication → Required actions**, bật **Verify Email**. Bật thêm **Verify email** trong **Realm settings → Login** nếu muốn yêu cầu xác minh ngay khi đăng ký và khi tài khoản chưa xác minh đăng nhập lại.
+- Với realm demo mới, đặt `ARESA_SMTP_HOST` và `ARESA_SMTP_FROM` trước khi chạy `start.ps1`. Cấu hình dùng STARTTLS cổng 587 mặc định. Đặt `ARESA_SMTP_PORT` nếu relay dùng cổng STARTTLS khác. Nếu relay yêu cầu xác thực, cấp `ARESA_SMTP_USER` và `ARESA_SMTP_PASSWORD` qua biến môi trường. Đặt `ARESA_REQUIRE_VERIFIED_EMAIL=true` để yêu cầu xác minh khi đăng nhập. Realm import chỉ áp dụng lần đầu.
+- Khi người dùng nhận email trên máy khác, địa chỉ Keycloak công khai trong liên kết phải truy cập được từ máy đó. Trên bản triển khai công khai, dùng tên miền HTTPS của gateway.

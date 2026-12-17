@@ -11,3 +11,4 @@ REVOKE CONNECT ON DATABASE aresa_gov FROM PUBLIC;
 SQL
 
 psql -X -v ON_ERROR_STOP=1 -U postgres -d aresa_org -c 'SET ROLE aresa_org' -f /demo/org-verification-documents.sql
+psql -X -v ON_ERROR_STOP=1 -U postgres -d aresa_org -c 'SET ROLE aresa_org' -f /demo/org-verification-notices.sql

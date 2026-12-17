@@ -45,6 +45,30 @@ $lines = $secrets.PSObject.Properties | Where-Object Name -like 'DEMO_*' | ForEa
 [IO.File]::WriteAllLines($envFile, [string[]]$lines, $encoding)
 
 $realm = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'realm-template.json') -Raw | ConvertFrom-Json
+$smtpHost = $env:ARESA_SMTP_HOST
+if ($smtpHost) {
+    if (-not $env:ARESA_SMTP_FROM) { throw 'ARESA_SMTP_FROM is required when email delivery is configured.' }
+    if ([bool]$env:ARESA_SMTP_USER -ne [bool]$env:ARESA_SMTP_PASSWORD) {
+        throw 'Set both ARESA_SMTP_USER and ARESA_SMTP_PASSWORD for authenticated SMTP.'
+    }
+    $smtp = @{
+        host = $smtpHost
+        port = if ($env:ARESA_SMTP_PORT) { $env:ARESA_SMTP_PORT } else { '587' }
+        from = $env:ARESA_SMTP_FROM
+        fromDisplayName = 'Aresa'
+        starttls = 'true'
+    }
+    if ($env:ARESA_SMTP_USER) {
+        $smtp.auth = 'true'
+        $smtp.user = $env:ARESA_SMTP_USER
+        $smtp.password = $env:ARESA_SMTP_PASSWORD
+    }
+    $realm | Add-Member -NotePropertyName smtpServer -NotePropertyValue $smtp
+    $realm | Add-Member -NotePropertyName resetPasswordAllowed -NotePropertyValue $true
+    if ($env:ARESA_REQUIRE_VERIFIED_EMAIL -eq 'true') {
+        $realm | Add-Member -NotePropertyName verifyEmail -NotePropertyValue $true
+    }
+}
 $realm.clients[0] | Add-Member -NotePropertyName secret -NotePropertyValue $secrets.DEMO_KEYCLOAK_SECRET
 $realm.users[0] | Add-Member -NotePropertyName credentials -NotePropertyValue @(@{type='password'; value=$secrets.admin_password; temporary=$false})
 $realm.users[1] | Add-Member -NotePropertyName credentials -NotePropertyValue @(@{type='password'; value=$secrets.candidate_password; temporary=$false})
