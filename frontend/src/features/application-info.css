@@ -25,6 +25,7 @@
   padding-right: 32px;
 }
 
+.application-info .field input:read-only,
 .application-info .field select:disabled {
   color: var(--muted);
   background: var(--bg);
@@ -35,39 +36,6 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.application-info-location-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.application-info-location-list li {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  padding-left: 10px;
-  border: 1px solid var(--accent-border);
-  border-radius: 6px;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
-  font-size: 14px;
-}
-
-.application-info-location-list li > span {
-  overflow-wrap: anywhere;
-}
-
-.application-info-location-list .icon-btn {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  color: var(--accent-dark);
 }
 
 .application-info-languages {

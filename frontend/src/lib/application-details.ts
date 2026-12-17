@@ -24,15 +24,6 @@ export const LANGUAGE_LEVELS = [
   "Thành thạo",
   "Bản ngữ",
 ];
-export const WORK_LOCATIONS = [
-  "Hà Nội",
-  "Đà Nẵng",
-  "TP. Hồ Chí Minh",
-  "Hải Phòng",
-  "Cần Thơ",
-  "Địa điểm khác",
-];
-
 export function getApplicationDetailsError(
   details: ApplicationDetails,
   { requireConsent = true }: { requireConsent?: boolean } = {},
@@ -51,13 +42,12 @@ export function getApplicationDetailsError(
     return "Nhập số điện thoại hợp lệ gồm 8–15 chữ số.";
   if (
     !Array.isArray(details.preferredLocations) ||
-    details.preferredLocations.length < 1 ||
     details.preferredLocations.length > 3 ||
     details.preferredLocations.some(
       (location) =>
         typeof location !== "string" ||
         !location.trim() ||
-        location.trim().length > 100,
+        location.trim().length > 200,
     ) ||
     new Set(
       details.preferredLocations.map((location) =>
@@ -65,7 +55,7 @@ export function getApplicationDetailsError(
       ),
     ).size !== details.preferredLocations.length
   )
-    return "Chọn từ 1 đến 3 địa điểm làm việc khác nhau.";
+    return "Địa điểm làm việc trong hồ sơ không hợp lệ.";
   if (
     typeof details.experience !== "string" ||
     !EXPERIENCE_OPTIONS.includes(details.experience.trim())

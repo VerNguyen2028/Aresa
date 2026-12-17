@@ -30,40 +30,11 @@ test.beforeEach(async ({ page }) => {
   ).toBeVisible();
 });
 
-test("preferred work locations allow three unique choices and can be replaced", async ({
-  page,
-}) => {
-  const locations = page.getByLabel("Địa điểm làm việc ưa thích");
-  await expect(page.getByText("0/3 địa điểm", { exact: true })).toBeVisible();
-  await locations.selectOption("Hà Nội");
-  await expect(locations.locator('option[value="Hà Nội"]')).toHaveJSProperty(
-    "disabled",
-    true,
-  );
-  await locations.selectOption("Đà Nẵng");
-  await locations.selectOption("TP. Hồ Chí Minh");
-  await expect(locations).toBeDisabled();
-  await expect(page.getByText("3/3 địa điểm", { exact: true })).toBeVisible();
-
-  await page
-    .getByRole("button", { name: "Bỏ địa điểm Hà Nội", exact: true })
-    .click();
-  await expect(locations).toBeEnabled();
-  await expect(page.getByText("2/3 địa điểm", { exact: true })).toBeVisible();
-  await expect(locations.locator('option[value="Hà Nội"]')).toHaveJSProperty(
-    "disabled",
-    false,
-  );
-  await locations.selectOption("Hải Phòng");
-  await expect(page.getByRole("button", { name: /^Bỏ địa điểm / })).toHaveCount(
-    3,
-  );
-  await expect(
-    page.getByRole("button", { name: "Bỏ địa điểm Hà Nội", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Bỏ địa điểm Hải Phòng", exact: true }),
-  ).toBeVisible();
+test("the application shows the job location as a read-only field", async ({ page }) => {
+  const location = page.getByRole("textbox", { name: "Địa điểm làm việc", exact: true });
+  await expect(location).toHaveValue("Đà Nẵng");
+  await expect(location).not.toBeEditable();
+  await expect(page.getByRole("combobox", { name: /địa điểm/i })).toHaveCount(0);
 });
 
 test("foreign languages keep their draft when toggled and require complete rows", async ({
@@ -183,7 +154,6 @@ test("review preserves edits and consent is required before saving the complete 
   await answerEmployerQuestions(page);
   await page.getByLabel("Họ và tên đầy đủ").fill("Phạm Minh Khoa");
   await page.getByLabel("Số điện thoại").fill("+84 901 234 567");
-  await page.getByLabel("Địa điểm làm việc ưa thích").selectOption("Hà Nội");
   await noLanguages(page).uncheck();
   await page
     .getByRole("combobox", { name: "Ngoại ngữ 1", exact: true })
@@ -203,7 +173,6 @@ test("review preserves edits and consent is required before saving the complete 
     "Phạm Minh Khoa",
     "+84 901 234 567",
     "Đà Nẵng",
-    "Hà Nội",
     "3–5 năm",
     "Tiếng Anh",
     "Khá",
@@ -219,7 +188,7 @@ test("review preserves edits and consent is required before saving the complete 
   await expect(
     page.getByRole("combobox", { name: "Ngoại ngữ 1", exact: true }),
   ).toHaveValue("Tiếng Anh");
-  await expect(page.getByText("2/3 địa điểm", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Địa điểm làm việc", { exact: true })).toHaveValue("Đà Nẵng");
   await next(page).click();
   const consent = page.getByRole("checkbox");
   await expect(consent).toHaveCount(1);
@@ -258,7 +227,7 @@ test("review preserves edits and consent is required before saving the complete 
   expect(saved.application.details).toEqual({
     fullName: "Phạm Minh Khoa",
     phone: "+84 901 234 567",
-    preferredLocations: ["Đà Nẵng", "Hà Nội"],
+    preferredLocations: ["Đà Nẵng"],
     experience: "3–5 năm",
     noForeignLanguages: false,
     languages: [{ language: "Tiếng Anh", level: "Khá" }],

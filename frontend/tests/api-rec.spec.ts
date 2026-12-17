@@ -358,6 +358,7 @@ test("REC API candidate retries the same submission key and withdraws the submit
   expect(attempts[1]).toEqual(attempts[0]);
   expect(attempts[0].body).not.toHaveProperty("candidateUserId");
   expect(attempts[0].body).not.toHaveProperty("cvFileName");
+  expect(attempts[0].body).toHaveProperty("answers.applicationDetails.preferredLocations", [initialJob().location]);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Bạn đã ứng tuyển công việc này" })).toBeVisible();
   await page.getByRole("link", { name: "Xem hồ sơ đã nộp", exact: true }).click();

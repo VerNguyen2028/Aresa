@@ -148,6 +148,7 @@ function ApplyForm() {
   const jobId = params.get("id") ?? "";
   const { data } = useApp();
   const [job, setJob] = useState<RecJob | null>(null);
+  const jobLocation = job?.location?.trim() ?? "";
   const now = useDeadlineClock([job?.applicationDeadline]);
   const accepting =
     job?.status === "PUBLISHED" &&
@@ -160,11 +161,10 @@ function ApplyForm() {
   const [applicationCheck, setApplicationCheck] = useState<ApplicationCheck>();
   const alreadyApplied = applicationCheck?.alreadyApplied;
   const [information, setInformation] = useState<
-    Omit<ApplicationDetails, "consent">
+    Omit<ApplicationDetails, "consent" | "preferredLocations">
   >({
     fullName: data.session?.name ?? "",
     phone: "",
-    preferredLocations: [],
     experience: "",
     noForeignLanguages: false,
     languages: [{ language: "", level: "" }],
@@ -219,7 +219,7 @@ function ApplyForm() {
       setError("Tin đã đóng hoặc hết hạn nhận hồ sơ.");
       return;
     }
-    const details = { ...information, consent };
+    const details = { ...information, preferredLocations: jobLocation ? [jobLocation] : [], consent };
     const invalid = getApplicationDetailsError(details);
     if (invalid) {
       setError(invalid);
@@ -318,6 +318,7 @@ function ApplyForm() {
             <CvPicker key={job.jobId} position={job.title} selected={cv} onSelect={setCv} onUploading={setCvUploading} disabled={busy} />
             <ApplicationInfoFields
               value={information}
+              jobLocation={jobLocation}
               onChange={setInformation}
             />
             {job.screeningQuestions.length > 0 && (

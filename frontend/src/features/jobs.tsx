@@ -404,11 +404,10 @@ export function Applications({ mode }: { mode?: string }) {
   const [cv, setCv] = useState(data.profile.cv?.name ?? "");
   const [cvRevision, setCvRevision] = useState(0);
   const [information, setInformation] = useState<
-    Omit<ApplicationDetails, "consent">
+    Omit<ApplicationDetails, "consent" | "preferredLocations">
   >({
     fullName: data.profile.name,
     phone: "",
-    preferredLocations: [],
     experience: "",
     noForeignLanguages: false,
     languages: [{ language: "", level: "" }],
@@ -421,8 +420,10 @@ export function Applications({ mode }: { mode?: string }) {
   const [tab, setTab] = useState("Tất cả");
   const [selected, setSelected] = useState<Application | null>(null);
   const job = data.jobs.find((j) => j.id === (params.get("id") ?? "j1"));
+  const jobLocation = job?.location?.trim() ?? "";
   const applicationDetails: ApplicationDetails = {
     ...information,
+    preferredLocations: jobLocation ? [jobLocation] : [],
     consent: !!job && consentJobId === job.id,
   };
   const selectCv = (name: string) => {
@@ -567,6 +568,7 @@ export function Applications({ mode }: { mode?: string }) {
                   <>
                     <ApplicationInfoFields
                       value={information}
+                      jobLocation={jobLocation}
                       onChange={setInformation}
                     />
                     {job.questions.length > 0 && (

@@ -1,28 +1,28 @@
 "use client";
 
 import { useId } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Button, Field, IconButton, TextArea } from "@/components/ui";
 import {
   EXPERIENCE_OPTIONS,
   LANGUAGE_LEVELS,
   LANGUAGE_OPTIONS,
-  WORK_LOCATIONS,
 } from "@/lib/application-details";
 import type { ApplicationDetails } from "@/types";
 import "./application-info.css";
 
-type ApplicationInfo = Omit<ApplicationDetails, "consent">;
+type ApplicationInfo = Omit<ApplicationDetails, "consent" | "preferredLocations">;
 
 export default function ApplicationInfoFields({
   value,
+  jobLocation,
   onChange,
 }: {
   value: ApplicationInfo;
+  jobLocation: string;
   onChange: (next: ApplicationInfo) => void;
 }) {
   const id = useId();
-  const locationHintId = `${id}-locations`;
   const letterHintId = `${id}-letter`;
 
   return (
@@ -52,74 +52,11 @@ export default function ApplicationInfoFields({
           placeholder="Nhập số điện thoại liên hệ"
           required
         />
-        <div className="application-info-locations">
-          <label className="field" htmlFor={`${id}-location`}>
-            <span>
-              Địa điểm làm việc ưa thích <b className="required">*</b>
-            </span>
-            <select
-              id={`${id}-location`}
-              value=""
-              aria-required={value.preferredLocations.length === 0}
-              aria-describedby={locationHintId}
-              disabled={value.preferredLocations.length >= 3}
-              onChange={(event) => {
-                const location = event.target.value;
-                if (
-                  location &&
-                  value.preferredLocations.length < 3 &&
-                  !value.preferredLocations.includes(location)
-                ) {
-                  onChange({
-                    ...value,
-                    preferredLocations: [...value.preferredLocations, location],
-                  });
-                }
-              }}
-            >
-              <option value="">
-                {value.preferredLocations.length >= 3
-                  ? "Đã chọn đủ 3 địa điểm"
-                  : "Chọn địa điểm làm việc"}
-              </option>
-              {WORK_LOCATIONS.map((location) => (
-                <option
-                  key={location}
-                  value={location}
-                  disabled={value.preferredLocations.includes(location)}
-                >
-                  {location}
-                </option>
-              ))}
-            </select>
-          </label>
-          {value.preferredLocations.length > 0 && (
-            <ul className="application-info-location-list">
-              {value.preferredLocations.map((location) => (
-                <li key={location}>
-                  <span>{location}</span>
-                  <IconButton
-                    type="button"
-                    label={`Bỏ địa điểm ${location}`}
-                    onClick={() =>
-                      onChange({
-                        ...value,
-                        preferredLocations: value.preferredLocations.filter(
-                          (item) => item !== location,
-                        ),
-                      })
-                    }
-                  >
-                    <X size={15} aria-hidden="true" />
-                  </IconButton>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="application-info-hint" id={locationHintId}>
-            {value.preferredLocations.length}/3 địa điểm
-          </p>
-        </div>
+        <Field
+          label="Địa điểm làm việc"
+          value={jobLocation || "Tin tuyển dụng chưa công bố địa điểm"}
+          readOnly
+        />
         <label className="field" htmlFor={`${id}-experience`}>
           <span>
             Kinh nghiệm chuyên môn <b className="required">*</b>
@@ -292,7 +229,7 @@ export function ApplicationInfoSummary({
         </div>
         <div>
           <dt>Địa điểm mong muốn</dt>
-          <dd>{details.preferredLocations.join(", ")}</dd>
+          <dd>{details.preferredLocations.join(", ") || "Chưa công bố"}</dd>
         </div>
         <div>
           <dt>Kinh nghiệm chuyên môn</dt>
