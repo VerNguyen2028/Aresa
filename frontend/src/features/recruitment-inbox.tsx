@@ -14,6 +14,10 @@ function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+function conversationSubtitle(thread: RecruitmentConversation) {
+  return thread.contactName ? thread.jobTitle : "Trao đổi tuyển dụng";
+}
+
 function mergeMessages(current: ChatMessage[], next: ChatMessage[]) {
   const byId = new Map(current.map((message) => [message.id, message]));
   next.forEach((message) => byId.set(message.id, message));
@@ -193,7 +197,7 @@ function Conversation({
         <Avatar name={name} />
         <div>
           <strong>{name}</strong>
-          <p>{thread.jobTitle}</p>
+          <p>{conversationSubtitle(thread)}</p>
         </div>
       </div>
       <div className="chat-messages" ref={scroll}>
@@ -206,7 +210,7 @@ function Conversation({
           {loadingOlder ? "Đang tải…" : "Xem tin nhắn cũ"}
         </button>}
         {!historyReady && !historyError && <p className="recruitment-chat-status" role="status">Đang tải tin nhắn…</p>}
-        {historyReady && !messages.length && <p className="recruitment-chat-status">Hãy gửi tin nhắn đầu tiên về vị trí này.</p>}
+        {historyReady && !messages.length && <p className="recruitment-chat-status">Hãy gửi tin nhắn đầu tiên để bắt đầu trò chuyện.</p>}
         {messages.map((message) => (
           <div className={message.own ? "bubble-wrap own" : "bubble-wrap"} key={message.id}>
             <div className="bubble">{message.body}</div>
@@ -264,7 +268,8 @@ export default function RecruitmentInbox({ mode }: { mode?: string }) {
 
   const displayName = (conversation: RecruitmentConversation) =>
     conversation.contactName ?? (employer ? conversation.candidateName : conversation.companyName);
-  const thread = conversations?.find((conversation) => conversation.id === selected);
+  const thread = conversations?.find((conversation) =>
+    conversation.id === selected || conversation.previousIds?.includes(selected));
 
   return (
     <div className="recruitment-chat" data-open={Boolean(thread)}>
@@ -285,12 +290,12 @@ export default function RecruitmentInbox({ mode }: { mode?: string }) {
           </p>
         )}
         {conversations?.map((conversation) => (
-          <button key={conversation.id} type="button" aria-current={conversation.id === selected || undefined}
+          <button key={conversation.id} type="button" aria-current={conversation.id === thread?.id || undefined}
             className="thread-item" onClick={() => setSelected(conversation.id)}>
             <Avatar name={displayName(conversation)} />
             <span>
               <strong>{displayName(conversation)}</strong>
-              <small>{conversation.jobTitle}</small>
+              <small>{conversationSubtitle(conversation)}</small>
             </span>
           </button>
         ))}

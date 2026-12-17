@@ -21,6 +21,12 @@
             <basic name="applicationId">
                 <column name="application_id" />
             </basic>
+            <basic name="candidateId">
+                <column name="candidate_id" />
+            </basic>
+            <basic name="mergedIntoId">
+                <column name="merged_into_id" />
+            </basic>
             <basic name="candidateName">
                 <column name="candidate_name" />
             </basic>

@@ -366,12 +366,21 @@ public class RecruitmentService implements RecruitmentUseCases {
                 default -> false;
             };
             if (!allowed) throw conflict("Chuyển trạng thái hồ sơ không hợp lệ.");
+            String rejectionReason = null;
+            if (after == ApplicationStatus.REJECTED) {
+                rejectionReason = request.reason() == null ? "" : request.reason().strip();
+                if (rejectionReason.isBlank() || rejectionReason.length() > 2000 || rejectionReason.indexOf(0) >= 0) {
+                    throw new BusinessException(400, "Vui lòng nhập lý do từ chối, tối đa 2.000 ký tự.");
+                }
+            }
             var now = Instant.now();
             application.status(after, now);
             application = applications.store(application);
             if (after == ApplicationStatus.INTERVIEW) {
                 UUID recruiter = actor.isCompany() && !actor.isAdmin() ? actor.userId() : application.getJob().getCreatedByUserId();
                 interviewEvents.recordSelection(application.getId(), recruiter, now);
+            } else if (after == ApplicationStatus.REJECTED) {
+                interviewEvents.recordRejection(application.getId(), actor.userId(), rejectionReason, now);
             }
         }
         return applicationResponse(application);

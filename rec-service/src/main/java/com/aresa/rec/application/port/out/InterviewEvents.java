@@ -11,9 +11,22 @@ public interface InterviewEvents {
     record StoredInvitation(SentInvitation metadata, byte[] bytes) {}
     record CandidateInvitation(UUID applicationId, String jobTitle, String companyName, SentInvitation metadata) {}
     record Letter(String filename, byte[] bytes) {}
-    record Event(UUID id, UUID recipientId, UUID resourceId, String eventType, String title) {}
+    record InterviewRecipient(UUID applicationId, String name, Instant deliveredAt, boolean invited) {}
+    record InterviewCounts(long total, long ready, long missingName, long queued, long delivered) {}
+
+    void lockJob(UUID jobId);
+    List<UUID> lockInterviewApplications(UUID jobId);
+    int countBatch(UUID jobId, UUID key);
+    InterviewCounts interviewCounts(UUID jobId);
+    List<InterviewRecipient> interviewRecipients(UUID jobId, int size, long offset);
+    List<InterviewRecipient> uninvitedRecipients(UUID jobId);
+    void queueInvitations(UUID key, UUID senderId, Instant now, List<UUID> applicationIds,
+                          List<InterviewInvitation> invitations);
+
+    record Event(UUID id, UUID recipientId, UUID resourceId, String eventType, String title, String reason) {}
 
     void recordSelection(UUID applicationId, UUID recruiterId, Instant now);
+    void recordRejection(UUID applicationId, UUID recruiterId, String reason, Instant now);
     Optional<UUID> recruiterForInterview(UUID applicationId);
     Optional<SentInvitation> latestInvitation(UUID applicationId);
     Optional<StoredInvitation> findSent(UUID applicationId, UUID key);

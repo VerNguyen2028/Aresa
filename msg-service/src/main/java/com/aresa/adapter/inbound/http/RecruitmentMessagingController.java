@@ -58,7 +58,7 @@ class RecruitmentMessagingController {
     Mono<List<InboxThread>> inbox(@AuthenticationPrincipal Jwt jwt) {
         UUID account = account(jwt);
         return Mono.fromCallable(() -> messaging.recruitmentInbox(account).stream()
-                .map(thread -> InboxThread.forAccount(thread, account)).toList()).subscribeOn(jpaScheduler);
+                .map(row -> InboxThread.forAccount(row.conversation(), account, row.previousIds())).toList()).subscribeOn(jpaScheduler);
     }
 
     @PostMapping("/recruitment/conversations")
@@ -82,7 +82,7 @@ class RecruitmentMessagingController {
 
     private Conversation openThread(UUID recruiter, RecruitmentApplications.Application application) {
         var conversation = messaging.openRecruitment(recruiter, application);
-        hub.inboxChanged(List.of(recruiter, application.candidateId()));
+        hub.inboxChanged(messaging.recruitmentRecipients(recruiter, conversation.getId()));
         return conversation;
     }
 
@@ -128,13 +128,13 @@ class RecruitmentMessagingController {
     record DirectoryRequest(@NotNull UUID targetId) {}
 
     record InboxThread(UUID id, UUID applicationId, String candidateName, String companyName, String jobTitle,
-                       String contactName) {
-        static InboxThread forAccount(Conversation thread, UUID account) {
+                       String contactName, List<UUID> previousIds) {
+        static InboxThread forAccount(Conversation thread, UUID account, List<UUID> previousIds) {
             boolean directory = "DIRECTORY".equals(thread.getType());
             String contactName = directory ? (account.equals(thread.getInitiatorId())
                     ? thread.getRecipientName() : thread.getInitiatorName()) : null;
             return new InboxThread(thread.getId(), thread.getApplicationId(), thread.getCandidateName(),
-                    thread.getCompanyName(), directory ? "Liên hệ qua mạng lưới" : thread.getJobTitle(), contactName);
+                    thread.getCompanyName(), directory ? "Liên hệ qua mạng lưới" : thread.getJobTitle(), contactName, previousIds);
         }
     }
 

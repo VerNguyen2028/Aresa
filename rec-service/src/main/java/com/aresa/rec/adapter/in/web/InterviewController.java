@@ -4,6 +4,8 @@ import com.aresa.rec.application.InterviewService;
 import com.aresa.rec.application.dto.InterviewInvitation.Details;
 import com.aresa.rec.application.port.out.InterviewEvents.CandidateInvitation;
 import com.aresa.rec.application.port.out.InterviewEvents.SentInvitation;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -39,6 +41,20 @@ public class InterviewController {
                                @RequestPart("details") Details details, @RequestPart("file") MultipartFile file,
                                @AuthenticationPrincipal Jwt jwt) throws IOException {
         return interviews.send(id, key, details, file.getOriginalFilename(), file.getBytes(), JwtActor.from(jwt));
+    }
+
+    @GetMapping("/jobs/{jobId}/interview-invitations")
+    public InterviewService.InterviewRoster roster(@PathVariable UUID jobId, @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
+        return interviews.roster(jobId, JwtActor.from(jwt), page, size);
+    }
+
+    @PostMapping("/jobs/{jobId}/interview-invitations")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InterviewService.BulkResult sendBatch(@PathVariable UUID jobId, @RequestHeader("Idempotency-Key") UUID key,
+            @RequestBody InterviewService.BulkRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return interviews.sendBatch(jobId, key, request, JwtActor.from(jwt));
     }
 
     @GetMapping("/me/interview-invitations/{id}")

@@ -36,6 +36,7 @@ import {
 import { ApplicationAnswers } from "./api-applications";
 import { messagingApi } from "@/services/messaging-api";
 import InterviewInvitationForm from "./interview-invitation-form";
+import BulkInterviewInvitation from "./bulk-interview-invitation";
 import { formatInterviewTime } from "@/lib/interview-invitation";
 import { interviewApi, type InterviewDetails, type SentInvitation } from "@/services/interview-api";
 import {
@@ -832,9 +833,11 @@ function CandidateProgress({
 }: {
   application: RecApplication;
   busy: boolean;
-  update: (next: ApplicationStatus) => void;
+  update: (next: ApplicationStatus, reason?: string) => void;
 }) {
   const [status, setStatus] = useState(application.status);
+  const [reason, setReason] = useState("");
+  const rejecting = status === "REJECTED" && status !== application.status;
   const next = nextApplicationStatuses[application.status];
 
   return (
@@ -843,7 +846,9 @@ function CandidateProgress({
       {next.length ? (
         <form className="stack-sm" onSubmit={(event) => {
           event.preventDefault();
-          if (status !== application.status) update(status);
+          if (status !== application.status && (!rejecting || reason.trim())) {
+            update(status, rejecting ? reason.trim() : undefined);
+          }
         }}>
           <label className="field">
             <span>Trạng thái</span>
@@ -857,8 +862,16 @@ function CandidateProgress({
               ))}
             </select>
           </label>
-          <Button type="submit" disabled={busy || status === application.status}>
-            Lưu trạng thái
+          {rejecting && (
+            <div className="stack-sm">
+              <TextArea label="Lý do từ chối" required rows={4} maxLength={2000}
+                value={reason} disabled={busy} onChange={(event) => setReason(event.target.value)}
+                aria-describedby="application-rejection-hint" />
+              <small id="application-rejection-hint" className="muted">Ứng viên sẽ đọc lý do này trong mục Thông báo.</small>
+            </div>
+          )}
+          <Button type="submit" disabled={busy || status === application.status || (rejecting && !reason.trim())}>
+            {busy ? "Đang lưu…" : rejecting ? "Gửi thông báo từ chối" : "Lưu trạng thái"}
           </Button>
         </form>
       ) : (
@@ -909,7 +922,7 @@ function InterviewInvitationPanel({ application, company }: { application: RecAp
           <p className="small">{formatInterviewTime(latest.invitation.details.startsAt)}</p>
         </>
       ) : (
-        <p className="small muted">Ứng viên sẽ nhận thư và tệp đính kèm trong mục Thông báo.</p>
+        <p className="small muted">Ứng viên sẽ nhận thư mời trong mục Thông báo.</p>
       )}
       {error && (
         <>
@@ -1008,12 +1021,13 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
   const update = async (
     application: RecApplication,
     next: ApplicationStatus,
+    reason?: string,
   ) => {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      const value = await recApi.status(application.id, application.version, next);
+      const value = await recApi.status(application.id, application.version, next, reason);
       setApplications((current) =>
         current
           ? {
@@ -1082,7 +1096,7 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
               key={`${selected.id}:${selected.version}`}
               application={selected}
               busy={busy}
-              update={(next) => update(selected, next)}
+              update={(next, reason) => update(selected, next, reason)}
             />
             {selected.status === "INTERVIEW" && (
               <InterviewInvitationPanel
@@ -1129,6 +1143,9 @@ function RecruitmentCandidates({ detail }: { detail: boolean }) {
                 ))}
               </select>
             </label>
+          )}
+          {!detail && jobId && (!requestedSelection || requestedDetail?.job) && (
+            <BulkInterviewInvitation key={jobId} jobId={jobId} />
           )}
           {!detail && requestedSelection && requestedDetail?.error && <p role="alert">{requestedDetail.error}</p>}
           {error && (

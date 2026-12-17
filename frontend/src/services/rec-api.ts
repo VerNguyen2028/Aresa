@@ -224,10 +224,10 @@ export const recApi = {
       `/applications/${id(applicationId)}/withdraw`,
       json("POST", { version, reason }),
     ),
-  status: (applicationId: string, version: number, status: ApplicationStatus) =>
+  status: (applicationId: string, version: number, status: ApplicationStatus, reason?: string) =>
     apiRequest<RecApplication>(
       "rec",
       `/applications/${id(applicationId)}/status`,
-      json("PATCH", { version, status }),
+      json("PATCH", { version, status, reason }),
     ),
 };

@@ -43,7 +43,9 @@ function InvitationPopup({
           details={result.metadata.invitation.details}
           company={result.companyName}
           jobTitle={result.jobTitle}
-          attachment={{ ...result.metadata.invitation.attachment, href: interviewApi.attachment(resourceId) }}
+          attachment={result.metadata.invitation.attachment ? {
+            ...result.metadata.invitation.attachment, href: interviewApi.attachment(resourceId),
+          } : undefined}
           onClose={onClose}
         />
       ) : error ? (
@@ -60,6 +62,7 @@ function InvitationPopup({
 
 const isPostModeration = (type: string) => type === "PostRemovalRequested" || type === "ModeratedPostRemoved";
 const verificationRejected = "CompanyVerificationRejected";
+const applicationRejected = "ApplicationRejected";
 
 export default function ApiInterviewInbox() {
   const companyInbox = usePathname() === "/company/notifications";
@@ -148,7 +151,7 @@ export default function ApiInterviewInbox() {
                 }}
               >
                 <strong>{notice.title}</strong>
-                {notice.type === verificationRejected && notice.reason && (
+                {(notice.type === verificationRejected || notice.type === applicationRejected) && notice.reason && (
                   <span className="verification-reason-preview">{notice.reason}</span>
                 )}
                 <small>{new Date(notice.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</small>
@@ -175,6 +178,17 @@ export default function ApiInterviewInbox() {
               {companyInbox && selected.resourceId && (
                 <ButtonLink href={`/company/verification?companyId=${encodeURIComponent(selected.resourceId)}`}>
                   Xem hồ sơ xác minh
+                </ButtonLink>
+              )}
+            </div>
+          )}
+          {selected.type === applicationRejected && (
+            <div className="stack-sm">
+              <strong>Lý do từ chối hồ sơ</strong>
+              <p className="pre-line" style={{ overflowWrap: "anywhere" }}>{selected.reason}</p>
+              {selected.resourceId && (
+                <ButtonLink href={`/applications?id=${encodeURIComponent(selected.resourceId)}`}>
+                  Xem hồ sơ đã ứng tuyển
                 </ButtonLink>
               )}
             </div>

@@ -23,7 +23,7 @@ public class InterviewEventScheduler {
 
     @Scheduled(fixedDelay = 2000)
     public void dispatch() {
-        for (var event : events.pending(20, Instant.now())) {
+        for (var event : events.pending(100, Instant.now())) {
             try {
                 delivery.publish(event);
                 events.delivered(event.id(), Instant.now());

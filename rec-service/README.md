@@ -151,4 +151,8 @@ Mỗi đợt có danh sách hồ sơ riêng. Nếu ứng viên còn hồ sơ đa
 
 ### Nhắn tin sau khi xác nhận phỏng vấn
 
+Để gửi thư mời hàng loạt, áp dụng [interview-bulk.sql](docs/interview-bulk.sql) trên `aresa_rec` trước khi cập nhật REC. API `GET /api/v1/jobs/{jobId}/interview-invitations` trả danh sách hồ sơ đang phỏng vấn theo trang và tổng số theo trạng thái gửi. API `POST` cùng đường dẫn nhận nội dung chung, số người nhận đã kiểm tra và `Idempotency-Key`. REC cá nhân hóa lời chào, lưu từng thư trong giao dịch và chuyển thông báo qua NOT với cơ chế thử lại hiện có. Bật `NOT_DELIVERY_ENABLED=true` và cấu hình token chung giữa REC và NOT để chuyển thông báo.
+
+Áp dụng [application-rejection.sql](docs/application-rejection.sql) sau các bản cập nhật thư mời để lưu lý do khi từ chối hồ sơ. `PATCH /api/v1/applications/{id}/status` yêu cầu `reason` khi chuyển sang `REJECTED`. REC chuyển lý do và mã hồ sơ sang NOT qua sự kiện `ApplicationRejected`.
+
 Với cơ sở dữ liệu đã có bảng `interview_event`, chạy [interview-chat.sql](docs/interview-chat.sql) trên `aresa_rec` trước khi nâng cấp REC. MSG gọi API REC để kiểm tra chủ hồ sơ và trạng thái `INTERVIEW` khi ứng viên mở cuộc trò chuyện. Với sự kiện cũ chưa lưu người xác nhận, REC dùng người gửi thư mời hoặc người tạo tin tuyển dụng.

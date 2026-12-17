@@ -21,6 +21,23 @@ public class PostgresInterviewEvents implements InterviewEvents {
               JOIN applicants candidate ON candidate.id = a.applicant_id
               WHERE candidate.candidate_user_id = ? AND e.id = ? AND e.kind = 'INVITATION_SENT'
             """;
+    private static final String ROSTER = """
+            WITH roster AS (
+                SELECT a.id, a.submitted_at, latest.id IS NOT NULL AS invited, latest.delivered_at,
+                       COALESCE(
+                           NULLIF(regexp_replace(a.answers #>> '{applicationDetails,fullName}', '^\\s+|\\s+$', '', 'g'), ''),
+                           NULLIF(regexp_replace(a.answers ->> 'Họ và tên', '^\\s+|\\s+$', '', 'g'), ''),
+                           NULLIF(regexp_replace(a.answers ->> 'Họ tên', '^\\s+|\\s+$', '', 'g'), '')
+                       ) AS name
+                FROM job_application a
+                LEFT JOIN LATERAL (
+                    SELECT e.id, e.delivered_at FROM interview_event e
+                    WHERE e.application_id = a.id AND e.kind = 'INVITATION_SENT'
+                    ORDER BY e.created_at DESC, e.id DESC LIMIT 1
+                ) latest ON true
+                WHERE a.job_id = ? AND a.status = 'INTERVIEW'
+            )
+            """;
     private final JdbcTemplate jdbc;
     private final JsonMapper mapper;
 
@@ -36,6 +53,15 @@ public class PostgresInterviewEvents implements InterviewEvents {
                 VALUES (?, ?, 'INTERVIEW_SELECTED', ?, ?, ?)
                 ON CONFLICT (application_id, kind, dedupe_key) DO NOTHING
                 """, UUID.randomUUID(), applicationId, applicationId, recruiterId, Timestamp.from(now));
+    }
+
+    @Override
+    public void recordRejection(UUID applicationId, UUID recruiterId, String reason, Instant now) {
+        jdbc.update("""
+                INSERT INTO interview_event (id, application_id, kind, dedupe_key, sender_user_id, created_at, rejection_reason)
+                VALUES (?, ?, 'APPLICATION_REJECTED', ?, ?, ?, ?)
+                ON CONFLICT (application_id, kind, dedupe_key) DO NOTHING
+                """, UUID.randomUUID(), applicationId, applicationId, recruiterId, Timestamp.from(now), reason);
     }
 
     @Override
@@ -80,6 +106,68 @@ public class PostgresInterviewEvents implements InterviewEvents {
     }
 
     @Override
+    public void lockJob(UUID jobId) {
+        jdbc.queryForObject("SELECT job_id FROM job WHERE job_id = ? FOR UPDATE", UUID.class, jobId);
+    }
+
+    @Override
+    public List<UUID> lockInterviewApplications(UUID jobId) {
+        return jdbc.queryForList("""
+                SELECT id FROM job_application WHERE job_id = ? AND status = 'INTERVIEW' ORDER BY id FOR UPDATE
+                """, UUID.class, jobId);
+    }
+
+    @Override
+    public int countBatch(UUID jobId, UUID key) {
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM interview_event e JOIN job_application a ON a.id = e.application_id
+                WHERE a.job_id = ? AND e.kind = 'INVITATION_SENT' AND e.dedupe_key = ? AND e.content IS NULL
+                """, Integer.class, jobId, key);
+    }
+
+    @Override
+    public InterviewCounts interviewCounts(UUID jobId) {
+        return jdbc.queryForObject(ROSTER + """
+                SELECT count(*) AS total, count(*) FILTER (WHERE NOT invited AND name IS NOT NULL) AS ready,
+                       count(*) FILTER (WHERE NOT invited AND name IS NULL) AS missing_name,
+                       count(*) FILTER (WHERE invited AND delivered_at IS NULL) AS queued,
+                       count(delivered_at) AS delivered
+                FROM roster
+                """, (row, index) -> new InterviewCounts(row.getLong("total"), row.getLong("ready"),
+                row.getLong("missing_name"), row.getLong("queued"), row.getLong("delivered")), jobId);
+    }
+
+    @Override
+    public List<InterviewRecipient> interviewRecipients(UUID jobId, int size, long offset) {
+        return jdbc.query(ROSTER + "SELECT * FROM roster ORDER BY submitted_at DESC, id DESC LIMIT ? OFFSET ?",
+                (row, index) -> recipient(row), jobId, size, offset);
+    }
+
+    @Override
+    public List<InterviewRecipient> uninvitedRecipients(UUID jobId) {
+        return jdbc.query(ROSTER + "SELECT * FROM roster WHERE NOT invited AND name IS NOT NULL ORDER BY id",
+                (row, index) -> recipient(row), jobId);
+    }
+
+    @Override
+    public void queueInvitations(UUID key, UUID senderId, Instant now, List<UUID> applicationIds,
+                                 List<InterviewInvitation> invitations) {
+        jdbc.batchUpdate("""
+                INSERT INTO interview_event (id, application_id, kind, dedupe_key, sender_user_id, created_at, invitation)
+                VALUES (?, ?, 'INVITATION_SENT', ?, ?, ?, CAST(? AS jsonb))
+                """, java.util.stream.IntStream.range(0, applicationIds.size()).mapToObj(index -> new Object[]{
+                UUID.randomUUID(), applicationIds.get(index), key, senderId, Timestamp.from(now),
+                mapper.writeValueAsString(invitations.get(index))
+        }).toList());
+    }
+
+    private InterviewRecipient recipient(ResultSet row) throws SQLException {
+        var delivered = row.getTimestamp("delivered_at");
+        return new InterviewRecipient(row.getObject("id", UUID.class), row.getString("name"),
+                delivered == null ? null : delivered.toInstant(), row.getBoolean("invited"));
+    }
+
+    @Override
     public Optional<CandidateInvitation> candidateInvitation(UUID candidateId, UUID eventId) {
         return jdbc.query("""
                 SELECT e.application_id, e.created_at, e.invitation,
@@ -91,7 +179,7 @@ public class PostgresInterviewEvents implements InterviewEvents {
 
     @Override
     public Optional<Letter> candidateLetter(UUID candidateId, UUID eventId) {
-        return jdbc.query("SELECT e.invitation -> 'attachment' ->> 'name' AS filename, e.content" + FOR_CANDIDATE,
+        return jdbc.query("SELECT e.invitation -> 'attachment' ->> 'name' AS filename, e.content" + FOR_CANDIDATE + " AND e.content IS NOT NULL",
                 (row, index) -> new Letter(row.getString("filename"), row.getBytes("content")), candidateId, eventId)
                 .stream().findFirst();
     }
@@ -99,7 +187,7 @@ public class PostgresInterviewEvents implements InterviewEvents {
     @Override
     public List<Event> pending(int limit, Instant now) {
         return jdbc.query("""
-                SELECT e.id, e.application_id, e.kind, candidate.candidate_user_id,
+                SELECT e.id, e.application_id, e.kind, e.rejection_reason, candidate.candidate_user_id,
                        a.job_snapshot ->> 'title' AS job_title, a.job_snapshot ->> 'companyName' AS company_name
                 FROM interview_event e
                 JOIN job_application a ON a.id = e.application_id
@@ -109,15 +197,24 @@ public class PostgresInterviewEvents implements InterviewEvents {
                 LIMIT ?
                 """, (row, index) -> {
                     UUID id = row.getObject("id", UUID.class);
-                    boolean invitation = "INVITATION_SENT".equals(row.getString("kind"));
-                    String title = invitation ? "Thư mời phỏng vấn" : "Hồ sơ đã chuyển sang vòng phỏng vấn";
+                    String kind = row.getString("kind");
+                    String title = switch (kind) {
+                        case "INVITATION_SENT" -> "Thư mời phỏng vấn";
+                        case "APPLICATION_REJECTED" -> "Hồ sơ đã được từ chối";
+                        default -> "Hồ sơ đã chuyển sang vòng phỏng vấn";
+                    };
+                    String type = switch (kind) {
+                        case "INVITATION_SENT" -> "InterviewInvitationSent";
+                        case "APPLICATION_REJECTED" -> "ApplicationRejected";
+                        default -> "InterviewSelected";
+                    };
                     String jobTitle = row.getString("job_title");
                     String company = row.getString("company_name");
                     if (jobTitle != null && !jobTitle.isBlank()) title += " · " + jobTitle;
                     if (company != null && !company.isBlank()) title += " tại " + company;
                     return new Event(id, row.getObject("candidate_user_id", UUID.class),
-                            invitation ? id : row.getObject("application_id", UUID.class),
-                            invitation ? "InterviewInvitationSent" : "InterviewSelected", title);
+                            "INVITATION_SENT".equals(kind) ? id : row.getObject("application_id", UUID.class),
+                            type, title, row.getString("rejection_reason"));
                 }, Timestamp.from(now), limit);
     }
 

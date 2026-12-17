@@ -92,13 +92,18 @@ CREATE TABLE IF NOT EXISTS interview_event (
     delivered_at timestamptz,
     invitation jsonb,
     content bytea,
+    rejection_reason varchar(2000),
     UNIQUE (application_id, kind, dedupe_key),
     CONSTRAINT interview_event_check CHECK (
         (kind = 'INTERVIEW_SELECTED' AND dedupe_key = application_id
             AND invitation IS NULL AND content IS NULL)
         OR
-        (kind = 'INVITATION_SENT' AND invitation IS NOT NULL AND content IS NOT NULL
-            AND sender_user_id IS NOT NULL AND octet_length(content) BETWEEN 1 AND 5000000)
+        (kind = 'INVITATION_SENT' AND invitation IS NOT NULL AND sender_user_id IS NOT NULL
+            AND (content IS NULL OR octet_length(content) BETWEEN 1 AND 5000000))
+        OR
+        (kind = 'APPLICATION_REJECTED' AND dedupe_key = application_id AND sender_user_id IS NOT NULL
+            AND invitation IS NULL AND content IS NULL AND rejection_reason IS NOT NULL
+            AND length(btrim(rejection_reason)) > 0)
     )
 );
 

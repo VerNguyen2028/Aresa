@@ -18,7 +18,7 @@ export default function InterviewInvitationDetails({
   company?: string | null;
   jobTitle?: string | null;
   candidateName?: string;
-  attachment: { name: string; size: number; href: string; error?: string };
+  attachment?: { name: string; size: number; href: string; error?: string };
   onClose: () => void;
 }) {
   const online = details.format === "online";
@@ -54,7 +54,7 @@ export default function InterviewInvitationDetails({
         <h3>Nội dung thư mời</h3>
         <p className="pre-line space-top">{details.message}</p>
       </section>
-      <section className="stack-sm">
+      {attachment && <section className="stack-sm">
         <h3>Tệp thư mời</h3>
         <p>{attachment.name} · {Math.ceil(attachment.size / 1024)} KB</p>
         {attachment.error ? (
@@ -64,7 +64,7 @@ export default function InterviewInvitationDetails({
             <Download size={17} /> Tải thư mời phỏng vấn
           </a>
         )}
-      </section>
+      </section>}
       <Button variant="secondary" onClick={onClose}>Đóng thư mời</Button>
     </div>
   );

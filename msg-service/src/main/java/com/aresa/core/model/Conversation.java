@@ -33,6 +33,8 @@ public class Conversation {
     private UUID companyId;
 
     private UUID applicationId;
+    private UUID candidateId;
+    private UUID mergedIntoId;
 
     private String candidateName;
     private String companyName;

@@ -16,7 +16,9 @@ public interface MessagingUseCase {
     Conversation openRecruitment(UUID recruiterId, Application application);
     Conversation openDirectoryChat(UUID senderId, UUID targetId, String token);
 
-    List<Conversation> recruitmentInbox(UUID accountId);
+    record InboxConversation(Conversation conversation, List<UUID> previousIds) {}
+
+    List<InboxConversation> recruitmentInbox(UUID accountId);
 
     List<UUID> recruitmentRecipients(UUID accountId, UUID conversationId);
 

@@ -1,0 +1,67 @@
+.bulk-interview-entry {
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.bulk-interview-icon {
+  display: grid;
+  flex: 0 0 2.75rem;
+  place-items: center;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: #e8f2ff;
+  color: #0757a6;
+}
+
+.bulk-interview-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.bulk-interview-counts > div {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem;
+  border: 1px solid #d7e4f3;
+  border-radius: 0.65rem;
+}
+
+.bulk-interview-counts strong {
+  font-size: 1.25rem;
+}
+
+.bulk-interview-counts span {
+  font-size: 0.82rem;
+}
+
+.bulk-interview-roster {
+  border: 1px solid #d7e4f3;
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+}
+
+.bulk-interview-roster summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.bulk-interview-roster ul {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  max-height: 15rem;
+  overflow: auto;
+}
+
+.bulk-interview-roster li {
+  border-top: 1px solid #e7edf5;
+  padding: 0.45rem 0.25rem;
+}
+
+.bulk-interview fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}

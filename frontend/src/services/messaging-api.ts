@@ -7,6 +7,7 @@ export type RecruitmentConversation = {
   companyName: string;
   jobTitle: string;
   contactName?: string | null;
+  previousIds?: string[];
 };
 
 export type ChatMessage = {

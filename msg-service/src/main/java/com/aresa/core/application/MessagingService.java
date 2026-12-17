@@ -2,6 +2,7 @@ package com.aresa.core.application;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -80,20 +81,24 @@ public class MessagingService implements MessagingUseCase {
         if (recruiterId.equals(application.candidateId())) {
             throw new ForbiddenException("Không thể mở hội thoại với chính mình.");
         }
-        // The same recruiter and application must only create one thread, even across replicas.
-        conversations.lockRecruitmentConversation(recruiterId + ":" + application.id());
-        return conversations.findRecruitmentConversation(application.id(), recruiterId)
+        conversations.lockRecruitmentConversation("recruiting:" + application.companyId() + ":" + application.candidateId());
+        var conversation = conversations.findRecruitmentConversation(application.companyId(), application.candidateId())
                 .orElseGet(() -> {
-                    var conversation = conversations.save(Conversation.builder()
-                            .type("RECRUITING").companyId(application.companyId()).applicationId(application.id())
-                            .companyName(application.companyName()).candidateName(application.candidateName())
-                            .jobTitle(application.jobTitle()).createdAt(Instant.now()).build());
-                    participants.save(Participant.builder().conversationId(conversation.getId())
-                            .accountId(recruiterId).role("RECRUITER").build());
-                    participants.save(Participant.builder().conversationId(conversation.getId())
+                    var created = conversations.save(Conversation.builder()
+                            .type("RECRUITING").companyId(application.companyId()).candidateId(application.candidateId())
+                            .applicationId(application.id()).companyName(application.companyName())
+                            .candidateName(application.candidateName()).jobTitle(application.jobTitle())
+                            .createdAt(Instant.now()).build());
+                    participants.save(Participant.builder().conversationId(created.getId())
                             .accountId(application.candidateId()).role("CANDIDATE").build());
-                    return conversation;
+                    return created;
                 });
+        // The caller has already checked the recruiter's access to the application with REC.
+        if (!participants.existsByConversationIdAndAccountId(conversation.getId(), recruiterId)) {
+            participants.save(Participant.builder().conversationId(conversation.getId())
+                    .accountId(recruiterId).role("RECRUITER").build());
+        }
+        return conversation;
     }
 
     @Override
@@ -116,21 +121,27 @@ public class MessagingService implements MessagingUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Conversation> recruitmentInbox(UUID accountId) {
-        return conversations.findRecruitmentInbox(accountId);
+    public List<InboxConversation> recruitmentInbox(UUID accountId) {
+        var threads = conversations.findRecruitmentInbox(accountId);
+        if (threads.isEmpty()) return List.of();
+        var aliases = conversations.findByMergedIntoIdIn(threads.stream().map(Conversation::getId).toList()).stream()
+                .collect(Collectors.groupingBy(Conversation::getMergedIntoId,
+                        Collectors.mapping(Conversation::getId, Collectors.toList())));
+        return threads.stream().map(thread ->
+                new InboxConversation(thread, aliases.getOrDefault(thread.getId(), List.of()))).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UUID> recruitmentRecipients(UUID accountId, UUID conversationId) {
-        requireRecruitmentParticipant(accountId, conversationId);
-        return participants.findByConversationId(conversationId).stream().map(Participant::getAccountId).toList();
+        var thread = requireRecruitmentParticipant(accountId, conversationId);
+        return participants.findByConversationId(thread.getId()).stream().map(Participant::getAccountId).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Message> recruitmentHistory(UUID accountId, UUID conversationId, Long afterSeq, Long beforeSeq) {
-        requireRecruitmentParticipant(accountId, conversationId);
+        conversationId = requireRecruitmentParticipant(accountId, conversationId).getId();
         if (afterSeq != null && (afterSeq < 0 || beforeSeq != null) || beforeSeq != null && beforeSeq <= 0) {
             throw new BadRequestException("Mốc tải tin nhắn không hợp lệ.");
         }
@@ -146,6 +157,7 @@ public class MessagingService implements MessagingUseCase {
     @Transactional
     public Message sendRecruitmentMessage(UUID senderId, UUID conversationId, SendMessageRequest request) {
         var thread = requireRecruitmentParticipant(senderId, conversationId);
+        conversationId = thread.getId();
         if ("DIRECTORY".equals(thread.getType())) {
             var recipient = participants.findByConversationId(conversationId).stream()
                     .map(Participant::getAccountId).filter(account -> !account.equals(senderId)).findFirst()
@@ -159,8 +171,11 @@ public class MessagingService implements MessagingUseCase {
 
     private Conversation requireRecruitmentParticipant(UUID accountId, UUID conversationId) {
         var conversation = conversations.findById(conversationId);
+        if (conversation.isPresent() && conversation.get().getMergedIntoId() != null) {
+            conversation = conversations.findById(conversation.get().getMergedIntoId());
+        }
         if (conversation.isEmpty() || !List.of("RECRUITING", "DIRECTORY").contains(conversation.get().getType())
-                || !participants.existsByConversationIdAndAccountId(conversationId, accountId)) {
+                || !participants.existsByConversationIdAndAccountId(conversation.get().getId(), accountId)) {
             throw new ResourceNotFoundException("Không tìm thấy cuộc trò chuyện.");
         }
         return conversation.get();

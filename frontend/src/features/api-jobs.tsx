@@ -330,7 +330,7 @@ export default function ApiJobs({ mode }: { mode?: string }) {
       </div>
       <div className="between" style={{ marginBottom: 20 }}>
         <p className="small muted" role="status">
-          {loading
+          {error ? "Chưa thể xác định số việc làm" : loading
             ? "Đang tìm công việc…"
             : result?.totalRelation === "candidate_window"
               ? `${items.length} gợi ý trong tập kết quả được xếp hạng`

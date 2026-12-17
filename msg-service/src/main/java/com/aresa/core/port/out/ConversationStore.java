@@ -14,7 +14,9 @@ public interface ConversationStore {
 
     Optional<Conversation> findRecruitmentByIdForUpdate(UUID id);
 
-    Optional<Conversation> findRecruitmentConversation(UUID applicationId, UUID recruiterId);
+    Optional<Conversation> findRecruitmentConversation(UUID companyId, UUID candidateId);
+
+    List<Conversation> findByMergedIntoIdIn(List<UUID> ids);
     Optional<Conversation> findDirectoryConversation(UUID senderId, UUID recipientId);
 
     List<Conversation> findRecruitmentInbox(UUID accountId);

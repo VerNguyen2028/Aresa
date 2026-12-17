@@ -6,7 +6,7 @@ export type SentInvitation = {
   sentAt: string;
   invitation: {
     details: InterviewDetails;
-    attachment: Pick<InterviewInvitationInput["attachment"], "name" | "size" | "mimeType">;
+    attachment: Pick<InterviewInvitationInput["attachment"], "name" | "size" | "mimeType"> | null;
   };
 };
 export type CandidateInvitation = {
@@ -14,6 +14,13 @@ export type CandidateInvitation = {
   jobTitle: string | null;
   companyName: string | null;
   metadata: SentInvitation;
+};
+export type InterviewRoster = {
+  jobTitle: string;
+  counts: { total: number; ready: number; missingName: number; queued: number; delivered: number };
+  items: { applicationId: string; name: string | null; invited: boolean; deliveredAt: string | null }[];
+  page: number;
+  totalPages: number;
 };
 export type InboxNotice = {
   id: string;
@@ -33,7 +40,18 @@ const inboxPath = "/me/notifications";
 
 export const inboxChangedEvent = "aresa:inbox-changed";
 
+const jobInterviewPath = (jobId: string) =>
+  `/jobs/${encodeURIComponent(jobId)}/interview-invitations`;
+
 export const interviewApi = {
+  roster: (jobId: string, page: number, signal?: AbortSignal) =>
+    apiRequest<InterviewRoster>("rec", `${jobInterviewPath(jobId)}?page=${page}`, { signal }),
+  sendBatch: (jobId: string, details: InterviewDetails, expectedRecipients: number, key: string) =>
+    apiRequest<{ queued: number }>("rec", jobInterviewPath(jobId), {
+      method: "POST",
+      headers: { "Idempotency-Key": key },
+      body: JSON.stringify({ details, expectedRecipients }),
+    }),
   latest: (id: string, signal?: AbortSignal) =>
     apiRequest<SentInvitation | undefined>("rec", `${invitationPath(id)}/latest`, { signal }),
   send(id: string, details: InterviewDetails, file: File, key: string) {

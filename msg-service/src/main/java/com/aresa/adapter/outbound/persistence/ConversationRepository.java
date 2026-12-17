@@ -20,11 +20,11 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
     Optional<Conversation> findRecruitmentByIdForUpdate(UUID id);
 
     @Query("""
-            select c from Conversation c, Participant p
-            where p.conversationId = c.id and p.accountId = :recruiterId and p.role = 'RECRUITER'
-                and c.type = 'RECRUITING' and c.applicationId = :applicationId
+            select c from Conversation c
+            where c.type = 'RECRUITING' and c.companyId = :companyId and c.candidateId = :candidateId
+                and c.mergedIntoId is null
             """)
-    Optional<Conversation> findRecruitmentConversation(UUID applicationId, UUID recruiterId);
+    Optional<Conversation> findRecruitmentConversation(UUID companyId, UUID candidateId);
 
     @Query("""
             select c from Conversation c
@@ -36,7 +36,8 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
 
     @Query("""
             select c from Conversation c, Participant p
-            where p.conversationId = c.id and p.accountId = :accountId and c.type in ('RECRUITING', 'DIRECTORY')
+            where p.conversationId = c.id and p.accountId = :accountId
+                and c.type in ('RECRUITING', 'DIRECTORY') and c.mergedIntoId is null
             order by c.createdAt desc, c.id desc
             """)
     List<Conversation> findRecruitmentInbox(UUID accountId);
