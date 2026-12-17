@@ -622,7 +622,7 @@ function MyApplications() {
               </FormActions>
             </>
           ) : (
-            !["HIRED", "REJECTED", "WITHDRAWN"].includes(selected.status) && (
+            !["HIRED", "WITHDRAWN"].includes(selected.status) && (
               <Button
                 variant="danger"
                 disabled={busy}

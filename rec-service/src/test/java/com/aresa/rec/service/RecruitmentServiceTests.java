@@ -11,6 +11,8 @@ import java.time.Instant;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.json.JsonMapper;
@@ -243,6 +245,22 @@ class RecruitmentServiceTests {
         assertEquals("Lý do cá nhân", application.getWithdrawReason());
         application.status(ApplicationStatus.HIRED, Instant.now());
         assertEquals(409, assertThrows(BusinessException.class, () -> service.withdraw(application.getId(), new WithdrawRequest(0L, null), candidate)).status());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ApplicationStatus.class, names = {"SUBMITTED", "REVIEWING", "INTERVIEW", "REJECTED"})
+    void withdrawingFromEachAllowedStatusQueuesOneNotice(ApplicationStatus status) {
+        var application = application();
+        application.status(status, Instant.now());
+        when(applications.load(application.getId())).thenReturn(Optional.of(application));
+        when(applicants.lockByCandidateUserId(candidate.userId())).thenReturn(Optional.of(applicant));
+        when(applications.store(application)).thenReturn(application);
+        var request = new WithdrawRequest(application.getVersion(), "Test");
+
+        assertEquals(ApplicationStatus.WITHDRAWN, service.withdraw(application.getId(), request, candidate).status());
+        assertEquals(ApplicationStatus.WITHDRAWN, service.withdraw(application.getId(), request, candidate).status());
+        verify(interviewEvents).recordApplicationUpdate(eq(application.getId()), eq(candidate.userId()),
+                eq(InterviewEvents.ApplicationUpdate.APPLICATION_WITHDRAWN), any());
     }
 
     @Test

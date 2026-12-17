@@ -8,7 +8,7 @@ ALTER TABLE interview_event ADD CONSTRAINT interview_event_check CHECK (
     (kind = 'INVITATION_SENT' AND invitation IS NOT NULL AND sender_user_id IS NOT NULL
         AND (content IS NULL OR octet_length(content) BETWEEN 1 AND 5000000))
     OR
-    (kind IN ('APPLICATION_SUBMITTED', 'APPLICATION_REVIEWING', 'APPLICATION_HIRED')
+    (kind IN ('APPLICATION_SUBMITTED', 'APPLICATION_REVIEWING', 'APPLICATION_HIRED', 'APPLICATION_WITHDRAWN')
         AND dedupe_key = application_id AND sender_user_id IS NOT NULL
         AND invitation IS NULL AND content IS NULL AND rejection_reason IS NULL)
     OR

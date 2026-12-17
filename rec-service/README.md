@@ -157,4 +157,4 @@ Mỗi đợt có danh sách hồ sơ riêng. Nếu ứng viên còn hồ sơ đa
 
 Với cơ sở dữ liệu đã có bảng `interview_event`, chạy [interview-chat.sql](docs/interview-chat.sql) trên `aresa_rec` trước khi nâng cấp REC. MSG gọi API REC để kiểm tra chủ hồ sơ và trạng thái `INTERVIEW` khi ứng viên mở cuộc trò chuyện. Với sự kiện cũ chưa lưu người xác nhận, REC dùng người gửi thư mời hoặc người tạo tin tuyển dụng.
 
-Áp dụng [application-notifications.sql](docs/application-notifications.sql) trên cơ sở dữ liệu REC đã có trước khi cập nhật service. REC gửi thông báo hồ sơ mới cho tài khoản đăng tin, và thông báo Đang xem xét hoặc Đã tuyển cho ứng viên. Các sự kiện dùng cùng cơ chế chuyển thông báo sang NOT.
+Áp dụng [application-notifications.sql](docs/application-notifications.sql) trên cơ sở dữ liệu REC đã có trước khi cập nhật service. REC gửi thông báo hồ sơ mới cho tài khoản đăng tin, và thông báo Đang xem xét hoặc Đã tuyển cho ứng viên. Chạy lại script khi nâng cấp bản có thông báo rút hồ sơ ứng tuyển. Thông báo rút hồ sơ cũng gửi đến tài khoản đăng tin. Các sự kiện dùng cùng cơ chế chuyển thông báo sang NOT.

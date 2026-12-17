@@ -25,7 +25,7 @@ public interface InterviewEvents {
 
     record Event(UUID id, UUID recipientId, UUID resourceId, String eventType, String title, String reason) {}
 
-    enum ApplicationUpdate { APPLICATION_SUBMITTED, APPLICATION_REVIEWING, APPLICATION_HIRED }
+    enum ApplicationUpdate { APPLICATION_SUBMITTED, APPLICATION_REVIEWING, APPLICATION_HIRED, APPLICATION_WITHDRAWN }
 
     void recordApplicationUpdate(UUID applicationId, UUID senderId, ApplicationUpdate update, Instant now);
     void recordSelection(UUID applicationId, UUID recruiterId, Instant now);

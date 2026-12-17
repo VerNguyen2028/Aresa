@@ -197,7 +197,8 @@ public class PostgresInterviewEvents implements InterviewEvents {
     public List<Event> pending(int limit, Instant now) {
         return jdbc.query("""
                 SELECT e.id, e.application_id, e.kind, e.rejection_reason,
-                       CASE WHEN e.kind = 'APPLICATION_SUBMITTED' THEN j.created_by_user_id
+                       CASE WHEN e.kind IN ('APPLICATION_SUBMITTED', 'APPLICATION_WITHDRAWN')
+                            THEN j.created_by_user_id
                             ELSE candidate.candidate_user_id END AS recipient_id,
                        a.job_snapshot ->> 'title' AS job_title, a.job_snapshot ->> 'companyName' AS company_name
                 FROM interview_event e
@@ -216,6 +217,7 @@ public class PostgresInterviewEvents implements InterviewEvents {
                         case "APPLICATION_SUBMITTED" -> "Có hồ sơ ứng tuyển mới";
                         case "APPLICATION_REVIEWING" -> "Hồ sơ của bạn đang được xem xét";
                         case "APPLICATION_HIRED" -> "Bạn đã được tuyển";
+                        case "APPLICATION_WITHDRAWN" -> "Ứng viên đã rút hồ sơ ứng tuyển";
                         default -> "Hồ sơ đã chuyển sang vòng phỏng vấn";
                     };
                     String type = switch (kind) {
@@ -224,6 +226,7 @@ public class PostgresInterviewEvents implements InterviewEvents {
                         case "APPLICATION_SUBMITTED" -> "ApplicationSubmitted";
                         case "APPLICATION_REVIEWING" -> "ApplicationReviewing";
                         case "APPLICATION_HIRED" -> "ApplicationHired";
+                        case "APPLICATION_WITHDRAWN" -> "ApplicationWithdrawn";
                         default -> "InterviewSelected";
                     };
                     String jobTitle = row.getString("job_title");

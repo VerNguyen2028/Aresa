@@ -337,12 +337,15 @@ public class RecruitmentService implements RecruitmentUseCases {
             throw new BusinessException(403, "Chỉ ứng viên sở hữu hồ sơ được rút hồ sơ.");
         }
         version(application.getVersion(), request.version());
-        if (application.getStatus() == ApplicationStatus.HIRED || application.getStatus() == ApplicationStatus.REJECTED) {
-            throw conflict("Không thể rút hồ sơ đã có kết quả cuối cùng.");
+        if (application.getStatus() == ApplicationStatus.HIRED) {
+            throw conflict("Không thể rút hồ sơ đã được tuyển.");
         }
         if (application.getStatus() != ApplicationStatus.WITHDRAWN) {
-            application.withdraw(request.reason(), Instant.now());
+            var now = Instant.now();
+            application.withdraw(request.reason(), now);
             application = applications.store(application);
+            interviewEvents.recordApplicationUpdate(application.getId(), actor.userId(),
+                    ApplicationUpdate.APPLICATION_WITHDRAWN, now);
         }
         return applicationResponse(application);
     }

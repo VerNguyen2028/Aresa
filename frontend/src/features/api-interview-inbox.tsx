@@ -5,7 +5,8 @@ import { Briefcase, Check, Mail, ShieldAlert } from "lucide-react";
 import { Button, ButtonLink, Card, Empty, IconButton, Modal, PageHeading, Tabs } from "@/components/ui";
 import { inboxChangedEvent, interviewApi, notificationsApi, type CandidateInvitation, type InboxNotice } from "@/services/interview-api";
 import InterviewInvitationDetails from "./interview-invitation-details";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { recApi } from "@/services/rec-api";
 import InterviewChatButton from "./interview-chat-button";
 import "./interview-notifications.css";
 
@@ -63,6 +64,39 @@ function InvitationPopup({
 const isPostModeration = (type: string) => type === "PostRemovalRequested" || type === "ModeratedPostRemoved";
 const verificationRejected = "CompanyVerificationRejected";
 const applicationRejected = "ApplicationRejected";
+const candidateApplicationUpdates = new Set(["ApplicationReviewing", "ApplicationHired"]);
+const companyApplicationUpdates = new Set(["ApplicationSubmitted", "ApplicationWithdrawn"]);
+
+function CompanyApplicationLink({ id }: { id: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function open() {
+    setBusy(true);
+    setError("");
+    try {
+      const application = await recApi.application(id);
+      const query = new URLSearchParams({
+        id: application.id,
+        job: application.jobId,
+        companyId: application.companyId,
+      });
+      router.push(`/company/candidates/detail?${query}`);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="stack-sm">
+      <Button onClick={() => void open()} disabled={busy}>Xem hồ sơ ứng viên</Button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
 
 export default function ApiInterviewInbox() {
   const companyInbox = usePathname() === "/company/notifications";
@@ -201,6 +235,14 @@ export default function ApiInterviewInbox() {
               )}
               {companyInbox && <ButtonLink variant="secondary" href="/company/posts">Quản lý bài viết</ButtonLink>}
             </div>
+          )}
+          {selected.resourceId && candidateApplicationUpdates.has(selected.type) && (
+            <ButtonLink href={`/applications?id=${encodeURIComponent(selected.resourceId)}`}>
+              Xem hồ sơ đã ứng tuyển
+            </ButtonLink>
+          )}
+          {companyInbox && selected.resourceId && companyApplicationUpdates.has(selected.type) && (
+            <CompanyApplicationLink key={selected.resourceId} id={selected.resourceId} />
           )}
           {selected.type === "InterviewSelected" && (
             <div className="stack-sm">
