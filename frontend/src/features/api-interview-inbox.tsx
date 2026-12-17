@@ -202,6 +202,18 @@ export default function ApiInterviewInbox() {
               {companyInbox && <ButtonLink variant="secondary" href="/company/posts">Quản lý bài viết</ButtonLink>}
             </div>
           )}
+          {selected.resourceId && companyInbox && selected.type === "ApplicationSubmitted" && (
+            <ButtonLink href={`/company/candidates/detail?id=${encodeURIComponent(selected.resourceId)}`}>
+              Xem hồ sơ ứng viên
+            </ButtonLink>
+          )}
+          {selected.resourceId && !companyInbox && (
+            selected.type === "ApplicationReviewing" || selected.type === "ApplicationHired"
+          ) && (
+            <ButtonLink href={`/applications?id=${encodeURIComponent(selected.resourceId)}`}>
+              Xem hồ sơ đã ứng tuyển
+            </ButtonLink>
+          )}
           {selected.type === "InterviewSelected" && (
             <div className="stack-sm">
               <p>Bạn có thể theo dõi hồ sơ và xem thư mời tại đây khi doanh nghiệp gửi lịch phỏng vấn.</p>
