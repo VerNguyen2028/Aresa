@@ -71,7 +71,7 @@ Khi ứng viên nộp hồ sơ, controller chuyển dữ liệu vào use case. R
 | Service | Cách tổ chức thể hiện trong mã |
 |---|---|
 | ORG | Dùng `adapter/in/web`, `application/port/in`, `application/port/out` và `adapter/out/persistence`. `CompanyService` hiện thực `CompanyUseCases`. [Mã ORG](../org-service/src/main/java/com/aresa/org/) |
-| PRO, MSG, NOT | Dùng cách đặt tên `adapter/inbound`, `core/port`, `core/application` và `adapter/outbound`. MSG có adapter WebSocket, NOT có adapter AMQP. [Tài liệu ba service](bao-cao-cuong-PRO-MSG-NOT.md) |
+| PRO, MSG, NOT | Dùng cách đặt tên `adapter/inbound`, `core/port`, `core/application` và `adapter/outbound`. MSG có adapter HTTP và WebSocket. NOT nhận sự kiện tuyển dụng từ REC qua adapter HTTP, rồi lưu thông báo qua adapter PostgreSQL. [Tài liệu ba service](diagrams/README.md) |
 | FE | Có các port đầu ra `FeedStore` và `FeedIdentity`. Adapter làm việc với kho dữ liệu hoặc lớp danh tính. [Mã FE](../fe-service/src/main/java/com/aresa/feed/) |
 | Job Search | Dùng `Protocol` của Python cho `SearchUseCases`, `SearchIndex` và `CatalogSource`. [Hợp đồng Job Search](../job-search-service/app/application/ports.py) |
 | IAM | Có port và các lớp tích hợp Keycloak. Các package theo cấu trúc riêng của IAM. [Mã IAM](../iam-service/src/main/java/com/aresa/iam_service/) |
@@ -84,3 +84,7 @@ Khi ứng viên nộp hồ sơ, controller chuyển dữ liệu vào use case. R
 - Đánh đổi là có thêm interface và ánh xạ dữ liệu. Chọn port ở ranh giới thực sự cần tách để giữ mã dễ đọc.
 
 [Kiểm thử use case REC](../rec-service/src/test/java/com/aresa/rec/service/RecruitmentServiceTests.java) · [Kiến trúc microservices cấp hệ thống](kien-truc-microservices.md)
+
+## Điều phối thông báo tuyển dụng
+
+Use case REC ghi hồ sơ và sự kiện thông báo trong cùng giao dịch PostgreSQL. `InterviewEventScheduler` lấy sự kiện đã lưu để chuyển cho `NotificationClient` ở adapter đầu ra. Adapter gọi NOT qua HTTP và REC hẹn thử lại nếu việc chuyển tiếp thất bại. [Scheduler REC](../rec-service/src/main/java/com/aresa/rec/adapter/in/scheduling/InterviewEventScheduler.java) · [HTTP client thông báo](../rec-service/src/main/java/com/aresa/rec/adapter/out/not/NotificationClient.java)
