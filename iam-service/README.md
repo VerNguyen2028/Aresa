@@ -22,6 +22,17 @@ The first use must be **Đăng ký bằng Google**. IAM records the registration
 the Keycloak identity after a verified Google callback. **Đăng nhập bằng Google**
 checks this record before issuing an Aresa session.
 
+### Gmail addresses for form registration
+
+For self-registration, build the provider with
+[registration-validation/build.ps1](Init_KeyCloak/registration-validation/build.ps1).
+Run it with JDK 21, the installed Keycloak directory as `-KeycloakHome`, and a
+JAR path as `-OutputJar`. Place the JAR in Keycloak's `providers` directory and
+restart Keycloak. Copy the built-in **Registration** flow and add **Aresa
+Gmail registration** as the first required execution inside its registration
+form. Bind that copy as the realm's registration flow. The provider checks
+for Gmail and rejects whitespace in both registration forms.
+
 ### Password changes from Settings
 
 Open **Cài đặt → Tài khoản → Đổi mật khẩu** while signed in. IAM sends a six-digit

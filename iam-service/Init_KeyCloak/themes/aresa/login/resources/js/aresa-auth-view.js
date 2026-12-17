@@ -7,6 +7,67 @@ function markCurrent(link) {
   link.addEventListener("click", (event) => event.preventDefault());
 }
 
+const emailShape = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const whitespace = /[\s\u0085]/u;
+const newPasswordError = "Tối thiểu 8 ký tự, có cả chữ và số, không chứa khoảng trắng.";
+
+function showFieldError(event, field, message) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  field.setCustomValidity(message);
+  field.reportValidity();
+}
+
+function clearFieldError(field) {
+  field.addEventListener("input", () => field.setCustomValidity(""));
+}
+
+function setupLoginValidation(form) {
+  const identifier = form.querySelector("#username");
+  const password = form.querySelector("#password");
+  for (const field of [identifier, password].filter(Boolean)) {
+    field.required = true;
+    clearFieldError(field);
+  }
+
+  form.addEventListener("submit", (event) => {
+    if (identifier && !identifier.disabled) {
+      const value = identifier.value.trim();
+      if (!value || whitespace.test(value) || (value.includes("@") && !emailShape.test(value))) {
+        showFieldError(event, identifier, "Nhập tên tài khoản hoặc email hợp lệ, không chứa khoảng trắng.");
+        return;
+      }
+      identifier.value = value;
+    }
+    if (password && !password.value.trim()) {
+      showFieldError(event, password, "Vui lòng nhập mật khẩu.");
+    }
+  }, { capture: true });
+}
+
+function setupNewPassword(password, confirmation) {
+  if (!password || !confirmation) return;
+  password.required = true;
+  password.minLength = 8;
+  confirmation.required = true;
+  clearFieldError(password);
+  clearFieldError(confirmation);
+  password.addEventListener("input", () => confirmation.setCustomValidity(""));
+}
+
+function validateNewPassword(event, password, confirmation) {
+  const value = password.value;
+  if (value.length < 8 || whitespace.test(value) || !/\p{L}/u.test(value) || !/\p{Nd}/u.test(value)) {
+    showFieldError(event, password, newPasswordError);
+    return false;
+  }
+  if (value !== confirmation.value) {
+    showFieldError(event, confirmation, "Mật khẩu xác nhận không khớp.");
+    return false;
+  }
+  return true;
+}
+
 function simplifySignup(form) {
   const username = form.querySelector("#username");
   const firstName = form.querySelector("#firstName");
@@ -48,11 +109,15 @@ function simplifySignup(form) {
     }
   }
 
-  email.type = "email";
+  email.type = "text";
+  email.inputMode = "email";
   email.placeholder = "Nhập email";
   password.placeholder = "Nhập mật khẩu";
   confirmation.placeholder = "Nhập lại mật khẩu";
-  for (const field of [email, password, confirmation]) field.required = true;
+  email.required = true;
+  email.maxLength = 255;
+  clearFieldError(email);
+  setupNewPassword(password, confirmation);
 
   form.prepend(nameGroup, email.closest(".form-group"),
     password.closest(".form-group"), confirmation.closest(".form-group"));
@@ -68,8 +133,19 @@ function simplifySignup(form) {
       return;
     }
 
+    const address = email.value;
+    if (whitespace.test(address)) {
+      showFieldError(event, email, "Email không được chứa khoảng trắng.");
+      return;
+    }
+    if (!/^[^\s@]+@gmail\.com$/i.test(address)) {
+      showFieldError(event, email, "Vui lòng nhập đúng địa chỉ @gmail.com, ví dụ ten@gmail.com.");
+      return;
+    }
+    if (!validateNewPassword(event, password, confirmation)) return;
+
     // Keycloak keeps its existing account fields and validates the submitted values.
-    if (username) username.value = email.value.trim().toLowerCase();
+    if (username) username.value = address.toLowerCase();
     firstName.value = given;
     lastName.value = family.join(" ");
   }, { capture: true });
@@ -137,6 +213,19 @@ function prepareCompanySignup(form) {
 }
 
 function decorateAuthForm() {
+  const loginForm = document.querySelector("#kc-form-login");
+  if (loginForm) setupLoginValidation(loginForm);
+
+  const updateForm = document.querySelector("#kc-passwd-update-form");
+  if (updateForm) {
+    const password = updateForm.querySelector("#password-new");
+    const confirmation = updateForm.querySelector("#password-confirm");
+    if (password && confirmation) {
+      setupNewPassword(password, confirmation);
+      updateForm.addEventListener("submit", (event) => validateNewPassword(event, password, confirmation),
+        { capture: true });
+    }
+  }
   const brokerActions = document.querySelector(".aresa-broker-actions");
   if (brokerActions && preference === "google") {
     brokerActions.querySelector(".aresa-broker-verify").hidden = true;
@@ -162,11 +251,6 @@ function decorateAuthForm() {
     nativeGoogle.hidden = true;
     const providers = nativeGoogle.closest("#kc-social-providers");
     if (providers?.querySelectorAll("a[id^='social-']").length === 1) providers.hidden = true;
-  }
-
-  const loginForm = document.querySelector("#kc-form-login");
-  for (const field of loginForm?.querySelectorAll("#username, #password") ?? []) {
-    field.required = true;
   }
 
   if (adminEntry) {

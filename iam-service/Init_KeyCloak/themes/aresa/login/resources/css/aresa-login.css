@@ -27,7 +27,8 @@ body:has(.aresa-visual) .login-pf-page {
   padding: 32px;
 }
 
-body:has(.aresa-visual) #kc-header {
+body:has(.aresa-visual) #kc-header,
+body:has(#kc-reset-password-form, #kc-passwd-update-form) #kc-header {
   display: none;
 }
 
